@@ -107,7 +107,8 @@
     "linkValue": "Category slug / search words / product id",
     "registeredOn": "Registered on",
     "noneOnDate": "No products registered on this date.",
-    "today": "Today"
+    "today": "Today",
+    "marketing": "Marketing · ad tiles"
   },
   "st": {
     "PROPOSED": "Proposed",
@@ -212,7 +213,18 @@
     "statusActive": "Active",
     "statusSuspended": "Suspended",
     "userSearch": "Search name or phone",
-    "more": "Load more"
+    "more": "Load more",
+    "campaignNew": "New campaign",
+    "campaignBudget": "Budget (KRW)",
+    "campaignStart": "Starts",
+    "campaignEnd": "Ends",
+    "campaignHtml": "Marketing HTML (HTML + CSS only)",
+    "campaignHtmlHint": "Scripts, iframes and event attributes are removed on publish.",
+    "campaignPreview": "Preview (sandboxed, separate origin)",
+    "campaignSave": "Save draft",
+    "campaignActive": "Active",
+    "campaignEnded": "Ended",
+    "campaignTitle": "Title"
   },
   "w": {
     "skip": "Skip to content",
@@ -314,6 +326,15 @@
         "reset": "Reset"
       },
       "loadMore": "Load more"
+    },
+    "campaign": {
+      "sponsored": "Sponsored",
+      "frameTitle": "{title}"
+    },
+    "openApp": {
+      "title": "Shop this in the KOVIL app",
+      "open": "Open in app",
+      "close": "Not now"
     }
   },
   "guest": {
@@ -469,7 +490,8 @@
     "address": "Address",
     "contact": "Contact",
     "forReference": "Inch values are for reference.",
-    "bannerSlot": "Campaign banner"
+    "bannerSlot": "Campaign banner",
+    "sponsoredLabel": "Sponsored"
   },
   "auth": {
     "signIn": "Sign in",
@@ -815,7 +837,25 @@
     "errorCarrier": "Use 2–32 lowercase letters, digits or underscores.",
     "errorTracking": "Use 4–40 letters, digits or hyphens.",
     "sellerCount": "{count} seller(s)",
-    "payAmount": "Pay {amount}"
+    "payAmount": "Pay {amount}",
+    "soldOut": {
+      "title": "Sorry, this item sold out",
+      "body": "The seller cancelled this order. You've been fully refunded.",
+      "refunded": "Refunded {amount} to your original payment method",
+      "cancelNo": "Cancel no. {orderNo}",
+      "eta": "Usually 3–10 business days to show on your card statement."
+    },
+    "refund": {
+      "missingTitle": "Don't see the refund?",
+      "missingSub": "Kovil cancelled order {orderNo}. Your bank is processing the refund.",
+      "stepWait": "Wait 3–10 business days",
+      "stepWaitDays": "Business day {days} of {total}.",
+      "stepBank": "Ask your bank with these details",
+      "stepBankDetail": "Order {orderNo} · {amount}",
+      "stepHelp": "Still nothing after 10 business days?",
+      "getHelp": "Request help from Kovil",
+      "helpLocked": "Available after {days} business days."
+    }
   },
   "pay": {
     "title": "Payouts",
@@ -832,7 +872,10 @@
     "status": {
       "DRAFT": "Draft",
       "PUBLISHED": "Published",
-      "ARCHIVED": "Archived"
+      "ARCHIVED": "Archived",
+      "ACTIVE": "Active",
+      "PAUSED": "Paused",
+      "ENDED": "Ended"
     },
     "cms": {
       "title": "Title",
@@ -874,10 +917,115 @@
       "seoTitle": "SEO title max 70 characters",
       "seoDescription": "SEO description max 160 characters",
       "publishAt": "Publish time is not a valid date",
-      "bodyBlocks": "A body can have at most 100 blocks"
+      "bodyBlocks": "A body can have at most 100 blocks",
+      "name": "Enter a campaign name (max 120)",
+      "owner": "Enter an owner ID",
+      "budget": "Budget must be at least 1 KRW",
+      "bid": "Max bid must be at least 1 KRW",
+      "partner": "Partner ID is required",
+      "cpaCap": "CPA cap must be at least 1 KRW",
+      "schedule": "End must be after start",
+      "variant": "Variant: letters, digits, _ or - (max 16)",
+      "headline": "Headline is required (max 60)",
+      "cta": "CTA label max 20 characters",
+      "imageUrl": "Image URL must be https",
+      "ctaUrl": "CTA URL must be https",
+      "htmlScript": "Scripts and javascript: links are not allowed",
+      "htmlFrame": "Iframes and embedded objects are not allowed",
+      "htmlHandler": "Inline event handlers (on*) are not allowed",
+      "htmlSize": "HTML must be 200 KB or less"
     },
     "nav": {
-      "cms": "Content"
+      "cms": "Content",
+      "ads": "Ads"
+    },
+    "ads": {
+      "title": "Ad campaigns",
+      "empty": "No campaigns yet."
+    },
+    "campaign": {
+      "new": "New campaign",
+      "detail": "Campaign",
+      "status": "Status",
+      "name": "Campaign name",
+      "owner": "Owner type",
+      "ownerId": "Owner ID",
+      "partnerId": "Partner ID (required for partner and CPA)",
+      "pricing": "Pricing model",
+      "bid": "Max CPC bid (KRW)",
+      "cpaCap": "CPA cap (KRW)",
+      "budget": "Budget (KRW)",
+      "pacing": "Pacing",
+      "start": "Starts",
+      "end": "Ends",
+      "save": "Create campaign"
+    },
+    "owner": {
+      "STAFF": "Staff",
+      "SELLER": "Seller",
+      "PARTNER": "Partner"
+    },
+    "pricing": {
+      "CPC": "Cost per click",
+      "FIXED": "Fixed (per impression)",
+      "CPA": "Cost per acquisition"
+    },
+    "pacing": {
+      "EVEN": "Even spread",
+      "ASAP": "As soon as possible"
+    },
+    "flight": {
+      "title": "Placements",
+      "hint": "Each flight puts this campaign in one placement.",
+      "placement": "Placement",
+      "locales": "Locales",
+      "localesHint": "Comma-separated, empty means every locale",
+      "weight": "Weight (1-1000)",
+      "add": "Add placement",
+      "added": "{count} placement(s) added this session"
+    },
+    "placement": {
+      "HOME_BANNER": "Home banner",
+      "CATEGORY_BANNER": "Category banner",
+      "SEARCH_BANNER": "Search banner",
+      "CAMPAIGN_LANDING": "Campaign landing",
+      "SELLER_PROMOTION": "Seller promotion",
+      "SPONSORED_PRODUCT": "Sponsored product",
+      "SPONSORED_CATEGORY": "Sponsored category"
+    },
+    "creative": {
+      "title": "Creatives",
+      "new": "New creative",
+      "empty": "No creatives yet.",
+      "kind": "Creative type",
+      "block": "Block",
+      "html": "HTML",
+      "variant": "Variant (A/B label)",
+      "locale": "Locale",
+      "headline": "Headline (max 60)",
+      "cta": "CTA label (max 20)",
+      "imageUrl": "Image URL (https)",
+      "ctaUrl": "CTA URL (https)",
+      "save": "Submit for review",
+      "previewTitle": "Creative preview (sandboxed, no scripts)"
+    },
+    "review": {
+      "REVIEW": "In review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "approve": "Approve",
+      "reject": "Reject"
+    },
+    "ab": {
+      "title": "A/B results",
+      "empty": "No variant results yet.",
+      "caption": "A/B variant results",
+      "variant": "Variant",
+      "impressions": "Impressions",
+      "clicks": "Clicks",
+      "ctr": "CTR",
+      "cvr": "CVR",
+      "cpa": "CPA"
     }
   },
   "ops": {
@@ -1155,8 +1303,12 @@
       "alreadyReviewed": "You have already reviewed this product.",
       "alreadyReported": "You have already reported this review.",
       "rateLimited": "Too many attempts. Try again later.",
-      "generic": "Something went wrong. Please try again."
-    }
+      "generic": "Something went wrong. Please try again.",
+      "usualSize": "Keep your usual size under 20 characters"
+    },
+    "usualSize": "Usual size {size}",
+    "usualSizeLabel": "Your usual size",
+    "pointsRewarded": "Point-rewarded review"
   },
   "sellerMoney": {
     "title": "Settlement",
@@ -1251,7 +1403,14 @@
       "rejectReason": "Reason for rejection",
       "inspectionNote": "Inspection note (optional)",
       "inspectPassed": "Inspection passed",
-      "inspectFailed": "Inspection failed"
+      "inspectFailed": "Inspection failed",
+      "rejectPreset": {
+        "wornTrace": "The item shows signs of wear",
+        "tagRemoved": "The tags have been removed",
+        "windowPassed": "The return window (7 days after delivery) has passed",
+        "other": "Other reason"
+      },
+      "rejectHelpNotice": "The buyer can ask Kovil for help. If they do, an admin joins the chat to decide."
     },
     "reviews": {
       "title": "Reviews",
@@ -1268,6 +1427,15 @@
       "replyRequired": "Enter a reply",
       "replyTooLong": "Reply must be 1000 characters or fewer",
       "actionFailed": "Could not save. Try again."
+    },
+    "claim": {
+      "note": "Buyer note",
+      "returnTracking": "Return tracking no. {number}",
+      "summary": "Claim summary",
+      "reason": "Reason",
+      "resolution": "Requested resolution",
+      "quantity": "Quantity",
+      "awaitingReturn": "Approved. Waiting for the buyer to ship the item back."
     }
   },
   "ret": {
@@ -1367,8 +1535,11 @@
       "refundStep1": "1. Once the cancel or refund is approved, we cancel right away.",
       "refundStep2": "2. Your bank posts the refund within 3–10 business days.",
       "refundStep3": "3. Still not shown after 10 business days? Contact us with the cancel receipt.",
-      "receipt": "We send a cancellation receipt with the approval number."
-    }
+      "receipt": "We send a cancellation receipt with the approval number.",
+      "refundDays": "Refunds take 3–10 business days to reach your card."
+    },
+    "productLabel": "Payment",
+    "productRow": "Visa, Master, JCB, UnionPay OK"
   },
   "points": {
     "title": "Points",
@@ -1387,7 +1558,10 @@
     "kind.EARN_PURCHASE": "Purchase reward",
     "kind.EARN_CHECKIN": "Daily check-in",
     "kind.SPEND_CHECKOUT": "Used at checkout",
-    "kind.EXPIRE": "Expired"
+    "kind.EXPIRE": "Expired",
+    "redeem": {
+      "apply": "Apply"
+    }
   },
   "promo": {
     "wallet": {
@@ -1411,7 +1585,8 @@
       "none": "No coupon",
       "discount": "Coupon discount",
       "total": "Total",
-      "invalid": "This coupon can't be used with this order."
+      "invalid": "This coupon can't be used with this order.",
+      "couponLine": "Coupon"
     },
     "errors": {
       "COUPON_INVALID": "This coupon is not available.",
@@ -1433,13 +1608,58 @@
       "perUserLimit": "Per-user limit",
       "totalQuota": "Total quota (blank = unlimited)",
       "sellerUserId": "Seller user ID",
-      "generatedCode": "Coupon code (shown once): {{code}}",
+      "generatedCode": "Coupon code (shown once): {code}",
       "pause": "Pause",
       "resume": "Resume",
       "issue": "Issue to users",
       "userIds": "User IDs (comma separated)",
-      "issued": "Issued to {{count}} users",
-      "redeemed": "Used {{used}} / {{quota}}"
+      "issued": "Issued to {count} users",
+      "redeemed": "Used {used} / {quota}",
+      "fundingPlatform": "Kovil (admin-issued)",
+      "kindFixed": "Fixed amount",
+      "kindPercent": "Percent",
+      "fundingLabel": {
+        "PLATFORM": "Kovil-funded",
+        "SELLER": "Seller-funded"
+      },
+      "kindLabel": {
+        "FIXED": "Fixed amount",
+        "PERCENT": "Percent"
+      },
+      "relativeValidity": "Period",
+      "relativeHint": "{days} days from start (instead of an end date)",
+      "empty": "No coupons yet.",
+      "error": {
+        "name": "Enter a name (up to 120 characters)",
+        "code": "Code: 4-32 letters or digits",
+        "sellerUserId": "Enter a seller user ID",
+        "value": "Enter an amount above 0",
+        "percent": "Percent must be 1 to 100",
+        "cap": "Enter a cap above 0",
+        "minSpend": "Min. spend must be 0 or more",
+        "dates": "End must be after start",
+        "perUserLimit": "Per-user limit must be above 0",
+        "totalQuota": "Total quota must be above 0"
+      }
+    },
+    "review": {
+      "tabAll": "All coupons",
+      "tabSeller": "Seller review",
+      "alert": "Seller coupons are over {threshold}% of active coupons. Review before approving more.",
+      "share": "{seller} of {active} active coupons are seller-funded ({share}%).",
+      "empty": "No seller coupons yet.",
+      "seller": "Seller {id}",
+      "stop": "Stop coupon",
+      "stopped": "Stopped",
+      "stopConfirm": "Stop \"{name}\"? A stopped coupon cannot be claimed, applied or resumed."
+    },
+    "stacking": {
+      "title": "Duplicate coupon rule",
+      "onePerFunding": "One platform + one seller coupon",
+      "allowDuplicates": "Allow duplicate coupons",
+      "save": "Save rule",
+      "hint": "Applies to checkout previews and new reservations.",
+      "saved": "Duplicate coupon rule saved."
     }
   },
   "recs": {
@@ -1814,7 +2034,9 @@
       "conversion": "Conversion",
       "payoutPending": "Payouts pending",
       "payoutSent": "Sent",
-      "questions": "Questions to answer"
+      "questions": "Questions to answer",
+      "adSpend": "Ad spend",
+      "adSpendSoon": "Available with the ad platform"
     },
     "ship": {
       "title": "To ship",
@@ -1952,7 +2174,14 @@
     },
     "deleteProduct": "Delete product",
     "suspendUser": "Suspend account",
-    "keepReport": "Keep (dismiss report)"
+    "keepReport": "Keep (dismiss report)",
+    "sanctionKind": {
+      "WARN": "Warning",
+      "LISTING_REMOVAL": "Listing removal",
+      "SELLING_SUSPENSION": "Selling suspension",
+      "ACCOUNT_SUSPENSION": "Account suspension",
+      "POSTING_RESTRICTION": "Posting restriction"
+    }
   },
   "media": {
     "title": "Media moderation",
@@ -2134,7 +2363,8 @@
       "ops": "Maintenance and kill switches",
       "app": "App versions",
       "integrations": "Integrations",
-      "data": "Data, privacy and observability"
+      "data": "Data, privacy and observability",
+      "ads": "Ads"
     },
     "index": {
       "nav": "Setting categories"
@@ -2404,7 +2634,14 @@
       "deleteTitle": "Delete this post?",
       "deleteBody": "Deleting a post within 30 days of earning points takes those points back.",
       "deleteConfirm": "Delete",
-      "failed": "Something went wrong. Try again."
+      "failed": "Something went wrong. Try again.",
+      "filter": {
+        "all": "All",
+        "ootd": "OOTD",
+        "questions": "Questions"
+      },
+      "earned": "{points}P earned",
+      "deleteBodyPoints": "You earned {points}P for this post {days} days ago. Deleting it within {window} days takes the {points}P back."
     },
     "account": {
       "title": "Account",
@@ -2476,12 +2713,26 @@
       "question": "Ask a question",
       "ootdTitle": "New OOTD",
       "questionTitle": "New question",
-      "ootdReward": "Earn 1,000P when your post is published.",
+      "ootdReward": "Tag a Kovil item you bought to earn 1,000P.",
       "placeholder": "Share your look, fit or question",
-      "submit": "Post"
+      "submit": "Post",
+      "photo": "Photo",
+      "photoRequired": "Add a photo to post an OOTD.",
+      "tags": "Tagged items",
+      "addTag": "+ Add",
+      "tagCount": "{count} of 5 items tagged",
+      "photoAdd": "Add photo",
+      "photoChange": "Change photo",
+      "photoAdded": "Photo added.",
+      "photoFailed": "The photo did not upload. Try again.",
+      "submitQuestion": "Post question",
+      "addPhoto": "Add photo"
     },
     "post": {
-      "title": "Post"
+      "title": "Post",
+      "earned": "Posted! {points} added to your points",
+      "tagged": "Tagged items",
+      "shop": "Shop"
     },
     "like": "Like · {count}",
     "unlike": "Liked · {count}",
@@ -2489,7 +2740,12 @@
     "unsave": "Saved",
     "comment": {
       "placeholder": "Add a comment",
-      "send": "Comment"
+      "placeholderPoints": "Add a comment · +{points}",
+      "send": "Comment",
+      "earned": "+{points} · Today {today} of {cap}.",
+      "capped": "Comment posted. You've reached today's {cap} limit, so more comments today won't earn points.",
+      "posted": "Comment posted.",
+      "placeholderAnswer": "Answer · +{points}"
     },
     "report": {
       "open": "Report",
@@ -2505,7 +2761,8 @@
       "blockAuthor": "Also block this author. You won't see their posts or comments.",
       "submit": "Report",
       "cancel": "Cancel",
-      "needReason": "Choose a reason first."
+      "needReason": "Choose a reason first.",
+      "more": "More"
     },
     "block": {
       "open": "Block author",
@@ -2516,7 +2773,8 @@
       "tooLong": "Text is too long.",
       "action": "Something went wrong. Try again.",
       "rate": "Too many comments right now. Try later.",
-      "banned": "This text cannot be posted."
+      "banned": "This text cannot be posted.",
+      "photo": "The photo could not be uploaded. Try again."
     },
     "topics": {
       "all": "All",
@@ -2529,7 +2787,24 @@
     "questionNote": "Shown to everyone in their language. Answers are translated too.",
     "answers": "{count} answers",
     "translated": "Translated",
-    "translatedFrom": "Translated from {lang}"
+    "translatedFrom": "Translated from {lang}",
+    "tag": {
+      "bought": "Bought and confirmed · earns points",
+      "points": "Earns points",
+      "none": "No confirmed purchases yet.",
+      "search": "Other Kovil items (no points)",
+      "searchPlaceholder": "Search any Kovil item",
+      "searchAction": "Search",
+      "add": "Tag",
+      "remove": "Remove tag",
+      "max": "You can tag up to {count} items."
+    },
+    "pick": "PICK",
+    "answer": {
+      "placeholder": "Write an answer",
+      "send": "Post answer",
+      "reward": "Answer · +{points}P"
+    }
   },
   "adminAccounts": {
     "title": "Admin accounts",
@@ -2606,7 +2881,17 @@
     "confirm": "Save and send notice",
     "history": "Rate history",
     "historyEmpty": "No rate versions yet.",
-    "scheduled": "(scheduled)"
+    "scheduled": "(scheduled)",
+    "col": {
+      "item": "Item",
+      "change": "Change",
+      "effective": "Effective"
+    },
+    "previewTitle": "Seller notice preview (sent automatically)",
+    "changedBy": "by admin #{id}",
+    "changedOn": "changed {date}",
+    "payNote": "Buyers pay no extra amount. Overseas card is always charged separately.",
+    "payDeduct": "Deducted from seller settlement by payment method."
   },
   "productDelete": {
     "open": "Delete",
@@ -2711,6 +2996,28 @@
     "chip": {
       "translated": "Translated · See original",
       "original": "Original · See English"
+    },
+    "color": {
+      "black": "Black",
+      "white": "White",
+      "grey": "Grey",
+      "navy": "Navy",
+      "beige": "Beige",
+      "brown": "Brown",
+      "red": "Red",
+      "pink": "Pink",
+      "blue": "Blue",
+      "green": "Green",
+      "yellow": "Yellow",
+      "ivory": "Ivory"
+    },
+    "cosmetics": {
+      "title": "Full ingredients",
+      "expiry": "Expiry after opening",
+      "manufacturer": "Manufacturer"
+    },
+    "ootd": {
+      "title": "OOTD wearing this item"
     }
   },
   "dash.kpi.delayedReplyChats": "Delayed-reply chats",
@@ -2757,7 +3064,17 @@
     "none": "None",
     "anomalyEmpty": "No anomalies in this category",
     "elapsed": "{hours} h",
-    "sellerDetail": "Seller detail"
+    "sellerDetail": "Seller detail",
+    "buyerId": "Member ID",
+    "detail": {
+      "open": "Details",
+      "title": "Order detail",
+      "close": "Close",
+      "history": "Status history",
+      "noHistory": "No status changes yet.",
+      "payments": "Payments and refunds",
+      "noPayments": "No payments for this order."
+    }
   },
   "pts": {
     "title": "Points",
@@ -2887,12 +3204,27 @@
     },
     "today": {
       "title": "Today's to-do",
-      "subtitle": "{count} orders in the last page",
       "kpi": {
         "newOrders": "New orders",
-        "shipDue": "Shipping due",
+        "shipDue": "Ship due soon",
+        "invoiceMissing": "Tracking missing",
+        "chatAwaitingReply": "Chats awaiting reply",
+        "claims": "Claims",
+        "cancelRequests": "Cancel requests",
         "inquiries": "Unanswered inquiries"
       },
+      "loading": "Loading.",
+      "loadError": "Could not load your to-do counts.",
+      "retry": "Retry",
+      "deadline": {
+        "title": "Ship due soon",
+        "empty": "Ship deadlines are not provided yet, so orders cannot be listed here."
+      },
+      "notices": {
+        "title": "Notices",
+        "empty": "Notifications are not connected yet."
+      },
+      "subtitle": "{count} orders in the last page",
       "pending": "Pending",
       "ordersTitle": "Orders",
       "colOrderNo": "Order no.",
@@ -2901,8 +3233,6 @@
       "colDate": "Ordered",
       "colItems": "Items",
       "empty": "No orders yet.",
-      "loadError": "Could not load orders.",
-      "retry": "Retry",
       "more": "Load more"
     },
     "status": {
@@ -2918,6 +3248,294 @@
     "placeholder": {
       "title": "Coming soon",
       "body": "This screen is part of the next seller center release."
+    },
+    "chat": {
+      "title": "Chat & claims",
+      "threadsLabel": "Inquiries",
+      "tab": {
+        "all": "All {count}",
+        "waiting": "Awaiting reply {count}",
+        "claim": "Claims {count}"
+      },
+      "loading": "Loading…",
+      "loadError": "Could not load conversations.",
+      "empty": "No inquiries yet.",
+      "claimBadge": "Claim",
+      "delayed": "Reply late",
+      "noMessages": "No messages.",
+      "selectThread": "Select a conversation.",
+      "showOriginal": "Show original",
+      "helpRequested": "The buyer asked Kovil for help · {at}",
+      "messagesError": "Could not load messages.",
+      "noMessagesYet": "No messages yet.",
+      "translated": "Translated",
+      "composerLabel": "Reply",
+      "composerHint": "Write in Korean; it is translated into the buyer's language.",
+      "sendError": "Could not send. Please try again.",
+      "send": "Send",
+      "side": {
+        "title": "Inquiry details",
+        "order": "Order no.",
+        "none": "No linked order",
+        "reply": "Reply",
+        "onTime": "On time",
+        "delayed": "Reply late · {at}",
+        "last": "Last message"
+      }
+    },
+    "claim": {
+      "loading": "Loading claim…",
+      "none": "No claim is linked to this conversation.",
+      "nextStep": "Go to next step",
+      "backToSummary": "Back to claim summary",
+      "summaryTitle": "Claim summary",
+      "cancel": "Cancel",
+      "approveNotice": "After approval, the next step is registering the return shipment.",
+      "btn": {
+        "approve": "Approve",
+        "reject": "Reject"
+      },
+      "status": {
+        "REQUESTED": "Awaiting decision · approve or reject",
+        "REJECTED": "Rejected",
+        "APPROVED": "Approved · return shipment pending",
+        "PICKUP_SCHEDULED": "Return in transit",
+        "RECEIVED": "Return received · inspection pending",
+        "COMPLETED": "Completed",
+        "INSPECTION_FAILED": "Inspection failed"
+      },
+      "kind": {
+        "RETURN": "Return · refund",
+        "EXCHANGE": "Exchange"
+      },
+      "reason": {
+        "SIZE_MISMATCH": "Size does not fit",
+        "DEFECTIVE": "Defective",
+        "WRONG_ITEM": "Wrong item shipped",
+        "NOT_AS_DESCRIBED": "Not as described",
+        "CHANGED_MIND": "Changed mind"
+      },
+      "field": {
+        "order": "Order no.",
+        "kind": "Type",
+        "reason": "Reason",
+        "qty": "Quantity",
+        "requested": "Filed",
+        "helpDue": "Decision due",
+        "refund": "Refund amount",
+        "rejectReason": "Rejection reason"
+      },
+      "error": {
+        "conflict": "This claim was already handled. Please refresh.",
+        "generic": "Could not process. Please try again."
+      },
+      "reject": {
+        "title": "Reject claim",
+        "reasonLabel": "Rejection reason (sent to the buyer)",
+        "reasonRequired": "Please describe the reason.",
+        "hint": "Written in Korean, it is translated for the buyer.",
+        "placeholder": "e.g. Signs of wear, so the return conditions are not met.",
+        "helpNotice": "If the buyer asks Kovil for help, an admin joins the chat and decides.",
+        "submit": "Reject"
+      },
+      "approve": {
+        "title": "Register return shipment",
+        "notice": "Enter the carrier and tracking number to start the return.",
+        "carrier": "Carrier",
+        "tracking": "Tracking number",
+        "trackingInvalid": "Tracking number: 4 to 40 letters, digits or hyphens.",
+        "submit": "Register shipment"
+      },
+      "carrier": {
+        "CJ_LOGISTICS": "CJ Logistics",
+        "HANJIN": "Hanjin",
+        "LOTTE": "Lotte",
+        "EPOST": "Korea Post",
+        "LOGEN": "Logen",
+        "KDEXP": "Kyungdong",
+        "DAESIN": "Daesin",
+        "ILYANG": "Ilyang"
+      },
+      "confirm": {
+        "title": "Confirm return",
+        "arrivalNotice": "Press arrived when the returned item reaches you.",
+        "arrived": "Mark as arrived",
+        "passReturn": "Passing inspection requests the refund.",
+        "passExchange": "Passing inspection adds the replacement to the order.",
+        "pass": "Pass inspection",
+        "failNote": "Failure note (optional)",
+        "fail": "Fail inspection and close"
+      },
+      "outcome": {
+        "exchange": "The replacement has been added to the order.",
+        "refund": "Refund of {amount} KRW requested."
+      }
+    },
+    "settlement": {
+      "title": "Sales & settlement",
+      "tabSales": "Sales",
+      "tabSettle": "Settlement"
+    },
+    "sales": {
+      "granularity": "Granularity",
+      "window": "{from} to {to}",
+      "loadError": "Could not load sales.",
+      "retry": "Try again",
+      "loading": "Loading.",
+      "empty": "No paid orders in this period.",
+      "chartTitle": "Daily paid amount",
+      "footnote": "Paid amount is before coupon and point discounts. Views and conversion are product detail views.",
+      "kpi": {
+        "gmv": "Paid amount",
+        "orders": "Orders",
+        "aov": "Avg. order {value}",
+        "views": "Product views",
+        "conversion": "Conversion {value}%"
+      }
+    },
+    "settle": {
+      "period": "Period",
+      "period30": "Last 30 days",
+      "period90": "Last 90 days",
+      "downloadCsv": "Download statement",
+      "csvError": "Could not download the statement.",
+      "loadError": "Could not load settlement.",
+      "retry": "Try again",
+      "loading": "Loading.",
+      "linesTitle": "Commission by order",
+      "linesEmpty": "No settled orders in this period.",
+      "footnote": "Net = sales − commission − payment fee − refund deduction. Rates are those at order time. Coupon and point discounts are covered by Kovil.",
+      "payoutsTitle": "Payouts",
+      "payoutsEmpty": "No payouts yet.",
+      "payoutPaid": "Paid",
+      "payoutPending": "Scheduled",
+      "kpi": {
+        "scheduled": "Scheduled",
+        "scheduledNote": "Waiting after purchase confirmation",
+        "completed": "Settled",
+        "completedNote": "Confirmed in this period",
+        "paidOut": "Total paid out"
+      },
+      "colOrder": "Order no.",
+      "colDate": "Order date",
+      "colStatus": "Status",
+      "colGross": "Sales",
+      "colCommission": "Commission",
+      "colPgFee": "Payment fee",
+      "colNet": "Net"
+    }
+  },
+  "communityMod": {
+    "title": "Community moderation",
+    "empty": "No reported posts.",
+    "reports": "{count} reports",
+    "kind": {
+      "OOTD": "OOTD",
+      "QUESTION": "Question"
+    },
+    "status": {
+      "VISIBLE": "Visible",
+      "HIDDEN": "Hidden",
+      "DELETED": "Deleted"
+    },
+    "hide": "Hide post",
+    "delete": "Delete post",
+    "sanction": {
+      "title": "Sanction the author",
+      "kind": "Sanction",
+      "reason": "Reason (required)",
+      "submit": "Apply sanction"
+    }
+  },
+  "fin": {
+    "title": "Finance",
+    "resent": "Cancellation certificate queued for the buyer.",
+    "refunds": {
+      "title": "Refund lookup",
+      "orderId": "Order ID",
+      "overseasOnly": "Overseas card only",
+      "search": "Search",
+      "empty": "No payments found for this order.",
+      "overseas": "Overseas card",
+      "domestic": "Domestic card",
+      "approvalNo": "Cancel approval no.",
+      "resend": "Resend cancellation certificate",
+      "noApprovalNo": "Not reported by the PG yet",
+      "canceledAt": "Cancel approved at",
+      "notCanceled": "Not cancelled",
+      "pgCheck": {
+        "run": "Check PG cancel record",
+        "result": "PG status: {status}",
+        "tooEarly": "{days} of {required} business days have passed. The PG check opens at {required}."
+      }
+    },
+    "statement": {
+      "title": "Weekly settlement statement",
+      "date": "Any day in the week (Mon to Sun, KST)",
+      "run": "Create statement",
+      "payment": "Payment amount",
+      "refund": "Refunds",
+      "payable": "Seller payable",
+      "payout": "Payouts proposed",
+      "net": "Net payable",
+      "salesCommission": "Sales commission",
+      "paymentCommission": "Payment commission",
+      "couponPoint": "Coupon and point coverage",
+      "statement": "Statement amount",
+      "saved": "Saved",
+      "notSaved": "Live figures, not saved",
+      "empty": "No confirmed orders this week.",
+      "save": "Save statement",
+      "proposePayout": "Propose payout batch",
+      "proposed": "{count} payouts proposed.",
+      "payoutLinked": "Payout batch {batch} is linked to this week."
+    }
+  },
+  "c2.cancel.doneAt": "Cancelled {time}",
+  "c2.cancel.approvalNo": "Approval no. {approvalNo}",
+  "c2.cancel.approvalPending": "The approval number appears here once your card company reports the cancel.",
+  "c2.cancel.approvalPendingShort": "Pending",
+  "c2.cancel.certificate": "Cancellation certificate (PDF)",
+  "c2.cancel.certificateError": "Could not download the certificate. Try again.",
+  "order.soldOut.couponExtension": "Coupons used on this order get {days} more days to use.",
+  "order.soldOut.pointsRestored": "Points used on this order are back in your balance.",
+  "order.soldOut.similar": "Similar items in stock",
+  "order.delivered.on": "Delivered {date}",
+  "purchase.autoConfirmOn": "Auto-confirms on {date}",
+  "purchase.sheetWarn": "After you confirm, exchanges and returns are not possible.",
+  "purchase.reviewPoints": "Write a review after confirming: 100P for 20+ characters, 500P with photos, 1000P for an OOTD post.",
+  "purchase.notYet": "Not yet",
+  "purchase.confirmAction": "Confirm",
+  "launchAd": {
+    "label": "Ad",
+    "hideToday": "Don't show today",
+    "skip": "Skip",
+    "skipIn": "Skip in {seconds} seconds"
+  },
+  "sellerChat": {
+    "quickReplies": {
+      "title": "Saved replies",
+      "empty": "No saved replies yet. Write a reply and tap Save reply.",
+      "save": "Save draft as reply",
+      "remove": "Remove",
+      "errors": {
+        "required": "Write a reply before saving it.",
+        "tooLong": "Saved replies can be up to 500 characters.",
+        "limit": "You can save up to 20 replies. Remove one to add another."
+      }
+    },
+    "title": "Chat",
+    "empty": "No messages yet.",
+    "composeLabel": "Reply to buyer",
+    "send": "Send",
+    "frequent": {
+      "shipToday": "We will ship today.",
+      "checkOption": "Could you check the option you want?",
+      "thanks": "Thank you for your order."
+    },
+    "errors": {
+      "bodyRequired": "Write a reply before sending.",
+      "bodyTooLong": "Replies can be up to 2000 characters."
     }
   }
 }

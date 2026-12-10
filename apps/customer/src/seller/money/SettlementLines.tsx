@@ -15,6 +15,11 @@ const TONE: Record<SettlementLine["status"], string> = {
 export function SettlementLines({ lines }: { lines: SettlementLine[] }) {
   const { t } = useT();
   if (lines.length === 0) return <Empty text={t("sellerSettlement.empty")} />;
+  const scheduleOf = (l: SettlementLine) => {
+    if (l.releasedAt) return t("sellerSettlement.lines.releasedOn", { date: isoDate(l.releasedAt) });
+    if (l.releaseAt) return t("sellerSettlement.lines.releaseOn", { date: isoDate(l.releaseAt) });
+    return isoDate(l.createdAt);
+  };
   return (
     <GlassCard>
       <Txt variant="bodyLg" style={styles.heading}>{t("sellerSettlement.lines.title")}</Txt>
@@ -22,7 +27,8 @@ export function SettlementLines({ lines }: { lines: SettlementLine[] }) {
         <View key={l.sellerOrderId} style={styles.row} accessibilityLabel={`${l.orderId} ${formatKrw(remainingPayable(l))} ${t(`sellerSettlement.status.${l.status}`)}`}>
           <View style={styles.meta}>
             <Txt>{l.orderId}</Txt>
-            <Txt variant="caption" dim>{isoDate(l.createdAt)}</Txt>
+            <Txt variant="caption" dim>{scheduleOf(l)}</Txt>
+            {l.paymentMethod ? <Txt variant="caption" dim>{t(`sellerSettlement.method.${l.paymentMethod}`)}</Txt> : null}
             <Txt variant="caption" dim>{`${t("sellerSettlement.lines.sale")} ${formatKrw(l.grossKrw)}`}</Txt>
             <Txt variant="caption" dim>{`${t("sellerSettlement.lines.commission")} −${formatKrw(l.commissionKrw)} (${rateLabel(l.commissionRateBp)})`}</Txt>
             <Txt variant="caption" dim>{`${t("sellerSettlement.lines.pgFee")} −${formatKrw(l.pgFeeKrw)} (${rateLabel(l.pgFeeRateBp)})`}</Txt>

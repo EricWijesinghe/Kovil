@@ -62,6 +62,16 @@ public class SessionService {
     return session;
   }
 
+  /**
+   * ADR-063 bootstrap: a short access token scoped to TOTP enrollment and logout. No refresh token
+   * is issued, so it cannot be renewed; the sid names no family.
+   */
+  AuthDtos.Session startEnrollment(UserAccount user, ClientInfo info) {
+    String access = tokens.issueEnrollment(user.publicId(), Ids.newUuidV7());
+    events.record(user.id(), LoginEvents.Method.EMAIL_OTP, LoginEvents.Outcome.SUCCESS, info);
+    return new AuthDtos.Session(access, null, UserDtos.toMe(user));
+  }
+
   public AuthDtos.Session refresh(String raw, ClientInfo info) {
     return rotate(raw, info, null);
   }

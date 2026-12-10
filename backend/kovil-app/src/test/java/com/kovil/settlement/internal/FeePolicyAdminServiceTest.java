@@ -3,7 +3,9 @@ package com.kovil.settlement.internal;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -11,6 +13,7 @@ import static org.mockito.Mockito.when;
 
 import com.kovil.audit.AuditWriter;
 import com.kovil.settlement.api.FeePolicyDtos.PaymentFeeChangeRequest;
+import com.kovil.settlement.api.PaymentFeeChanged;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
@@ -53,7 +56,9 @@ class FeePolicyAdminServiceTest {
     // Act / Assert
     assertThatThrownBy(() -> service.changePaymentFee(ADMIN, request, null))
         .isInstanceOf(ProblemException.class);
-    verify(repository, never()).insertPayment(any(), anyInt(), anyString(), anyInt(), any());
+    verify(repository, never())
+        .insertPayment(any(), anyInt(), anyString(), anyInt(), any(), anyLong(), any());
+    verify(events, never()).publishEvent(any());
   }
 
   @Test
@@ -68,6 +73,10 @@ class FeePolicyAdminServiceTest {
     service.changePaymentFee(ADMIN, request, "token");
 
     // Assert
-    verify(repository).insertPayment(any(UUID.class), anyInt(), anyString(), anyInt(), any());
+    Instant effective = NOW; // a decrease applies immediately
+    verify(repository)
+        .insertPayment(
+            any(UUID.class), eq(2), eq("OVERSEAS_CARD"), eq(220), eq(effective), eq(1L), eq(NOW));
+    verify(events).publishEvent(new PaymentFeeChanged("OVERSEAS_CARD", 220, effective));
   }
 }

@@ -15,6 +15,7 @@ export type PaymentConfirmResult = Schemas["PaymentConfirmResult"];
 export type OrderItem = Schemas["OrderItem"];
 export type Shipment = Schemas["Shipment"];
 export type SellerOrder = Schemas["SellerOrder"];
+export type SellerCancelRequest = Schemas["SellerCancelRequest"];
 
 // shortcut: Order/OrderSummary status unions still hand-written (schema OrderStatus is PENDING_PAYMENT/PURCHASE_CONFIRMED/...; Order.sellers shape differs), migrate when orders UI is updated.
 export type OrderStatus = "CREATED" | "PAID" | "PARTIAL" | "CANCELLED" | "FAILED" | "REFUNDED";
@@ -32,8 +33,17 @@ export interface Order extends OrderSummary {
   discountKrw: number;
   shippingKrw: number;
   paidAt?: string | null;
+  /** Set once the order is cancelled; the refund notice shows the time and the card approval number. */
+  cancelledAt?: string | null;
+  refundApprovalNo?: string | null;
+  cancelRequest?: { status: "PENDING" | "APPROVED" | "REJECTED"; requestedAt: string } | null;
   cancelReason?: string | null;
-  sellers: Array<{ sellerId: string; status: SellerOrderStatus; items: OrderItem[]; shipment: Shipment | null }>;
+  sellers: Array<{
+    sellerId: string;
+    status: SellerOrderStatus;
+    items: OrderItem[];
+    shipment: Shipment | null;
+  }>;
 }
 
 export interface NotifyChannels {
