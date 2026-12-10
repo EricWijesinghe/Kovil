@@ -18,7 +18,8 @@ public record GatewayPayment(
     String easyPayProvider,
     VirtualAccount virtualAccount,
     String cardReceiptUrl,
-    String cashReceiptUrl) {
+    String cashReceiptUrl,
+    String cancelApprovalNo) {
 
   /** Payments without receipt links (refunds, legacy callers). */
   public GatewayPayment(
@@ -40,6 +41,33 @@ public record GatewayPayment(
         easyPayProvider,
         virtualAccount,
         null,
+        null,
+        null);
+  }
+
+  /** Receipt links without a cancel approval number (payments that were never cancelled). */
+  public GatewayPayment(
+      String paymentKey,
+      UUID orderId,
+      String status,
+      long totalAmountKrw,
+      String method,
+      Instant approvedAt,
+      String easyPayProvider,
+      VirtualAccount virtualAccount,
+      String cardReceiptUrl,
+      String cashReceiptUrl) {
+    this(
+        paymentKey,
+        orderId,
+        status,
+        totalAmountKrw,
+        method,
+        approvedAt,
+        easyPayProvider,
+        virtualAccount,
+        cardReceiptUrl,
+        cashReceiptUrl,
         null);
   }
 

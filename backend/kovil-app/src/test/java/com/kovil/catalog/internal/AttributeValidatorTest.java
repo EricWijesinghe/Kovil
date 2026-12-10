@@ -66,4 +66,18 @@ class AttributeValidatorTest {
 
     assertThat(AttributeValidator.validate(FOOD, none)).containsEntry("allergens", List.of());
   }
+
+  @Test
+  void longTextAcceptsFullIngredientListBeyondShortTextCap() {
+    List<AttributeSpec> cosmetics =
+        List.of(new AttributeSpec("ingredients", "LONG_TEXT", List.of(), true, "b", "I", "전성분"));
+    String full = "정제수, 글리세린, ".repeat(60);
+
+    assertThat(full.length()).isGreaterThan(500);
+    assertThat(AttributeValidator.validate(cosmetics, Map.of("ingredients", full)))
+        .containsEntry("ingredients", full);
+    assertThatThrownBy(
+            () -> AttributeValidator.validate(cosmetics, Map.of("ingredients", "x".repeat(5001))))
+        .isInstanceOf(ApiException.class);
+  }
 }

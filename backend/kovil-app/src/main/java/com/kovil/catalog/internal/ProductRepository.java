@@ -287,6 +287,7 @@ class ProductRepository {
                     rs.getObject("public_id", UUID.class),
                     rs.getString("size"),
                     rs.getString("color"),
+                    ColorStandard.codeOf(rs.getString("color")),
                     rs.getInt("stock")))
         .list();
   }
