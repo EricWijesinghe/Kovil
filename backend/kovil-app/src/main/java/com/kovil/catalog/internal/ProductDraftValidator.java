@@ -55,6 +55,8 @@ final class ProductDraftValidator {
       requireText(p.title(), MAX_TITLE, "title");
     }
     optionalText(p.description(), MAX_DESCRIPTION, "description");
+    optionalText(p.brand(), MAX_BRAND, "brand");
+    require(p.fit() == null || FITS.contains(p.fit()), "fit");
     long price = p.priceKrw() != null ? p.priceKrw() : currentPrice;
     Long compare = p.compareAtKrw() != null ? p.compareAtKrw() : currentCompare;
     validatePrice(price, compare);

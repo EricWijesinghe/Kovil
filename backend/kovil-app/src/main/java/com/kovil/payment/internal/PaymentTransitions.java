@@ -111,6 +111,7 @@ class PaymentTransitions {
             payment.approvedAt(),
             payment.easyPayProvider()));
     repository.attachReceipts(paymentId, payment.cardReceiptUrl(), payment.cashReceiptUrl());
+    repository.attachCard(paymentId, payment.cardBrand(), payment.cardLast4());
     events.publishEvent(
         new PaymentConfirmed(
             intent.orderId(),

@@ -2339,6 +2339,9 @@
     }
   },
   "cc": {
+    "key": {
+      "catalog.feed_explore_every": "Exploration tile: every Nth feed slot"
+    },
     "badge": {
       "critical": "Critical",
       "dangerDown": "Dangerous: lowering",
