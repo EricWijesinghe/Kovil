@@ -1,0 +1,48 @@
+{
+  "shop": {
+    "search": {
+      "recent": "ថ្មីៗ",
+      "noRecent": "មិនទាន់មានការស្វែងរកថ្មីៗ",
+      "clear": "សម្អាត",
+      "popular": "ពេញនិយមនៅ Kovil",
+      "correctedFor": "បង្ហាញលទ្ធផលសម្រាប់ \"{query}\"",
+      "insteadOf": "ស្វែងរក {query} ជំនួស",
+      "noResultsTitle": "គ្មានលទ្ធផល",
+      "noResultsBody": "សាកល្បងពាក្យតិចជាងនេះ ឬសួរអ្នកដែលស្គាល់។",
+      "similar": "ទំនិញស្រដៀងគ្នា",
+      "askCommunity": "សួរសហគមន៍",
+      "askTitle": "សួរសហគមន៍",
+      "askPlaceholder": "សួរអំពីទំហំ រចនាបថ ឬការសមបាត់",
+      "askSubmit": "ផ្សព្វផ្សាយសំណួរ",
+      "askError": "មិនអាចផ្សព្វផ្សាយសំណួររបស់អ្នកបានទេ។ សូមព្យាយាមម្តងទៀត។"
+    }
+  },
+  "searchResults": {
+    "didYouMean": "តើអ្នកចង់ស្វែងរក {query} ឬ?"
+  },
+  "searchEmpty": {
+    "similar": "ផលិតផលស្រដៀងគ្នា",
+    "askCommunity": "សួរសហគមន៍"
+  },
+  "category": {
+    "filter": {
+      "title": "តម្រង",
+      "size": "ទំហំ",
+      "color": "ពណ៌",
+      "reset": "កំណត់ឡើងវិញ",
+      "done": "រួចរាល់",
+      "category": "ប្រភេទ",
+      "mySize": "ទំហំរបស់ខ្ញុំ",
+      "price": "តម្លៃ",
+      "showResults": "មើលទំនិញ {count}"
+    }
+  },
+  "home": {
+    "surveyBand": {
+      "body": "ធ្វើការស្ទង់មតិរចនាបថ ១នាទី ហើយទទួលគូប៉ុងស្វាគមន៍"
+    }
+  },
+  "feed": {
+    "discover": "ស្វែងយល់"
+  }
+}

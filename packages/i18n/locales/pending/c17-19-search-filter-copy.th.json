@@ -1,0 +1,48 @@
+{
+  "shop": {
+    "search": {
+      "recent": "ล่าสุด",
+      "noRecent": "ยังไม่มีการค้นหาล่าสุด",
+      "clear": "ล้าง",
+      "popular": "ยอดนิยมใน Kovil",
+      "correctedFor": "แสดงผลลัพธ์สำหรับ \"{query}\"",
+      "insteadOf": "ค้นหา {query} แทน",
+      "noResultsTitle": "ไม่มีผลลัพธ์",
+      "noResultsBody": "ลองใช้คำให้น้อยลง หรือถามคนที่รู้ดู",
+      "similar": "สินค้าคล้ายกัน",
+      "askCommunity": "ถามชุมชน",
+      "askTitle": "ถามชุมชน",
+      "askPlaceholder": "ถามเรื่องไซซ์ การแต่งตัว หรือทรง",
+      "askSubmit": "โพสต์คำถาม",
+      "askError": "ไม่สามารถโพสต์คำถามได้ ลองอีกครั้ง"
+    }
+  },
+  "searchResults": {
+    "didYouMean": "คุณต้องการค้นหา {query} ใช่ไหม"
+  },
+  "searchEmpty": {
+    "similar": "สินค้าคล้ายกัน",
+    "askCommunity": "ถามชุมชน"
+  },
+  "category": {
+    "filter": {
+      "title": "ตัวกรอง",
+      "size": "ไซซ์",
+      "color": "สี",
+      "reset": "รีเซ็ต",
+      "done": "เสร็จ",
+      "category": "หมวดหมู่",
+      "mySize": "ไซซ์ของฉัน",
+      "price": "ราคา",
+      "showResults": "ดู {count} รายการ"
+    }
+  },
+  "home": {
+    "surveyBand": {
+      "body": "ทำแบบสอบถามสไตล์ 1 นาที รับคูปองต้อนรับ"
+    }
+  },
+  "feed": {
+    "discover": "ค้นพบ"
+  }
+}
