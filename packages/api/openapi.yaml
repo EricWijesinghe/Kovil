@@ -7496,6 +7496,11 @@ components:
           uniqueItems: true
           items:
             $ref: '#/components/schemas/Role'
+        nationality:
+          type:
+          - string
+          - 'null'
+          description: Optional declared nationality (ISO 3166-1 alpha-2); null when unset. Set with PUT /v1/me/nationality.
     MeUpdate:
       type: object
       additionalProperties: false
@@ -8238,6 +8243,13 @@ components:
           maxItems: 50
           items:
             $ref: '#/components/schemas/SizeRow'
+        images:
+          type: array
+          maxItems: 20
+          description: Replaces the image list (absolute URLs, in order).
+          items:
+            type: string
+            format: uri
         color:
           $ref: '#/components/schemas/ColorChoice'
         variants:

@@ -12,6 +12,7 @@ interface SessionApi {
   start: (session: Session) => void;
   end: () => void;
   setName: (name: string) => void;
+  setNationality: (code: string | null) => void;
 }
 
 const SessionCtx = createContext<SessionApi | null>(null);
@@ -46,6 +47,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     void refreshStore.clear();
   }, []);
   const setName = useCallback((name: string) => setSession((s) => (s ? { ...s, me: { ...s.me, name } } : s)), []);
+  const setNationality = useCallback(
+    (nationality: string | null) => setSession((s) => (s ? { ...s, me: { ...s.me, nationality } } : s)),
+    [],
+  );
   const value = useMemo<SessionApi>(() => ({
     me: session?.me ?? null,
     token: session?.accessToken,
@@ -53,7 +58,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     start,
     end,
     setName,
-  }), [session, start, end, setName]);
+    setNationality,
+  }), [session, start, end, setName, setNationality]);
   if (!ready) return null;
   return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>;
 }
