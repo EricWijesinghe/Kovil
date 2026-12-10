@@ -125,7 +125,8 @@ class ProductDraftValidatorTest {
     assertThatThrownBy(
             () ->
                 ProductDraftValidator.validatePatch(
-                    new ProductPatch(null, null, null, null, null, List.of(bad), null, null),
+                    new ProductPatch(
+                        null, null, null, null, null, List.of(bad), null, null, null, null),
                     1_000L,
                     null))
         .isInstanceOf(ApiException.class);
