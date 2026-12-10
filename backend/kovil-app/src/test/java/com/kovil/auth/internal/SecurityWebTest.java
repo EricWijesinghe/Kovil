@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.kovil.rbac.RolePermissionService;
+import com.kovil.seller.api.SellerTermsController;
+import com.kovil.seller.internal.SellerTermsService;
 import com.kovil.shared.security.Role;
 import com.kovil.user.api.AdminUserController;
 import com.kovil.user.api.MeController;
@@ -31,7 +33,8 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-@WebMvcTest(controllers = {MeController.class, AdminUserController.class})
+@WebMvcTest(
+    controllers = {MeController.class, AdminUserController.class, SellerTermsController.class})
 @Import({SecurityConfig.class, JwtConfig.class})
 class SecurityWebTest {
 
@@ -43,6 +46,7 @@ class SecurityWebTest {
   @MockitoBean private RolePermissionService perms;
   @MockitoBean private com.kovil.user.api.PiiRevealService piiReveal;
   @MockitoBean private com.kovil.user.api.UserLookupService userLookup;
+  @MockitoBean private SellerTermsService sellerTerms;
 
   @DynamicPropertySource
   static void properties(DynamicPropertyRegistry registry) {
@@ -54,6 +58,13 @@ class SecurityWebTest {
   @Test
   void profileWithoutTokenIsProblemJson401() throws Exception {
     mvc.perform(get("/v1/me"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("AUTH_REQUIRED"));
+  }
+
+  @Test
+  void sellerTermsConsentWithoutTokenIsProblemJson401() throws Exception {
+    mvc.perform(get("/v1/seller/terms/consent"))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.code").value("AUTH_REQUIRED"));
   }
