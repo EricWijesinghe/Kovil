@@ -41,7 +41,7 @@ class MediaViews {
     }
     String url =
         storage.presignGet(
-            MediaPolicy.variantKey(row.purpose(), row.id(), ImageVariant.LARGE),
+            MediaPolicy.privateKey(row.purpose(), row.id(), row.contentType()),
             props.downloadTtl());
     return assetView(row, Map.of("large", url), clock.instant().plus(props.downloadTtl()));
   }

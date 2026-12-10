@@ -6,6 +6,7 @@ import com.kovil.media.api.MediaDtos.UploadRequest;
 import com.kovil.media.api.MediaDtos.UploadTicket;
 import com.kovil.media.api.MediaPurpose;
 import com.kovil.media.api.MediaView;
+import com.kovil.media.api.OpenSellerApplicationQuery;
 import com.kovil.media.internal.MediaRepository.MediaRow;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.ratelimit.RateLimiter;
@@ -37,6 +38,7 @@ public class MediaService implements MediaApi {
   private final RateLimiter limiter;
   private final Clock clock;
   private final MediaViews views;
+  private final OpenSellerApplicationQuery applications;
 
   public MediaService(
       MediaRepository repo,
@@ -44,18 +46,21 @@ public class MediaService implements MediaApi {
       MediaProperties props,
       RateLimiter limiter,
       Clock clock,
-      MediaViews views) {
+      MediaViews views,
+      OpenSellerApplicationQuery applications) {
     this.repo = repo;
     this.storage = storage;
     this.props = props;
     this.limiter = limiter;
     this.clock = clock;
     this.views = views;
+    this.applications = applications;
   }
 
   /** Records a PENDING_UPLOAD row and returns a presigned PUT bound to type and exact length. */
   public UploadTicket createUpload(Actor actor, UploadRequest request) {
-    MediaPolicy.requireUpload(actor, request);
+    MediaPolicy.requireUpload(
+        actor, request, () -> applications.hasOpenApplication(actor.userId()));
     limiter.consume(String.valueOf(actor.userId()), UPLOAD_RULE);
     requireStorage();
     UUID id = Ids.newUuidV7();

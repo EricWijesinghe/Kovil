@@ -13749,7 +13749,7 @@ export interface operations {
                     /** @enum {string} */
                     purpose: "PRODUCT" | "REVIEW" | "RETURN" | "SELLER_DOC" | "SUPPORT";
                     /** @enum {string} */
-                    contentType: "image/jpeg" | "image/png" | "image/webp";
+                    contentType: "image/jpeg" | "image/png" | "image/webp" | "application/pdf";
                     contentLength: number;
                 };
             };
