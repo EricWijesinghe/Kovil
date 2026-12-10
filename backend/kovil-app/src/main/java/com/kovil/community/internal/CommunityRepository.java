@@ -20,8 +20,8 @@ class CommunityRepository {
   private static final String POST_SELECT =
       """
       SELECT p.id, p.public_id, p.author_id, p.kind, p.topic, p.author_locale,
-             u.display_name AS author_name, p.body,
-             p.photo_key, p.like_count, p.comment_count, p.created_at,
+             u.display_name AS author_name, u.country_code AS author_country, p.picked, p.body,
+             p.photo_media_id, p.like_count, p.comment_count, p.created_at,
              EXISTS (SELECT 1 FROM community_like l WHERE l.post_id = p.id AND l.user_id = :viewer) AS liked,
              EXISTS (SELECT 1 FROM community_save s WHERE s.post_id = p.id AND s.user_id = :viewer) AS saved
         FROM community_post p
@@ -58,29 +58,36 @@ class CommunityRepository {
         .list();
   }
 
-  /** Every post the viewer wrote, any moderation status. */
-  List<PostRow> listMine(long viewer, long afterId, int limit) {
+  /** Every post the viewer wrote, any moderation status. A null kind means every kind. */
+  List<PostRow> listMine(long viewer, String kind, long afterId, int limit) {
     return jdbc.sql(
             POST_SELECT
                 + """
                  WHERE p.author_id = :viewer AND p.id < :after
+                   AND (CAST(:kind AS TEXT) IS NULL OR p.kind = :kind)
                  ORDER BY p.id DESC
                  LIMIT :limit
                 """)
         .param("viewer", viewer)
+        .param("kind", kind)
         .param("after", afterId)
         .param("limit", limit)
         .query(this::postRow)
         .list();
   }
 
-  /** Visible posts, plus the author's own hidden ones so they can see moderation on them. */
+  /**
+   * Visible posts, plus the author's own hidden ones so they can see moderation on them. Posts by
+   * an author the viewer blocked are hidden, so a shared link does not bypass the block (C-65).
+   */
   Optional<PostRow> findPost(long viewer, UUID publicId) {
     return jdbc.sql(
             POST_SELECT
                 + """
                  WHERE p.public_id = :pid
                    AND (p.status = 'VISIBLE' OR (p.status = 'HIDDEN' AND p.author_id = :viewer))
+                   AND NOT EXISTS (SELECT 1 FROM community_block b
+                                    WHERE b.blocker_id = :viewer AND b.blocked_id = p.author_id)
                 """)
         .param("viewer", viewer)
         .param("pid", publicId)
@@ -97,8 +104,10 @@ class CommunityRepository {
         rs.getString("topic"),
         rs.getString("author_locale"),
         rs.getString("author_name"),
+        rs.getString("author_country"),
+        rs.getBoolean("picked"),
         rs.getString("body"),
-        rs.getString("photo_key"),
+        rs.getObject("photo_media_id", UUID.class),
         rs.getLong("like_count"),
         rs.getLong("comment_count"),
         rs.getBoolean("liked"),
@@ -143,11 +152,11 @@ class CommunityRepository {
       String topic,
       String authorLocale,
       String body,
-      String photoKey,
+      UUID photoMediaId,
       UUID publicId) {
     return jdbc.sql(
             """
-            INSERT INTO community_post (public_id, author_id, kind, topic, author_locale, body, photo_key)
+            INSERT INTO community_post (public_id, author_id, kind, topic, author_locale, body, photo_media_id)
             VALUES (:pid, :author, :kind, :topic, :locale, :body, :photo)
             RETURNING id
             """)
@@ -157,7 +166,7 @@ class CommunityRepository {
         .param("topic", topic)
         .param("locale", authorLocale)
         .param("body", body)
-        .param("photo", photoKey)
+        .param("photo", photoMediaId)
         .query(Long.class)
         .single();
   }

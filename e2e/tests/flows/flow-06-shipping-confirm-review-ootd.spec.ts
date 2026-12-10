@@ -23,8 +23,7 @@ test.describe("Flow 6: shipping, purchase confirmation, review and OOTD points",
     await expect(page.getByRole("button", { name: "Confirm purchase", exact: true })).toBeVisible();
   });
 
-  // fixme: not on main: getByText('Confirm purchase?', { exact: true }) missing in the customer build
-  test.fixme("step 4 confirm sheet warns that exchange and returns become hard after confirming", async ({ page }) => {
+  test("step 4 confirm sheet warns that exchange and returns become hard after confirming", async ({ page }) => {
     await openSignedIn(page, ORDER_PATH, orderAt("DELIVERED"));
     await page.getByRole("button", { name: "Confirm purchase", exact: true }).click();
     await expect(page.getByText("Confirm purchase?", { exact: true })).toBeVisible();

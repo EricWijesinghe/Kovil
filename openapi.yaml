@@ -3625,6 +3625,27 @@ paths:
           $ref: '#/components/responses/Problem'
         '403':
           $ref: '#/components/responses/Problem'
+  /v1/points/policy:
+    get:
+      operationId: getPointsPolicy
+      x-permission: points:read
+      summary: Earn amounts and the reclaim window shown next to community actions
+      tags:
+      - points
+      security:
+      - bearerAuth: []
+      responses:
+        "200":
+          description: Points policy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ootdPoints, commentPoints, reclaimWindowDays]
+                properties:
+                  ootdPoints: {type: integer, format: int64}
+                  commentPoints: {type: integer, format: int64}
+                  reclaimWindowDays: {type: integer}
   /v1/points/history:
     get:
       operationId: listPointsHistory

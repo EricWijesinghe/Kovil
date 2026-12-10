@@ -18,35 +18,26 @@ export interface CommunityPost {
   body: string;
   /** Author language when the body was machine-translated for the viewer, otherwise null. */
   translatedFrom: string | null;
-  photoKey: string | null;
+  photoUrl: string | null;
   products: ProductTag[];
   likeCount: number;
   commentCount: number;
   likedByMe: boolean;
   savedByMe: boolean;
   mine: boolean;
+  /** ISO 3166 code of the author, shown before the name; null when unknown. */
+  authorCountry: string | null;
+  /** Operator-picked post, shown with the PICK tag. */
+  picked: boolean;
   createdAt: string;
 }
-export interface CommentView {
-  id: string;
-  authorName: string;
-  body: string;
-  mine: boolean;
-  createdAt: string;
-  translatedFrom: string | null;
-}
-export interface CursorPage<T> {
-  items: T[];
-  nextCursor: string | null;
-}
-export interface NewPost {
-  kind: PostKind;
-  topic?: QuestionTopic | null;
-  body: string;
-  photoKey: string | null;
-  productIds: string[];
-  lang?: string;
-}
+export interface CommentView { id: string; authorName: string; body: string; mine: boolean; createdAt: string; translatedFrom: string | null }
+export interface CursorPage<T> { items: T[]; nextCursor: string | null }
+/** A confirmed purchase the member can tag; tagging one earns the OOTD reward. */
+export interface PurchasedProduct { productId: string; title: string; priceKrw: number; deliveredAt: string }
+export interface CreatedPost { id: string; pointsEarned: number }
+export interface CreatedComment { id: string; pointsEarned: number; pointsToday: number; dailyCapPoints: number }
+export interface NewPost { kind: PostKind; topic?: QuestionTopic | null; body: string; photoMediaId: string | null; productIds: string[]; lang?: string }
 
 const auth = (token: string) => ({ token });
 const postPath = (id: string) => `/v1/community/posts/${encodeURIComponent(id)}`;
@@ -72,8 +63,8 @@ export const listPosts = (
   });
 
 /** The caller's own posts, including hidden ones so moderation is visible. */
-export const listMyPosts = (token: string, cursor?: string | null) =>
-  apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts/mine${query({ cursor })}`, { token });
+export const listMyPosts = (token: string, cursor?: string | null, kind?: PostKind | null) =>
+  apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts/mine${query({ kind, cursor })}`, { token });
 
 export const getPost = (token: string | null, id: string, lang?: string) =>
   apiRequest<CommunityPost>(`${postPath(id)}${query({ lang })}`, { token: token ?? undefined });
@@ -82,17 +73,16 @@ export const listComments = (token: string | null, id: string, lang?: string) =>
     token: token ?? undefined,
   });
 export const createPost = (token: string, body: NewPost) =>
-  apiRequest<{ id: string }>("/v1/community/posts", { method: "POST", body, ...auth(token) });
+  apiRequest<CreatedPost>("/v1/community/posts", { method: "POST", body, ...auth(token) });
+/** Verified purchases, newest first. The server decides what earns points; this only lists them. */
+export const listTagCandidates = (token: string) =>
+  apiRequest<PurchasedProduct[]>("/v1/community/tag-candidates", { token });
 export const editPost = (token: string, id: string, body: string) =>
   apiRequest<void>(postPath(id), { method: "PATCH", body: { body }, ...auth(token) });
 export const deletePost = (token: string, id: string) =>
   apiRequest<void>(postPath(id), { method: "DELETE", ...auth(token) });
 export const addComment = (token: string, id: string, body: string, lang?: string) =>
-  apiRequest<{ id: string }>(`${postPath(id)}/comments`, {
-    method: "POST",
-    body: { body, lang },
-    ...auth(token),
-  });
+  apiRequest<CreatedComment>(`${postPath(id)}/comments`, { method: "POST", body: { body, lang }, ...auth(token) });
 export const setLiked = (token: string, id: string, liked: boolean) =>
   apiRequest<void>(`${postPath(id)}/like`, { method: liked ? "PUT" : "DELETE", ...auth(token) });
 export const setSaved = (token: string, id: string, saved: boolean) =>
