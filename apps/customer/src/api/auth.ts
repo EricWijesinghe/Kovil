@@ -32,7 +32,6 @@ export async function signUpWithPassword(input: {
 
 /** Foreigners without a KR number (FR-CUS-003, ADR-011). */
 export async function requestEmailOtp(email: string): Promise<void> {
-  if (USE_MOCK) return;
   await withTurnstile((turnstileToken) =>
     apiRequest<void>("/v1/auth/otp/email", { method: "POST", body: { email, turnstileToken } }),
   );
@@ -40,7 +39,6 @@ export async function requestEmailOtp(email: string): Promise<void> {
 
 /** KR phone OTP: 6 digits, 5 min, 5 attempts (FR-CUS-002). */
 export async function requestPhoneOtp(phone: string): Promise<void> {
-  if (USE_MOCK) return;
   await withTurnstile((turnstileToken) =>
     apiRequest<void>("/v1/auth/otp/phone", { method: "POST", body: { phone, turnstileToken } }),
   );
