@@ -4965,6 +4965,8 @@ export interface components {
             name: string;
             locale: components["schemas"]["Lang"];
             roles: components["schemas"]["Role"][];
+            /** @description Optional declared nationality (ISO 3166-1 alpha-2); null when unset. Set with PUT /v1/me/nationality. */
+            nationality?: string | null;
         };
         MeUpdate: {
             name?: string;
@@ -5286,7 +5288,10 @@ export interface components {
             description?: string;
             priceKrw?: components["schemas"]["Money"];
             compareAtKrw?: components["schemas"]["Money"];
+            brand?: string;
+            fit?: components["schemas"]["Fit"];
             sizeChart?: components["schemas"]["SizeRow"][];
+            /** @description Replaces the image list (absolute URLs, in order). */
             images?: string[];
             color?: components["schemas"]["ColorChoice"];
             variants?: {
@@ -6722,6 +6727,8 @@ export interface components {
             status: "APPROVED" | "CANCELED";
             cardReceiptUrl?: string | null;
             cashReceiptUrl?: string | null;
+            cardBrand?: string | null;
+            cardLast4?: string | null;
         };
         FitProfileRequest: {
             bodyOptIn: boolean;

@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 class ProductDraftPatchValidationTest {
 
   private static ProductPatch patch(List<SizeRow> chart, ColorChoice color) {
-    return new ProductPatch(null, null, null, null, null, chart, color, null);
+    return new ProductPatch(null, null, null, null, null, chart, color, null, null, null);
   }
 
   @Test

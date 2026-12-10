@@ -6,6 +6,7 @@ import com.kovil.shared.security.Role;
 import com.kovil.shared.security.StepUpVerifier;
 import com.kovil.system.SettingSaveResult.Entry;
 import com.kovil.system.SettingSaveResult.Outcome;
+import com.kovil.system.api.SettingValues;
 import com.kovil.system.registry.ResolvedSetting;
 import com.kovil.system.registry.SettingCatalog;
 import com.kovil.system.registry.SettingRegistry;
@@ -26,7 +27,7 @@ import tools.jackson.databind.JsonNode;
  * requests; the rest apply in the same transaction with their history and audit rows.
  */
 @Service
-public class SettingsService {
+public class SettingsService implements SettingValues {
 
   public static final String VALIDATION = "VALIDATION_FAILED";
   private static final int HISTORY_PAGE = 100;
@@ -89,6 +90,7 @@ public class SettingsService {
     return resolve(key).value().asDouble();
   }
 
+  @Override
   public long resolveLong(String key) {
     return resolve(key).value().asLong();
   }

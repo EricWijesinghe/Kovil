@@ -19,6 +19,8 @@ export interface Me {
   name: string;
   locale: string;
   roles: Role[];
+  /** Optional declared nationality (ISO alpha-2); null when unset. */
+  nationality?: string | null;
 }
 
 /** refreshToken is set for mobile (SecureStore); null on web, where the refresh cookie is used. */

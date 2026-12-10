@@ -776,6 +776,7 @@
     "paying": "Opening payment…",
     "payNow": "Pay now",
     "checkoutError": "Checkout could not start. Check your cart and try again.",
+    "unpaidLimit": "You already have the maximum number of unpaid orders. Pay for one, or wait for its 15-minute hold to expire.",
     "nativePaymentPending": "In-app payment is not available yet. Please pay from the web for now.",
     "paymentsSettingUp": "Payments are being set up. Please try again later.",
     "confirming": "Confirming your payment…",
@@ -865,7 +866,9 @@
     "runReport": "Run report",
     "paymentsKrw": "Payments",
     "pgClearingKrw": "PG clearing posted",
-    "unbalanced": "Unbalanced journals (must be 0)"
+    "unbalanced": "Unbalanced journals (must be 0)",
+    "proposeBatch": "Create payout batch",
+    "batchCreated": "Batch created: {count} payout(s) proposed. Another admin or finance user must approve each one."
   },
   "gr": {
     "status": {
@@ -2647,6 +2650,9 @@
       "title": "Account",
       "name": "Name",
       "nameRequired": "Enter your name.",
+      "nationality": "Nationality (optional)",
+      "nationalityUnset": "Not set",
+      "nationalityHint": "Optional. Support staff can see this in member records.",
       "save": "Save",
       "saved": "Saved.",
       "error": "Couldn't save. Try again.",

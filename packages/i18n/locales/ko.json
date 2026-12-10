@@ -776,6 +776,7 @@
     "paying": "결제창을 여는 중…",
     "payNow": "결제하기",
     "checkoutError": "결제를 시작하지 못했습니다. 장바구니를 확인하고 다시 시도해 주세요.",
+    "unpaidLimit": "미결제 주문이 최대 개수에 도달했어요. 하나를 결제하거나 15분 보류가 풀릴 때까지 기다려 주세요.",
     "nativePaymentPending": "앱 내 결제는 아직 지원되지 않습니다. 웹에서 결제해 주세요.",
     "paymentsSettingUp": "결제 준비 중입니다. 잠시 후 다시 시도해 주세요.",
     "confirming": "결제를 확인하는 중…",
@@ -865,7 +866,9 @@
     "runReport": "보고서 실행",
     "paymentsKrw": "결제 금액",
     "pgClearingKrw": "PG 정산 반영액",
-    "unbalanced": "불균형 분개 (0이어야 함)"
+    "unbalanced": "불균형 분개 (0이어야 함)",
+    "proposeBatch": "지급 묶음 만들기",
+    "batchCreated": "지급 묶음 생성: 지급 {count}건 제안됨. 각 건은 다른 관리자 또는 재무 담당자가 승인해야 합니다."
   },
   "gr": {
     "status": {
@@ -2647,6 +2650,9 @@
       "title": "계정",
       "name": "이름",
       "nameRequired": "이름을 입력해 주세요.",
+      "nationality": "국적 (선택)",
+      "nationalityUnset": "설정 안 함",
+      "nationalityHint": "선택 사항이에요. 운영팀이 회원 정보에서 볼 수 있어요.",
       "save": "저장",
       "saved": "저장했어요.",
       "error": "저장하지 못했어요. 다시 시도해 주세요.",

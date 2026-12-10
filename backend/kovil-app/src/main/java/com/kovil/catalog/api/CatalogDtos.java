@@ -206,7 +206,9 @@ public final class CatalogDtos {
       List<VariantDraft> variants,
       List<SizeRow> sizeChart,
       ColorChoice color,
-      List<String> images) {}
+      List<String> images,
+      String brand,
+      String fit) {}
 
   /**
    * Seller edit of one language's product text. Null keeps; blank reverts that field to machine

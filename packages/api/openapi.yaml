@@ -7478,6 +7478,11 @@ components:
           uniqueItems: true
           items:
             $ref: '#/components/schemas/Role'
+        nationality:
+          type:
+          - string
+          - 'null'
+          description: Optional declared nationality (ISO 3166-1 alpha-2); null when unset. Set with PUT /v1/me/nationality.
     MeUpdate:
       type: object
       additionalProperties: false
@@ -8283,6 +8288,11 @@ components:
           $ref: '#/components/schemas/Money'
         compareAtKrw:
           $ref: '#/components/schemas/Money'
+        brand:
+          type: string
+          maxLength: 100
+        fit:
+          $ref: '#/components/schemas/Fit'
         sizeChart:
           type: array
           maxItems: 50
@@ -8291,6 +8301,7 @@ components:
         images:
           type: array
           maxItems: 20
+          description: Replaces the image list (absolute URLs, in order).
           items:
             type: string
             format: uri
@@ -11741,6 +11752,8 @@ components:
         status: {type: string, enum: [APPROVED, CANCELED]}
         cardReceiptUrl: {type: [string, "null"]}
         cashReceiptUrl: {type: [string, "null"]}
+        cardBrand: {type: [string, "null"], maxLength: 32}
+        cardLast4: {type: [string, "null"], pattern: "^[0-9]{4}$"}
     FitProfileRequest:
       type: object
       required: [bodyOptIn]
