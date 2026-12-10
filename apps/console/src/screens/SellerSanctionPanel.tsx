@@ -6,15 +6,27 @@ import { t } from "../i18n/useT";
 import { ReasonModal } from "../ui/ReasonModal";
 import { Button, Muted, Panel } from "../ui/primitives";
 
-/** Each sanction is dangerous: red button, then a confirm dialog that needs a reason. */
-const ACTIONS: Array<{ kind: SellerSanctionKind; labelKey: string; titleKey: string; bodyKey: string }> = [
-  { kind: "WARN", labelKey: "ops.sellers.sanction.action.WARN", titleKey: "ops.sellers.sanction.title.WARN", bodyKey: "ops.sellers.sanction.body.WARN" },
-  { kind: "SELLING_SUSPENSION", labelKey: "ops.sellers.sanction.action.SELLING_SUSPENSION", titleKey: "ops.sellers.sanction.title.SELLING_SUSPENSION", bodyKey: "ops.sellers.sanction.body.SELLING_SUSPENSION" },
-  { kind: "ACCOUNT_SUSPENSION", labelKey: "ops.sellers.sanction.action.ACCOUNT_SUSPENSION", titleKey: "ops.sellers.sanction.title.ACCOUNT_SUSPENSION", bodyKey: "ops.sellers.sanction.body.ACCOUNT_SUSPENSION" },
+interface SanctionAction {
+  kind: SellerSanctionKind;
+  danger: boolean;
+}
+
+/** Prototype order: 경고 (outline), then the red suspensions. Each one opens a confirm with a reason. */
+const ACTIONS: readonly SanctionAction[] = [
+  { kind: "WARN", danger: false },
+  { kind: "SELLING_SUSPENSION", danger: true },
+  { kind: "ACCOUNT_SUSPENSION", danger: true },
 ];
 
-/** Warn, restrict selling, or suspend the account. Server rejects a blank reason. */
-export function SellerSanctionPanel({ targetUserId }: { targetUserId: string }) {
+interface SellerSanctionPanelProps {
+  targetUserId: string;
+  shopName: string;
+  /** Open seller orders; null while metrics are still loading (shown as a dash). */
+  openOrders: number | null;
+}
+
+/** Warn or suspend the seller. The server rejects a blank reason, and the modal requires one too. */
+export function SellerSanctionPanel({ targetUserId, shopName, openOrders }: SellerSanctionPanelProps) {
   const qc = useQueryClient();
   const [pending, setPending] = useState<SellerSanctionKind | null>(null);
   const m = useMutation({
@@ -30,11 +42,15 @@ export function SellerSanctionPanel({ targetUserId }: { targetUserId: string }) 
   return (
     <Panel className="flex flex-col gap-3">
       <h2 className="font-medium">{t("ops.sellers.sanction.heading")}</h2>
-      <Muted>{t("ops.sellers.sanction.hint")}</Muted>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2">
         {ACTIONS.map((a) => (
-          <Button key={a.kind} variant="danger" disabled={m.isPending} onClick={() => setPending(a.kind)}>
-            {t(a.labelKey)}
+          <Button
+            key={a.kind}
+            variant={a.danger ? "danger" : "ghost"}
+            disabled={m.isPending}
+            onClick={() => setPending(a.kind)}
+          >
+            {t(`ops.sellers.sanction.action.${a.kind}`)}
           </Button>
         ))}
       </div>
@@ -42,9 +58,10 @@ export function SellerSanctionPanel({ targetUserId }: { targetUserId: string }) 
       {m.isSuccess ? <Muted>{t("ops.sellers.sanction.done")}</Muted> : null}
       {action ? (
         <ReasonModal
-          title={t(action.titleKey)}
-          body={t(action.bodyKey)}
-          confirmLabel={t("ops.sellers.sanction.confirm")}
+          title={t(`ops.sellers.sanction.title.${action.kind}`, { shop: shopName })}
+          body={t(`ops.sellers.sanction.body.${action.kind}`, { orders: openOrders ?? "—" })}
+          confirmLabel={t(`ops.sellers.sanction.action.${action.kind}`)}
+          danger={action.danger}
           onConfirm={(reason) => m.mutate({ kind: action.kind, reason })}
           onCancel={() => setPending(null)}
         />

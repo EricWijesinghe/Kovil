@@ -16,7 +16,7 @@ function mount() {
   const client = new QueryClient();
   return renderUi(
     <QueryClientProvider client={client}>
-      <SellerSanctionPanel targetUserId="user-1" />
+      <SellerSanctionPanel targetUserId="user-1" shopName="Dear Min" openOrders={12} />
     </QueryClientProvider>,
   );
 }
@@ -27,15 +27,19 @@ function button(host: HTMLElement, text: string): HTMLButtonElement {
   return found;
 }
 
+function dialogButton(text: string): HTMLButtonElement | undefined {
+  return [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find((b) => b.textContent === text);
+}
+
 describe("SellerSanctionPanel", () => {
-  it("opens a confirm dialog from a red action and needs a reason before confirming", () => {
+  it("opens a red confirm dialog titled with the shop and needs a reason before confirming", () => {
     const host = mount();
     act(() => button(host, "Suspend selling").click());
     const dialog = document.querySelector<HTMLFormElement>('[role="dialog"]');
     expect(dialog).not.toBeNull();
-    expect(dialog?.textContent).toContain("Suspend selling");
-    const confirm = [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === "Confirm sanction");
-    expect(confirm?.disabled).toBe(true);
+    expect(dialog?.textContent).toContain("Suspend selling · Dear Min");
+    expect(dialog?.textContent).toContain("12");
+    expect(dialogButton("Suspend selling")?.disabled).toBe(true);
   });
 
   it("issues the chosen sanction with the trimmed reason", async () => {
@@ -44,8 +48,7 @@ describe("SellerSanctionPanel", () => {
     const textarea = document.querySelector<HTMLTextAreaElement>('[role="dialog"] textarea');
     if (!textarea) throw new Error("no reason field");
     typeInto(textarea, "  Repeated fake listings  ");
-    const confirm = [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === "Confirm sanction");
-    act(() => confirm?.click());
+    act(() => dialogButton("Suspend account")?.click());
     await vi.waitFor(() => expect(issue).toHaveBeenCalled());
     expect(issue).toHaveBeenCalledWith({
       subjectType: "USER",

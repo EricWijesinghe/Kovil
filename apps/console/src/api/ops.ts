@@ -82,6 +82,10 @@ export interface SellerQualityMetrics {
   orders: number;
   claimRatePercent: number;
   claims: number;
+  /** Mean hours from a buyer message to the seller's next reply; null when no reply in the window. */
+  avgResponseHours: number | null;
+  /** Unfinished seller orders (paid, preparing, shipped). */
+  openOrders: number;
   warningCount: number;
   warningLimit: number;
   exposureBlockedUntil: string | null;
