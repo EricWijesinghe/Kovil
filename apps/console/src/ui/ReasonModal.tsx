@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { t } from "../i18n/useT";
 import { Button, Muted, Panel, TextArea } from "./primitives";
 
@@ -23,6 +23,8 @@ export interface ReasonPreset {
 export interface ReasonModalProps {
   title: string;
   body: string;
+  /** Optional facts shown above the body, e.g. a key-value list. */
+  details?: ReactNode;
   confirmLabel: string;
   presets?: readonly ReasonPreset[];
   onConfirm: (reason: string) => void;
@@ -33,7 +35,7 @@ export interface ReasonModalProps {
  * Shared confirm dialog for dangerous admin actions. Confirm stays disabled until a reason is typed.
  * Focus is trapped inside the dialog, Escape cancels, and focus returns to the opener on close.
  */
-export function ReasonModal({ title, body, confirmLabel, presets = [], onConfirm, onCancel }: ReasonModalProps) {
+export function ReasonModal({ title, body, details, confirmLabel, presets = [], onConfirm, onCancel }: ReasonModalProps) {
   const [reason, setReason] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const dialogRef = useRef<HTMLFormElement>(null);
@@ -76,6 +78,7 @@ export function ReasonModal({ title, body, confirmLabel, presets = [], onConfirm
       >
         <Panel strong className="flex flex-col gap-3">
           <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
+          {details}
           <Muted>{body}</Muted>
           {presets.length > 0 ? (
             <div role="radiogroup" aria-label={title} className="flex flex-col">

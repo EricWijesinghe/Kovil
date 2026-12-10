@@ -78,7 +78,7 @@ const renderScreen = async () => {
 };
 
 const tabButton = (host: HTMLElement, label: string) =>
-  [...host.querySelectorAll("button")].find((b) => b.textContent === label) as HTMLButtonElement;
+  [...host.querySelectorAll("button")].find((b) => b.textContent?.startsWith(label)) as HTMLButtonElement; // tab text carries a live count
 
 describe("ChatEscalationScreen", () => {
   it("lists overdue threads with join and seller-call links, not raw ids only", async () => {
