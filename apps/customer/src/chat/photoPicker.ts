@@ -6,16 +6,16 @@ export type PickPhotos = (max: number) => Promise<PickedFile[]>;
 
 const JPEG = "image/jpeg";
 
-/** Library picker (C-33). A denied permission or a cancel returns no photos; a failed pick throws. */
+/** Device library picker shared by chat, returns and community (C-33). A denied permission or a cancel returns no photos; a failed pick throws. */
 export const PICK_PHOTOS: PickPhotos = async (max) => {
   if (max <= 0) return [];
   const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!permission.granted) return [];
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ["images"],
-    allowsMultipleSelection: true,
+    allowsMultipleSelection: max > 1,
     selectionLimit: max,
-    quality: 0.8,
+    quality: 0.9,
   });
   if (result.canceled) return [];
   return result.assets.map((asset, index) => {

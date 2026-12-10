@@ -22,7 +22,7 @@ test.fixme("step 01 · c-checkout · overseas card is selected at checkout", asy
 // fixme: overseas card 3DS payment window is rendered by the PG (cross-origin); no in-app screen to assert.
 test.fixme("step 02 · c-pay-3ds · overseas card payment window shows KRW amount and 3DS notice", async ({ page }) => {
   await openSignedIn(page, CHECKOUT_PATH);
-  await page.getByRole("button", { name: "Pay now" }).click();
+  await page.getByRole("button", { name: /^Pay ₩[0-9,]+$/ }).click();
   await expect(page.getByText("Secure payment · KRW")).toBeVisible();
 });
 
@@ -44,7 +44,7 @@ test.fixme("step 04 · c-checkout-kr · checkout with Korean card selected", asy
 test.fixme("step 05 · c-kr-guide · English guide for Korean payment identity verification", async ({ page }) => {
   await openSignedIn(page, CHECKOUT_PATH);
   await page.getByRole("radio", { name: "Korean card" }).check();
-  await page.getByRole("button", { name: "Pay now" }).click();
+  await page.getByRole("button", { name: /^Pay ₩[0-9,]+$/ }).click();
   await expect(page.getByRole("heading", { name: "Before you pay" })).toBeVisible();
   await expect(page.getByText("The next screen is in Korean")).toBeVisible();
 });
@@ -53,7 +53,7 @@ test.fixme("step 05 · c-kr-guide · English guide for Korean payment identity v
 test.fixme("step 06 · c-kr-pg · Korean PG verification window shows English help", async ({ page }) => {
   await openSignedIn(page, CHECKOUT_PATH);
   await page.getByRole("radio", { name: "Korean card" }).check();
-  await page.getByRole("button", { name: "Pay now" }).click();
+  await page.getByRole("button", { name: /^Pay ₩[0-9,]+$/ }).click();
   await expect(page.getByText("English help")).toBeVisible();
 });
 
