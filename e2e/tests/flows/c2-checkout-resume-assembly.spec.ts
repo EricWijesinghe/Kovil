@@ -10,7 +10,7 @@ test("c-checkout-multi · each seller group shows its identity and its own shipp
   // fixtures/api/v1/cart/GET.json holds two sellers.
   await expect(page.getByText(/Sold by/)).toHaveCount(2);
   await expect(page.getByText("Shipping").first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Pay now" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Pay ₩[0-9,]+$/ })).toBeVisible();
 });
 
 test("c-checkout · single seller review keeps one block and the summary total", async ({ page }) => {

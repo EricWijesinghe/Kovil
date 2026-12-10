@@ -12,6 +12,7 @@ import { dashboardLayoutApi } from "../dashboard/layoutApi";
 import { AnomalySummary } from "../dashboard/AnomalySummary";
 import { resolveLayout, type WidgetSpec } from "../dashboard/widgetRegistry";
 import { AlertTiles } from "../dashboard/AlertTiles";
+import { CommerceCharts } from "../dashboard/CommerceCharts";
 import { TrendChart } from "../dashboard/TrendChart";
 
 export function DashboardScreen() {
@@ -48,10 +49,16 @@ function Dashboard() {
       <h2 className="mb-3 text-sm font-medium text-dim">{t("cn.kpiTitle")}</h2>
       <AlertTiles
         kpis={q.data.kpis}
-        chats={visibleIds.has("chats.overdue")}
-        claims={visibleIds.has("claims.mediation")}
-        invoices={visibleIds.has("tracking.anomalies")}
+        visible={{
+          products: visibleIds.has("products.today"),
+          chats: visibleIds.has("chats.overdue"),
+          claims: visibleIds.has("claims.mediation"),
+          invoices: visibleIds.has("tracking.anomalies"),
+        }}
       />
+      <div className="mt-4">
+        <CommerceCharts commerce={q.data.commerce} />
+      </div>
       <Panel className="mt-4 flex flex-col gap-3 p-5">
         <h2 className="text-sm font-medium text-dim">{t("dash.trend.title")}</h2>
         <TrendChart trend={q.data.trend} />

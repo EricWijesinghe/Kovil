@@ -4,6 +4,7 @@ import com.kovil.notify.api.NotifyApi;
 import com.kovil.notify.api.NotifyCategory;
 import com.kovil.notify.api.TemplateKey;
 import com.kovil.settlement.api.CommissionChanged;
+import com.kovil.settlement.api.PaymentFeeChanged;
 import java.util.List;
 import java.util.Map;
 import org.springframework.context.event.EventListener;
@@ -12,7 +13,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Sellers with live products in the changed category get the new rate and its effective date
- * (SERVICE notice).
+ * (SERVICE notice). A payment fee change goes to every live seller.
  */
 @Component
 class FeeChangeNotifications {
@@ -35,6 +36,18 @@ class FeeChangeNotifications {
             "effectiveFrom", event.effectiveFrom().toString());
     for (long sellerId : affectedSellers(event.categoryId())) {
       notify.enqueue(sellerId, NotifyCategory.SERVICE, TemplateKey.COMMISSION_CHANGED, vars);
+    }
+  }
+
+  @EventListener
+  void onPaymentFeeChanged(PaymentFeeChanged event) {
+    Map<String, String> vars =
+        Map.of(
+            "method", event.method(),
+            "rate", "%.1f".formatted(event.rateBp() / BP_PER_PERCENT),
+            "effectiveFrom", event.effectiveFrom().toString());
+    for (long sellerId : affectedSellers(null)) {
+      notify.enqueue(sellerId, NotifyCategory.SERVICE, TemplateKey.PAYMENT_FEE_CHANGED, vars);
     }
   }
 
