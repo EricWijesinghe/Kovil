@@ -1,6 +1,8 @@
 package com.kovil.community.api;
 
 import com.kovil.community.api.CommunityDtos.CommentView;
+import com.kovil.community.api.CommunityDtos.CreatedComment;
+import com.kovil.community.api.CommunityDtos.CreatedPost;
 import com.kovil.community.api.CommunityDtos.NewComment;
 import com.kovil.community.api.CommunityDtos.NewPost;
 import com.kovil.community.api.CommunityDtos.PostView;
@@ -19,7 +21,7 @@ public interface CommunityApi {
 
   PostView findPost(long viewerId, UUID postId, String lang);
 
-  UUID createPost(long authorId, NewPost request);
+  CreatedPost createPost(long authorId, NewPost request);
 
   void editPost(long authorId, UUID postId, String body);
 
@@ -28,7 +30,7 @@ public interface CommunityApi {
   CursorPage<CommentView> listComments(
       long viewerId, UUID postId, String lang, String cursor, Integer limit);
 
-  UUID addComment(long authorId, UUID postId, NewComment request);
+  CreatedComment addComment(long authorId, UUID postId, NewComment request);
 
   void deleteComment(long authorId, UUID commentId);
 }

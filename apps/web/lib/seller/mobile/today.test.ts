@@ -15,20 +15,25 @@ describe("countToday", () => {
     const counts = countToday(
       [order("a", "PAID"), order("b", "PAID"), order("c", "PREPARING"), order("d", "PREPARING", true), order("e", "SHIPPED")],
       3,
+      0,
     );
     expect(counts.newOrders).toBe(2);
     expect(counts.trackingMissing).toBe(1);
     expect(counts.claims).toBe(3);
   });
 
+  it("passes the pending buyer cancel-request count through", () => {
+    expect(countToday([order("f", "PREPARING")], 0, 2).cancelRequests).toBe(2);
+  });
+
   it("returns zero counts for an empty seller and leaves unwired cards null, not zero", () => {
-    expect(countToday([], 0)).toEqual({
+    expect(countToday([], 0, 0)).toEqual({
       newOrders: 0,
       trackingMissing: 0,
       claims: 0,
       shipDeadline: null,
       chats: null,
-      cancelRequests: null,
+      cancelRequests: 0,
     });
   });
 });

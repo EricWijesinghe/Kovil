@@ -1,9 +1,10 @@
 import { apiRequest } from "./client";
 import type {
   Cart, CheckoutOrder, Consent, CursorPage, InboxKind, KindPreference, NotificationPreferences,
-  NotificationPreferencesPatch, Order, OrderSummary, PaymentConfirmResult, ResumableCheckout, SellerOrder,
-  SellerOrderStatus, Shipment,
+  NotificationPreferencesPatch, Order, OrderSummary, PaymentConfirmResult, ResumableCheckout, SellerCancelRequest,
+  SellerOrder, SellerOrderStatus, Shipment,
 } from "./commerceTypes";
+import type { SoldOutReason } from "../seller/orderActions";
 
 /** Client-generated Idempotency-Key for money and order POSTs (stored >= 15 days server-side). */
 export const newIdempotencyKey = (): string => globalThis.crypto.randomUUID();
@@ -68,6 +69,20 @@ export const markSellerOrderPreparing = (token: string, id: string) =>
 
 export const markSellerOrderShipped = (token: string, id: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
   apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/shipment`, { method: "POST", token, body: shipment });
+
+export const markSellerOrderSoldOut = (token: string, id: string, reasonCode: SoldOutReason) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/sold-out`, { method: "POST", token, body: { reasonCode } });
+
+export const listSellerCancelRequests = (token: string) =>
+  apiRequest<SellerCancelRequest[]>("/v1/seller/orders/cancel-requests", auth(token));
+
+/** Approve by cancel-request id: full refund; the server answers 409 once the order has shipped. */
+export const approveSellerCancelRequest = (token: string, requestId: string) =>
+  apiRequest<void>(`/v1/seller/orders/cancel-requests/${encodeURIComponent(requestId)}/approve`, { method: "POST", token });
+
+/** Reject only after shipment, with the tracking number on record (S-24); 409 before shipment, 422 on mismatch. */
+export const rejectSellerCancelRequest = (token: string, requestId: string, trackingNo: string) =>
+  apiRequest<void>(`/v1/seller/orders/cancel-requests/${encodeURIComponent(requestId)}/reject`, { method: "POST", token, body: { trackingNo } });
 
 export const markSellerOrderItemShipped = (token: string, orderId: string, itemId: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
   apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/shipment`, { method: "POST", token, body: shipment });
