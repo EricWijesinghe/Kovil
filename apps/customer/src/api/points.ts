@@ -31,6 +31,11 @@ export interface PointsCheckin {
 export const getPointsBalance = (token: string) =>
   apiRequest<PointsBalance>("/v1/points/balance", { token });
 
+/** Earn amounts and reclaim window shown next to community actions (C-64, C-66). */
+export interface PointsPolicy { ootdPoints: number; commentPoints: number; reclaimWindowDays: number }
+export const getPointsPolicy = (token: string) =>
+  apiRequest<PointsPolicy>("/v1/points/policy", { token });
+
 export const listPointsHistory = (token: string, limit = 20) =>
   apiRequest<PointsHistoryItem[]>(`/v1/points/history?limit=${limit}`, { token });
 

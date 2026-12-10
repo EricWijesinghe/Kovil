@@ -66,6 +66,14 @@ public class LoyaltyService implements LoyaltyApi, PointsRedemptionRule {
     }
   }
 
+  // Fully qualified: the internal PointsPolicy record shares the simple name.
+  public com.kovil.loyalty.api.LoyaltyDtos.PointsPolicy policy() {
+    // The admin-edited policy row (internal PointsPolicy), exposed as the buyer-facing DTO.
+    var current = policy.current();
+    return new com.kovil.loyalty.api.LoyaltyDtos.PointsPolicy(
+        current.ootdPoints(), current.commentPoints(), current.reclaimWindowDays());
+  }
+
   @Transactional
   public BalanceView balance(long userId) {
     ledger.expireDue(userId);
