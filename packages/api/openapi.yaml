@@ -8181,6 +8181,11 @@ components:
           $ref: '#/components/schemas/Money'
         compareAtKrw:
           $ref: '#/components/schemas/Money'
+        brand:
+          type: string
+          maxLength: 100
+        fit:
+          $ref: '#/components/schemas/Fit'
         sizeChart:
           type: array
           maxItems: 50
