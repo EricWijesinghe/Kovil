@@ -4,11 +4,13 @@ import { useState } from "react";
 import { View } from "react-native";
 import { useT } from "../../../src/i18n";
 import { QuizStep } from "../../../src/quiz/QuizStep";
+import { useQuizSkip } from "../../../src/quiz/useQuizSkip";
 import { quizSizeLabel, TOP_REFERENCE } from "../../../src/catalog/sizeConversion";
 import { SIZE_SYSTEMS, getStyleQuizDraft, updateStyleQuizDraft, type SizeSystem } from "../../../src/quiz/styleQuizDraft";
 
 /** Quiz 3 of 4: usual size in the member's own system. Optional; system and size are saved together. */
 export default function StyleQuizSizeScreen() {
+  const skipQuiz = useQuizSkip();
   const { t } = useT();
   const saved = getStyleQuizDraft();
   const [system, setSystem] = useState<SizeSystem | null>(saved.sizeSystem);
@@ -24,7 +26,7 @@ export default function StyleQuizSizeScreen() {
         updateStyleQuizDraft({ sizeSystem: complete ? system : null, size: complete ? size : null });
         router.push("/(shop)/style-quiz/budget");
       }}
-      onSkip={() => router.replace("/(shop)/(tabs)")}
+      onSkip={skipQuiz}
     >
       <Txt variant="caption" dim>{t("onboarding.quiz.sizeSystem")}</Txt>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>

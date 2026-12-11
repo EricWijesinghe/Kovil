@@ -1,11 +1,13 @@
 import { space } from "@kovil/ui";
 
-/** Columns on phones vs wide web (matches the catalog grid breakpoint). */
+/** Home feed: 3 columns on phones (prototype c-home), 4 on wide web. */
 export const WIDE_BREAKPOINT = 900;
 export const CONTENT_MAX_WIDTH = 1100;
+export const PHONE_COLUMNS = 3;
+export const WIDE_COLUMNS = 4;
 
 export function gridColumns(width: number): number {
-  return width >= WIDE_BREAKPOINT ? 4 : 2;
+  return width >= WIDE_BREAKPOINT ? WIDE_COLUMNS : PHONE_COLUMNS;
 }
 
 export function tileWidth(viewport: number, cols: number): number {

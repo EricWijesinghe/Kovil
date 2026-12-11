@@ -7,6 +7,7 @@ import { signInHref } from "../../../src/auth/signInHref";
 import { useT } from "../../../src/i18n";
 import { MenuRow } from "../../../src/profile/MenuRow";
 import { MyStats } from "../../../src/mypage/MyStats";
+import { SurveyCard } from "../../../src/quiz/SurveyCard";
 import { useSession } from "../../../src/session/SessionProvider";
 
 // The sheet and its currency rows load on first tap, keeping the eager home bundle under budget.
@@ -34,6 +35,7 @@ export default function ProfileScreen() {
     <Screen>
       <Txt variant="title">{t("shop.tabMy")}</Txt>
       {me && token ? <MyStats token={token} /> : null}
+      {me ? <SurveyCard /> : null}
       {me ? (
         <>
           <View style={styles.head}>

@@ -41,6 +41,22 @@ class SurveyRepository {
         .single();
   }
 
+  /** Stores the skip once; repeated skips are no-ops. */
+  void recordSkip(long userId) {
+    jdbc.sql(
+            "INSERT INTO style_survey_skip (user_id) VALUES (:user)"
+                + " ON CONFLICT (user_id) DO NOTHING")
+        .param("user", userId)
+        .update();
+  }
+
+  boolean isSkipped(long userId) {
+    return jdbc.sql("SELECT EXISTS (SELECT 1 FROM style_survey_skip WHERE user_id = :user)")
+        .param("user", userId)
+        .query(Boolean.class)
+        .single();
+  }
+
   Optional<StyleSurveyView> find(long userId) {
     return jdbc.sql(
             "SELECT styles, categories, size_system, size, budget_min_krw, budget_max_krw"

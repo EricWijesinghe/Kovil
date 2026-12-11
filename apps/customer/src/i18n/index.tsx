@@ -29,6 +29,7 @@ import homeFeedEn from "@kovil/i18n/locales/pending/c1-browse-pdp-01-home-feed.e
 import signupEn from "@kovil/i18n/locales/pending/c1-signup-terms-verify.en.json";
 import optionsShareChatEn from "@kovil/i18n/locales/pending/c29-31-options-share-chat.en.json";
 import signupConsentEn from "@kovil/i18n/locales/pending/c1-signup-consent-resume.en.json";
+import c14SurveyPushEn from "@kovil/i18n/locales/pending/c14-c15-survey-push.en.json";
 
 /** Deep-merges locale files so a pending file can add keys under a shared namespace (e.g. `auth`). */
 function flattenAll(parts: Record<string, unknown>[]): Dict {
@@ -38,6 +39,7 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 export const BUILTIN: Partial<Record<Locale, Dict>> = {
   en: flattenAll([
     en,
+    c14SurveyPushEn,
     categoryEn,
     homeFeedEn,
     pendingEn,
@@ -88,6 +90,7 @@ const bundle = (parts: Part[]): Part => async () => ({
 // Korean is not in the eager bundle (web bundle budget): one chunk with its main file and every pending fragment.
 const KO_PARTS: Part[] = [
   () => import("@kovil/i18n/locales/ko.json"),
+  () => import("@kovil/i18n/locales/pending/c14-c15-survey-push.ko.json"),
   () => import("@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.ko.json"),
   () => import("@kovil/i18n/locales/pending/c1-browse-pdp-01-home-feed.ko.json"),
   () => import("@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json"),

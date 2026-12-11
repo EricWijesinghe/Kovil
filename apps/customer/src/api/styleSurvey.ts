@@ -1,6 +1,6 @@
 import { apiRequest } from "./client";
 
-// Shapes follow the survey module (GET/POST /v1/me/style-survey).
+// Shapes follow the survey module (GET/POST /v1/me/style-survey, POST /v1/me/style-survey/skip).
 export interface StyleSurveyAnswers {
   styles: string[];
   categories: string[];
@@ -13,6 +13,8 @@ export interface StyleSurveyAnswers {
 export interface StyleSurveyStatus {
   completed: boolean;
   answers: StyleSurveyAnswers | null;
+  /** True once the member chose Skip; the Home and My card stays until the survey is completed. */
+  skipped: boolean;
 }
 
 export interface StyleSurveySubmitResult {
@@ -25,3 +27,6 @@ export const getStyleSurvey = (token: string) =>
 
 export const submitStyleSurvey = (token: string, body: StyleSurveyAnswers) =>
   apiRequest<StyleSurveySubmitResult>("/v1/me/style-survey", { method: "POST", token, body });
+
+export const skipStyleSurvey = (token: string) =>
+  apiRequest<void>("/v1/me/style-survey/skip", { method: "POST", token });
