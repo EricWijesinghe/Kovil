@@ -117,6 +117,9 @@ export const createOpsApi = (client: ApiClient) => ({
   approveApplication: (id: string) => client.send<SellerApplication>("POST", `/v1/admin/seller-applications/${id}/approve`),
   rejectApplication: (id: string, reason: string) =>
     client.send<SellerApplication>("POST", `/v1/admin/seller-applications/${id}/reject`, { reason }),
+  /** Refuses one document of an open application; the applicant sees the reason on that document. */
+  rejectDocument: (id: string, docType: KycDocType, reason: string) =>
+    client.send<void>("POST", `/v1/admin/seller-applications/${id}/documents/${docType}/reject`, { reason }),
 });
 
 export const opsApi = createOpsApi(createApiClient(env, navigator.language));

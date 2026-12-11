@@ -1,5 +1,6 @@
 package com.kovil.rbac.api;
 
+import com.kovil.rbac.PendingInvitation;
 import com.kovil.rbac.SellerAccess;
 import com.kovil.rbac.SellerStaffMember;
 import com.kovil.rbac.SellerStaffRole;
@@ -84,15 +85,45 @@ class SellerStaffController {
     staff.remove(Actor.from(authentication).userId(), id);
   }
 
+  /** Invitations addressed to the caller, pending their accept or decline. */
+  @GetMapping("/invitations/me")
+  @PreAuthorize(AUTHENTICATED)
+  List<InvitationResponse> myInvitations(Authentication authentication) {
+    return staff.myInvitations(Actor.from(authentication).userId()).stream()
+        .map(InvitationResponse::of)
+        .toList();
+  }
+
+  @PostMapping("/invitations/me/accept")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  @PreAuthorize(AUTHENTICATED)
+  void acceptInvitation(Authentication authentication) {
+    staff.acceptInvitation(Actor.from(authentication).userId());
+  }
+
+  @DeleteMapping("/invitations/me")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  @PreAuthorize(AUTHENTICATED)
+  void declineInvitation(Authentication authentication) {
+    staff.declineInvitation(Actor.from(authentication).userId());
+  }
+
   record InviteRequest(String phone, String role) {}
 
   record RoleRequest(String role) {}
 
   record InviteResponse(UUID id) {}
 
-  record StaffResponse(UUID id, String role, String displayName, String phone) {
+  record StaffResponse(UUID id, String role, String displayName, String phone, boolean accepted) {
     static StaffResponse of(SellerStaffMember m) {
-      return new StaffResponse(m.publicId(), m.role().name(), m.displayName(), m.phoneMasked());
+      return new StaffResponse(
+          m.publicId(), m.role().name(), m.displayName(), m.phoneMasked(), m.accepted());
+    }
+  }
+
+  record InvitationResponse(UUID id, String shopName, String role) {
+    static InvitationResponse of(PendingInvitation p) {
+      return new InvitationResponse(p.publicId(), p.shopName(), p.role().name());
     }
   }
 }

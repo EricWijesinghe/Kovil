@@ -1105,7 +1105,11 @@
           "PENDING": "Pending",
           "APPROVED": "Approved"
         }
-      }
+      },
+      "refuseDoc": "Refuse document",
+      "refuseDocTitle": "Refuse this document",
+      "refuseDocBody": "The seller sees this reason next to the document and can upload a new file.",
+      "docRefused": "Refused"
     },
     "appStatus": {
       "REQUESTED": "Requested",
@@ -2618,6 +2622,18 @@
       "inviteFailed": "Could not invite. Check the number and try again.",
       "roleFailed": "Could not change the role.",
       "removeFailed": "Could not remove this staff member."
+    },
+    "empty": "No staff members yet.",
+    "pending": "Invitation pending. Permissions start when they accept.",
+    "invitations": {
+      "title": "Seller invitations",
+      "entry": "Seller invitations",
+      "hint": "Accept to start working in this seller's center with the role shown.",
+      "empty": "No invitations waiting.",
+      "accept": "Accept",
+      "decline": "Decline",
+      "acceptFailed": "Could not accept the invitation. Try again.",
+      "declineFailed": "Could not decline the invitation. Try again."
     }
   },
   "roles": {
@@ -3751,5 +3767,34 @@
       "shipping": "Orders ship within 1 business day after payment is confirmed.",
       "exchange": "To exchange, request it from your order page and ship the item back with the return label."
     }
+  },
+  "sellerTerms": {
+    "approvedTitle": "Your seller account is approved",
+    "intro": "Agree to the seller terms and the fee notice before you open the seller center.",
+    "termsLabel": "I agree to the seller terms (version {version})",
+    "feesLabel": "I have read the fee notice (version {version})",
+    "feeNotice": "Commission, payment gateway fees and the settlement schedule in the fee table apply to every sale. Changes are announced in advance.",
+    "agree": "Agree and continue",
+    "agreeFailed": "Could not record your agreement. Try again.",
+    "stale": "The terms changed. Read the new version and agree again.",
+    "loadFailed": "Could not load the terms.",
+    "retry": "Try again"
+  },
+  "sellerRejected": {
+    "title": "Application not approved",
+    "reasonLabel": "Reason from review",
+    "noReason": "No reason was recorded. Contact support.",
+    "docsTitle": "Documents",
+    "docType": {
+      "BUSINESS_REG": "Business registration",
+      "SALES_REG": "Mail-order sales registration"
+    },
+    "docOnFile": "On file",
+    "docMissing": "Not uploaded",
+    "fixDocuments": "Fix documents",
+    "reapply": "Apply again",
+    "open": "See the reason and apply again",
+    "loadFailed": "Could not load your application.",
+    "retry": "Try again"
   }
 }

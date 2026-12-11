@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import com.kovil.seller.api.SellerDtos.Address;
 import com.kovil.seller.api.SellerDtos.ApplicationDraft;
+import com.kovil.seller.api.SellerRejected;
 import com.kovil.seller.api.SellerRequestSubmitted;
 import com.kovil.shared.crypto.BlindIndex;
 import com.kovil.shared.crypto.CryptoProperties;
@@ -59,6 +60,35 @@ class SellerApplyEventTest {
     assertThatThrownBy(() -> service.apply(USER, draft())).isInstanceOf(ApiException.class);
 
     verify(events, never()).publishEvent(any(SellerRequestSubmitted.class));
+  }
+
+  @Test
+  void reapplyAfterRejectionOpensANewApplication() {
+    when(repo.profileExistsForUser(USER)).thenReturn(false);
+    when(repo.findOpenByUser(USER)).thenReturn(Optional.empty());
+    when(repo.findLatestByUser(USER)).thenReturn(Optional.of(row()));
+
+    service.apply(USER, draft());
+
+    verify(repo).insertApplication(any());
+    verify(events).publishEvent(new SellerRequestSubmitted(APP_ID, USER));
+  }
+
+  @Test
+  void rejectionPublishesSellerRejectedToTheApplicant() {
+    ApplicationRow verifying = rowWith(SellerApplicationStatus.VERIFYING);
+    when(repo.lockByPublicId(APP_ID)).thenReturn(Optional.of(verifying));
+
+    service.reject(APP_ID, 99L, "Registration number does not match");
+
+    verify(events).publishEvent(new SellerRejected(APP_ID, USER));
+  }
+
+  private static ApplicationRow rowWith(SellerApplicationStatus status) {
+    Instant now = Instant.parse("2026-12-08T00:00:00Z");
+    SellerFields fields = mock(SellerFields.class);
+    when(fields.userId()).thenReturn(USER);
+    return new ApplicationRow(1L, APP_ID, status, null, now, now, fields);
   }
 
   private static ApplicationRow row() {

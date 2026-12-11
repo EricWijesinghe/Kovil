@@ -3,6 +3,8 @@ import { router } from "expo-router";
 import { lazy, Suspense, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { GuestSignupBand } from "../../../src/auth/GuestSignupBand";
+import { listMyInvitations } from "../../../src/api/sellerStaff";
+import { useAsyncData } from "../../../src/seller/money/useAsyncData";
 import { signInHref } from "../../../src/auth/signInHref";
 import { useT } from "../../../src/i18n";
 import { MenuRow } from "../../../src/profile/MenuRow";
@@ -18,6 +20,7 @@ const LanguageSheet = lazy(() =>
 export default function ProfileScreen() {
   const { t, locale } = useT();
   const { me, token, hasRole, end } = useSession();
+  const invitations = useAsyncData(listMyInvitations, me ? token : undefined);
   const [picking, setPicking] = useState(false);
   const legal = () => router.push("/(shop)/settings/legal");
   // Newcomer kit and USIM/eSIM left Home (prototype v1.3); My keeps them reachable.
@@ -56,6 +59,9 @@ export default function ProfileScreen() {
           <MenuRow icon="resize-outline" label={t("fit.title")} onPress={() => router.push("/(shop)/settings/fit-profile")} />
           <MenuRow icon="notifications-outline" label={t("notify.title")} onPress={() => router.push("/(shop)/settings/notifications")} />
           <MenuRow icon="help-circle-outline" label={t("support.helpTitle")} onPress={() => router.push("/(shop)/support")} />
+          {invitations.state.status === "ready" && invitations.state.data.length > 0 ? (
+            <MenuRow icon="mail-open-outline" label={t("sellerStaff.invitations.entry")} onPress={() => router.push("/(seller)/invitations")} />
+          ) : null}
           <MenuRow icon="settings-outline" label={t("mypage.profile.settings")} onPress={() => router.push("/(shop)/settings")} />
           <MenuRow icon="document-outline" label={t("legal.title")} onPress={legal} />
           {entries}

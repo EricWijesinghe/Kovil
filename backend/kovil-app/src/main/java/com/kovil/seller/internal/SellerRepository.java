@@ -64,19 +64,47 @@ class SellerRepository {
         .optional();
   }
 
-  /** Replaces the document of this type. One media id per type per applicant. */
+  /**
+   * Replaces the document of this type. One media id per type per applicant. A replacement clears
+   * any reviewer rejection of the previous file.
+   */
   void upsertDocument(long userId, String docType, UUID mediaId) {
     jdbc.sql(
             """
             INSERT INTO seller_application_document (user_id, doc_type, media_id)
             VALUES (:uid, :type, :media)
             ON CONFLICT (user_id, doc_type)
-              DO UPDATE SET media_id = EXCLUDED.media_id, updated_at = now()
+              DO UPDATE SET media_id = EXCLUDED.media_id, reject_reason = NULL, updated_at = now()
             """)
         .param("uid", userId)
         .param("type", docType)
         .param("media", mediaId)
         .update();
+  }
+
+  record DocumentRow(String docType, UUID mediaId, String rejectReason) {}
+
+  List<DocumentRow> documentsOf(long userId) {
+    return jdbc.sql(
+            "SELECT doc_type, media_id, reject_reason FROM seller_application_document"
+                + " WHERE user_id = :uid ORDER BY doc_type")
+        .param("uid", userId)
+        .query(
+            (rs, n) ->
+                new DocumentRow(rs.getString(1), rs.getObject(2, UUID.class), rs.getString(3)))
+        .list();
+  }
+
+  /** False when the applicant never uploaded this document type. */
+  boolean rejectDocument(long userId, String docType, String reason) {
+    return jdbc.sql(
+                "UPDATE seller_application_document SET reject_reason = :r, updated_at = now()"
+                    + " WHERE user_id = :uid AND doc_type = :type")
+            .param("r", reason)
+            .param("uid", userId)
+            .param("type", docType)
+            .update()
+        > 0;
   }
 
   Optional<ApplicationRow> findLatestByUser(long userId) {
