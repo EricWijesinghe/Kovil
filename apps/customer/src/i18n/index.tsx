@@ -70,6 +70,7 @@ const DEFERRED: Record<"en", (() => Promise<LocaleModule>)[]> = {
   en: [
     () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.en.json"),
     () => import("@kovil/i18n/locales/pending/c39-41-checkout-payment.en.json"),
+    () => import("@kovil/i18n/locales/pending/c-checkout-gap-closure.en.json"),
     () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.en.json"),
     () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.en.json"),
     () => import("@kovil/i18n/locales/pending/seller-sales-notices.en.json"),
@@ -113,6 +114,7 @@ const KO_PARTS: Part[] = [
   () => import("@kovil/i18n/locales/pending/c1-checkout-overseas-card-first.ko.json"),
   () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.ko.json"),
   () => import("@kovil/i18n/locales/pending/c39-41-checkout-payment.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c-checkout-gap-closure.ko.json"),
   () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json"),
   () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json"),
   () => import("@kovil/i18n/locales/pending/seller-sales-notices.ko.json"),

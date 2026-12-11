@@ -3,6 +3,7 @@ export type EasyPayProvider = "TOSSPAY" | "KAKAOPAY" | "NAVERPAY";
 
 export type PaySelection =
   | { method: "CARD" }
+  | { method: "ACCOUNT_TRANSFER"; bank?: string | undefined }
   | { method: "VIRTUAL_ACCOUNT" }
   | { method: "EASY_PAY"; provider: EasyPayProvider };
 
@@ -19,13 +20,14 @@ export type PayMethodCode =
 export const DEFAULT_PAY_SELECTION: PaySelection = { method: "CARD" };
 
 /** Both card codes charge through the standard CARD path; the overseas-card distinction is kept by paymentNotice. */
-export const toSelection = (code: PayMethodCode): PaySelection => {
+export const toSelection = (code: PayMethodCode, bank?: string): PaySelection => {
   switch (code) {
     case "KOREAN_CARD":
     case "OVERSEAS_CARD":
       return { method: "CARD" };
     case "BANK_TRANSFER":
-      return { method: "VIRTUAL_ACCOUNT" };
+      // ADR-051: bank transfer is ACCOUNT_TRANSFER in MVP; virtual account is phase 2.
+      return { method: "ACCOUNT_TRANSFER", bank };
     case "KAKAO_PAY":
       return { method: "EASY_PAY", provider: "KAKAOPAY" };
     case "NAVER_PAY":
@@ -35,6 +37,13 @@ export const toSelection = (code: PayMethodCode): PaySelection => {
     case "PAYPAL":
       throw new Error("PAYPAL_NOT_AVAILABLE");
   }
+};
+
+/** Extra requestPayment fields for a selection. shortcut: accountTransfer.bank field name unverified against Toss docs, confirm before launch. */
+export const selectionRequestFields = (selection: PaySelection): Record<string, unknown> => {
+  if (selection.method === "EASY_PAY") return { easyPay: { provider: selection.provider } };
+  if (selection.method === "ACCOUNT_TRANSFER" && selection.bank) return { accountTransfer: { bank: selection.bank } };
+  return {};
 };
 
 /** Pre-payment notice under the picker: overseas cards show the KRW charge and refund box (C-41), Korean cards and bank transfer one line (C-42). */
@@ -74,6 +83,10 @@ const METHOD_ORDER: readonly PayMethodCode[] = [
 
 export const orderMethods = <T extends { method: PayMethodCode }>(methods: readonly T[]): T[] =>
   [...methods].sort((a, b) => METHOD_ORDER.indexOf(a.method) - METHOD_ORDER.indexOf(b.method));
+
+/** Method for a resumed payment: the last one the buyer chose. PayPal is not live, so it falls back to card. */
+export const resumeSelection = (lastUsed: PayMethodCode | null): PaySelection =>
+  lastUsed && lastUsed !== "PAYPAL" ? toSelection(lastUsed) : DEFAULT_PAY_SELECTION;
 
 /** PG pass-through fee in basis points to a display percent, e.g. 300 -> "3.0%". */
 export const pgFeePercent = (bp: number): string => `${(bp / 100).toFixed(1)}%`;

@@ -1,0 +1,39 @@
+{
+  "payment": {
+    "method": {
+      "overseasCard": "Overseas card",
+      "koreanCard": "Korean card",
+      "bankTransfer": "Bank transfer",
+      "paypal": "PayPal"
+    },
+    "pgFee": "PG fee {percent}",
+    "lastUsed": "Last used",
+    "refundSameMethod": "Refunds go back to the method you paid with.",
+    "kr": {
+      "title": "Verify with your Korean card",
+      "step1": "1. Choose your card company on the next screen.",
+      "step2": "2. Enter your Korean ID (resident number) and card PIN when asked.",
+      "step3": "3. Tap confirm, then return here to see your order.",
+      "help": "English help",
+      "helpBody": "Tap the highlighted button on each step.",
+      "continue": "Continue to card verification",
+      "back": "Back to checkout"
+    },
+    "bank": {
+      "choose": "Choose your bank",
+      "hint": "After you choose, you confirm the payment in your bank app."
+    }
+  },
+  "order": {
+    "failReason": {
+      "card": "Your card or bank refused this payment. Check the details or try another method.",
+      "limit": "A payment limit on this card or account was reached. Try a smaller amount or another method.",
+      "other": "The payment could not be completed. Try again or pick another method."
+    },
+    "tryAnotherCard": "Try another card",
+    "useKoreanCardOrBank": "Use a Korean card or bank transfer"
+  },
+  "resume": {
+    "pay": "Continue payment"
+  }
+}

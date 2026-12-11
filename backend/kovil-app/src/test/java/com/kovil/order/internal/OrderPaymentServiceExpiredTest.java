@@ -12,6 +12,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.kovil.cart.api.CartApi;
+import com.kovil.catalog.api.CatalogSkuApi;
 import com.kovil.inventory.api.InventoryApi;
 import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.promo.api.PromoApi;
@@ -46,7 +48,9 @@ class OrderPaymentServiceExpiredTest {
           events,
           mock(PromoApi.class),
           mock(TimeDealApi.class),
-          Clock.fixed(NOW, ZoneOffset.UTC));
+          Clock.fixed(NOW, ZoneOffset.UTC),
+          mock(CartApi.class),
+          mock(CatalogSkuApi.class));
 
   private void orderReservedUntil(Instant expiresAt) {
     OrderRow order =

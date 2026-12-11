@@ -7,8 +7,9 @@ describe("toSelection", () => {
     expect(toSelection("OVERSEAS_CARD")).toEqual({ method: "CARD" });
   });
 
-  it("maps bank transfer to virtual account and easy pays to their provider", () => {
-    expect(toSelection("BANK_TRANSFER")).toEqual({ method: "VIRTUAL_ACCOUNT" });
+  it("maps bank transfer to account transfer (ADR-051) and easy pays to their provider", () => {
+    expect(toSelection("BANK_TRANSFER", "004")).toEqual({ method: "ACCOUNT_TRANSFER", bank: "004" });
+    expect(toSelection("BANK_TRANSFER")).toEqual({ method: "ACCOUNT_TRANSFER", bank: undefined });
     expect(toSelection("KAKAO_PAY")).toEqual({ method: "EASY_PAY", provider: "KAKAOPAY" });
     expect(toSelection("NAVER_PAY")).toEqual({ method: "EASY_PAY", provider: "NAVERPAY" });
     expect(toSelection("TOSS_PAY")).toEqual({ method: "EASY_PAY", provider: "TOSSPAY" });

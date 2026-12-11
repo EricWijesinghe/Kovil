@@ -1,10 +1,16 @@
 import { Button, Glass, Screen, Txt, color, formatKrw, radius, space } from "@kovil/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
+import { Platform } from "react-native";
 import { resumeCheckout } from "../../../src/api/commerce";
 import { ApiError } from "../../../src/api/client";
+import { listPaymentMethods } from "../../../src/api/paymentMethods";
 import type { ResumableCheckout } from "../../../src/api/commerceTypes";
+import { KoreanCardGuide } from "../../../src/checkout/KoreanCardGuide";
 import { recheckOutcome, type RecheckOutcome } from "../../../src/checkout/checkoutMath";
+import { checkoutErrorKey } from "../../../src/payment/checkoutError";
+import { resumeSelection } from "../../../src/payment/methods";
+import { requestTossPayment } from "../../../src/payment/toss";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
 
@@ -16,6 +22,9 @@ export default function CheckoutResumeScreen() {
   const { token } = useSession();
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
   const [check, setCheck] = useState<Check>({ phase: "checking" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [guided, setGuided] = useState<ResumableCheckout["toss"] | null>(null);
 
   useEffect(() => {
     if (!token || !orderId) return;
@@ -27,6 +36,47 @@ export default function CheckoutResumeScreen() {
         setCheck({ phase: "done", outcome: recheckOutcome(e instanceof ApiError ? e.code : "UNKNOWN") }),
       );
   }, [token, orderId]);
+
+  // Reopens payment with the same method the buyer last chose; Korean cards show the English guide first.
+  const payAgain = async (toss: NonNullable<ResumableCheckout["toss"]>) => {
+    if (!token) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const list = await listPaymentMethods(token);
+      if (list.lastUsed === "KOREAN_CARD") {
+        setGuided(toss);
+        return;
+      }
+      await requestTossPayment(toss, Platform.OS, resumeSelection(list.lastUsed));
+    } catch (e) {
+      setError(t(checkoutErrorKey(e)));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const payGuided = async (toss: NonNullable<ResumableCheckout["toss"]>) => {
+    setBusy(true);
+    try {
+      await requestTossPayment(toss, Platform.OS, resumeSelection("KOREAN_CARD"));
+    } catch (e) {
+      setError(t(checkoutErrorKey(e)));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (guided) {
+    return (
+      <Screen>
+        <KoreanCardGuide busy={busy} onContinue={() => void payGuided(guided)} onBack={() => setGuided(null)} />
+        {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
+      </Screen>
+    );
+  }
+
+  const toss = check.phase === "done" ? check.checkout?.toss : undefined;
 
   return (
     <Screen>
@@ -44,6 +94,10 @@ export default function CheckoutResumeScreen() {
       ) : (
         <Txt tone={color.danger} accessibilityRole="alert">{t(`resume.outcome.${check.outcome}`)}</Txt>
       )}
+      {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
+      {toss ? (
+        <Button label={t("resume.pay")} kind="pay" busy={busy} disabled={busy} onPress={() => void payAgain(toss)} />
+      ) : null}
       {check.phase === "done" && check.outcome !== "READY" ? (
         <Button label={t("resume.backToCart")} kind="glass" onPress={() => router.replace("/(shop)/(tabs)/cart")} />
       ) : null}

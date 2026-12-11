@@ -4,6 +4,7 @@ import { Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
 import { createCheckout, newIdempotencyKey } from "../../src/api/commerce";
+import type { TossClientParams } from "../../src/api/commerceTypes";
 import { listMyCoupons, previewCheckout, type CheckoutPreview, type WalletCoupon } from "../../src/api/coupons";
 import { getPointsBalance, type PointsBalance } from "../../src/api/points";
 import { useCart } from "../../src/cart/CartProvider";
@@ -15,6 +16,8 @@ import { checkoutErrorKey } from "../../src/payment/checkoutError";
 import { paymentNotice, toSelection, type PayMethodCode } from "../../src/payment/methods";
 import { PaymentMethodPicker } from "../../src/components/PaymentMethodPicker";
 import { PaymentNotice } from "../../src/components/PaymentNotice";
+import { BankPicker } from "../../src/components/BankPicker";
+import { KoreanCardGuide } from "../../src/checkout/KoreanCardGuide";
 import { listPaymentMethods, rememberPaymentMethod, type CheckoutMethodList } from "../../src/api/paymentMethods";
 import { checkoutDiscountRows, type SummaryDiscountKey, checkoutShipping, payableBeforePoints, summaryTotal } from "../../src/checkout/checkoutMath";
 import { SellerCheckoutBlock } from "../../src/checkout/SellerCheckoutBlock";
@@ -53,12 +56,17 @@ export default function CheckoutScreen() {
   const [preview, setPreview] = useState<CheckoutPreview | null>(null);
   const [balance, setBalance] = useState<PointsBalance | null>(null);
   const [points, setPoints] = useState(0);
+  const [bank, setBank] = useState<string | null>(null);
+  // Korean card: the English guide shows before the Toss verification window opens.
+  const [guide, setGuide] = useState<TossClientParams | null>(null);
+  const { method: presetMethod } = useLocalSearchParams<{ method?: string }>();
   // One key per checkout attempt: a double tap or retry reuses it. Changing coupons starts a new attempt.
   const idemKey = useRef(newIdempotencyKey());
   // Server preview is what gets charged; the cart's per-seller quotes cover the moment before it loads.
   const total = buyNow ? (preview?.itemsKrw ?? 0) : cartTotal;
   const shipping = preview?.shippingKrw ?? checkoutShipping(sellerList);
   const notice = paymentNotice(selection);
+  const bankMissing = selection === "BANK_TRANSFER" && !bank;
   const discount = preview?.discountKrw ?? 0;
   const pointsApplied = preview?.pointsKrw ?? 0;
   // Points cover the order after coupons and shipping, the same base the server caps against.
@@ -74,10 +82,11 @@ export default function CheckoutScreen() {
       void listPaymentMethods(token)
         .then((list) => {
           setMethodList(list);
-          setSelection(list.preselected);
+          // A failed-payment screen can ask for a method (fail.tsx); otherwise the server preselection.
+          setSelection(list.methods.find((m) => m.method === presetMethod)?.method ?? list.preselected);
         })
         .catch(() => setMethodList(null));
-  }, [token]);
+  }, [token, presetMethod]);
 
   // Coupons in effect are the ones the server quoted, so what the buyer sees is what gets charged.
   const couponIds = manualIds ?? preview?.couponIds ?? [];
@@ -108,6 +117,11 @@ export default function CheckoutScreen() {
     setPoints(next);
   };
 
+  const openToss = async (params: TossClientParams) => {
+    if (!selection) return;
+    await requestTossPayment(params, Platform.OS, toSelection(selection, bank ?? undefined));
+  };
+
   const pay = async () => {
     if (!token || !addressId || !hasItems || !selection || detailHasLetters) return;
     setBusy(true);
@@ -115,13 +129,39 @@ export default function CheckoutScreen() {
     try {
       const checkout = await createCheckout(token, addressId, idemKey.current, couponIds, validPoints, toDeliveryNote(memo.codes, memo.entrance), buyNowItems ?? []);
       await rememberPaymentMethod(token, selection);
-      await requestTossPayment(checkout.toss, Platform.OS, toSelection(selection));
+      if (selection === "KOREAN_CARD") {
+        setGuide(checkout.toss);
+        return;
+      }
+      await openToss(checkout.toss);
     } catch (e) {
       setError(t(checkoutErrorKey(e)));
     } finally {
       setBusy(false);
     }
   };
+
+  const continueGuide = async () => {
+    if (!guide) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await openToss(guide);
+    } catch (e) {
+      setError(t(checkoutErrorKey(e)));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (guide) {
+    return (
+      <Screen>
+        <KoreanCardGuide busy={busy} onContinue={() => void continueGuide()} onBack={() => setGuide(null)} />
+        {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
+      </Screen>
+    );
+  }
 
   return (
     <View style={styles.root}>
@@ -172,6 +212,7 @@ export default function CheckoutScreen() {
         />
       ) : null}
       {notice ? <PaymentNotice kind={notice} /> : null}
+      {selection === "BANK_TRANSFER" ? <BankPicker value={bank} onChange={setBank} /> : null}
       {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
       <Txt variant="caption" dim>{t("order.mailOrderIntermediary")}</Txt>
       <Txt variant="caption" dim>{t("order.bankAppNotice")}</Txt>
@@ -182,7 +223,7 @@ export default function CheckoutScreen() {
         label={busy ? t("order.paying") : t("order.payAmount", { amount: formatKrw(finalTotal) })}
         kind="pay"
         busy={busy}
-        disabled={!addressId || !hasItems || !selection || validPoints !== points || detailHasLetters}
+        disabled={!addressId || !hasItems || !selection || validPoints !== points || bankMissing || detailHasLetters}
         onPress={() => void pay()}
       />
     </View>

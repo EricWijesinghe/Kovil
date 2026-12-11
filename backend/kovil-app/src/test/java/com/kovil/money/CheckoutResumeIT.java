@@ -31,6 +31,9 @@ class CheckoutResumeIT extends MoneyFlowSupport {
 
     assertThat(resumed.totalKrw()).isEqualTo(60_000L);
     assertThat(resumed.expiresAt()).isAfterOrEqualTo(order.expiresAt());
+    // The buyer pays again with the same Toss params, at the re-checked server amount.
+    assertThat(resumed.toss().orderId()).isEqualTo(order.orderId());
+    assertThat(resumed.toss().amount()).isEqualTo(60_000L);
     assertThat(stockOnHandAndReserved(sku)).containsExactly(10L, 2L);
     assertThat(checkout.resumable(buyer))
         .extracting(ResumableCheckout::orderId)
