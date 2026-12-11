@@ -8,6 +8,9 @@ const order = (over: Partial<SellerOrder>): SellerOrder => ({
   subtotalKrw: 1000,
   items: [],
   shipment: null,
+  orderNo: "KV-1",
+  paidAt: null,
+  shipDeadlineAt: null,
   ...over,
 });
 

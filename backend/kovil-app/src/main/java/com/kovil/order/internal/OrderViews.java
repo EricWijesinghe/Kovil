@@ -13,6 +13,7 @@ import com.kovil.payment.api.PaymentApi;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorCodec;
 import com.kovil.shared.web.ErrorCode;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -67,7 +68,22 @@ class OrderViews {
         s.shippedAt() == null
             ? null
             : new Shipment(s.carrierCode(), s.trackingNo(), s.shippedAt(), s.deliveredAt());
-    return new SellerOrder(s.id(), s.status().name(), s.subtotalKrw(), items, shipment);
+    return new SellerOrder(
+        s.id(),
+        s.orderNo(),
+        s.status().name(),
+        s.subtotalKrw(),
+        items,
+        shipment,
+        s.paidAt(),
+        shipDeadline(s));
+  }
+
+  /** Dispatch deadline: paid time plus the dispatch window, while the group is still unshipped. */
+  static Instant shipDeadline(SellerOrderRow s) {
+    boolean open = s.shippedAt() == null && s.paidAt() != null;
+    boolean fulfilable = s.status() == OrderState.PAID || s.status() == OrderState.PREPARING;
+    return open && fulfilable ? TrackingAnomaly.dispatchDeadline(s.paidAt()) : null;
   }
 
   private static OrderItem item(LineRow l) {

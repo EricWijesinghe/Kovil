@@ -177,6 +177,6 @@ class OrderCancelRequestTest {
 
   private SellerOrderRow group(OrderState status) {
     return new SellerOrderRow(
-        UUID.randomUUID(), orderId, SELLER, status, 10_000L, null, null, null, null);
+        UUID.randomUUID(), orderId, SELLER, status, 10_000L, null, null, null, null, null, null);
   }
 }

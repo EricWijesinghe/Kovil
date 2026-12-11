@@ -18,7 +18,8 @@ Variables are passed as `#{name}` placeholders. Keep each template's variables i
 |---|---|---|
 | ORDER_PLACED | Order received | Your order #{orderNo} has been placed. Total #{amount}. |
 | ORDER_RECEIPT | Payment receipt | Payment of #{amount} for order #{orderNo} is complete. |
-| SELLER_NEW_ORDER | Seller: new order | You have a new order #{orderNo}. Please confirm it in Kovil. |
+| SELLER_NEW_ORDER | Seller: new order | New order #{orderNo}: #{product} #{option}. Confirm by #{deadline} (KST). |
+| SELLER_SHIP_DEADLINE | Seller: dispatch due tomorrow | Order #{orderNo}: #{product}. Enter the tracking number by #{deadline} (KST). |
 | PAYMENT_CONFIRMED | Payment confirmed | Payment confirmed for order #{orderNo}. |
 | ORDER_SHIPPED | Shipped | Order #{orderNo} has shipped. Tracking: #{carrier} #{trackingNo}. |
 | ORDER_DELIVERED | Delivered | Order #{orderNo} was delivered. |
@@ -28,7 +29,7 @@ Variables are passed as `#{name}` placeholders. Keep each template's variables i
 | VIRTUAL_ACCOUNT_REMINDER | Deposit reminder | Please deposit #{amount} to #{bank} #{accountNo} by #{dueDate}. |
 | MARKETING_NOTICE | Marketing (opt-in only) | #{message} Reply STOP to opt out. |
 | REFUND_CERTIFICATE | Refund certificate | Your refund certificate for order #{orderNo} is ready. |
-| PRODUCT_TAKEN_DOWN | Product removed | #{productName} is no longer available on Kovil. |
+| PRODUCT_TAKEN_DOWN | Product removed | #{productTitle} was removed. Reason: #{reason}. Details are in the seller center. |
 | REFUND_COMPLETED | Refund complete | Refund of #{amount} for order #{orderNo} is complete. |
 | SHIPPING_DELAYED | Shipping delay | Order #{orderNo} is delayed. New estimate: #{eta}. |
 | EXCHANGE_SHIPPED | Exchange shipped | Your exchange for order #{orderNo} has shipped. |

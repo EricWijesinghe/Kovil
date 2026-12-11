@@ -97,8 +97,16 @@ public final class OrderDtos {
   public record Shipment(
       String carrierCode, String trackingNo, Instant shippedAt, Instant deliveredAt) {}
 
+  /** shipDeadlineAt is null once the group has shipped or left the fulfilment states. */
   public record SellerOrder(
-      UUID id, String status, long subtotalKrw, List<OrderItem> items, Shipment shipment) {}
+      UUID id,
+      String orderNo,
+      String status,
+      long subtotalKrw,
+      List<OrderItem> items,
+      Shipment shipment,
+      Instant paidAt,
+      Instant shipDeadlineAt) {}
 
   public record Order(
       UUID id,

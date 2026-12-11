@@ -596,6 +596,7 @@
     }
   },
   "seller": {
+    "chip": "판매자",
     "dashboard": "판매자 대시보드",
     "products": "상품 관리",
     "newProduct": "상품 등록",
@@ -745,6 +746,73 @@
       "apply": "초안 적용",
       "policyFlag": "정책 확인",
       "error": "초안을 만들지 못했습니다. 다시 시도하세요."
+    },
+    "tabs": {
+      "home": "홈",
+      "orders": "주문",
+      "chat": "채팅",
+      "products": "상품",
+      "more": "더보기"
+    },
+    "home": {
+      "title": "오늘",
+      "cardsAria": "오늘 할 일",
+      "recent": "최근 주문",
+      "viewAll": "전체 주문 보기",
+      "empty": "아직 주문이 없어요",
+      "unavailable": "아직 준비 중이에요",
+      "loading": "오늘 할 일을 불러오는 중…",
+      "deadlines": "발송 기한이 가까운 주문",
+      "deadlinesEmpty": "발송 기한이 가까운 주문이 없어요",
+      "alerts": "알림",
+      "alertDeleted": "관리자가 삭제한 상품 {count}개",
+      "alertDeadline": "24시간 안에 발송해야 하는 주문 {count}건",
+      "deadline": "{deadline}까지 발송",
+      "openCenter": "판매자 센터 열기"
+    },
+    "cards": {
+      "newOrders": "새 주문",
+      "shipDeadline": "발송 기한 임박",
+      "trackingMissing": "운송장 번호 누락",
+      "chats": "답장 대기 채팅",
+      "claims": "클레임",
+      "cancelRequests": "취소 요청",
+      "deletedProducts": "삭제된 상품"
+    },
+    "orders": {
+      "title": "주문",
+      "tabs": {
+        "all": "전체",
+        "new": "신규",
+        "preparing": "배송준비",
+        "shipped": "발송완료",
+        "delivered": "배송완료",
+        "cancelled": "취소"
+      },
+      "search": "상품명 또는 주문번호 검색",
+      "last7Days": "최근 7일",
+      "confirm": "주문 확인",
+      "confirmCount": "주문 확인 ({count})",
+      "confirming": "확인 중...",
+      "select": "주문 {id} 선택",
+      "failed": "주문을 확인하지 못했어요. 다시 시도해 주세요.",
+      "empty": "이 탭에 주문이 없어요",
+      "loading": "주문을 불러오는 중…",
+      "qty": "{qty}개",
+      "orderNo": "주문번호 {orderNo}",
+      "deadline": "{deadline}까지 발송",
+      "status": {
+        "PAID": "신규",
+        "PREPARING": "배송준비",
+        "SHIPPED": "발송완료",
+        "DELIVERED": "배송완료",
+        "CANCELLED": "취소",
+        "PENDING_PAYMENT": "결제 대기"
+      }
+    },
+    "load": {
+      "failed": "불러오지 못했어요. 연결을 확인해 주세요.",
+      "retry": "다시 시도"
     }
   },
   "address": {

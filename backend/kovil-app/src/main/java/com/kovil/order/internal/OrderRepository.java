@@ -1,6 +1,7 @@
 package com.kovil.order.internal;
 
 import com.kovil.order.api.OrderDtos.AdminOrderItem;
+import com.kovil.order.internal.OrderRows.DispatchDueRow;
 import com.kovil.order.internal.OrderRows.HistoryRow;
 import com.kovil.order.internal.OrderRows.LabelRow;
 import com.kovil.order.internal.OrderRows.LineRow;
@@ -38,7 +39,7 @@ class OrderRepository {
       "so.id, so.order_id, so.seller_id, so.status, so.subtotal_krw, so.carrier_code,"
           + " so.tracking_no, so.shipped_at,"
           + " (SELECT max(sh.delivered_at) FROM shipment sh WHERE sh.seller_order_id = so.id)"
-          + " AS delivered_at";
+          + " AS delivered_at, o.order_no, o.paid_at";
 
   private final JdbcClient jdbc;
 
@@ -273,7 +274,7 @@ class OrderRepository {
     return jdbc.sql(
             "SELECT "
                 + SELLER_COLUMNS
-                + " FROM seller_orders so WHERE so.order_id = :oid"
+                + " FROM seller_orders so JOIN orders o ON o.id = so.order_id WHERE so.order_id = :oid"
                 + " ORDER BY so.created_at, so.id")
         .param("oid", orderId)
         .query(OrderRepository::sellerRow)
@@ -306,8 +307,8 @@ class OrderRepository {
     return jdbc.sql(
             "SELECT "
                 + SELLER_COLUMNS
-                + " FROM seller_orders so"
-                + " WHERE so.id = :id AND so.seller_id = :seller FOR UPDATE")
+                + " FROM seller_orders so JOIN orders o ON o.id = so.order_id"
+                + " WHERE so.id = :id AND so.seller_id = :seller FOR UPDATE OF so")
         .param("id", id)
         .param("seller", sellerId)
         .query(OrderRepository::sellerRow)
@@ -515,7 +516,7 @@ class OrderRepository {
     return jdbc.sql(
             "SELECT "
                 + SELLER_COLUMNS
-                + " FROM seller_orders so"
+                + " FROM seller_orders so JOIN orders o ON o.id = so.order_id"
                 + " WHERE so.seller_id = :seller AND (CAST(:after AS UUID) IS NULL"
                 + " OR (so.created_at, so.id) < (SELECT created_at, id FROM seller_orders WHERE id = :after))"
                 + " ORDER BY so.created_at DESC, so.id DESC LIMIT :limit")
@@ -523,6 +524,32 @@ class OrderRepository {
         .param("after", after)
         .param("limit", limit)
         .query(OrderRepository::sellerRow)
+        .list();
+  }
+
+  /** Unshipped groups whose order was paid in (after, atOrBefore]: the dispatch-reminder window. */
+  List<DispatchDueRow> dispatchDue(Instant after, Instant atOrBefore, int limit) {
+    return jdbc.sql(
+            """
+            SELECT so.id, so.seller_id, o.order_no, o.paid_at,
+                   (SELECT ol.product_title FROM order_lines ol
+                     WHERE ol.seller_order_id = so.id ORDER BY ol.id LIMIT 1) AS product_title
+              FROM seller_orders so JOIN orders o ON o.id = so.order_id
+             WHERE so.status IN ('PAID', 'PREPARING') AND so.shipped_at IS NULL
+               AND o.paid_at > :after AND o.paid_at <= :atOrBefore
+             ORDER BY o.paid_at LIMIT :limit
+            """)
+        .param("after", Timestamp.from(after))
+        .param("atOrBefore", Timestamp.from(atOrBefore))
+        .param("limit", limit)
+        .query(
+            (rs, n) ->
+                new DispatchDueRow(
+                    rs.getObject("id", UUID.class),
+                    rs.getLong("seller_id"),
+                    rs.getString("order_no"),
+                    rs.getString("product_title"),
+                    instant(rs, "paid_at")))
         .list();
   }
 
@@ -633,7 +660,9 @@ class OrderRepository {
         rs.getString("carrier_code"),
         rs.getString("tracking_no"),
         instant(rs, "shipped_at"),
-        instant(rs, "delivered_at"));
+        instant(rs, "delivered_at"),
+        rs.getString("order_no"),
+        instant(rs, "paid_at"));
   }
 
   private static Instant instant(ResultSet rs, String column) throws SQLException {

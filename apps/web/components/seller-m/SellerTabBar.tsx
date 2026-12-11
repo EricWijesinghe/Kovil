@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { sellerT } from "@/lib/seller/mobile/i18n";
+import type { Locale } from "@/lib/locales";
+import { t } from "@/lib/messages";
 
 type Tab = { key: "home" | "orders" | "chat" | "products" | "more"; path: string; live: boolean };
 
@@ -15,14 +16,14 @@ const TABS: readonly Tab[] = [
   { key: "more", path: "/seller/more", live: false },
 ];
 
-export function SellerTabBar({ locale }: { locale: string }) {
+export function SellerTabBar({ locale }: { locale: Locale }) {
   const pathname = usePathname();
   return (
     <nav className="k-seller-tabs" aria-label="Seller navigation">
       {TABS.map((tab) => {
         const href = `/${locale}${tab.path}`;
         const active = tab.live && (pathname === href || (tab.key === "home" && pathname === `${href}/`));
-        const label = sellerT(locale, `seller.tabs.${tab.key}`);
+        const label = t(locale, `seller.tabs.${tab.key}`);
         if (!tab.live) {
           return (
             <span key={tab.key} className="k-seller-tab" aria-disabled="true">

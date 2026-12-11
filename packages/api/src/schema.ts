@@ -5761,10 +5761,18 @@ export interface components {
         };
         SellerOrder: {
             id: components["schemas"]["Id"];
+            orderNo: string;
             status: components["schemas"]["SellerOrderStatus"];
             subtotalKrw: components["schemas"]["Money"];
             items: components["schemas"]["OrderItem"][];
             shipment: components["schemas"]["Shipment"] | null;
+            /** Format: date-time */
+            paidAt: string | null;
+            /**
+             * Format: date-time
+             * @description Dispatch deadline (paid time plus the dispatch window); null once shipped or past fulfilment.
+             */
+            shipDeadlineAt: string | null;
         };
         SellerOrderPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerOrder"][];

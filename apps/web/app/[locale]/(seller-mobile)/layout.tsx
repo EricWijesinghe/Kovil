@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { SellerTabBar } from "@/components/seller-m/SellerTabBar";
+import { t } from "@/lib/messages";
 import { localeOrNotFound } from "@/lib/route";
-import { sellerT } from "@/lib/seller/mobile/i18n";
 import "./seller-mobile.css";
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };
@@ -13,7 +13,7 @@ export default async function SellerMobileLayout({ children, params }: Props) {
     <div className="k-seller-m">
       <header className="k-seller-m-header">
         <span className="k-seller-wordmark">kovil STYLE</span>
-        <span className="k-seller-chip">{sellerT(locale, "seller.chip")}</span>
+        <span className="k-seller-chip">{t(locale, "seller.chip")}</span>
       </header>
       <div className="k-seller-m-main">{children}</div>
       <SellerTabBar locale={locale} />

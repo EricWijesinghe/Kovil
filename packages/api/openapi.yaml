@@ -9544,13 +9544,18 @@ components:
       type: object
       required:
       - id
+      - orderNo
       - status
       - subtotalKrw
       - items
       - shipment
+      - paidAt
+      - shipDeadlineAt
       properties:
         id:
           $ref: '#/components/schemas/Id'
+        orderNo:
+          type: string
         status:
           $ref: '#/components/schemas/SellerOrderStatus'
         subtotalKrw:
@@ -9563,6 +9568,17 @@ components:
           oneOf:
           - $ref: '#/components/schemas/Shipment'
           - type: 'null'
+        paidAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        shipDeadlineAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Dispatch deadline (paid time plus the dispatch window); null once shipped or past fulfilment.
     SellerOrderPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'

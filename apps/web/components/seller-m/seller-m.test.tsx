@@ -29,12 +29,18 @@ describe("NumberCard", () => {
     expect(screen.getByTestId("card-value").textContent).toBe("—");
     expect(screen.getByRole("link", { name: "Chats: Not available yet" })).toBeTruthy();
   });
+
+  it("renders a card without a list screen as plain text, not a link", () => {
+    render(<NumberCard label="Claims" value={2} tone="action" unavailableLabel="Not available yet" />);
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.getByLabelText("Claims: 2")).toBeTruthy();
+  });
 });
 
 describe("ConfirmOrderButton", () => {
   it("is disabled when no order is selected", () => {
     render(<ConfirmOrderButton locale="en" orderIds={[]} onConfirmed={() => {}} confirm={vi.fn()} />);
-    expect((screen.getByRole("button", { name: "Confirm order" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Confirm order (0)" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("confirms each selected order and reports the confirmed ids", async () => {
@@ -42,7 +48,7 @@ describe("ConfirmOrderButton", () => {
     const onConfirmed = vi.fn();
     render(<ConfirmOrderButton locale="en" orderIds={["a", "b"]} onConfirmed={onConfirmed} confirm={confirm} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Confirm order" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm order (2)" }));
 
     await waitFor(() => expect(onConfirmed).toHaveBeenCalledWith(["a", "b"]));
     expect(confirm.mock.calls.map((c) => c[0])).toEqual(["a", "b"]);
@@ -53,7 +59,7 @@ describe("ConfirmOrderButton", () => {
     const onConfirmed = vi.fn();
     render(<ConfirmOrderButton locale="en" orderIds={["a", "b"]} onConfirmed={onConfirmed} confirm={confirm} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Confirm order" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm order (2)" }));
 
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Could not confirm"));
     expect(onConfirmed).toHaveBeenCalledWith(["a"]);

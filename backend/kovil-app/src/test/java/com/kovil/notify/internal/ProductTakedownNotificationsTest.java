@@ -30,6 +30,16 @@ class ProductTakedownNotificationsTest {
       variables.add(vars);
       return true;
     }
+
+    @Override
+    public boolean enqueueOnce(
+        long userId,
+        NotifyCategory category,
+        TemplateKey key,
+        Map<String, String> vars,
+        String dedupeKey) {
+      return enqueue(userId, category, key, vars);
+    }
   }
 
   @Test
