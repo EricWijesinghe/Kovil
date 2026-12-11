@@ -3751,5 +3751,8 @@
       "shipping": "Orders ship within 1 business day after payment is confirmed.",
       "exchange": "To exchange, request it from your order page and ship the item back with the return label."
     }
-  }
+  },
+  "cc.group.benefits": "Benefits policy",
+  "benefits.stat": "This month: benefit cost {cost} KRW (coupons {coupon} + points {points}) vs commission revenue {commission} KRW",
+  "dash.translationCost": "Translation cost this month"
 }

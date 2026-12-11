@@ -58,6 +58,7 @@ const IntegrationsScreen = lazyScreen(() => import("./settings/integrations/Inte
 const ChatEscalationScreen = lazyScreen(() => import("./chat/ChatEscalationScreen"), "ChatEscalationScreen");
 const ChatThreadScreen = lazyScreen(() => import("./chat/ChatThreadScreen"), "ChatThreadScreen");
 const ClaimScreen = lazyScreen(() => import("./claims/ClaimScreen"), "ClaimScreen");
+const BenefitsPolicyScreen = lazyScreen(() => import("./benefits/BenefitsPolicyScreen"), "BenefitsPolicyScreen");
 
 function Root() {
   const session = useSessionQuery();
@@ -129,6 +130,7 @@ const routeTree = rootRoute.addChildren([
   route("/funnel", FunnelScreen, "funnel"),
   route("/languages", LanguagesScreen, "languages"),
   route("/promo/coupons", CouponAdminScreen, "coupons"),
+  route("/benefits", BenefitsPolicyScreen, "benefits"),
   route("/users", UsersScreen, "users"),
   route("/admins", AdminAccountsScreen, "adminAccounts"),
   route("/audit", AuditScreen, "audit"),

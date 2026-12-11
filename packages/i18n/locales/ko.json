@@ -3751,5 +3751,8 @@
       "shipping": "결제 확인 후 영업일 기준 1일 이내에 발송됩니다.",
       "exchange": "교환은 주문 페이지에서 신청한 뒤 반품 송장으로 상품을 보내 주세요."
     }
-  }
+  },
+  "cc.group.benefits": "혜택 정책",
+  "benefits.stat": "이번 달 혜택 비용 {cost}원 (쿠폰 {coupon} + 포인트 {points}) / 수수료 수입 {commission}원",
+  "dash.translationCost": "이번 달 번역 비용"
 }

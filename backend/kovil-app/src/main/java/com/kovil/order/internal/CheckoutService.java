@@ -148,6 +148,7 @@ public class CheckoutService {
     // Reserve only the deal-priced SKUs: a lost quota fails checkout, never underprices it.
     timeDeals.reserve(orderId, buyerId, dealQty(lines, deals));
     // Reserves the coupons in the same transaction: a failed checkout gives the quota back.
+    grantFirstPurchaseIfNew(buyerId);
     long discount = promo.reserve(orderId, buyerId, couponIds, promoLines(priced));
     Map<Long, Long> fees = shippingBySeller(priced);
     long shippingKrw = sum(fees);
@@ -185,17 +186,19 @@ public class CheckoutService {
    * Totals the cart with coupons and points applied, reserving nothing. Null couponIds picks the
    * largest-discount combination; the chosen ids come back so checkout can send the same ones.
    */
-  @Transactional(readOnly = true)
+  @Transactional
   public CheckoutPreview preview(long buyerId, List<UUID> couponIds, long points) {
     requirePoints(points);
+    grantFirstPurchaseIfNew(buyerId);
     return quote(buyerId, couponIds, points, checkoutLines(buyerId));
   }
 
   /** Buy-now quote: same rules as {@link #preview}, for the given lines only. */
-  @Transactional(readOnly = true)
+  @Transactional
   public CheckoutPreview previewBuyNow(
       long buyerId, List<UUID> couponIds, long points, List<BuyNowLine> items) {
     requirePoints(points);
+    grantFirstPurchaseIfNew(buyerId);
     return quote(buyerId, couponIds, points, buyNowLines(items));
   }
 
@@ -213,6 +216,15 @@ public class CheckoutService {
     }
     return new CheckoutPreview(
         priced.itemsKrw(), discount, shippingKrw, beforePoints - points, points, chosen);
+  }
+
+  /**
+   * Puts the first-purchase coupon in the wallet before pricing, so preview and create both see it.
+   */
+  private void grantFirstPurchaseIfNew(long buyerId) {
+    if (!repo.hasPaidOrder(buyerId)) {
+      promo.grantFirstPurchaseCoupon(buyerId);
+    }
   }
 
   /** Unpaid orders whose payment can still be reopened, for the resume banner. */

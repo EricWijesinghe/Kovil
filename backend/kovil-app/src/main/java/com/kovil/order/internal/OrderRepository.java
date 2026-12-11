@@ -116,6 +116,16 @@ class OrderRepository {
         .update();
   }
 
+  /** A buyer's first purchase is their first order that was not left unpaid or cancelled. */
+  boolean hasPaidOrder(long buyerId) {
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM orders WHERE buyer_id = :buyer"
+                + " AND status NOT IN ('PENDING_PAYMENT','CANCELLED'))")
+        .param("buyer", buyerId)
+        .query(Boolean.class)
+        .single();
+  }
+
   Optional<Instant> cancelledAt(UUID id) {
     return jdbc.sql("SELECT o.cancelled_at FROM orders o WHERE o.id = :id")
         .param("id", id)

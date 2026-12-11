@@ -8,6 +8,7 @@ import com.kovil.promo.api.PromoEvents.CouponIssued;
 import com.kovil.promo.internal.PromoRepository.ExpiredWallet;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
+import com.kovil.system.BenefitKeys;
 import com.kovil.system.SettingsService;
 import java.time.Clock;
 import java.time.Instant;
@@ -62,6 +63,14 @@ public class PromoService implements PromoApi {
   public void issueStyleSurveyCoupon(long userId) {
     if (repo.insertWallet(STYLE_SURVEY_COUPON_ID, userId)) {
       events.publishEvent(new CouponIssued(STYLE_SURVEY_COUPON_ID, userId));
+    }
+  }
+
+  @Override
+  @Transactional
+  public void grantFirstPurchaseCoupon(long userId) {
+    if (repo.insertWallet(FIRST_PURCHASE_COUPON_ID, userId)) {
+      events.publishEvent(new CouponIssued(FIRST_PURCHASE_COUPON_ID, userId));
     }
   }
 
@@ -153,6 +162,7 @@ public class PromoService implements PromoApi {
     // shortcut: one usage-count query per live coupon (wallet capped), batch it if the cap grows.
     List<CouponRow> usable =
         repo.walletCoupons(buyerId, WALLET_LIMIT).stream()
+            .map(this::withPolicy)
             .filter(c -> isLive(c, now) && !quotaExhausted(c))
             .filter(c -> repo.usageCount(c.id(), buyerId) < c.perUserLimit())
             .toList();
@@ -209,7 +219,8 @@ public class PromoService implements PromoApi {
           ErrorCode.COUPON_NOT_APPLICABLE,
           "Apply at most one platform and one seller coupon, once each");
     }
-    List<CouponRow> rows = repo.walletCouponsFor(buyerId, ids, lock);
+    List<CouponRow> rows =
+        repo.walletCouponsFor(buyerId, ids, lock).stream().map(this::withPolicy).toList();
     if (rows.size() != ids.size()) {
       throw invalid();
     }
@@ -224,6 +235,17 @@ public class PromoService implements PromoApi {
     }
     requireStacking(rows, ALLOW_DUPLICATES.equals(settings.resolveText(STACKING_SETTING)));
     return rows;
+  }
+
+  /** First-purchase terms follow the benefits policy settings, read on every apply. */
+  private CouponRow withPolicy(CouponRow coupon) {
+    if (!FIRST_PURCHASE_COUPON_ID.equals(coupon.id())) {
+      return coupon;
+    }
+    return coupon.withTerms(
+        (int) settings.resolveLong(BenefitKeys.FIRST_PURCHASE_RATE),
+        settings.resolveLong(BenefitKeys.FIRST_PURCHASE_MAX),
+        settings.resolveLong(BenefitKeys.FIRST_PURCHASE_MIN));
   }
 
   /** One platform and one seller coupon per order, unless staff allowed duplicates by setting. */

@@ -15,6 +15,7 @@ export const NAV = [
   { key: "users", icon: "users", to: "/users", label: "o.users" },
   { key: "reco", icon: "filter", to: "/reco", label: "recoAdmin.title" },
   { key: "adminAccounts", icon: "user", to: "/admins", label: "adminAccounts.title" },
+  { key: "benefits", icon: "percent", to: "/benefits", label: "cc.group.benefits" },
   { key: "points", icon: "tag", to: "/points", label: "pts.title" },
   { key: "community", icon: "chat", to: "/community", label: "cmod.title" },
   { key: "sellerApplications", icon: "user", to: "/seller-applications", label: "ops.apps.title" },

@@ -12,8 +12,19 @@ public interface PromoApi {
   /** Seeded by V1002__style_survey.sql: the style-survey welcome coupon. */
   UUID STYLE_SURVEY_COUPON_ID = UUID.fromString("0196f000-0000-7000-8000-00000000c013");
 
+  /**
+   * Seeded by V9992__first_purchase_coupon.sql: terms come from the benefits policy at apply time.
+   */
+  UUID FIRST_PURCHASE_COUPON_ID = UUID.fromString("0196f000-0000-7000-8000-00000000c014");
+
   /** Adds the style-survey welcome coupon to the wallet. A holder is not re-issued. */
   void issueStyleSurveyCoupon(long userId);
+
+  /**
+   * Adds the first-purchase coupon to the wallet. Idempotent; the caller checks it is a first
+   * purchase.
+   */
+  void grantFirstPurchaseCoupon(long userId);
 
   /** One checkout line as promo sees it: the seller it belongs to and its pre-discount total. */
   record Line(long sellerUserId, UUID productPublicId, long lineTotalKrw) {
