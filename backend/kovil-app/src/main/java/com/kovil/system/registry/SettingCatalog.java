@@ -60,7 +60,8 @@ public final class SettingCatalog {
           bool("referral.enabled", false).crit().dir(UP),
           bool("settlement.enabled", false).crit().dir(UP),
           bool("fx.enabled", true).dir(DOWN),
-          choice("fx.source", "disabled", "disabled", "ecos").crit(),
+          choice("fx.source", "disabled", "disabled", "frankfurter").crit(),
+          json("fx.fallback_rates", "{}").crit(),
           integer("fx.spread_bps", 0, 0, 1000).crit(),
           integer("fx.max_age_hours", 96, 1, 720).dir(UP),
 

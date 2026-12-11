@@ -1,0 +1,14 @@
+{
+  "order": {
+    "failReason": {
+      "title": "Why it may have failed",
+      "verificationCode": "I didn't receive the verification code",
+      "cardLimit": "Card or bank limit reached",
+      "canceled": "Payment was canceled",
+      "other": "Something else"
+    }
+  },
+  "pdp": {
+    "cosmeticNoReturn": "Opened cosmetics can't be returned"
+  }
+}

@@ -8132,6 +8132,9 @@ components:
         isBest:
           type: boolean
           description: Best-seller badge (false until a sales ranking exists)
+        cosmetic:
+          type: boolean
+          description: Cosmetics category; the product detail shows the no-return notice
         description:
           type: string
           description: Translated for the request lang when available, else the Korean original

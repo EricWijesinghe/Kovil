@@ -1,0 +1,14 @@
+{
+  "order": {
+    "failReason": {
+      "title": "실패한 이유일 수 있어요",
+      "verificationCode": "인증번호를 받지 못했어요",
+      "cardLimit": "카드 또는 은행 한도를 초과했어요",
+      "canceled": "결제를 취소했어요",
+      "other": "그 밖의 이유"
+    }
+  },
+  "pdp": {
+    "cosmeticNoReturn": "개봉한 화장품은 반품할 수 없어요"
+  }
+}

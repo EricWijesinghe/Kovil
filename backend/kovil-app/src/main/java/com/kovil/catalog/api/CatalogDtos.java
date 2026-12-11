@@ -138,6 +138,7 @@ public final class CatalogDtos {
       String originalDescription,
       List<String> originalImages,
       boolean originalAvailable,
+      boolean cosmetic,
       Cosmetics cosmetics) {}
 
   /**

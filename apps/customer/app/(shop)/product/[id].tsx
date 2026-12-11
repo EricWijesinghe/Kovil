@@ -44,6 +44,7 @@ import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
 import { signInHref } from "../../../src/auth/signInHref";
 import { ProductBadges } from "../../../src/product/ProductBadges";
 import { ProductDetails } from "../../../src/product/ProductDetails";
+import { FxPriceLines } from "../../../src/fx/FxPriceLines";
 import { ShareSheet } from "../../../src/share/ShareSheet";
 import { WEB_ORIGIN, buildShareUrl } from "../../../src/share/shareUrl";
 
@@ -177,6 +178,8 @@ export default function ProductScreen() {
           </Txt>
           <Txt variant="title">{showOriginal ? (p.originalTitle ?? p.title) : p.title}</Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
+          <FxPriceLines krw={p.priceKrw} detail />
+          {p.cosmetic ? <Txt variant="caption" dim>{t("pdp.cosmeticNoReturn")}</Txt> : null}
           <Txt variant="caption" dim>{t("payment.notice.productKrw")}</Txt>
           <Button
             label={t("coupon.product.button")}

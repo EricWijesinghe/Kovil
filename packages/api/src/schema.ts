@@ -5211,6 +5211,8 @@ export interface components {
             isNew?: boolean;
             /** @description Best-seller badge (false until a sales ranking exists) */
             isBest?: boolean;
+            /** @description Cosmetics category; the product detail shows the no-return notice */
+            cosmetic?: boolean;
             /** @description Translated for the request lang when available, else the Korean original */
             description?: string;
             /** @description Korean original title */
