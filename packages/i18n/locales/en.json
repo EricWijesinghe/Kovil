@@ -1036,8 +1036,11 @@
     "reports": {
       "title": "Review reports",
       "empty": "No open reports.",
-      "uphold": "Uphold (hide review)",
-      "dismiss": "Dismiss report",
+      "uphold": "Remove review (keep points clawed back)",
+      "dismiss": "Restore review",
+      "appealTitle": "Author appeal",
+      "noAppeal": "No appeal filed",
+      "holdNotice": "Hidden for a report. Restores automatically when the 30-day hold ends.",
       "hide": "Hide review",
       "restore": "Restore review",
       "hideReason": "Hide reason (required)"
@@ -1047,7 +1050,8 @@
       "ABUSE": "Abuse",
       "FAKE": "Fake review",
       "PERSONAL_INFO": "Personal info",
-      "OTHER": "Other"
+      "OTHER": "Other",
+      "NOT_OWN_PHOTO": "Someone else's photo"
     },
     "reportStatus": {
       "OPEN": "Open",
@@ -1280,7 +1284,15 @@
       "ABUSE": "Abusive",
       "FAKE": "Fake or not a real purchase",
       "PERSONAL_INFO": "Shows personal information",
-      "OTHER": "Other"
+      "OTHER": "Other",
+      "NOT_OWN_PHOTO": "Someone else's photo"
+    },
+    "appeal": {
+      "notice": "Your review is hidden while it is checked. You can appeal once.",
+      "label": "Why should it be shown again?",
+      "submit": "Send appeal",
+      "sent": "Appeal sent. We will review it.",
+      "unavailable": "This review cannot be appealed right now."
     },
     "more": "Load more",
     "write": "Write a review",

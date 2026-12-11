@@ -12,6 +12,8 @@ final class ReviewErrors {
   static final String OWN_CONTENT = "REVIEW_OWN_CONTENT";
   static final String ALREADY_REPORTED = "REPORT_ALREADY_EXISTS";
   static final String REPORT_RESOLVED = "REPORT_ALREADY_RESOLVED";
+  static final String NOT_APPEALABLE = "REVIEW_NOT_APPEALABLE";
+  static final String ALREADY_APPEALED = "REVIEW_ALREADY_APPEALED";
 
   private ReviewErrors() {}
 
@@ -53,5 +55,15 @@ final class ReviewErrors {
   static ApiException reportResolved() {
     return new ApiException(
         HttpStatus.CONFLICT, REPORT_RESOLVED, "This report is already resolved");
+  }
+
+  static ApiException notAppealable() {
+    return new ApiException(
+        HttpStatus.CONFLICT, NOT_APPEALABLE, "Only a review under a report hold can be appealed");
+  }
+
+  static ApiException alreadyAppealed() {
+    return new ApiException(
+        HttpStatus.CONFLICT, ALREADY_APPEALED, "This review already has an appeal");
   }
 }

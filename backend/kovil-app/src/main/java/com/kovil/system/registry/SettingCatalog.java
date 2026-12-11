@@ -136,6 +136,11 @@ public final class SettingCatalog {
               .in("promo")
               .dir(DOWN),
 
+          // benefits: review points (관-02). Read by loyalty ActivityPoints on each review earn.
+          integer("benefits.points.ratePercent", 5, 0, 100).in("benefits").dir(UP),
+          integer("benefits.points.max", 1000, 0, 1_000_000).in("benefits").dir(UP),
+          money("benefits.points.textOnlyBelowKrw", 10_000, 0, 10_000_000).in("benefits").dir(UP),
+
           // 2.8 notifications
           bool("notify.channel.push", true).dir(DOWN),
           bool("notify.channel.sms", false).crit(),

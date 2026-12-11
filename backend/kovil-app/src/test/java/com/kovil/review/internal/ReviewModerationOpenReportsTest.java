@@ -30,7 +30,11 @@ class ReviewModerationOpenReportsTest {
     ReviewEngagementRepository engagement = mock(ReviewEngagementRepository.class);
     ReviewModerationService service =
         new ReviewModerationService(
-            reviews, mock(ReviewStatsRepository.class), engagement, mock(AuditWriter.class));
+            reviews,
+            mock(ReviewStatsRepository.class),
+            engagement,
+            mock(AuditWriter.class),
+            mock(ReviewHoldService.class));
     ReviewRow first = mock(ReviewRow.class);
     ReviewRow second = mock(ReviewRow.class);
     when(first.id()).thenReturn(101L);

@@ -63,6 +63,16 @@ class ActivityPoints {
     return reclaimWithin(userId, LoyaltyLedger.EARN_OOTD, ootdKey(postId), now);
   }
 
+  /** An upheld report takes the review's earn back, with no window. Same key as a reclaim. */
+  @Transactional
+  public boolean clawbackReview(long userId, UUID orderId, long productId) {
+    String key = reviewKey(orderId, productId);
+    return queries
+        .earnedJournal(userId, LoyaltyLedger.EARN_REVIEW, key)
+        .map(earned -> ledger.reverseEarned(userId, "reclaim:" + key, earned.points()))
+        .orElse(false);
+  }
+
   /** Staff hid the OOTD post: the earn comes back whenever it was made (spec 2.14). */
   @Transactional
   public boolean reclaimOotdHiddenByAdmin(long userId, UUID postId) {

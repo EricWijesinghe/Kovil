@@ -1036,8 +1036,11 @@
     "reports": {
       "title": "리뷰 신고 검토",
       "empty": "대기 중인 신고가 없습니다.",
-      "uphold": "신고 인정 (리뷰 숨김)",
-      "dismiss": "신고 기각",
+      "uphold": "리뷰 삭제 (포인트 회수)",
+      "dismiss": "리뷰 복구",
+      "appealTitle": "작성자 이의 제기",
+      "noAppeal": "이의 제기 없음",
+      "holdNotice": "신고로 임시 숨김 중입니다. 30일이 지나면 자동으로 복구됩니다.",
       "hide": "리뷰 숨기기",
       "restore": "리뷰 복구",
       "hideReason": "숨김 사유 (필수)"
@@ -1047,7 +1050,8 @@
       "ABUSE": "욕설·비방",
       "FAKE": "허위 리뷰",
       "PERSONAL_INFO": "개인정보 노출",
-      "OTHER": "기타"
+      "OTHER": "기타",
+      "NOT_OWN_PHOTO": "다른 사람의 사진"
     },
     "reportStatus": {
       "OPEN": "대기",
@@ -1280,7 +1284,15 @@
       "ABUSE": "욕설 또는 부적절한 내용",
       "FAKE": "허위 리뷰 또는 실제 구매가 아님",
       "PERSONAL_INFO": "개인정보 노출",
-      "OTHER": "기타"
+      "OTHER": "기타",
+      "NOT_OWN_PHOTO": "다른 사람의 사진"
+    },
+    "appeal": {
+      "notice": "검토 중에는 리뷰가 숨겨집니다. 이의 제기는 한 번만 할 수 있어요.",
+      "label": "다시 보여 줘야 하는 이유를 적어 주세요",
+      "submit": "이의 제기 보내기",
+      "sent": "이의 제기를 보냈어요. 검토 후 알려 드릴게요.",
+      "unavailable": "지금은 이 리뷰에 이의 제기를 할 수 없어요."
     },
     "more": "더 보기",
     "write": "리뷰 작성",

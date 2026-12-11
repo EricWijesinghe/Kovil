@@ -31,7 +31,8 @@ public final class ReviewDtos {
     ABUSE,
     FAKE,
     PERSONAL_INFO,
-    OTHER
+    OTHER,
+    NOT_OWN_PHOTO
   }
 
   public enum ReportStatus {
@@ -97,11 +98,17 @@ public final class ReviewDtos {
 
   public record ResolveReportRequest(@NotNull ReportAction action) {}
 
+  public record AppealRequest(@NotBlank @Size(max = 1000) String body) {}
+
+  public record AppealView(String body, Instant createdAt) {}
+
+  /** appeal is null until the author appeals. Decisions apply to the review, not one report. */
   public record ReportView(
       UUID id,
       ReviewView review,
       ReportReason reason,
       String detail,
       ReportStatus status,
-      Instant createdAt) {}
+      Instant createdAt,
+      AppealView appeal) {}
 }
