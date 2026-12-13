@@ -1,16 +1,16 @@
 /** Seller center navigation model. Pure data and logic: no React, so it is unit-testable. */
 
-/** Sidebar appears at this width and up; below it the seller screens render full width. */
-export const SELLER_SHELL_BREAKPOINT = 1280;
+import { sellerSubPath } from "./navLayout";
 
-/** Onboarding routes (S-01 apply, done, rejected, approved): shown without the sidebar. */
-const BARE_SEGMENTS: readonly string[] = ["register", "onboarding", "payout-account"];
+export { SELLER_SHELL_BREAKPOINT, isBareSellerRoute, sellerSubPath, showSellerSidebar } from "./navLayout";
 
 export interface SellerNavItem {
   /** Path under the seller segment, "" for the seller home. */
   readonly path: string;
   /** i18n key for the item label. */
   readonly labelKey: string;
+  /** Company plan phase-2 feature (seller coupons, solution integration): shown only when the flag is on. */
+  readonly phase2?: true;
 }
 
 export interface SellerNavGroup {
@@ -31,7 +31,7 @@ export const SELLER_NAV: readonly SellerNavGroup[] = [
     items: [
       { path: "store", labelKey: "sellerStore.title" },
       { path: "staff", labelKey: "sellerStaff.title" },
-      { path: "integration", labelKey: "sellerIntegration.title" },
+      { path: "integration", labelKey: "sellerIntegration.title", phase2: true },
       { path: "money/payout-account", labelKey: "sellerMoney.openAccount" },
       { path: "withdraw", labelKey: "sellerWithdraw.title" },
     ],
@@ -41,7 +41,7 @@ export const SELLER_NAV: readonly SellerNavGroup[] = [
     items: [
       { path: "products", labelKey: "seller.products" },
       { path: "products/new", labelKey: "seller.newProduct" },
-      { path: "coupons", labelKey: "sellerCoupons.title" },
+      { path: "coupons", labelKey: "sellerCoupons.title", phase2: true },
     ],
   },
   {
@@ -71,16 +71,6 @@ export const SELLER_NAV: readonly SellerNavGroup[] = [
   },
 ];
 
-/** True when the route's segments (including the "seller" segment) belong to an onboarding screen. */
-export function isBareSellerRoute(segments: readonly string[]): boolean {
-  return segments.some((segment) => BARE_SEGMENTS.includes(segment));
-}
-
-/** Path below "seller", e.g. ["seller", "money", "status"] -> "money/status". */
-export function sellerSubPath(segments: readonly string[]): string {
-  return segments.slice(1).join("/");
-}
-
 /**
  * The single nav path to highlight: the longest item path that equals the current path or is its parent,
  * so "money/status" lights up instead of "money" too. Returns null when nothing matches.
@@ -97,7 +87,12 @@ export function activeSellerNavPath(segments: readonly string[], nav: readonly S
   return best;
 }
 
-/** Sidebar is shown on wide screens, but never on onboarding routes. */
-export function showSellerSidebar(width: number, segments: readonly string[]): boolean {
-  return width >= SELLER_SHELL_BREAKPOINT && !isBareSellerRoute(segments);
+/** Public feature flag (GET /v1/config/public) that turns on the phase-2 seller sections. Off when absent. */
+export const SELLER_PHASE2_FLAG = "seller.phase2";
+
+/** The nav without phase-2 items unless the flag is on; groups left empty are dropped. Returns new arrays. */
+export function visibleSellerNav(phase2: boolean, nav: readonly SellerNavGroup[] = SELLER_NAV): readonly SellerNavGroup[] {
+  return nav
+    .map((group) => ({ ...group, items: group.items.filter((item) => phase2 || !item.phase2) }))
+    .filter((group) => group.items.length > 0);
 }

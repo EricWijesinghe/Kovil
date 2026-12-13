@@ -33,7 +33,7 @@ const SCREENS: readonly { slug: string; path: string; action?: "sizeChart"; auth
   { slug: "cart", path: "/cart", auth: "buyer" },
   { slug: "checkout", path: "/checkout", auth: "buyer" },
   { slug: "order-detail", path: ORDER_PATH, auth: "buyer" },
-  { slug: "seller", path: "/seller/dashboard", auth: "seller" },
+  { slug: "seller", path: "/seller", auth: "seller" },
   { slug: "seller-orders", path: "/seller/orders", auth: "seller" },
   { slug: "seller-products", path: "/seller/products", auth: "seller" },
 ];

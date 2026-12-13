@@ -3,7 +3,7 @@ import { refreshSession } from "../api/auth";
 import { ApiError } from "../api/client";
 import type { Me, Role, Session } from "../api/types";
 import { refreshStore } from "./refreshStore";
-import { restoreSession } from "./restore";
+import { refreshNow, restoreSession } from "./restore";
 
 interface SessionApi {
   me: Me | null;
@@ -11,6 +11,8 @@ interface SessionApi {
   hasRole: (role: Role) => boolean;
   start: (session: Session) => void;
   end: () => void;
+  /** Re-issues the session so server-side role changes (seller approval) show up. Resolves null on failure. */
+  refresh: () => Promise<Session | null>;
   setName: (name: string) => void;
   setNationality: (code: string | null) => void;
 }
@@ -46,6 +48,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setSession(null);
     void refreshStore.clear();
   }, []);
+  const refresh = useCallback(async (): Promise<Session | null> => {
+    try {
+      const next = await refreshNow(refreshStore, refreshSession);
+      setSession(next);
+      return next;
+    } catch {
+      // The caller shows the failure and offers a retry; the current session stays as it was.
+      return null;
+    }
+  }, []);
   const setName = useCallback((name: string) => setSession((s) => (s ? { ...s, me: { ...s.me, name } } : s)), []);
   const setNationality = useCallback(
     (nationality: string | null) => setSession((s) => (s ? { ...s, me: { ...s.me, nationality } } : s)),
@@ -57,9 +69,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     hasRole: (role) => session?.me.roles.includes(role) ?? false,
     start,
     end,
+    refresh,
     setName,
     setNationality,
-  }), [session, start, end, setName, setNationality]);
+  }), [session, start, end, refresh, setName, setNationality]);
   if (!ready) return null;
   return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>;
 }

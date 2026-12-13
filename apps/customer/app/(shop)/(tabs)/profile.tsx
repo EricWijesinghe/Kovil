@@ -1,5 +1,5 @@
 import { Button, Screen, Txt, color, space } from "@kovil/ui";
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import { lazy, Suspense, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { GuestSignupBand } from "../../../src/auth/GuestSignupBand";
@@ -8,6 +8,7 @@ import { useT } from "../../../src/i18n";
 import { MenuRow } from "../../../src/profile/MenuRow";
 import { MyStats } from "../../../src/mypage/MyStats";
 import { useSession } from "../../../src/session/SessionProvider";
+import { myPageSellerEntry } from "../../../src/sellerMode/applyView";
 
 // The sheet and its currency rows load on first tap, keeping the eager home bundle under budget.
 const LanguageSheet = lazy(() =>
@@ -19,6 +20,8 @@ export default function ProfileScreen() {
   const { t, locale } = useT();
   const { me, token, hasRole, end } = useSession();
   const [picking, setPicking] = useState(false);
+  // One app for customers and sellers: sellers switch to seller mode here, everyone else can apply.
+  const sellerEntry = myPageSellerEntry(hasRole("SELLER"));
   const legal = () => router.push("/(shop)/settings/legal");
   // Newcomer kit and USIM/eSIM left Home (prototype v1.3); My keeps them reachable.
   const entries = (
@@ -39,9 +42,7 @@ export default function ProfileScreen() {
           <View style={styles.head}>
             <Txt variant="bodyLg">{me.name}</Txt>
           </View>
-          {hasRole("SELLER") ? (
-            <MenuRow icon="storefront-outline" label={t("shop.sellerMode")} onPress={() => router.push("/seller/dashboard")} />
-          ) : null}
+          <MenuRow icon="storefront-outline" label={t(sellerEntry.labelKey)} onPress={() => router.push(sellerEntry.href as Href)} />
           <MenuRow icon="receipt-outline" label={t("order.list")} onPress={() => router.push("/(shop)/orders")} />
           <MenuRow icon="person-outline" label={t("mypage.profile.account")} onPress={() => router.push("/(shop)/account")} />
           <MenuRow icon="location-outline" label={t("mypage.profile.addresses")} onPress={() => router.push("/(shop)/account/addresses")} />

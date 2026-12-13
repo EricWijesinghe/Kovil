@@ -17,7 +17,7 @@ const VIEWPORTS = {
 } as const;
 
 const SELLER_SCREENS = [
-  { slug: "s-today", path: "/seller/dashboard" },
+  { slug: "s-today", path: "/seller" },
   { slug: "s-orders", path: "/seller/orders" },
   { slug: "s-products", path: "/seller/products" },
 ] as const;

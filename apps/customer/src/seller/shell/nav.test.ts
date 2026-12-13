@@ -3,6 +3,7 @@ import {
   SELLER_NAV,
   SELLER_SHELL_BREAKPOINT,
   activeSellerNavPath,
+  visibleSellerNav,
   isBareSellerRoute,
   showSellerSidebar,
 } from "./nav";
@@ -59,5 +60,20 @@ describe("SELLER_NAV", () => {
   it("has unique item paths so every sidebar entry maps to one route", () => {
     const paths = SELLER_NAV.flatMap((group) => group.items.map((item) => item.path));
     expect(new Set(paths).size).toBe(paths.length);
+  });
+});
+
+describe("visibleSellerNav", () => {
+  const paths = (phase2: boolean) => visibleSellerNav(phase2).flatMap((g) => g.items.map((i) => i.path));
+
+  it("hides phase-2 coupons and integration until the flag is on", () => {
+    expect(paths(false)).not.toContain("coupons");
+    expect(paths(false)).not.toContain("integration");
+    expect(paths(true)).toEqual(expect.arrayContaining(["coupons", "integration"]));
+  });
+
+  it("keeps the MVP sections either way and never mutates the model", () => {
+    expect(paths(false)).toEqual(expect.arrayContaining(["orders", "products", "chat", "returns", "notices", "money"]));
+    expect(SELLER_NAV.flatMap((g) => g.items).some((i) => i.path === "coupons")).toBe(true);
   });
 });

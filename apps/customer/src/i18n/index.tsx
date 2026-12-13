@@ -183,6 +183,17 @@ type Ctx = {
 };
 const I18nCtx = createContext<Ctx | null>(null);
 
+function setDocumentDir(locale: Locale): void {
+  if (typeof document !== "undefined") document.documentElement.dir = isRtl(locale) ? "rtl" : "ltr";
+}
+
+/**
+ * Provider internals a nested I18nScope needs: the shared dictionaries, a way to load another locale, and which
+ * locales have settled (loaded, or failed and falling back to English) so the scope never flashes raw keys.
+ */
+type Internals = { dicts: Partial<Record<Locale, Dict>>; ensure: (l: Locale) => void; settled: ReadonlySet<Locale> };
+const InternalsCtx = createContext<Internals | null>(null);
+
 /** Ordered device preferences (navigator.languages first), so the first supported entry wins. */
 function deviceLocales(): string[] {
   const prefs = typeof navigator !== "undefined" && Array.isArray(navigator.languages) ? [...navigator.languages] : [];
@@ -207,19 +218,25 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
 
   // Tracks requested loads, not loaded dicts: addMessages can create a locale entry before its chunk arrives.
   const requested = useRef(new Set<Locale>());
-  useEffect(() => {
-    const loader = LOADERS[locale];
-    if (!loader || requested.current.has(locale)) return;
-    requested.current.add(locale);
+  const [settled, setSettled] = useState<ReadonlySet<Locale>>(() => new Set(Object.keys(BUILTIN) as Locale[]));
+  const settle = useCallback((l: Locale) => setSettled((prev) => (prev.has(l) ? prev : new Set([...prev, l]))), []);
+  const ensure = useCallback((l: Locale) => {
+    const loader = LOADERS[l];
+    if (!loader) return settle(l);
+    if (requested.current.has(l)) return;
+    requested.current.add(l);
     loader()
-      .then((m) => setDicts((d) => ({ ...d, [locale]: { ...flatten(m.default), ...d[locale] } })))
-      .catch(() => requested.current.delete(locale));
-  }, [locale]);
+      .then((m) => setDicts((d) => ({ ...d, [l]: { ...flatten(m.default), ...d[l] } })))
+      // A failed chunk is retried on the next ensure; meanwhile the text falls back to English.
+      .catch(() => requested.current.delete(l))
+      .finally(() => settle(l));
+  }, [settle]);
+  useEffect(() => ensure(locale), [ensure, locale]);
 
   useEffect(() => {
     const rtl = isRtl(locale);
     if (Platform.OS === "web") {
-      if (typeof document !== "undefined") document.documentElement.dir = rtl ? "rtl" : "ltr";
+      setDocumentDir(locale);
     } else if (I18nManager.isRTL !== rtl) {
       // Native RTL switch takes effect after an app reload (ADR-029); the flag is stored for the next launch.
       I18nManager.allowRTL(rtl);
@@ -240,6 +257,36 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
     () => ({ locale, setLocale, t: (key, args) => translate(dicts, locale, key, args), addMessages }),
     [locale, dicts, setLocale, addMessages],
   );
+  const internals = useMemo<Internals>(() => ({ dicts, ensure, settled }), [dicts, ensure, settled]);
+  return (
+    <InternalsCtx.Provider value={internals}>
+      <I18nCtx.Provider value={value}>{children}</I18nCtx.Provider>
+    </InternalsCtx.Provider>
+  );
+}
+
+/**
+ * Overrides the display locale for a subtree (seller mode is Korean by default while the customer app keeps
+ * its own choice). The scope owns its locale and setter; dictionaries and addMessages stay shared.
+ */
+export function I18nScope({ locale, setLocale, children }: { locale: Locale; setLocale: (l: Locale) => void; children: ReactNode }) {
+  const parent = useT();
+  const internals = useContext(InternalsCtx);
+  if (!internals) throw new Error("I18nScope must be used inside I18nProvider");
+  const { dicts, ensure, settled } = internals;
+  useEffect(() => ensure(locale), [ensure, locale]);
+  // Web text direction follows the scope (seller mode is ko/en) and returns to the app's locale on exit.
+  // Native keeps the app-wide RTL flag: changing it needs a reload (ADR-029).
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    setDocumentDir(locale);
+    return () => setDocumentDir(parent.locale);
+  }, [locale, parent.locale]);
+  const value = useMemo<Ctx>(
+    () => ({ locale, setLocale, t: (key, args) => translate(dicts, locale, key, args), addMessages: parent.addMessages }),
+    [locale, setLocale, dicts, parent.addMessages],
+  );
+  if (!settled.has(locale)) return null;
   return <I18nCtx.Provider value={value}>{children}</I18nCtx.Provider>;
 }
 
