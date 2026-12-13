@@ -11,19 +11,18 @@ class AdminSellerStatusParamTest {
 
   @Test
   void absentStatusListsEverySeller() {
-    assertThat(AdminSellerController.parseStatus(null)).isNull();
-    assertThat(AdminSellerController.parseStatus(" ")).isNull();
+    assertThat(SellerStatusParam.parse(null)).isNull();
+    assertThat(SellerStatusParam.parse(" ")).isNull();
   }
 
   @Test
   void knownStatusesParse() {
-    assertThat(AdminSellerController.parseStatus("RESTRICTED")).isEqualTo(SellerStatus.RESTRICTED);
-    assertThat(AdminSellerController.parseStatus("SUSPENDED")).isEqualTo(SellerStatus.SUSPENDED);
+    assertThat(SellerStatusParam.parse("RESTRICTED")).isEqualTo(SellerStatus.RESTRICTED);
+    assertThat(SellerStatusParam.parse("SUSPENDED")).isEqualTo(SellerStatus.SUSPENDED);
   }
 
   @Test
   void unknownStatusIsRefused() {
-    assertThatThrownBy(() -> AdminSellerController.parseStatus("BANNED"))
-        .isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> SellerStatusParam.parse("BANNED")).isInstanceOf(ApiException.class);
   }
 }

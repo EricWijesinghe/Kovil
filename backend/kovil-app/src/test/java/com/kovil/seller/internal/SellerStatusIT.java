@@ -86,8 +86,8 @@ class SellerStatusIT extends PostgresIntegrationTest {
     long seller = seller("expired", false, false);
     jdbc.sql(
             """
-            INSERT INTO trust_sanction (id, subject_type, subject_user_id, kind, reason, status, expires_at, created_by)
-            VALUES (:id, 'USER', :u, 'SELLING_SUSPENSION', 'past', 'ACTIVE', now() - interval '1 hour', :a)
+            INSERT INTO trust_sanction (id, subject_type, subject_user_id, kind, reason, status, starts_at, expires_at, created_by)
+            VALUES (:id, 'USER', :u, 'SELLING_SUSPENSION', 'past', 'ACTIVE', now() - interval '2 days', now() - interval '1 hour', :a)
             """)
         .param("id", UUID.randomUUID())
         .param("u", seller)
@@ -95,8 +95,8 @@ class SellerStatusIT extends PostgresIntegrationTest {
         .update();
     jdbc.sql(
             """
-            INSERT INTO trust_sanction (id, subject_type, subject_user_id, kind, reason, status, created_by)
-            VALUES (:id, 'USER', :u, 'ACCOUNT_SUSPENSION', 'lifted', 'LIFTED', :a)
+            INSERT INTO trust_sanction (id, subject_type, subject_user_id, kind, reason, status, created_by, lifted_by, lifted_at)
+            VALUES (:id, 'USER', :u, 'ACCOUNT_SUSPENSION', 'lifted', 'LIFTED', :a, :a, now())
             """)
         .param("id", UUID.randomUUID())
         .param("u", seller)
