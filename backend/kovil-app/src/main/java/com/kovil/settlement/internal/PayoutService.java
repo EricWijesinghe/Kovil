@@ -37,6 +37,7 @@ public class PayoutService {
   private final PayoutDispatcher dispatcher;
   private final PayoutAudit audit;
   private final StepUpVerifier stepUp;
+  private final PayoutAccountHold accountHold;
   private final TransactionTemplate tx;
   private final Clock clock;
 
@@ -49,6 +50,7 @@ public class PayoutService {
       PayoutDispatcher dispatcher,
       PayoutAudit audit,
       StepUpVerifier stepUp,
+      PayoutAccountHold accountHold,
       TransactionTemplate tx,
       Clock clock) {
     this.sellers = sellers;
@@ -59,6 +61,7 @@ public class PayoutService {
     this.dispatcher = dispatcher;
     this.audit = audit;
     this.stepUp = stepUp;
+    this.accountHold = accountHold;
     this.tx = tx;
     this.clock = clock;
   }
@@ -141,7 +144,7 @@ public class PayoutService {
             .row(row.sellerId())
             .orElseThrow(
                 () -> ProblemException.conflict(PAYOUT_ACCOUNT_REQUIRED, "no payout account"));
-    if (!PayoutPolicy.holdElapsed(account.setAt(), now)) {
+    if (!accountHold.elapsed(account.setAt(), now)) {
       throw ProblemException.conflict(
           ProblemException.COOLDOWN_ACTIVE, "payout account is within its 24 h hold");
     }
