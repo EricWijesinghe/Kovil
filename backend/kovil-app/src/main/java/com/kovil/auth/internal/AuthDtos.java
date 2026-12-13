@@ -26,7 +26,7 @@ public final class AuthDtos {
 
   public record PasswordSignUp(
       @NotBlank @Email @Size(max = 255) String email,
-      @NotBlank @Size(min = 10, max = 128) String password,
+      @NotBlank @Size(min = 8, max = 128) String password,
       @NotBlank @Size(max = 100) String name,
       @NotNull LocalDate birthDate,
       @NotNull @Valid Consents consents,
@@ -53,7 +53,7 @@ public final class AuthDtos {
 
   public record PasswordReset(
       @NotBlank @Size(max = 128) String token,
-      @NotBlank @Size(min = 10, max = 128) String password) {}
+      @NotBlank @Size(min = 8, max = 128) String password) {}
 
   public record EmailOtpRequest(
       @NotBlank @Email @Size(max = 255) String email, @Size(max = 2048) String turnstileToken) {}

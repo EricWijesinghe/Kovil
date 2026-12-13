@@ -175,7 +175,7 @@ paths:
         '204':
           description: Password replaced
         '400':
-          description: Link invalid or expired (EMAIL_LINK_INVALID), or password too common (PASSWORD_BREACHED)
+          description: Link invalid or expired (EMAIL_LINK_INVALID), or password too weak (PASSWORD_WEAK) or too common (PASSWORD_BREACHED)
           content:
             application/problem+json:
               schema:
@@ -7744,8 +7744,9 @@ components:
           maxLength: 128
         password:
           type: string
-          minLength: 10
+          minLength: 8
           maxLength: 128
+          description: 8+ characters with letters and numbers (PASSWORD_WEAK otherwise); HIBP k-anonymity check
     PasswordSignUp:
       type: object
       required:
@@ -7760,9 +7761,9 @@ components:
           maxLength: 255
         password:
           type: string
-          minLength: 10
+          minLength: 8
           maxLength: 128
-          description: Min 10 chars, no composition rules; HIBP k-anonymity check (ADR-009)
+          description: 8+ characters with letters and numbers (PASSWORD_WEAK otherwise); HIBP k-anonymity check
         name:
           type: string
           minLength: 1

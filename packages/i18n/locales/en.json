@@ -520,7 +520,8 @@
       "EMAIL_TAKEN": "This email is already registered. Sign in instead.",
       "AGE_RESTRICTED": "Sign-up is available from age 14. Enter a valid date of birth (YYYY-MM-DD).",
       "CONSENT_REQUIRED": "Agree to the required terms to continue.",
-      "PASSWORD_TOO_SHORT": "Passwords need at least 10 characters.",
+      "PASSWORD_TOO_SHORT": "Use 8 or more characters with letters and numbers.",
+      "PASSWORD_WEAK": "Use 8 or more characters with letters and numbers.",
       "EMAIL_TAKEN_KAKAO": "This email is registered with Kakao.",
       "EMAIL_TAKEN_EMAIL_CODE": "This email signs in with an email code.",
       "EMAIL_LINK_INVALID": "This link is invalid or has expired. Request a new one.",
@@ -543,7 +544,8 @@
       "notAvailable": "Not available yet"
     },
     "rules": {
-      "minLength": "At least 10 characters"
+      "minLength": "8+ characters",
+      "lettersAndNumbers": "Letters and numbers"
     },
     "forgot": {
       "link": "Forgot password?",

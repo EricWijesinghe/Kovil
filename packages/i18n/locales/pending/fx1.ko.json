@@ -1,7 +1,8 @@
 {
   "auth": {
     "rules": {
-      "minLength": "10자 이상"
+      "minLength": "8자 이상",
+      "lettersAndNumbers": "영문과 숫자"
     },
     "forgot": {
       "link": "비밀번호를 잊으셨나요?",
@@ -38,7 +39,8 @@
     },
     "error": {
       "TURNSTILE_FAILED": "보안 확인에 실패했어요. 다시 시도해 주세요.",
-      "PASSWORD_TOO_SHORT": "비밀번호는 10자 이상이어야 해요.",
+      "PASSWORD_TOO_SHORT": "영문과 숫자를 섞어 8자 이상으로 입력해 주세요.",
+      "PASSWORD_WEAK": "영문과 숫자를 섞어 8자 이상으로 입력해 주세요.",
       "EMAIL_TAKEN": "이미 가입된 이메일이에요. 로그인해 주세요."
     }
   }
