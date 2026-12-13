@@ -1,11 +1,12 @@
 import { COPYRIGHT_NOTICE } from "@kovil/config/copyright";
-import { color, KovilLogo, space, Txt } from "@kovil/ui";
+import { color, space, Txt } from "@kovil/ui";
 import { Redirect } from "expo-router";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { ApiError, errorKey } from "../src/api/errors";
 import { useSession } from "../src/auth/SessionProvider";
 import { NOT_STAFF } from "../src/auth/signIn";
+import { BrandLogo } from "../src/config/BrandLogo";
 import { useT, type MessageKey } from "../src/i18n";
 import { Input } from "../src/ui/Input";
 import { AButton } from "../src/ui/Kit";
@@ -68,7 +69,7 @@ export default function SignIn() {
         contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: space.xl, gap: space.lg }}
       >
         <View style={{ alignItems: "center", gap: space.md }}>
-          <KovilLogo width={140} />
+          <BrandLogo width={140} />
           <View
             style={{ backgroundColor: admin.chip, borderRadius: 4, paddingHorizontal: 7, paddingVertical: 2 }}
           >

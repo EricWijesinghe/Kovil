@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
-import { color, KovilLogo, radius, space, Txt } from "@kovil/ui";
+import { color, radius, space, Txt } from "@kovil/ui";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BrandLogo } from "../config/BrandLogo";
 import { useT } from "../i18n";
 import { admin } from "./palette";
 
@@ -24,7 +25,7 @@ export function AppBar({ title, back }: { title?: string; back?: boolean }) {
             <Ionicons name="chevron-back" size={24} color={admin.barText} />
           </Pressable>
         ) : (
-          <KovilLogo variant="inverse" width={72} />
+          <BrandLogo variant="inverse" width={72} />
         )}
         <View style={styles.chip}>
           <Txt variant="caption" tone={admin.barText} style={styles.chipText}>
