@@ -24,8 +24,8 @@ for (const key of ["EXPO_PUBLIC_API_URL", "EXPO_PUBLIC_WEB_ORIGIN"] as const) {
 const EAS_PROJECT_ID = process.env.KOVIL_EAS_PROJECT_ID || undefined;
 const EXPO_OWNER = process.env.KOVIL_EXPO_OWNER || undefined;
 
-// Default brand assets come from apps/customer, the single logo-locked copy (never duplicated or redrawn here).
-const BRAND = "../customer/assets";
+// Default brand assets: byte copies of the logo-board files in apps/customer/assets, pinned by logo-lock.
+const BRAND = "./assets";
 
 const config: ExpoConfig = {
   name: "KOVIL Manager",
@@ -52,12 +52,13 @@ const config: ExpoConfig = {
     // No adb/cloud backup of the staff session (cookie jar holds the refresh token).
     allowBackup: false,
     blockedPermissions: ["android.permission.RECORD_AUDIO", "android.permission.CAMERA"],
-    adaptiveIcon: { foregroundImage: `${BRAND}/adaptive-icon.png`, backgroundColor: "#FFFFFF" },
+    // Logo board icon 1: black field (#111), pink kovil, white STYLE (same as apps/customer).
+    adaptiveIcon: { foregroundImage: `${BRAND}/adaptive-icon.png`, backgroundColor: "#111111" },
   },
   plugins: [
     "expo-router",
     ["expo-notifications", { color: "#111111" }],
-    ["expo-splash-screen", { image: `${BRAND}/splash.png`, imageWidth: 220, backgroundColor: "#111111" }],
+    ["expo-splash-screen", { image: `${BRAND}/splash.png`, imageWidth: 182, backgroundColor: "#111111" }],
   ],
   experiments: { typedRoutes: false },
   extra: { router: {}, ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}) },

@@ -31,7 +31,8 @@ describe("app.config", () => {
     expect(config.ios?.bundleIdentifier).toBe("com.kovilstyle.manager");
     expect(config.android?.package).toBe("com.kovilstyle.manager");
     expect(config.android?.allowBackup).toBe(false);
-    expect(config.icon).toBe("../customer/assets/icon.png");
+    expect(config.icon).toBe("./assets/icon.png");
+    expect(config.android?.adaptiveIcon?.backgroundColor).toBe("#111111");
   });
 
   it("refuses plain-http origins in release builds", async () => {
