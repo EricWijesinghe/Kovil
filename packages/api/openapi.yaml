@@ -4032,7 +4032,7 @@ paths:
   /v1/seller/terms/consent:
     get:
       operationId: getSellerTermsConsent
-      summary: Current seller terms version and whether I have accepted it (post-approval first login)
+      summary: Current seller terms version, whether I have accepted it (post-approval first login), and my optional marketing choice
       x-permission: self (any authenticated role, applicants included)
       tags:
       - seller
@@ -4047,7 +4047,7 @@ paths:
           $ref: '#/components/responses/Problem'
     post:
       operationId: acceptSellerTermsConsent
-      summary: Accept the current seller terms. Idempotent; repeat calls are no-ops.
+      summary: Accept the current seller terms. Idempotent (one row per version). A repeat call with marketingOptIn set changes the marketing choice and stamps marketingChangedAt; omitting it leaves the stored choice unchanged.
       x-permission: self (any authenticated role, applicants included)
       tags:
       - seller
@@ -8390,7 +8390,7 @@ components:
           minimum: 0
     SellerTermsConsent:
       type: object
-      required: [termsVersion, accepted]
+      required: [termsVersion, accepted, marketingOptIn, marketingChangedAt]
       additionalProperties: false
       properties:
         termsVersion:
@@ -8399,6 +8399,15 @@ components:
           example: 2026-12-seller-v1
         accepted:
           type: boolean
+        marketingOptIn:
+          type: boolean
+          description: Optional item (seller education and promotion messages); false when not accepted
+        marketingChangedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: When the marketing choice was last set (opt-in or opt-out); null when not accepted
     SellerTermsConsentDraft:
       type: object
       required: [termsVersion, requiredAccepted]
@@ -8412,7 +8421,7 @@ components:
           description: Required items (seller terms, fee notice, personal-data entrustment) must be agreed; false gives 400 VALIDATION_FAILED
         marketingOptIn:
           type: boolean
-          description: Optional item (seller education and promotion messages). Omitted means not agreed
+          description: Optional item (seller education and promotion messages). Omitted on first consent means not agreed; omitted on a later call leaves the stored choice unchanged; true/false sets it
     StoreSettingsDraft:
       type: object
       additionalProperties: false

@@ -2261,10 +2261,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Current seller terms version and whether I have accepted it (post-approval first login) */
+        /** Current seller terms version, whether I have accepted it (post-approval first login), and my optional marketing choice */
         get: operations["getSellerTermsConsent"];
         put?: never;
-        /** Accept the current seller terms. Idempotent; repeat calls are no-ops. */
+        /** Accept the current seller terms. Idempotent (one row per version). A repeat call with marketingOptIn set changes the marketing choice and stamps marketingChangedAt; omitting it leaves the stored choice unchanged. */
         post: operations["acceptSellerTermsConsent"];
         delete?: never;
         options?: never;
@@ -5368,13 +5368,20 @@ export interface components {
              */
             termsVersion: string;
             accepted: boolean;
+            /** @description Optional item (seller education and promotion messages); false when not accepted */
+            marketingOptIn: boolean;
+            /**
+             * Format: date-time
+             * @description When the marketing choice was last set (opt-in or opt-out); null when not accepted
+             */
+            marketingChangedAt: string | null;
         };
         SellerTermsConsentDraft: {
             /** @description Must equal the current version, otherwise 400 VALIDATION_FAILED */
             termsVersion: string;
             /** @description Required items (seller terms, fee notice, personal-data entrustment) must be agreed; false gives 400 VALIDATION_FAILED */
             requiredAccepted: boolean;
-            /** @description Optional item (seller education and promotion messages). Omitted means not agreed */
+            /** @description Optional item (seller education and promotion messages). Omitted on first consent means not agreed; omitted on a later call leaves the stored choice unchanged; true/false sets it */
             marketingOptIn?: boolean;
         };
         StoreSettingsDraft: {
