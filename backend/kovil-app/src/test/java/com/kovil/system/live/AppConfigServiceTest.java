@@ -59,7 +59,8 @@ class AppConfigServiceTest {
     assertThat(doc.appName()).isEqualTo("KOVIL");
     assertThat(doc.logo().url()).isNull();
     assertThat(doc.logo().custom()).isFalse();
-    assertThat(doc.colors().primary()).isEqualTo("#5B3FD6");
+    assertThat(doc.colors().primary()).isEqualTo("#111111");
+    assertThat(doc.colors().action()).isEqualTo("#FF3E8A");
     assertThat(doc.social()).isEmpty();
     assertThat(doc.legal().termsUrl()).isNull();
   }

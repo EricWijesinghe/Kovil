@@ -71,21 +71,20 @@ public final class SettingCatalog {
           text("store.name", "KOVIL", 60).in("store").applies(CACHE_TTL),
           text("store.support_email", "", 254).in("store").pattern(EMAIL_OR_EMPTY),
           text("store.support_phone", "", 20).in("store").pattern(PHONE_OR_EMPTY),
-          text("brand.primary_color", "#5B3FD6", 7)
+          // Company brand (logo/colour guide): black primary, KOVIL pink action. No glass preset.
+          text("brand.primary_color", "#111111", 7)
               .in("store")
               .pattern(HEX)
               .widget(Widget.COLOR)
               .applies(CACHE_TTL),
-          text("brand.action_color", "#FFB547", 7)
+          text("brand.action_color", "#FF3E8A", 7)
               .in("store")
               .pattern(HEX)
               .widget(Widget.COLOR)
               .applies(CACHE_TTL),
           bool("brand.contrast_check", true).in("store").crit(),
           text("brand.logo_asset_id", "", 64).in("store").applies(CACHE_TTL),
-          choice("brand.theme_preset", "kovil-glass", "kovil-glass", "plain")
-              .in("store")
-              .applies(CACHE_TTL),
+          choice("brand.theme_preset", "plain", "plain").in("store").applies(CACHE_TTL),
           // App customization served by GET /v1/public/app-config (developer console branding).
           // The default logo is the locked bundled asset; brand.logo_asset_id overrides it.
           link("brand.social.instagram"),
