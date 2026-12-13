@@ -22,12 +22,32 @@ class ProductFacets {
     this.useView = useView;
   }
 
+  /**
+   * The facet MV counts every product, so it is bypassed while any EXPOSURE_BLOCK is in force.
+   * shortcut: one global check, not per seller; upgrade by rebuilding the MV without blocked
+   * sellers.
+   */
+  static boolean viewUsable(boolean enabled, boolean exposureBlockActive) {
+    return enabled && !exposureBlockActive;
+  }
+
+  private boolean exposureBlockActive() {
+    return Boolean.TRUE.equals(
+        jdbc.sql(
+                "SELECT EXISTS (SELECT 1 FROM trust_sanction WHERE kind = 'EXPOSURE_BLOCK'"
+                    + " AND status = 'ACTIVE' AND expires_at > now())")
+            .query(Boolean.class)
+            .single());
+  }
+
   Facets of(ProductQuery q) {
     return of(q, null);
   }
 
   Facets of(ProductQuery q, String vector) {
-    if (useView && vector == null && ProductSearchSql.isCategoryScopeOnly(q)) {
+    if (vector == null
+        && ProductSearchSql.isCategoryScopeOnly(q)
+        && viewUsable(useView, useView && exposureBlockActive())) {
       return ofView(q);
     }
     ProductSearchSql.Filter f = ProductSearchSql.filter(q, vector);

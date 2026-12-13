@@ -34,8 +34,9 @@ afterEach(() => {
   requestMock.mockReset();
 });
 
-const typeReason = (host: HTMLElement, text: string) => {
-  const area = host.querySelector("textarea") as HTMLTextAreaElement;
+// ReasonModal portals to document.body, so the dialog is queried on the document, not the render host.
+const typeReason = (text: string) => {
+  const area = document.querySelector("textarea") as HTMLTextAreaElement;
   const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
   setValue?.call(area, text);
   area.dispatchEvent(new Event("input", { bubbles: true }));
@@ -46,16 +47,16 @@ describe("ForceRefundDialog", () => {
     requestMock.mockResolvedValue({});
     const onDone = vi.fn();
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const host = renderUi(
+    renderUi(
       <QueryClientProvider client={client}>
         <ForceRefundDialog api={api} claim={CLAIM} amountKrw={58920} onClose={vi.fn()} onDone={onDone} />
       </QueryClientProvider>,
     );
     await act(async () => {
-      typeReason(host, "  photos reviewed  ");
+      typeReason("  photos reviewed  ");
     });
     await act(async () => {
-      host.querySelector("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      document.querySelector("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     });
 
     expect(requestMock).toHaveBeenCalledWith(CLAIM.id, { amountKrw: 58920, reason: "photos reviewed" });

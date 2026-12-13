@@ -16,6 +16,7 @@ import com.kovil.shared.crypto.CryptoProperties;
 import com.kovil.shared.crypto.FieldCipher;
 import com.kovil.shared.crypto.LocalDataKeyProvider;
 import com.kovil.shared.web.ApiException;
+import com.kovil.trust.api.TrustStatus;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Optional;
@@ -43,7 +44,12 @@ class SellerApplyEventTest {
         new SellerCrypto(new FieldCipher(new LocalDataKeyProvider(props)), new BlindIndex(props));
     service =
         new SellerService(
-            repo, crypto, events, mock(StoreSettingsRepository.class), mock(AuditWriter.class));
+            repo,
+            crypto,
+            events,
+            mock(TrustStatus.class),
+            mock(StoreSettingsRepository.class),
+            mock(AuditWriter.class));
   }
 
   @Test

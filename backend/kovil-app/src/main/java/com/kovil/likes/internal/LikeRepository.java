@@ -1,6 +1,7 @@
 package com.kovil.likes.internal;
 
 import com.kovil.likes.api.LikesDtos.LikeState;
+import com.kovil.trust.api.ExposureBlock;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -86,9 +87,8 @@ class LikeRepository {
   }
 
   /** Newest first, keyset on the like row id. */
-  List<LikedRow> listLiked(long userId, long afterId, int limit) {
-    return jdbc.sql(
-            """
+  static String likedSql() {
+    return """
             SELECT pl.id AS like_id, pl.created_at, p.public_id, p.title, p.price_krw,
                    p.status, p.like_count, p.compare_at_krw,
                    (SELECT i.url FROM product_images i WHERE i.product_id = p.id
@@ -98,10 +98,15 @@ class LikeRepository {
                                 WHERE v.product_id = p.id AND il.on_hand - il.reserved > 0) AS sold_out
               FROM product_like pl
               JOIN products p ON p.id = pl.product_id
-             WHERE pl.user_id = :uid AND pl.id < :after
+             WHERE pl.user_id = :uid AND %s AND pl.id < :after
              ORDER BY pl.id DESC
              LIMIT :limit
-            """)
+            """
+        .formatted(ExposureBlock.sellerNotBlocked("p"));
+  }
+
+  List<LikedRow> listLiked(long userId, long afterId, int limit) {
+    return jdbc.sql(likedSql())
         .param("uid", userId)
         .param("after", afterId)
         .param("limit", limit)

@@ -12,8 +12,19 @@ class ProductSearchSqlTest {
         ProductSearchSql.filter(
             new ProductQuery(null, null, null, null, null, null, ProductSort.NEWEST, "ko"));
 
-    assertThat(f.where()).isEqualTo(" WHERE p.status = 'LIVE'");
+    assertThat(f.where())
+        .startsWith(" WHERE p.status = 'LIVE' AND NOT EXISTS")
+        .contains("ts.kind = 'EXPOSURE_BLOCK'")
+        .contains("ts.subject_user_id = p.seller_id");
     assertThat(f.params()).isEmpty();
+  }
+
+  @Test
+  void exposureBlockStillAppliesWhenTextFiltersAreBound() {
+    ProductQuery q =
+        new ProductQuery(null, "50%", null, null, null, null, ProductSort.RELEVANCE, "ko");
+
+    assertThat(ProductSearchSql.filter(q).where()).contains("ts.kind = 'EXPOSURE_BLOCK'");
   }
 
   @Test

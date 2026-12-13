@@ -1,24 +1,14 @@
 package com.kovil.order.internal;
 
 import com.kovil.order.api.TrackingAnomalyType;
-import java.time.DayOfWeek;
+import com.kovil.shared.time.DispatchDeadline;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.EnumSet;
 import java.util.List;
 
 /** Pure invoice-monitor rules (spec 2.13 / A-14). Each rule is a separate predicate. */
 final class TrackingAnomaly {
-
-  /** Spec S-05: invoice entry is due 2 business days after payment (KST, weekends skipped). */
-  static final int DISPATCH_BUSINESS_DAYS = 2;
-
-  /**
-   * shortcut: weekends only, no KR public-holiday calendar; upgrade by skipping listed holidays.
-   */
-  private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Seoul");
 
   static final Duration COLLECTION_DEADLINE = Duration.ofHours(48);
 
@@ -59,24 +49,9 @@ final class TrackingAnomaly {
     return unpaidEntry && f.paidAt() != null && !now.isBefore(dispatchDeadline(f.paidAt()));
   }
 
-  /**
-   * The instant the invoice is due: the same KST time of day, {@link #DISPATCH_BUSINESS_DAYS}
-   * weekdays later.
-   */
+  /** The instant the invoice is due (see {@link DispatchDeadline}). */
   static Instant dispatchDeadline(Instant paidAt) {
-    var paid = paidAt.atZone(BUSINESS_ZONE);
-    LocalDate day = paid.toLocalDate();
-    for (int added = 0; added < DISPATCH_BUSINESS_DAYS; ) {
-      day = day.plusDays(1);
-      if (!isWeekend(day)) {
-        added++;
-      }
-    }
-    return day.atTime(paid.toLocalTime()).atZone(BUSINESS_ZONE).toInstant();
-  }
-
-  private static boolean isWeekend(LocalDate day) {
-    return day.getDayOfWeek() == DayOfWeek.SATURDAY || day.getDayOfWeek() == DayOfWeek.SUNDAY;
+    return DispatchDeadline.of(paidAt);
   }
 
   static boolean notCollected(TrackingFacts f, Instant now) {

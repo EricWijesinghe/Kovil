@@ -18,6 +18,9 @@ final class TrustPolicy {
 
   private TrustPolicy() {}
 
+  /** Fixed length of a manual or automatic new-product exposure block. */
+  static final Duration EXPOSURE_BLOCK_WINDOW = Duration.ofDays(14);
+
   static void requireKindFits(SubjectType subject, SanctionKind kind) {
     boolean productKind = kind == SanctionKind.WARN || kind == SanctionKind.LISTING_REMOVAL;
     boolean userKind = kind != SanctionKind.LISTING_REMOVAL;
@@ -62,6 +65,11 @@ final class TrustPolicy {
 
   static Instant restoreAfter(Instant now) {
     return now.plus(COUNTER_RESTORE_WINDOW);
+  }
+
+  /** Expiry for a sanction kind whose length is fixed by policy; null when the caller sets it. */
+  static Instant fixedExpiry(SanctionKind kind, Instant now) {
+    return kind == SanctionKind.EXPOSURE_BLOCK ? now.plus(EXPOSURE_BLOCK_WINDOW) : null;
   }
 
   static boolean stillInForce(Instant expiresAt, Instant now) {

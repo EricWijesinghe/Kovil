@@ -52,8 +52,9 @@ public class TrustSanctionService {
 
   /** Issues a sanction for a report or takedown. Caller has already validated the subject. */
   @Transactional
-  public SanctionView issue(Actor actor, NewSanction sanction) {
+  public SanctionView issue(Actor actor, NewSanction requested) {
     Instant now = clock.instant();
+    NewSanction sanction = withFixedExpiry(requested, now);
     TrustPolicy.requireKindFits(sanction.subjectType(), sanction.kind());
     TrustPolicy.requireFutureExpiry(sanction.expiresAt(), now);
     UUID id = Ids.newUuidV7();
@@ -149,6 +150,26 @@ public class TrustSanctionService {
         null,
         null,
         request.expiresAt());
+  }
+
+  /**
+   * Every issue path (direct and report decisions) gets the policy expiry, whatever the caller
+   * sent.
+   */
+  private static NewSanction withFixedExpiry(NewSanction s, Instant now) {
+    Instant fixed = TrustPolicy.fixedExpiry(s.kind(), now);
+    if (fixed == null) {
+      return s;
+    }
+    return new NewSanction(
+        s.subjectType(),
+        s.subjectUserId(),
+        s.productId(),
+        s.kind(),
+        s.reason(),
+        s.reportId(),
+        s.takedownId(),
+        fixed);
   }
 
   private void publish(SanctionRow row, boolean active, Instant now) {

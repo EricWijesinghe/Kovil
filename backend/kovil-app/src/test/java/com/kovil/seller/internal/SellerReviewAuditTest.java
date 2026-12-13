@@ -33,6 +33,7 @@ class SellerReviewAuditTest {
             repo,
             mock(SellerCrypto.class),
             mock(ApplicationEventPublisher.class),
+            mock(com.kovil.trust.api.TrustStatus.class),
             mock(StoreSettingsRepository.class),
             audit);
 
