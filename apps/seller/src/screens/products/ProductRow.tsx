@@ -7,6 +7,7 @@ import { Button } from "../../ui/Button";
 import { InlineNumber } from "../../ui/InlineNumber";
 import { StatusDot, type Tone } from "../../ui/StatusDot";
 import { shortDate, totalStock } from "../../productRules";
+import { canResume } from "../../registration/resumeRules";
 import { StockCell } from "./StockCell";
 
 const STATUS_TONE: Partial<Record<SellerProduct["status"], Tone>> = { LIVE: "green", PAUSED: "grey", TAKEN_DOWN: "grey" };
@@ -78,6 +79,11 @@ export function ProductRow({ product }: { readonly product: SellerProduct }) {
           {editable && (
             <Link to="/products/$productId/discount" params={{ productId: product.id }} className="inline-flex h-8 items-center rounded-[10px] border border-[#cccccc] px-2.5 text-xs font-bold">
               {t("products.discount")}
+            </Link>
+          )}
+          {canResume(product) && (
+            <Link to="/products/new/resume/$productId" params={{ productId: product.id }} className="inline-flex h-8 items-center rounded-[10px] border border-[#cccccc] px-2.5 text-xs font-bold">
+              {t("products.resumeDraft")}
             </Link>
           )}
         </div>

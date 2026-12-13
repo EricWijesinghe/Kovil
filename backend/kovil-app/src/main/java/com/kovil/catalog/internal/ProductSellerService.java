@@ -76,6 +76,9 @@ public class ProductSellerService {
     products.replaceVariants(id, draft.variants());
     products.replaceSizeChart(id, orEmpty(draft.sizeChart()));
     products.replaceImages(id, orEmpty(draft.images()));
+    if (draft.shipping() != null) {
+      products.updateShipping(id, draft.shipping());
+    }
     translations.translateSaved(publicId);
     return views.sellerProduct(reload(publicId));
   }
@@ -121,8 +124,11 @@ public class ProductSellerService {
       throw CatalogErrors.illegalTransition(row.status().name(), "EDIT");
     }
     ProductDraftValidator.validatePatch(patch, row.priceKrw(), row.compareAtKrw());
-    products.updateFields(row.id(), merge(row, patch), row.categoryId());
+    products.updateFields(row.id(), merge(row, patch), patchedCategory(row, patch));
     publishPriceChange(row, patch);
+    if (patch.shipping() != null) {
+      products.updateShipping(row.id(), patch.shipping());
+    }
     if (patch.variants() != null) {
       products.replaceVariants(row.id(), patch.variants());
     }
@@ -137,6 +143,16 @@ public class ProductSellerService {
     }
     translations.translateSaved(publicId);
     return views.sellerProduct(reload(publicId));
+  }
+
+  /** A draft may move to another category; unknown ids are rejected like on create. */
+  private long patchedCategory(ProductRow row, ProductPatch patch) {
+    if (patch.categoryId() == null) {
+      return row.categoryId();
+    }
+    return queries
+        .categoryIdByPublicId(patch.categoryId())
+        .orElseThrow(() -> CatalogErrors.invalid("categoryId"));
   }
 
   /** Price-only edit that works on LIVE and PAUSED products too. */
@@ -222,7 +238,6 @@ public class ProductSellerService {
     requireNotWithdrawing(sellerUserId);
     ProductRow row = owned(publicId, sellerUserId);
     ProductStatus next = row.status().moveTo(ProductStatus.PENDING_REVIEW);
-    ProductDraftValidator.requireMeasurements(products.sizeChart(row.id()));
     List<String> violations =
         autoApproval.violations(
             new ProductCheckInput(

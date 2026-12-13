@@ -8648,6 +8648,8 @@ components:
       - variants
       additionalProperties: false
       properties:
+        shipping:
+          $ref: '#/components/schemas/ProductShippingOptions'
         title:
           type: string
           minLength: 1
@@ -8770,11 +8772,37 @@ components:
           type: string
         jp:
           type: string
+    ProductShippingOptions:
+      type: object
+      description: >-
+        Per-product 발송 기한 and 배송비 (registration step 1). Null fields mean the store default.
+        A group pays its highest line fee (store fee for lines without their own), and the store's
+        free-shipping threshold applies to the group.
+      properties:
+        shipDueDays:
+          type:
+          - integer
+          - 'null'
+          minimum: 2
+          maximum: 7
+        shippingFeeKrw:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 100000
+          multipleOf: 10
     SellerProductPatch:
       type: object
       additionalProperties: false
       minProperties: 1
       properties:
+        shipping:
+          $ref: '#/components/schemas/ProductShippingOptions'
+        categoryId:
+          type: string
+          format: uuid
+          description: Moves a draft (DRAFT or REJECTED) to another category.
         title:
           type: string
           minLength: 1
@@ -8835,6 +8863,14 @@ components:
         - version
         - updatedAt
         properties:
+          categoryId:
+            type:
+            - string
+            - 'null'
+            format: uuid
+            description: Category public id, so a saved draft can be reopened with its category.
+          shipping:
+            $ref: '#/components/schemas/ProductShippingOptions'
           status:
             $ref: '#/components/schemas/ProductStatus'
           reviewNote:

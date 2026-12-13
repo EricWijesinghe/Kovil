@@ -3,6 +3,7 @@ package com.kovil.cart.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -39,7 +40,8 @@ class CartViewsShippingTest {
     UserAccount account = mock(UserAccount.class);
     when(account.publicId()).thenReturn(UUID.randomUUID());
     when(users.findById(SELLER)).thenReturn(Optional.of(account));
-    when(shipping.quote(SELLER, 50_000L)).thenReturn(new ShippingQuote(3_000L, 80_000L));
+    when(shipping.quote(eq(SELLER), eq(50_000L), anyCollection()))
+        .thenReturn(new ShippingQuote(3_000L, 80_000L));
 
     CartView view =
         new CartViews(catalog, inventory, sellers, users, shipping)

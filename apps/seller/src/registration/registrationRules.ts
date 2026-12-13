@@ -99,14 +99,6 @@ export function parseCm(raw: string): number | null {
   return value <= REG_CM_MAX ? value : null;
 }
 
-/** Sizes whose measurement row lacks the required chest or length. Waist is optional. */
-export function sizesMissingMeasure(sizes: readonly string[], measures: Readonly<Record<string, RegMeasure>>): readonly string[] {
-  return sizes.filter((size) => {
-    const m = measures[size];
-    return m === undefined || parseCm(m.chestCm) === null || parseCm(m.lengthCm) === null;
-  });
-}
-
 /** Category attribute keys that are required and still blank. An empty list means the labelling step can pass. */
 export function missingRequiredAttributes(specs: readonly RegAttributeSpec[], values: Readonly<Record<string, string>>): readonly string[] {
   return specs.filter((s) => s.required && (values[s.key] ?? "").trim() === "").map((s) => s.key);

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
+import com.kovil.catalog.api.CatalogDtos.ShippingOptions;
 import com.kovil.catalog.api.CatalogDtos.SizeRow;
 import com.kovil.catalog.api.CatalogDtos.StockPatch;
 import com.kovil.catalog.api.CatalogDtos.VariantDraft;
@@ -108,14 +109,30 @@ class ProductDraftValidatorTest {
   }
 
   @Test
-  void measurementsNeedChestLengthShoulderAndSleeveOnEveryRow() {
-    SizeRow full = new SizeRow("55", dec("56"), null, dec("58"), dec("48"), dec("57"));
-    assertThatCode(() -> ProductDraftValidator.requireMeasurements(List.of(full)))
+  void shippingOptionsAcceptStoreDefaultAndExtendedDays() {
+    assertThatCode(() -> ProductDraftValidator.validateShipping(null)).doesNotThrowAnyException();
+    assertThatCode(() -> ProductDraftValidator.validateShipping(ShippingOptions.STORE_DEFAULT))
         .doesNotThrowAnyException();
-    assertThatCode(() -> ProductDraftValidator.requireMeasurements(List.of()))
+    assertThatCode(() -> ProductDraftValidator.validateShipping(new ShippingOptions(5, 0L)))
         .doesNotThrowAnyException();
-    SizeRow noSleeve = new SizeRow("66", dec("58"), null, dec("60"), dec("48"), null);
-    assertThatThrownBy(() -> ProductDraftValidator.requireMeasurements(List.of(full, noSleeve)))
+    assertThatCode(() -> ProductDraftValidator.validateShipping(new ShippingOptions(null, 3_500L)))
+        .doesNotThrowAnyException();
+  }
+
+  @Test
+  void shippingOptionsRejectShorterDaysAndOddOrHugeFees() {
+    assertThatThrownBy(() -> ProductDraftValidator.validateShipping(new ShippingOptions(1, null)))
+        .isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> ProductDraftValidator.validateShipping(new ShippingOptions(8, null)))
+        .isInstanceOf(ApiException.class);
+    assertThatThrownBy(
+            () -> ProductDraftValidator.validateShipping(new ShippingOptions(null, -10L)))
+        .isInstanceOf(ApiException.class);
+    assertThatThrownBy(
+            () -> ProductDraftValidator.validateShipping(new ShippingOptions(null, 3_005L)))
+        .isInstanceOf(ApiException.class);
+    assertThatThrownBy(
+            () -> ProductDraftValidator.validateShipping(new ShippingOptions(null, 100_010L)))
         .isInstanceOf(ApiException.class);
   }
 

@@ -121,7 +121,7 @@ public class CatalogQueryService {
             .toList();
     // shortcut: the quote is cached with the detail (5 min TTL), so a fee change shows on the
     // product page within that window; checkout always charges the live quote.
-    ShippingQuote quote = shipping.quote(core.sellerUserId(), core.priceKrw());
+    ShippingQuote quote = shipping.quote(core.sellerUserId(), core.priceKrw(), List.of(publicId));
     String locale = lang(lang);
     List<CatalogQueryRepository.ImageView> images = queries.detailImages(core.id(), locale);
     boolean imagesTranslated = images.stream().anyMatch(i -> i.translatedUrl() != null);

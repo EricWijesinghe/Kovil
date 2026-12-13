@@ -171,7 +171,17 @@ public final class CatalogDtos {
       Instant createdAt,
       Instant takenDownAt,
       long openOrderCount,
-      DiscountSummary activeDiscount) {}
+      DiscountSummary activeDiscount,
+      UUID categoryId,
+      ShippingOptions shipping) {}
+
+  /**
+   * Per-product 발송 기한 and 배송비 (registration step 1). A null field means the store default;
+   * shipDueDays may only extend it (2-7 business days after payment).
+   */
+  public record ShippingOptions(Integer shipDueDays, Long shippingFeeKrw) {
+    public static final ShippingOptions STORE_DEFAULT = new ShippingOptions(null, null);
+  }
 
   public record VariantDraft(String size, String color, int stock) {}
 
@@ -186,7 +196,8 @@ public final class CatalogDtos {
       String originCountry,
       List<VariantDraft> variants,
       List<SizeRow> sizeChart,
-      List<String> images) {}
+      List<String> images,
+      ShippingOptions shipping) {}
 
   /**
    * Standard colour choice. Null code with null name clears the colour; a free name needs a code
@@ -195,8 +206,8 @@ public final class CatalogDtos {
   public record ColorChoice(String code, String name) {}
 
   /**
-   * Draft edit. Null fields keep the current value; a non-null sizeChart, color or images replaces
-   * it.
+   * Draft edit. Null fields keep the current value; a non-null sizeChart, color, images or shipping
+   * replaces it. categoryId moves a draft to another category.
    */
   public record ProductPatch(
       String title,
@@ -208,7 +219,37 @@ public final class CatalogDtos {
       ColorChoice color,
       List<String> images,
       String brand,
-      String fit) {}
+      String fit,
+      UUID categoryId,
+      ShippingOptions shipping) {
+
+    /** Patch without category or shipping changes. */
+    public ProductPatch(
+        String title,
+        String description,
+        Long priceKrw,
+        Long compareAtKrw,
+        List<VariantDraft> variants,
+        List<SizeRow> sizeChart,
+        ColorChoice color,
+        List<String> images,
+        String brand,
+        String fit) {
+      this(
+          title,
+          description,
+          priceKrw,
+          compareAtKrw,
+          variants,
+          sizeChart,
+          color,
+          images,
+          brand,
+          fit,
+          null,
+          null);
+    }
+  }
 
   /**
    * Seller edit of one language's product text. Null keeps; blank reverts that field to machine

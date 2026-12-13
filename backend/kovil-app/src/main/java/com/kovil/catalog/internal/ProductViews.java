@@ -54,7 +54,9 @@ class ProductViews {
         r.createdAt(),
         r.takenDownAt(),
         r.status() == ProductStatus.TAKEN_DOWN ? products.openSellerOrderCount(r.id()) : 0L,
-        products.openDiscount(r.publicId()).orElse(null));
+        products.openDiscount(r.publicId()).orElse(null),
+        queries.categoryPublicId(r.categoryId()).orElse(null),
+        queries.shipping(r.id()));
   }
 
   ReviewItem reviewItem(ProductRow r) {

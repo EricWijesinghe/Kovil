@@ -422,7 +422,12 @@ public class CheckoutService {
             (sellerId, lines) ->
                 fees.put(
                     sellerId,
-                    sellerShipping.quote(sellerId, CheckoutPricing.subtotal(lines)).feeKrw()));
+                    sellerShipping
+                        .quote(
+                            sellerId,
+                            CheckoutPricing.subtotal(lines),
+                            lines.stream().map(l -> l.sku().productPublicId()).toList())
+                        .feeKrw()));
     return fees;
   }
 

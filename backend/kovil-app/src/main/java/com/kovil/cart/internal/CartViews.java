@@ -88,7 +88,8 @@ class CartViews {
     List<CartItemView> items = group.getValue();
     long subtotal =
         items.stream().map(i -> new Krw(i.lineTotalKrw())).reduce(Krw.ZERO, Krw::plus).won();
-    ShippingQuote quote = shipping.quote(sellerId, subtotal);
+    ShippingQuote quote =
+        shipping.quote(sellerId, subtotal, items.stream().map(CartItemView::productId).toList());
     return new CartSellerView(
         users.findById(sellerId).map(a -> a.publicId()).orElseThrow(),
         sellers.identityOf(sellerId).orElse(null),

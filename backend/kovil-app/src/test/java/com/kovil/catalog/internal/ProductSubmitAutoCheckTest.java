@@ -98,16 +98,15 @@ class ProductSubmitAutoCheckTest {
   }
 
   @Test
-  void submitRefusesMeasurementsMissingShoulderOrSleeve() {
+  void submitAcceptsMissingMeasurementsBecauseTheyAreOptional() {
     ProductSellerService service = service(List.of(input -> Optional.empty()));
     stubDraft();
     when(products.sizeChart(42L))
         .thenReturn(List.of(new SizeRow("55", dec("56"), null, dec("58"), dec("48"), null)));
 
-    assertThatThrownBy(() -> service.submit(SELLER, PUBLIC_ID))
-        .isInstanceOfSatisfying(
-            ApiException.class, e -> assertThat(e.getMessage()).contains("sizeChart"));
-    verify(products, never()).setStatus(anyLong(), any(), any(), any());
+    service.submit(SELLER, PUBLIC_ID);
+
+    verify(products).setStatus(anyLong(), any(), any(), any());
   }
 
   private static BigDecimal dec(String v) {

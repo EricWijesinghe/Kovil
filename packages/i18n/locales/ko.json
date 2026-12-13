@@ -3506,6 +3506,7 @@
       },
       "stopSale": "판매 중지",
       "resumeSale": "재개",
+      "resumeDraft": "이어서 등록",
       "discount": "할인",
       "numberInvalid": "숫자만 입력해 주세요.",
       "saveError": "저장하지 못했어요. 다시 시도해 주세요.",
@@ -3906,6 +3907,19 @@
         "prev": "이전",
         "next": "다음"
       },
+      "saveDraft": {
+        "label": "임시저장",
+        "saving": "저장 중…",
+        "saved": "임시저장했어요. 상품 목록에서 이어서 등록할 수 있어요.",
+        "invalid": "카테고리, 상품명, 판매가를 먼저 입력해 주세요.",
+        "failed": "임시저장하지 못했어요. 다시 시도해 주세요."
+      },
+      "resume": {
+        "loading": "임시저장한 상품을 불러오는 중…",
+        "error": "상품을 불러오지 못했어요.",
+        "notDraft": "임시저장 상태인 상품만 이어서 등록할 수 있어요.",
+        "back": "상품 목록으로"
+      },
       "categoryError": "카테고리를 불러오지 못했어요.",
       "attributeError": "필수 표시 항목을 불러오지 못했어요.",
       "basic": {
@@ -3925,7 +3939,17 @@
           "price": "판매가는 1원 이상의 정수로 입력해 주세요."
         },
         "priceLabel": "판매가",
-        "categoryLocked": "임시 저장된 상품은 카테고리를 바꿀 수 없어요."
+        "shipping": {
+          "title": "배송",
+          "dueLabel": "발송 기한",
+          "dueHint": "결제 후 영업일 기준이에요. 스토어 기본값보다 길게만 정할 수 있어요.",
+          "storeDefault": "스토어 기본값",
+          "dueDays": "{days}영업일",
+          "feeLabel": "배송비",
+          "mode": { "store": "스토어 기본 배송비", "free": "무료배송", "custom": "직접 입력" },
+          "feeAmount": "배송비 (원)",
+          "feeProblem": "배송비는 0원~100,000원, 10원 단위로 입력해 주세요."
+        }
       },
       "options": {
         "title": "옵션 (사이즈 · 색상 · 재고)",
@@ -3945,12 +3969,11 @@
       },
       "measure": {
         "title": "실측 (cm)",
-        "help": "사이즈마다 가슴단면과 총장을 넣어 주세요. 소비자 화면에는 cm로 보여요.",
+        "help": "실측은 선택이에요. 넣은 값만 소비자 화면에 cm로 보여요.",
         "noSizes": "옵션 단계에서 사이즈를 먼저 넣어 주세요.",
         "chest": "가슴단면",
         "waist": "허리단면",
-        "length": "총장",
-        "missing": "실측이 빠진 사이즈가 있어요: {sizes}. 가슴단면과 총장은 필수예요."
+        "length": "총장"
       },
       "labelling": {
         "title": "필수 표시 (화장품)",

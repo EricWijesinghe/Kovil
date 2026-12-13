@@ -2,6 +2,7 @@ package com.kovil.order.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -59,8 +60,10 @@ class CheckoutShippingTest {
     when(catalog.findByIds(anyList()))
         .thenReturn(List.of(sku(10L, SELLER_A, 30_000L), sku(20L, SELLER_B, 60_000L)));
     when(timeDeals.activeDealPrices(anyLong(), any())).thenReturn(Map.of());
-    when(shipping.quote(SELLER_A, 30_000L)).thenReturn(new ShippingQuote(3_000L, 50_000L));
-    when(shipping.quote(SELLER_B, 60_000L)).thenReturn(new ShippingQuote(0L, 50_000L));
+    when(shipping.quote(eq(SELLER_A), eq(30_000L), anyCollection()))
+        .thenReturn(new ShippingQuote(3_000L, 50_000L));
+    when(shipping.quote(eq(SELLER_B), eq(60_000L), anyCollection()))
+        .thenReturn(new ShippingQuote(0L, 50_000L));
     when(repo.nextOrderNo()).thenReturn("20261209-0001");
     service =
         new CheckoutService(

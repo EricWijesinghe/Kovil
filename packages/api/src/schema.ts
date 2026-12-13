@@ -5480,6 +5480,7 @@ export interface components {
             manufacturer?: string | null;
         };
         SellerProductDraft: {
+            shipping?: components["schemas"]["ProductShippingOptions"];
             title: string;
             description?: string;
             brand: string;
@@ -5533,7 +5534,18 @@ export interface components {
             uk: string;
             jp: string;
         };
+        /** @description Per-product 발송 기한 and 배송비 (registration step 1). Null fields mean the store default. A group pays its highest line fee (store fee for lines without their own), and the store's free-shipping threshold applies to the group. */
+        ProductShippingOptions: {
+            shipDueDays?: number | null;
+            shippingFeeKrw?: number | null;
+        };
         SellerProductPatch: {
+            shipping?: components["schemas"]["ProductShippingOptions"];
+            /**
+             * Format: uuid
+             * @description Moves a draft (DRAFT or REJECTED) to another category.
+             */
+            categoryId?: string;
             title?: string;
             description?: string;
             priceKrw?: components["schemas"]["Money"];
@@ -5551,6 +5563,12 @@ export interface components {
             }[];
         };
         SellerProduct: components["schemas"]["ProductDetail"] & {
+            /**
+             * Format: uuid
+             * @description Category public id, so a saved draft can be reopened with its category.
+             */
+            categoryId?: string | null;
+            shipping?: components["schemas"]["ProductShippingOptions"];
             status: components["schemas"]["ProductStatus"];
             reviewNote?: string | null;
             /** @description Optimistic-lock token (updated_at based) */

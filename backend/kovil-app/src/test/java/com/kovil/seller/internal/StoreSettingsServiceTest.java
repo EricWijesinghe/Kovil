@@ -168,4 +168,20 @@ class StoreSettingsServiceTest {
 
     assertThat(service.quote(SELLER, 1_000L)).isEqualTo(new ShippingQuote(0L, null));
   }
+
+  @Test
+  void groupPaysItsHighestProductFeeAndKeepsTheStoreThreshold() {
+    StoreSettingsView settings =
+        new StoreSettingsView("", "", 3_000L, 50_000L, "", 0L, "", 2, null);
+    java.util.UUID own = java.util.UUID.randomUUID();
+    java.util.UUID other = java.util.UUID.randomUUID();
+    when(store.find(SELLER)).thenReturn(Optional.of(settings));
+    when(store.productFees(SELLER, java.util.List.of(own, other)))
+        .thenReturn(java.util.Arrays.asList(5_000L, null));
+
+    assertThat(service.quote(SELLER, 20_000L, java.util.List.of(own, other)))
+        .isEqualTo(new ShippingQuote(5_000L, 50_000L));
+    assertThat(service.quote(SELLER, 50_000L, java.util.List.of(own, other)))
+        .isEqualTo(new ShippingQuote(0L, 50_000L));
+  }
 }

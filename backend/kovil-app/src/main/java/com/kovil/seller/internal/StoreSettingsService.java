@@ -5,6 +5,9 @@ import com.kovil.seller.api.SellerStoreDtos.DelistingDraft;
 import com.kovil.seller.api.SellerStoreDtos.DelistingRequestView;
 import com.kovil.seller.api.SellerStoreDtos.StoreSettingsDraft;
 import com.kovil.seller.api.SellerStoreDtos.StoreSettingsView;
+import java.util.Collection;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -83,6 +86,15 @@ public class StoreSettingsService implements SellerShippingFees {
                         subtotalKrw, s.shippingFeeKrw(), s.freeShippingMinKrw()),
                     s.freeShippingMinKrw()))
         .orElse(new ShippingQuote(0L, null));
+  }
+
+  @Override
+  public ShippingQuote quote(long sellerId, long subtotalKrw, Collection<UUID> productIds) {
+    Optional<StoreSettingsView> settings = store.find(sellerId);
+    long storeFee = settings.map(StoreSettingsView::shippingFeeKrw).orElse(0L);
+    Long threshold = settings.map(StoreSettingsView::freeShippingMinKrw).orElse(null);
+    long base = ShippingFeePolicy.groupBaseFee(storeFee, store.productFees(sellerId, productIds));
+    return new ShippingQuote(ShippingFeePolicy.feeFor(subtotalKrw, base, threshold), threshold);
   }
 
   /**

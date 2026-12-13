@@ -3,6 +3,7 @@ package com.kovil.catalog.internal;
 import com.kovil.catalog.api.CatalogDtos.ColorChoice;
 import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
+import com.kovil.catalog.api.CatalogDtos.ShippingOptions;
 import com.kovil.catalog.api.CatalogDtos.SizeRow;
 import com.kovil.catalog.api.CatalogDtos.StockPatch;
 import com.kovil.catalog.api.CatalogDtos.VariantDraft;
@@ -44,6 +45,7 @@ final class ProductDraftValidator {
     validateDraftVariants(d.variants());
     validateSizeChart(d.sizeChart());
     validateImages(d.images());
+    validateShipping(d.shipping());
   }
 
   /** Merges a patch over the current values, then re-checks the merged price pair and variants. */
@@ -69,6 +71,26 @@ final class ProductDraftValidator {
       validateSizeChart(p.sizeChart());
     }
     validateColor(p.color());
+    validateShipping(p.shipping());
+  }
+
+  static final int MIN_SHIP_DUE_DAYS = 2;
+  static final int MAX_SHIP_DUE_DAYS = 7;
+  static final long MAX_SHIPPING_FEE_KRW = 100_000L;
+  private static final long FEE_UNIT_KRW = 10L;
+
+  /** Null (or null fields) means the store default. Days only extend the 2-day default. */
+  static void validateShipping(ShippingOptions o) {
+    if (o == null) {
+      return;
+    }
+    Integer days = o.shipDueDays();
+    require(
+        days == null || (days >= MIN_SHIP_DUE_DAYS && days <= MAX_SHIP_DUE_DAYS), "shipDueDays");
+    Long fee = o.shippingFeeKrw();
+    require(
+        fee == null || (fee >= 0 && fee <= MAX_SHIPPING_FEE_KRW && fee % FEE_UNIT_KRW == 0),
+        "shippingFeeKrw");
   }
 
   /**
@@ -133,23 +155,6 @@ final class ProductDraftValidator {
               && nonNegative(row.shoulderCm())
               && nonNegative(row.sleeveCm()),
           "sizeChart measurement");
-    }
-  }
-
-  /**
-   * S-07: every size row needs chest, length, shoulder and sleeve before submit. An empty chart (no
-   * sizes registered) passes. Checked on the saved rows, not the client's draft. shortcut: an empty
-   * chart is accepted server-side, the wizard still asks for at least one size; require a chart per
-   * category once category rules carry size requirements.
-   */
-  static void requireMeasurements(List<SizeRow> chart) {
-    for (SizeRow row : chart) {
-      require(
-          row.chestCm() != null
-              && row.lengthCm() != null
-              && row.shoulderCm() != null
-              && row.sleeveCm() != null,
-          "sizeChart measurement required");
     }
   }
 
