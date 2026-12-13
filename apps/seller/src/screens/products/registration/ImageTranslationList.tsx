@@ -1,18 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../../auth";
 import { listImageTranslations, retranslateImage, skipImageTranslation } from "../../../registration/translationApi";
-import { anyPending, imageStatusKey, replaceImage, shownTranslation, type ImageStatusKey, type ImageTranslation } from "../../../registration/translationRules";
+import { anyPending, imageStatusKey, replaceImage, shownTranslation, workerRefresh, type ImageStatusKey, type ImageTranslation } from "../../../registration/translationRules";
 import { useT } from "../../../i18n";
 import { Button } from "../../../ui/Button";
 import { StatusDot, type Tone } from "../../../ui/StatusDot";
 
-/** While the worker is still translating, the list refreshes on this interval. */
-const PENDING_REFRESH_MS = 3000;
-
 const TONE: Readonly<Record<ImageStatusKey, Tone>> = { done: "green", needsCheck: "amber", skipped: "grey", pending: "grey" };
 
 /** Prototype s-reg-4 `.imgcmp`: one row per image, original left, English right, then 다시 번역 / 번역 안 함. */
-export function ImageTranslationList({ productId, imagesKey }: { readonly productId: string; readonly imagesKey: string }) {
+export function ImageTranslationList({ productId, imagesKey, expected }: { readonly productId: string; readonly imagesKey: string; readonly expected: number }) {
   const { t } = useT();
   const { session } = useAuth();
   const queryClient = useQueryClient();
@@ -22,7 +19,7 @@ export function ImageTranslationList({ productId, imagesKey }: { readonly produc
     queryKey: key,
     queryFn: () => listImageTranslations(session!, productId),
     enabled: session !== null,
-    refetchInterval: (query) => (anyPending(query.state.data ?? []) ? PENDING_REFRESH_MS : false),
+    refetchInterval: (query) => workerRefresh(anyPending(query.state.data ?? [], expected), query.state.dataUpdateCount),
   });
 
   const act = useMutation({
@@ -31,7 +28,7 @@ export function ImageTranslationList({ productId, imagesKey }: { readonly produc
     onSuccess: (next) => queryClient.setQueryData<readonly ImageTranslation[]>(key, (prev) => replaceImage(prev ?? [], next)),
   });
 
-  if (list.isError) {
+  if (list.isError && list.data === undefined) {
     return (
       <div role="alert" className="mb-4 flex items-center gap-3 text-sm text-[#D92D20]">
         {t("registration.images.translationError")}

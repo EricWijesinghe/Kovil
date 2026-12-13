@@ -23,7 +23,8 @@ export function parseRejection(raw: string): readonly RejectionReason[] {
 /** Reasons when the submit was refused by the automatic check, otherwise null (other errors are not a check result). */
 export function rejectionFrom(error: unknown): readonly RejectionReason[] | null {
   if (!(error instanceof SellerApiError) || error.code !== "AUTO_CHECK_FAILED") return null;
-  return parseRejection(error.detail);
+  const reasons = parseRejection(error.detail);
+  return reasons.length > 0 ? reasons : [{ code: "OTHER", detail: "" }];
 }
 
 /** Registration step (1-6) that fixes each violation. Unknown codes go to basic info. */

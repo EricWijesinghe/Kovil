@@ -63,7 +63,16 @@ export function replaceImage(list: readonly ImageTranslation[], next: ImageTrans
   return list.map((item) => (item.imageId === next.imageId ? next : item));
 }
 
-/** True while any image still waits for the translation worker, so the list keeps refreshing. */
-export function anyPending(list: readonly ImageTranslation[]): boolean {
-  return list.some((item) => item.status === null || item.status === undefined);
+/** True while any image still waits for the translation worker, or rows for some saved images are missing. */
+export function anyPending(list: readonly ImageTranslation[], expected: number = list.length): boolean {
+  return list.length < expected || list.some((item) => item.status === null || item.status === undefined);
+}
+
+/** Refresh cadence while the worker is busy, and the most refreshes before the screen stops asking. */
+export const WORKER_REFRESH_MS = 3000;
+export const WORKER_REFRESH_LIMIT = 60;
+
+/** Next refresh delay, or false once nothing is pending or the refresh budget is spent. */
+export function workerRefresh(pending: boolean, refreshes: number): number | false {
+  return pending && refreshes < WORKER_REFRESH_LIMIT ? WORKER_REFRESH_MS : false;
 }

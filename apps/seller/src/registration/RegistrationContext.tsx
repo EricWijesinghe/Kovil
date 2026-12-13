@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { EMPTY_EXPOSURE, type RegExposure } from "./exposureRules";
 import { EMPTY_BASIC, type RegBasic, type RegMeasure, type RegVariant } from "./registrationRules";
 import type { RegOutcome } from "./resultRules";
@@ -30,9 +30,21 @@ export const EMPTY_DRAFT: RegDraft = {
 
 type Patch = Partial<RegDraft>;
 
+/**
+ * Server-save bookkeeping that must outlive a step: the product id as soon as the create returns, the
+ * tail of the save queue (saves run one after another, so the create finishes before any PATCH), and
+ * the last image set queued (identical sets are not re-sent, each save re-translates).
+ */
+export interface SaveSync {
+  id: string | null;
+  tail: Promise<unknown>;
+  lastKey: string | null;
+}
+
 interface RegistrationValue {
   readonly draft: RegDraft;
   readonly update: (patch: Patch) => void;
+  readonly sync: MutableRefObject<SaveSync>;
 }
 
 const RegistrationContext = createContext<RegistrationValue | null>(null);
@@ -40,7 +52,8 @@ const RegistrationContext = createContext<RegistrationValue | null>(null);
 export function RegistrationProvider({ children }: { readonly children: ReactNode }) {
   const [draft, setDraft] = useState<RegDraft>(EMPTY_DRAFT);
   const update = useCallback((patch: Patch) => setDraft((d) => ({ ...d, ...patch })), []);
-  const value = useMemo<RegistrationValue>(() => ({ draft, update }), [draft, update]);
+  const sync = useRef<SaveSync>({ id: null, tail: Promise.resolve(), lastKey: null });
+  const value = useMemo<RegistrationValue>(() => ({ draft, update, sync }), [draft, update]);
   return <RegistrationContext.Provider value={value}>{children}</RegistrationContext.Provider>;
 }
 

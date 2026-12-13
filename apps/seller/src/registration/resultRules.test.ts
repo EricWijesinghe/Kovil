@@ -18,6 +18,7 @@ describe("rejectionFrom", () => {
   it("parses only an AUTO_CHECK_FAILED problem", () => {
     expect(rejectionFrom(new SellerApiError(422, "AUTO_CHECK_FAILED", "MISSING_VARIANT"))).toEqual([{ code: "MISSING_VARIANT", detail: "" }]);
     expect(rejectionFrom(new SellerApiError(400, "VALIDATION_FAILED", "x"))).toBeNull();
+    expect(rejectionFrom(new SellerApiError(422, "AUTO_CHECK_FAILED", ""))).toEqual([{ code: "OTHER", detail: "" }]);
     expect(rejectionFrom(new Error("network"))).toBeNull();
   });
 });

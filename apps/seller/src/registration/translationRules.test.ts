@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anyPending, displayedDescription, displayedTitle, imageStatusKey, replaceImage, shownTranslation, titlePatch } from "./translationRules";
+import { anyPending, workerRefresh, WORKER_REFRESH_LIMIT, displayedDescription, displayedTitle, imageStatusKey, replaceImage, shownTranslation, titlePatch } from "./translationRules";
 
 const view = { titleSource: "박시 숏 울 자켓", titleAuto: "Boxy Short Wool Jacket", titleEdited: null };
 
@@ -54,5 +54,12 @@ describe("image translation helpers", () => {
   it("keeps refreshing while any image is untranslated", () => {
     expect(anyPending([a, b])).toBe(true);
     expect(anyPending([b])).toBe(false);
+    expect(anyPending([], 2)).toBe(true);
+    expect(anyPending([b], 2)).toBe(true);
+  });
+  it("stops refreshing when done or after the refresh budget", () => {
+    expect(workerRefresh(true, 0)).toBeGreaterThan(0);
+    expect(workerRefresh(false, 0)).toBe(false);
+    expect(workerRefresh(true, WORKER_REFRESH_LIMIT)).toBe(false);
   });
 });

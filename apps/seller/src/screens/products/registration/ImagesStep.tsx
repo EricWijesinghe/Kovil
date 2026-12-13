@@ -32,32 +32,37 @@ export function ImagesStep() {
   const { t } = useT();
   const { session } = useAuth();
   const navigate = useNavigate();
-  const { draft, update } = useRegistration();
-  const { save, ready } = useSaveDraft();
+  const { draft, update, sync } = useRegistration();
+  const { save, ready, schema } = useSaveDraft();
   const [tiles, setTiles] = useState<readonly Tile[]>(() => draft.images.map((url) => ({ id: url, status: "ready", url })));
   const [nextId, setNextId] = useState(0);
   const [saveState, setSaveState] = useState<SaveState>("saving");
   const [savedImages, setSavedImages] = useState<readonly string[] | null>(null);
-  // Saves run one after another so the first create finishes before any PATCH, and never twice.
-  const idRef = useRef<string | null>(draft.productId);
-  const queueRef = useRef<Promise<unknown>>(Promise.resolve());
+  // Only the newest queued save may report "saved", so A -> B -> A never looks synced early.
+  const seqRef = useRef(0);
 
+  /** Queues a save on the registration-wide queue (it outlives this step, so a quick Prev/Next cannot create twice). */
   const persist = useCallback(
     (snapshot: RegDraft) => {
+      const seq = ++seqRef.current;
+      sync.current.lastKey = snapshot.images.join("\n");
       setSaveState("saving");
-      const run = queueRef.current.then(async () => {
+      const run = sync.current.tail.then(async () => {
         try {
-          idRef.current = await save({ ...snapshot, productId: idRef.current });
+          const id = await save({ ...snapshot, productId: sync.current.id ?? snapshot.productId });
+          sync.current.id = id;
+          if (seq !== seqRef.current) return;
           setSavedImages(snapshot.images);
           setSaveState("saved");
         } catch {
-          setSaveState("error");
+          sync.current.lastKey = null;
+          if (seq === seqRef.current) setSaveState("error");
         }
       });
-      queueRef.current = run;
+      sync.current.tail = run;
       return run;
     },
-    [save],
+    [save, sync],
   );
 
   const urls = readyUrls(tiles);
@@ -65,14 +70,19 @@ export function ImagesStep() {
   const uploading = tiles.some((tile) => tile.status === "uploading");
 
   // Save on entry and whenever the finished photo set changes (not while an upload is running).
+  // Entry always saves, since steps 1-3 may have changed; later identical photo sets are skipped.
+  const enteredRef = useRef(false);
   useEffect(() => {
     if (!ready || uploading) return;
+    const first = !enteredRef.current;
+    enteredRef.current = true;
+    if (!first && sync.current.lastKey === urlsKey) return;
     const images = urlsKey === "" ? [] : urlsKey.split("\n");
     update({ images });
     void persist({ ...draft, images });
     // draft is read as of this photo set; later steps save again with their own changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, uploading, urlsKey, persist, update]);
+  }, [ready, uploading, urlsKey, persist, update, sync]);
 
   const patchTile = (id: string, patch: Partial<Tile>) =>
     setTiles((prev) => prev.map((tile) => (tile.id === id ? { ...tile, ...patch } : tile)));
@@ -125,6 +135,14 @@ export function ImagesStep() {
           )}
         </div>
       </Panel>
+      {schema.isError && (
+        <div role="alert" className="mb-4 flex items-center gap-3 text-sm text-[#D92D20]">
+          {t("registration.attributeError")}
+          <Button variant="outline" size="sm" onClick={() => void schema.refetch()}>
+            {t("common.retry")}
+          </Button>
+        </div>
+      )}
       {saveState === "error" && (
         <div role="alert" className="mb-4 flex items-center gap-3 text-sm text-[#D92D20]">
           {t("registration.images.saveError")}
@@ -133,9 +151,9 @@ export function ImagesStep() {
           </Button>
         </div>
       )}
-      {draft.productId !== null && synced && urls.length > 0 && <ImageTranslationList productId={draft.productId} imagesKey={urlsKey} />}
+      {draft.productId !== null && synced && urls.length > 0 && <ImageTranslationList productId={draft.productId} imagesKey={urlsKey} expected={urls.length} />}
       <p className="text-[13px] text-dim">{t("registration.images.reuseNote")}</p>
-      <RegFooter onPrev={() => void navigate({ to: "/products/new/3" })} onNext={() => void navigate({ to: "/products/new/5" })} nextDisabled={uploading || !synced} />
+      <RegFooter onPrev={saveState === "saving" ? undefined : () => void navigate({ to: "/products/new/3" })} onNext={() => void navigate({ to: "/products/new/5" })} nextDisabled={uploading || !synced} />
     </RegPage>
   );
 }

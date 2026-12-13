@@ -6,14 +6,12 @@ import { parseWholeNumber } from "../../../productRules";
 import { useRegistration } from "../../../registration/RegistrationContext";
 import { REG_TITLE_MAX } from "../../../registration/registrationRules";
 import { getTranslation, patchTranslationTitle } from "../../../registration/translationApi";
-import { displayedDescription, displayedTitle, titlePatch, type TranslationView } from "../../../registration/translationRules";
+import { displayedDescription, displayedTitle, titlePatch, workerRefresh, type TranslationView } from "../../../registration/translationRules";
 import { useT } from "../../../i18n";
 import { Button } from "../../../ui/Button";
 import { Field, TextInput } from "../../../ui/Field";
 import { Panel } from "../../../ui/Panel";
 import { RegFooter, RegPage } from "./RegistrationLayout";
-
-const AUTO_REFRESH_MS = 3000;
 
 /** Prototype s-reg-5 (S-09, S-06): Korean name, struck-through machine English, the seller's English edit (wins), description preview, buyer preview. */
 export function TranslationStep() {
@@ -33,14 +31,16 @@ function TranslationReview({ productId }: { readonly productId: string }) {
     queryFn: () => getTranslation(session!, productId),
     enabled: session !== null,
     // The machine text arrives from the translation worker shortly after the save.
-    refetchInterval: (query) => (query.state.data?.titleAuto === null ? AUTO_REFRESH_MS : false),
+    refetchInterval: (query) => workerRefresh(query.state.data?.titleAuto === null, query.state.dataUpdateCount),
+    // Always read fresh on entry: step 4 just re-saved the draft, and a cached view would seed the edit box with old text.
+    gcTime: 0,
   });
   const save = useMutation({
     mutationFn: (title: string) => patchTranslationTitle(session!, productId, title),
     onSuccess: (next) => queryClient.setQueryData(key, next),
   });
 
-  if (view.isError) {
+  if (view.isError && view.data === undefined) {
     return (
       <RegPage step={4}>
         <div role="alert" className="flex items-center gap-3 text-sm text-[#D92D20]">
@@ -52,7 +52,7 @@ function TranslationReview({ productId }: { readonly productId: string }) {
       </RegPage>
     );
   }
-  if (view.data === undefined) {
+  if (view.data === undefined || (view.isFetching && view.dataUpdatedAt === 0)) {
     return (
       <RegPage step={4}>
         <p className="text-sm text-dim">{t("common.loading")}</p>
@@ -61,6 +61,7 @@ function TranslationReview({ productId }: { readonly productId: string }) {
   }
   return (
     <TranslationForm
+      key={view.data.titleSource}
       view={view.data}
       busy={save.isPending}
       failed={save.isError}
