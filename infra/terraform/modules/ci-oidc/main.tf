@@ -23,9 +23,11 @@ locals {
   repo       = var.github_sub_prefix != "" ? var.github_sub_prefix : "repo:${var.github_repo}"
   # Each role trusts exactly the GitHub subject(s) that need it. Nothing trusts the bare repo.
   trust = {
-    plan   = ["${local.repo}:pull_request", "${local.repo}:environment:${var.apply_environment}"]
-    apply  = ["${local.repo}:environment:${var.apply_environment}", "${local.repo}:ref:refs/heads/main"]  # main: continuous infra apply (ADR-064)
-    deploy = ["${local.repo}:environment:${var.deploy_environment}", "${local.repo}:ref:refs/heads/main"] # main: continuous prod deploy (ADR-064)
+    plan = ["${local.repo}:pull_request", "${local.repo}:environment:${var.apply_environment}"]
+    # Apply and deploy only from a job in the approved GitHub environment (owner is the required reviewer).
+    # The ADR-064 "any job on main" subject is gone: no push to main can apply infra or deploy (owner, 2026-12-13).
+    apply  = ["${local.repo}:environment:${var.apply_environment}"]
+    deploy = ["${local.repo}:environment:${var.deploy_environment}"]
     build  = ["${local.repo}:ref:refs/heads/main"]
   }
 }
