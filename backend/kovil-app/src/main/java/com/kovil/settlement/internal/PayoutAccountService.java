@@ -17,11 +17,17 @@ public class PayoutAccountService {
 
   private final PayoutAccountRepository repository;
   private final FieldCipher cipher;
+  private final PayoutAccountHold accountHold;
   private final Clock clock;
 
-  PayoutAccountService(PayoutAccountRepository repository, FieldCipher cipher, Clock clock) {
+  PayoutAccountService(
+      PayoutAccountRepository repository,
+      FieldCipher cipher,
+      PayoutAccountHold accountHold,
+      Clock clock) {
     this.repository = repository;
     this.cipher = cipher;
+    this.accountHold = accountHold;
     this.clock = clock;
   }
 
@@ -53,9 +59,6 @@ public class PayoutAccountService {
 
   private AccountView view(AccountRow row) {
     return new AccountView(
-        row.bankCode(),
-        "****" + row.last4(),
-        row.setAt(),
-        row.setAt().plus(PayoutPolicy.NEW_ACCOUNT_HOLD));
+        row.bankCode(), "****" + row.last4(), row.setAt(), accountHold.until(row.setAt()));
   }
 }

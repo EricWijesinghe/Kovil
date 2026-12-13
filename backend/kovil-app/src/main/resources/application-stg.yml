@@ -9,6 +9,19 @@ management:
       show-details: never
 
 kovil:
+  # Test guide setup items 4 and 6. Both refuse to start under the prod profile.
+  test-accounts:
+    enabled: ${KOVIL_TEST_ACCOUNTS_ENABLED:false}
+    password: ${KOVIL_TEST_ACCOUNTS_PASSWORD:}
+    customer-email: ${KOVIL_TEST_ACCOUNTS_CUSTOMER_EMAIL:}
+    seller-email: ${KOVIL_TEST_ACCOUNTS_SELLER_EMAIL:}
+    admin-proposer-email: ${KOVIL_TEST_ACCOUNTS_ADMIN_PROPOSER_EMAIL:}
+    admin-approver-email: ${KOVIL_TEST_ACCOUNTS_ADMIN_APPROVER_EMAIL:}
+    admin-proposer-totp-secret: ${KOVIL_TEST_ACCOUNTS_ADMIN_PROPOSER_TOTP_SECRET:}
+    admin-approver-totp-secret: ${KOVIL_TEST_ACCOUNTS_ADMIN_APPROVER_TOTP_SECRET:}
+  payout:
+    account-hold:
+      skip-for-testing: ${KOVIL_PAYOUT_ACCOUNT_HOLD_SKIP_FOR_TESTING:false}
   events:
     sqs:
       enabled: true

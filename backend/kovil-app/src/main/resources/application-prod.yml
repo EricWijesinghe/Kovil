@@ -16,8 +16,12 @@ management:
       show-details: never
 
 kovil:
+  test-accounts:
+    enabled: false   # stg-only seeder; startup fails if enabled under prod
   payout:
     provider: toss   # Toss 지급대행 real adapter; mock is refused under prod (F08-04)
+    account-hold:
+      skip-for-testing: false   # 24 h new-account hold always on in prod; startup fails if true
   carrier:
     tracking:
       provider: delivery-tracker   # real adapter; unconfigured keys fail closed (no mock in prod)
