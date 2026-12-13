@@ -41,7 +41,7 @@ class RoleServiceReplaceTest {
     roles = mock(RoleRepository.class);
     audit = mock(AuditWriter.class);
     events = mock(ApplicationEventPublisher.class);
-    service = new RoleService(roles, audit, events);
+    service = new RoleService(roles, audit, events, mock(RolePermissionService.class));
     when(roles.userIdFor(TARGET)).thenReturn(Optional.of(TARGET_ID));
   }
 
@@ -96,5 +96,33 @@ class RoleServiceReplaceTest {
     service.replace(admin, TARGET, Role.STAFF);
 
     verify(roles, never()).revoke(anyLong(), any());
+  }
+
+  @Test
+  void staffPresetIsStoredAndAuditedWithTheRole() {
+    when(roles.rolesOf(TARGET_ID)).thenReturn(List.of(Role.CUSTOMER));
+    when(roles.grant(eq(TARGET_ID), eq(Role.STAFF), any())).thenReturn(true);
+    Actor admin = new Actor(ADMIN_ID, Set.of(Role.ADMIN));
+
+    service.replace(admin, TARGET, Role.STAFF, Optional.of(StaffPreset.REVIEW));
+
+    verify(roles).setPreset(TARGET_ID, Optional.of(StaffPreset.REVIEW), ADMIN_ID);
+    ArgumentCaptor<AuditEvent> event = ArgumentCaptor.forClass(AuditEvent.class);
+    verify(audit).append(event.capture());
+    assertThat(event.getValue().after())
+        .isEqualTo("{\"role\":\"STAFF\",\"staffPreset\":\"REVIEW\"}");
+  }
+
+  @Test
+  void leavingStaffClearsThePreset() {
+    when(roles.rolesOf(TARGET_ID)).thenReturn(List.of(Role.STAFF));
+    when(roles.presetOf(TARGET_ID)).thenReturn(Optional.of("CS"));
+    when(roles.grant(eq(TARGET_ID), eq(Role.FINANCE), any())).thenReturn(true);
+    when(roles.revoke(TARGET_ID, Role.STAFF)).thenReturn(true);
+    Actor developer = new Actor(ADMIN_ID, Set.of(Role.DEVELOPER));
+
+    service.replace(developer, TARGET, Role.FINANCE, Optional.of(StaffPreset.REVIEW));
+
+    verify(roles).setPreset(TARGET_ID, Optional.empty(), ADMIN_ID);
   }
 }

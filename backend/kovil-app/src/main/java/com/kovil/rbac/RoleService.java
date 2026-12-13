@@ -22,11 +22,17 @@ public class RoleService {
   private final RoleRepository roles;
   private final AuditWriter audit;
   private final ApplicationEventPublisher events;
+  private final RolePermissionService perms;
 
-  RoleService(RoleRepository roles, AuditWriter audit, ApplicationEventPublisher events) {
+  RoleService(
+      RoleRepository roles,
+      AuditWriter audit,
+      ApplicationEventPublisher events,
+      RolePermissionService perms) {
     this.roles = roles;
     this.audit = audit;
     this.events = events;
+    this.perms = perms;
   }
 
   @Transactional
@@ -43,19 +49,29 @@ public class RoleService {
     long target = resolve(targetPublicId);
     RoleGuard.check(actor, target, role);
     if (roles.revoke(target, role)) {
+      if (role == Role.STAFF && roles.presetOf(target).isPresent()) {
+        roles.setPreset(target, Optional.empty(), actor.userId());
+        perms.evictPreset(target);
+      }
       record(actor, "role.revoked", targetPublicId, roleJson(role), null);
       // Sessions end in the same transaction: a demoted user cannot refresh into the old roles.
       events.publishEvent(new UserRoleRemoved(target));
     }
   }
 
-  /**
-   * Makes {@code next} the user's role in one transaction. The primary role (highest in enum order,
-   * as the console shows it) is revoked, then {@code next} granted. Same guards as grant and
-   * revoke, all checked before any write. One audit row when anything changed.
-   */
   @Transactional
   public void replace(Actor actor, UUID targetPublicId, Role next) {
+    replace(actor, targetPublicId, next, Optional.empty());
+  }
+
+  /**
+   * Makes {@code next} the user's role in one transaction. The primary role (highest in enum order,
+   * as the console shows it) is revoked, then {@code next} granted. A staff preset applies only
+   * when {@code next} is STAFF; any other role clears the account's preset. Same guards as grant
+   * and revoke, all checked before any write. One audit row when anything changed.
+   */
+  @Transactional
+  public void replace(Actor actor, UUID targetPublicId, Role next, Optional<StaffPreset> preset) {
     long target = resolve(targetPublicId);
     Optional<Role> previous = primary(roles.rolesOf(target));
     RoleGuard.check(actor, target, next);
@@ -63,18 +79,25 @@ public class RoleService {
     if (strip.isPresent()) {
       RoleGuard.check(actor, target, strip.get());
     }
+    Optional<StaffPreset> wanted = next == Role.STAFF ? preset : Optional.empty();
+    Optional<StaffPreset> before = roles.presetOf(target).flatMap(StaffPreset::parse);
     boolean granted = roles.grant(target, next, actor.userId());
     boolean revoked = strip.isPresent() && roles.revoke(target, strip.get());
+    boolean presetChanged = !before.equals(wanted);
+    if (presetChanged) {
+      roles.setPreset(target, wanted, actor.userId());
+      perms.evictPreset(target);
+    }
     if (revoked) {
       events.publishEvent(new UserRoleRemoved(target));
     }
-    if (granted || revoked) {
+    if (granted || revoked || presetChanged) {
       record(
           actor,
           "role.replaced",
           targetPublicId,
-          roleJson(previous.orElse(Role.CUSTOMER)),
-          roleJson(next));
+          roleJson(previous.orElse(Role.CUSTOMER), before),
+          roleJson(next, wanted));
     }
   }
 
@@ -101,5 +124,11 @@ public class RoleService {
 
   private static String roleJson(Role role) {
     return "{\"role\":\"" + role.name() + "\"}";
+  }
+
+  private static String roleJson(Role role, Optional<StaffPreset> preset) {
+    return preset.isEmpty()
+        ? roleJson(role)
+        : "{\"role\":\"" + role.name() + "\",\"staffPreset\":\"" + preset.get().name() + "\"}";
   }
 }

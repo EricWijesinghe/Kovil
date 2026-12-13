@@ -71,7 +71,7 @@ class RoleControllerWebTest {
                 .contentType(JSON)
                 .content("{\"role\":\"SELLER\"}"))
         .andExpect(status().isNoContent());
-    verify(service).replace(any(), eq(TARGET), eq(Role.SELLER));
+    verify(service).replace(any(), eq(TARGET), eq(Role.SELLER), eq(java.util.Optional.empty()));
   }
 
   @Test

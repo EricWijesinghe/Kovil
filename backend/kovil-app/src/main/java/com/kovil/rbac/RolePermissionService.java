@@ -8,6 +8,8 @@ import com.kovil.shared.security.Role;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -33,11 +35,16 @@ public class RolePermissionService {
   private final JdbcClient jdbc;
   private final LoadingCache<Role, Set<String>> grants;
   private final LoadingCache<String, Set<String>> catalog;
+  private final LoadingCache<Long, Optional<StaffPreset>> presets;
 
-  RolePermissionService(JdbcClient jdbc) {
+  RolePermissionService(JdbcClient jdbc, RoleRepository roles) {
     this.jdbc = jdbc;
     this.grants = Caffeine.newBuilder().expireAfterWrite(TTL).build(this::load);
     this.catalog = Caffeine.newBuilder().expireAfterWrite(TTL).build(k -> loadCatalog());
+    this.presets =
+        Caffeine.newBuilder()
+            .expireAfterWrite(TTL)
+            .build(id -> roles.presetOf(id).flatMap(StaffPreset::parse));
   }
 
   /** Explicit grants of the given roles plus implicit grants, as a union. */
@@ -57,6 +64,24 @@ public class RolePermissionService {
       catalogCodes.stream().filter(code -> !ADMIN_BARRED.contains(code)).forEach(out::add);
     }
     return Set.copyOf(out);
+  }
+
+  /**
+   * Permissions for a user. A STAFF account with a preset holds the preset's set instead of the
+   * STAFF grants; the account's other roles are unaffected.
+   */
+  public Set<String> permissionsFor(Collection<Role> held, long userId) {
+    if (!held.contains(Role.STAFF)) {
+      return permissionsFor(held);
+    }
+    List<Role> others = held.stream().filter(r -> r != Role.STAFF).toList();
+    return StaffPreset.effective(
+        presets.get(userId), grants.get(Role.STAFF), permissionsFor(others));
+  }
+
+  /** Drops this node's cached preset. Other nodes pick a change up within the 30 s TTL. */
+  void evictPreset(long userId) {
+    presets.invalidate(userId);
   }
 
   private Set<String> load(Role role) {

@@ -57,4 +57,29 @@ class RoleRepository {
             .update();
     return rows > 0;
   }
+
+  Optional<String> presetOf(long userId) {
+    return jdbc.sql("SELECT preset FROM staff_permission_preset WHERE user_id = :u")
+        .param("u", userId)
+        .query(String.class)
+        .optional();
+  }
+
+  /** Sets the account's preset, or clears it when {@code preset} is empty. */
+  void setPreset(long userId, Optional<StaffPreset> preset, Long grantedBy) {
+    if (preset.isEmpty()) {
+      jdbc.sql("DELETE FROM staff_permission_preset WHERE user_id = :u")
+          .param("u", userId)
+          .update();
+      return;
+    }
+    jdbc.sql(
+            "INSERT INTO staff_permission_preset (user_id, preset, granted_by) VALUES (:u, :p, :g)"
+                + " ON CONFLICT (user_id) DO UPDATE SET preset = EXCLUDED.preset,"
+                + " granted_by = EXCLUDED.granted_by, updated_at = now()")
+        .param("u", userId)
+        .param("p", preset.get().name())
+        .param("g", grantedBy)
+        .update();
+  }
 }

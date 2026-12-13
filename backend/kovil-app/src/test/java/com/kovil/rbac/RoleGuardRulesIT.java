@@ -50,7 +50,8 @@ class RoleGuardRulesIT extends PostgresIntegrationTest {
         new RoleService(
             roles,
             new AuditWriter(new AuditRepository(jdbc), Clock.systemUTC()),
-            mock(ApplicationEventPublisher.class));
+            mock(ApplicationEventPublisher.class),
+            new RolePermissionService(jdbc, roles));
   }
 
   @Test
