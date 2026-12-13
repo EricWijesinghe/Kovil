@@ -5,14 +5,6 @@ name: mobile-android-cd
 # Production rollout is NOT here: see mobile-android-rollout.yml. Halt/rollback: docs/DEPLOY-notes.md.
 
 on:
-  push:
-    branches: [main]
-    tags: ["customer-v*"]
-    paths:
-      - "apps/customer/app.config.ts"
-      - "apps/customer/eas.json"
-      - "apps/customer/package.json"
-      - ".github/workflows/mobile-android-cd.yml"
   workflow_dispatch:
 
 permissions:
@@ -32,11 +24,12 @@ jobs:
     steps:
       - id: check
         env:
+          ENABLED: ${{ vars.KOVIL_MOBILE_RELEASE_ENABLED }}
           EXPO: ${{ secrets.EXPO_TOKEN }}
           PLAY: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           PROJECT: ${{ vars.EAS_PROJECT_ID }}
         run: |
-          if [ -n "$EXPO" ] && [ -n "$PLAY" ] && [ -n "$PROJECT" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "enabled=false" >> "$GITHUB_OUTPUT"; echo "::notice::Android CD skipped: needs EXPO_TOKEN, GOOGLE_PLAY_SERVICE_ACCOUNT_JSON, EAS_PROJECT_ID"; fi
+          if [ "$ENABLED" = "true" ] && [ -n "$EXPO" ] && [ -n "$PLAY" ] && [ -n "$PROJECT" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "enabled=false" >> "$GITHUB_OUTPUT"; echo "::notice::Android CD skipped: needs EXPO_TOKEN, GOOGLE_PLAY_SERVICE_ACCOUNT_JSON, EAS_PROJECT_ID"; fi
 
   build-submit:
     needs: gate
@@ -49,6 +42,7 @@ jobs:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       PLAY_SA_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
       KOVIL_EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+      KOVIL_EXPO_OWNER: ${{ vars.KOVIL_EXPO_OWNER }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }

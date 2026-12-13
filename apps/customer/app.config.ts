@@ -19,19 +19,21 @@ const googleFile = (envName: string, fallback: string): { googleServicesFile?: s
   return file ? { googleServicesFile: file } : {};
 };
 
+// Expo account: KOVIL's organization only (never a personal or DODA-era project). Both come from the environment
+// (repo vars KOVIL_EAS_PROJECT_ID / KOVIL_EXPO_OWNER in CI); unset = no EAS project, OTA off, eas build refuses.
+const EAS_PROJECT_ID = process.env.KOVIL_EAS_PROJECT_ID || undefined;
+const EXPO_OWNER = process.env.KOVIL_EXPO_OWNER || undefined;
+
 const config: ExpoConfig = {
   name: "KOVIL",
+  ...(EXPO_OWNER ? { owner: EXPO_OWNER } : {}),
   slug: "kovil",
   scheme: "kovil",
   version: "0.1.0",
   // Fingerprint runtime: OTA updates only reach builds whose native layer matches (native change = new runtime, no OTA).
   runtimeVersion: { policy: "fingerprint" },
-  // Set KOVIL_EAS_PROJECT_ID once `eas init` has run (repo variable EAS_PROJECT_ID in CI); unset keeps OTA disabled.
-  ...(process.env.KOVIL_EAS_PROJECT_ID
-    ? {
-        updates: { url: `https://u.expo.dev/${process.env.KOVIL_EAS_PROJECT_ID}` },
-      }
-    : {}),
+  // OTA only with the KOVIL org EAS project (KOVIL_EAS_PROJECT_ID); unset keeps OTA disabled.
+  ...(EAS_PROJECT_ID ? { updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` } } : {}),
   orientation: "portrait",
   userInterfaceStyle: "light",
   backgroundColor: "#FFFFFF",
@@ -54,7 +56,8 @@ const config: ExpoConfig = {
     package: BUNDLE_ID,
     ...googleFile("GOOGLE_SERVICES_JSON", "./google-services.json"), // EAS file env in CI
     blockedPermissions: ["android.permission.RECORD_AUDIO"],
-    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#FFFFFF" },
+    // Logo board icon 1: black field (#111), pink kovil, white STYLE (브랜드/로고_시안.html).
+    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#111111" },
     ...(LINK_DOMAIN
       ? { intentFilters: [{ action: "VIEW", autoVerify: true, data: [{ scheme: "https", host: LINK_DOMAIN }], category: ["BROWSABLE", "DEFAULT"] }] }
       : {}),
@@ -65,10 +68,20 @@ const config: ExpoConfig = {
     "expo-router",
     "expo-web-browser",
     "expo-apple-authentication",
-    ["expo-splash-screen", { image: "./assets/splash.png", imageWidth: 220, backgroundColor: "#111111" }],
+    // Library-only picker (chat, claims, reviews, posts): iOS needs the purpose string; no camera or microphone.
+    [
+      "expo-image-picker",
+      {
+        photosPermission: "Attach photos to chats, claims, reviews and posts.",
+        cameraPermission: false,
+        microphonePermission: false,
+      },
+    ],
+    // Splash = the icon composition on #111; 182 dp puts kovil at 52 px like the prototype splash (.logo.big).
+    ["expo-splash-screen", { image: "./assets/splash.png", imageWidth: 182, backgroundColor: "#111111" }],
   ],
   experiments: { typedRoutes: false },
-  extra: { router: {}, eas: { projectId: "5c3837a8-2cc1-419a-a29e-a57308350c69" } },
+  extra: { router: {}, ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}) },
 };
 
 export default config;

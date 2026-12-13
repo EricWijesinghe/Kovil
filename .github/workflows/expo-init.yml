@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   init:
+    if: vars.KOVIL_MOBILE_RELEASE_ENABLED == 'true' # run with a KOVIL-org EXPO_TOKEN only (docs/store/company-account-blockers.md)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:

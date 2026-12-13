@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Linking, View } from "react-native";
 import type { SignInOptions } from "../api/auth";
 import { useT } from "../i18n";
+import { kakaoAuthorizeUrl } from "./loginGateRules";
 import { appleAvailable, googleClientIdFor } from "./providerTokens";
 
 /** Only configured platform clients are passed; the provider picks the one for the running platform. */
@@ -29,7 +30,7 @@ function GoogleButton({ providers, onGoogleToken }: Pick<SocialSignInProps, "pro
     handled.current = googleResponse;
     if (googleResponse.type === "success" && googleResponse.params.id_token) onGoogleToken(googleResponse.params.id_token);
   }, [googleResponse, onGoogleToken]);
-  return <Button label={t("auth.social.google")} kind="glass" onPress={() => void promptGoogle()} />;
+  return <Button label={t("loginGate.provider.google")} kind="glass" onPress={() => void promptGoogle()} />;
 }
 
 /** Kakao callback route; must match the redirect URI registered in Kakao Developers. */
@@ -41,13 +42,15 @@ export interface SocialSignInProps {
   onGoogleToken: (idToken: string) => void;
   onApple: () => void;
   onEmail: () => void;
+  /** Carried through Kakao's OAuth `state` so the callback returns the guest to their screen. */
+  returnTo?: string | undefined;
 }
 
 /**
  * Order is fixed by the spec: Google, Kakao, Apple, Email. Each provider shows only when configured
  * (backend sign-in options); Apple also needs the native iOS capability. Nothing is shown as "not available".
  */
-export function SocialSignIn({ providers, onGoogleToken, onApple, onEmail }: SocialSignInProps) {
+export function SocialSignIn({ providers, onGoogleToken, onApple, onEmail, returnTo }: SocialSignInProps) {
   const { t } = useT();
   const googleClientId = googleClientIdFor(providers);
   const [appleReady, setAppleReady] = useState(false);
@@ -57,15 +60,14 @@ export function SocialSignIn({ providers, onGoogleToken, onApple, onEmail }: Soc
   }, [providers.appleClientId]);
   const openKakao = () => {
     if (!providers.kakaoClientId) return;
-    const query = `client_id=${encodeURIComponent(providers.kakaoClientId)}&redirect_uri=${encodeURIComponent(KAKAO_REDIRECT_URI)}&response_type=code`;
-    void Linking.openURL(`https://kauth.kakao.com/oauth/authorize?${query}`);
+    void Linking.openURL(kakaoAuthorizeUrl(providers.kakaoClientId, KAKAO_REDIRECT_URI, returnTo));
   };
   return (
     <View style={{ gap: space.sm }}>
       {googleClientId ? <GoogleButton providers={providers} onGoogleToken={onGoogleToken} /> : null}
-      {providers.kakaoClientId ? <Button label={t("auth.social.kakao")} kind="glass" onPress={openKakao} /> : null}
-      {providers.appleClientId && appleReady ? <Button label={t("auth.social.apple")} kind="glass" onPress={onApple} /> : null}
-      <Button label={t("auth.social.email")} kind="glass" onPress={onEmail} />
+      {providers.kakaoClientId ? <Button label={t("loginGate.provider.kakao")} kind="glass" onPress={openKakao} /> : null}
+      {providers.appleClientId && appleReady ? <Button label={t("loginGate.provider.apple")} kind="glass" onPress={onApple} /> : null}
+      <Button label={t("loginGate.provider.email")} kind="glass" onPress={onEmail} />
     </View>
   );
 }

@@ -18,7 +18,7 @@ import {
 } from "../../src/search/searchFilters";
 import { useMySize } from "../../src/search/useMySize";
 import { useSearch } from "../../src/search/useSearch";
-import { LoginSheet } from "../../src/auth/LoginSheet";
+import { useLoginGate } from "../../src/auth/LoginGate";
 import { useSession } from "../../src/session/SessionProvider";
 
 const DEBOUNCE_MS = 250;
@@ -42,7 +42,7 @@ export default function SearchScreen() {
     writeRecentSearches(recent);
   }, [recent]);
   const { token } = useSession();
-  const [loginOpen, setLoginOpen] = useState(false);
+  const { openLoginSheet } = useLoginGate();
   useEffect(() => {
     const id = setTimeout(() => setFilters((f) => ({ ...f, q: input.trim(), exact: false })), DEBOUNCE_MS);
     return () => clearTimeout(id);
@@ -92,7 +92,7 @@ export default function SearchScreen() {
             <SearchEmptyResults
               similar={search.similar}
               onOpen={(p) => router.replace(`/(shop)/product/${p.id}`)}
-              onAsk={() => (token ? router.push("/(shop)/community/write-question") : setLoginOpen(true))}
+              onAsk={() => (token ? router.push("/(shop)/community/write-question") : openLoginSheet("/(shop)/community/write-question"))}
             />
           ) : (
             <>
@@ -134,7 +134,6 @@ export default function SearchScreen() {
           />
         </>
       )}
-      <LoginSheet visible={loginOpen} onClose={() => setLoginOpen(false)} />
     </Screen>
   );
 }
