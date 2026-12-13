@@ -2,7 +2,8 @@
 
 > **Superseded (2026-12-13).** This page describes the DODA-era `envs/prod` stack in the deleted DODA account.
 > Go-live now targets the KOVIL company account only: follow `docs/runbooks/deploy-kovil-account.md`
-> (`envs/kovil-prod`, manual `infra-apply` + `deploy-kovil-account`, owner approval each time). Kept for history.
+> (`envs/kovil-prod`: frozen account, owner-present go-live window with itemised cost approval, then the manual
+> `deploy-kovil-account` workflow). Kept for history.
 
 Scope: production only, one AWS account (DODA-provided, ADR-046), domain `api.kovilstyle.com` (Cloudflare, ACM). Prod deploys and prod infra applies are automatic on `main` with guards (ADR-064); the first apply is run by the owner.
 

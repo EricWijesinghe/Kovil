@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # One-time bootstrap of the KOVIL company AWS account (docs/runbooks/deploy-kovil-account.md).
 # Order: sts check -> bootstrap plan/apply (prompt) -> GitHub vars/environments -> STOP.
-# The kovil-prod stack itself is applied only by the infra-apply workflow (manual dispatch + owner approval).
+# The account is frozen (kovil-cost-hard-stop on user eric): run this only inside the owner's go-live window, after the
+# itemised cost approval and detaching the freeze; the runbook then applies kovil-prod locally and re-attaches it.
 #
 # Usage: aws login --profile kovil; scripts/deploy-first-time.sh [--repo owner/name]
 #        KOVIL_AWS_ACCOUNT_ID defaults to the KOVIL account 088146583376.
@@ -88,8 +89,10 @@ gh secret set KOVIL_PROD_LOCAL_TFVARS --repo "$REPO"
 
 echo
 echo "STOP. Bootstrap done. Back up infra/terraform/bootstrap/terraform.tfstate (local state)."
-echo "Next (owner, in GitHub):"
-echo "  a. Actions > infra-apply > Run workflow (env kovil-prod); approve on 'infrastructure'."
-echo "  b. Fill Secrets Manager kovil/prod/app, set app_secrets_ready = true in KOVIL_PROD_LOCAL_TFVARS, re-run infra-apply."
-echo "  c. Set repo var KOVIL_DEPLOY_ENABLED=true; Actions > deploy-kovil-account with the image digest; approve on 'production'."
+echo "Next, still in the go-live window (docs/runbooks/deploy-kovil-account.md):"
+echo "  a. Add the deploy role to the kovil-hard-stop budget action; Actions > build on main, note the digest."
+echo "  b. Apply envs/kovil-prod locally as eric (the GitHub apply role carries the freeze), fill kovil/prod/app,"
+echo "     set app_secrets_ready = true, apply again."
+echo "  c. Re-attach kovil-cost-hard-stop to eric immediately."
+echo "  d. Set repo var KOVIL_DEPLOY_ENABLED=true; Actions > deploy-kovil-account with the digest; approve on 'production'."
 
