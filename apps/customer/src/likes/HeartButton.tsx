@@ -1,7 +1,7 @@
 import { color, Icon, Press, Txt, space } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { LoginSheet } from "../auth/LoginSheet";
+import { useLoginGate } from "../auth/LoginGate";
 import { useT } from "../i18n";
 import { getLikeState, setLiked, setStockAlert, type LikeState } from "./likesApi";
 import { toggledCount } from "./likeMath";
@@ -23,7 +23,7 @@ export function HeartButton({
   const { t } = useT();
   const [state, setState] = useState<LikeState | null>(null);
   const [busy, setBusy] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
+  const { openLoginSheet } = useLoginGate();
 
   useEffect(() => {
     if (!token) return;
@@ -40,14 +40,13 @@ export function HeartButton({
     return (
       <>
         <Press
-          onPress={() => setLoginOpen(true)}
+          onPress={() => openLoginSheet(`/(shop)/product/${productId}`)}
           accessibilityRole="button"
           accessibilityLabel={t("likes.heart.add")}
           style={styles.btn}
         >
           <Icon name="heart" size={20} color={color.text} />
         </Press>
-        <LoginSheet visible={loginOpen} onClose={() => setLoginOpen(false)} />
       </>
     );
   }

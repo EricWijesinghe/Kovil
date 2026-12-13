@@ -10,13 +10,14 @@ import { groupCart, liveLines, pruneSelection, toggleSelectAll } from "../../../
 import { RecentRail } from "../../../src/recent/RecentRail";
 import { useSession } from "../../../src/session/SessionProvider";
 import { useT } from "../../../src/i18n";
-import { signInHref } from "../../../src/auth/signInHref";
+import { useLoginGate } from "../../../src/auth/LoginGate";
 
 /** Guest cart is allowed; the account is only required at checkout (6A, FR-CUS-009/010). */
 export default function CartScreen() {
   const { t } = useT();
   const { lines, sellers, failed, setQuantity, changeOption, reload } = useCart();
   const { me } = useSession();
+  const { requireLogin } = useLoginGate();
   const [selected, setSelected] = useState<string[]>([]);
   const [editing, setEditing] = useState<CartLine | null>(null);
   if (failed) return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={() => void reload()} /></Screen>;
@@ -48,8 +49,7 @@ export default function CartScreen() {
     void Promise.all(chosen.map((key) => setQuantity(key, 0)));
   };
   const checkout = () => {
-    if (!me) router.push(signInHref("/(shop)/(tabs)/cart"));
-    else router.push("/(shop)/checkout");
+    if (requireLogin("/(shop)/checkout", () => router.push("/(shop)/checkout"))) router.push("/(shop)/checkout");
   };
 
   return (

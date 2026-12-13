@@ -8,6 +8,10 @@ final class ReturnViews {
   private ReturnViews() {}
 
   static ReturnView of(ReturnRow r) {
+    return of(r, null, null);
+  }
+
+  static ReturnView of(ReturnRow r, Integer photoCount, String buyerNameMasked) {
     return new ReturnView(
         r.id(),
         r.orderId(),
@@ -30,6 +34,8 @@ final class ReturnViews {
             : BusinessDays.helpEscalationDue(r.helpRequestedAt(), BusinessDays.NO_HOLIDAYS),
         r.returnAddress(),
         r.returnFeeKrw(),
-        r.reasonNote());
+        r.reasonNote(),
+        photoCount,
+        buyerNameMasked);
   }
 }

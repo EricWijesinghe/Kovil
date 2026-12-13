@@ -9,3 +9,18 @@ export const canSubmitReason = (reason: string): boolean => {
 
 /** Preset seller-rejection reasons; each key has `ops.apps.reasonPreset.<key>.{label,text}` in i18n. */
 export const REJECT_REASON_PRESET_KEYS = ["missingDocs", "nameMismatch", "bannedCategory", "other"] as const;
+
+/** KYC document links render only as https URLs; anything else (javascript:, data:, http:) is refused. */
+export const safeDocumentUrl = (url: string): string | null => {
+  try {
+    return new URL(url).protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Milliseconds until a presigned document link expires; 0 when expired or unreadable. */
+export const documentLinkMsLeft = (expiresAt: string, now: number): number => {
+  const at = Date.parse(expiresAt);
+  return Number.isNaN(at) ? 0 : Math.max(0, at - now);
+};

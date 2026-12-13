@@ -1,7 +1,6 @@
 package com.kovil.media.internal;
 
 import com.kovil.media.internal.MalwareScanner.ScanVerdict;
-import com.kovil.media.internal.MediaPolicy.Kind;
 import com.kovil.media.internal.MediaRepository.MediaRow;
 import java.io.IOException;
 import java.time.Clock;
@@ -22,6 +21,7 @@ class MediaProcessor {
   static final int BATCH_SIZE = 10;
   private static final Logger LOG = LoggerFactory.getLogger(MediaProcessor.class);
   private static final String WEBP = "image/webp";
+  private static final String PDF = MediaPolicy.PDF_MIME;
 
   private final MediaRepository repo;
   private final ObjectStorage storage;
@@ -69,6 +69,10 @@ class MediaProcessor {
       reject(row, staging, reason.get());
       return;
     }
+    if (PDF.equals(row.contentType())) {
+      keepDocument(row, staging, bytes);
+      return;
+    }
     ImageTranscoder.Encoded encoded;
     try {
       encoded = transcoder.transcode(bytes, MediaPolicy.variantsFor(row.purpose()));
@@ -85,14 +89,20 @@ class MediaProcessor {
     if (bytes.length > row.declaredBytes()) {
       return Optional.of("size mismatch");
     }
-    Optional<Kind> kind = MediaPolicy.sniff(bytes);
-    if (kind.isEmpty() || !kind.get().mime().equals(row.contentType())) {
+    if (!MediaPolicy.matchesDeclared(row.contentType(), bytes)) {
       return Optional.of("unsupported content");
     }
     if (scanner.scan(bytes) == ScanVerdict.INFECTED) {
       return Optional.of("malware detected");
     }
     return Optional.empty();
+  }
+
+  /** PDFs are not re-encoded: the scanned original is kept under its private key. */
+  private void keepDocument(MediaRow row, String staging, byte[] bytes) {
+    storage.write(MediaPolicy.privateKey(row.purpose(), row.id(), PDF), bytes, PDF);
+    repo.markReady(row.id(), null, null, clock.instant());
+    storage.delete(staging);
   }
 
   private void reject(MediaRow row, String staging, String reason) {

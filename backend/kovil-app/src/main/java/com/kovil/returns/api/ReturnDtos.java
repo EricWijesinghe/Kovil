@@ -58,7 +58,11 @@ public final class ReturnDtos {
       /** Return shipping fee the buyer pays (KRW), set once the claim is approved. */
       Long returnFeeKrw,
       /** Buyer free-text note that came with the claim (max 500 chars). */
-      String reasonNote) {}
+      String reasonNote,
+      /** Photos attached to the claim. Set on the detail view only, null in lists. */
+      Integer photoCount,
+      /** Buyer display name, masked ("홍**"). Set on the detail view only, null in lists. */
+      String buyerNameMasked) {}
 
   /**
    * A-16 discretionary (직권) refund on a help-requested claim; finance approves before money moves.

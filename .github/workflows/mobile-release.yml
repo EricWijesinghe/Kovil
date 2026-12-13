@@ -1,11 +1,19 @@
 name: mobile-release
 
 # Manual EAS Build and optional EAS Submit for apps/customer. Skipped unless the EXPO_TOKEN secret is set.
+# Store/EAS actions run only by manual dispatch, only when repo var KOVIL_MOBILE_RELEASE_ENABLED is 'true', and only for the
+# KOVIL Expo organization / Apple team / Play account (owner, 2026-12-13). The DODA-era EXPO/ASC/Play secrets must be
+# replaced with KOVIL's before enabling (docs/store/company-account-blockers.md).
 # Native builds take a while: the job waits for EAS so `submit --latest` picks up the finished build.
 
 on:
   workflow_dispatch:
     inputs:
+      app:
+        description: "kovil = apps/customer (KOVIL app, customer + seller); kovil-manager = apps/manager (admin/staff)"
+        type: choice
+        options: [kovil, kovil-manager]
+        default: kovil
       profile:
         description: EAS build profile
         type: choice
@@ -37,9 +45,10 @@ jobs:
     steps:
       - id: check
         env:
+          ENABLED: ${{ vars.KOVIL_MOBILE_RELEASE_ENABLED }}
           EXPO: ${{ secrets.EXPO_TOKEN }}
         run: |
-          if [ -n "$EXPO" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "enabled=false" >> "$GITHUB_OUTPUT"; fi
+          if [ "$ENABLED" = "true" ] && [ -n "$EXPO" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "enabled=false" >> "$GITHUB_OUTPUT"; fi
 
   release:
     needs: gate
@@ -50,11 +59,14 @@ jobs:
       contents: read
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      # Per-app KOVIL-org Expo project (docs/store/eas-apps.md). The manager app's id is a placeholder var until it exists.
+      KOVIL_EAS_PROJECT_ID: ${{ inputs.app == 'kovil-manager' && vars.KOVIL_MANAGER_EAS_PROJECT_ID || vars.EAS_PROJECT_ID }}
+      KOVIL_EXPO_OWNER: ${{ vars.KOVIL_EXPO_OWNER }}
       PROFILE: ${{ inputs.profile }}
       PLATFORM: ${{ inputs.platform }}
     defaults:
       run:
-        working-directory: apps/customer
+        working-directory: ${{ inputs.app == 'kovil-manager' && 'apps/manager' || 'apps/customer' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -67,6 +79,11 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
       - run: pnpm install --frozen-lockfile
         working-directory: .
+      - name: Require the KOVIL org project
+        run: |
+          [ -f eas.json ] || { echo "::error::$PWD has no eas.json (KOVIL Manager app not merged yet?)"; exit 1; }
+          [[ "$KOVIL_EAS_PROJECT_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "::error::Expo project id var for this app is not set"; exit 1; }
+          [ -n "$KOVIL_EXPO_OWNER" ] || { echo "::error::repo var KOVIL_EXPO_OWNER (KOVIL Expo organization slug) is not set"; exit 1; }
       - name: EAS build
         run: |
           if [ "$PLATFORM" = "all" ]; then platforms=(ios android); else platforms=("$PLATFORM"); fi

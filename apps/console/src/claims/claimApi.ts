@@ -15,6 +15,10 @@ export interface ReturnClaim {
   rejectReason: string | null;
   helpRequestedAt: string | null;
   helpEscalationDueAt: string | null;
+  /** Detail view only (null in the queue list). */
+  photoCount: number | null;
+  /** Masked buyer name, e.g. "홍**". Full name is not returned. */
+  buyerNameMasked: string | null;
 }
 
 export type DiscretionaryStatus = "PENDING" | "APPROVED" | "REJECTED";
@@ -40,6 +44,8 @@ export const createClaimApi = (client: ApiClient) => ({
     client.send<DiscretionaryRefund>("POST", `/v1/admin/returns/${returnId}/discretionary-refunds`, body),
   pendingRefunds: () => client.get<DiscretionaryRefund[]>("/v1/admin/discretionary-refunds", { status: "PENDING" }),
   approve: (id: string, note?: string) => client.send<DiscretionaryRefund>("POST", `/v1/admin/discretionary-refunds/${id}/approve`, { note }),
+  /** A-16 판매자 의견 요청: the server notifies the seller and audits the request. */
+  askSellerOpinion: (returnId: string) => client.send<void>("POST", `/v1/admin/returns/${returnId}/seller-opinion`),
   reject: (id: string, note?: string) => client.send<DiscretionaryRefund>("POST", `/v1/admin/discretionary-refunds/${id}/reject`, { note }),
 });
 

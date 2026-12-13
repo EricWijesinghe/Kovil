@@ -82,6 +82,8 @@ test.describe("flow 10 · step 6: admin overdue seller chats", () => {
     await page.addInitScript(() => localStorage.setItem("kovil.locale.v1", "en"));
     await page.goto("/chat/escalations");
     await expect(page.getByRole("heading", { name: "Chat escalations" })).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText("Escalated", { exact: true }).first()).toBeVisible();
+    // A-15 table: one row per overdue chat with the overdue time and a join-chat action.
+    await expect(page.getByRole("columnheader", { name: "Overdue" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Join chat" }).first()).toBeVisible();
   });
 });
