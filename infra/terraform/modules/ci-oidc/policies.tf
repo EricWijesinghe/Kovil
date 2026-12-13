@@ -119,7 +119,7 @@ data "aws_iam_policy_document" "apply" {
     actions = ["rds:*"]
     # Exact names of modules/rds-postgres (kovil-prod, kovil-prod-replica-N, kovil-prod-pg17, kovil-prod-final), not
     # kovil-prod-*: the account already runs an unmanaged kovil-prod-mysql instance.
-    resources = ["arn:aws:rds:${local.regional}:db:${var.stack_prefix}", "arn:aws:rds:${local.regional}:db:${var.stack_prefix}-replica-*", "arn:aws:rds:${local.regional}:subgrp:${var.stack_prefix}", "arn:aws:rds:${local.regional}:og:default:postgres-*", "arn:aws:rds:${local.regional}:pg:${var.stack_prefix}-pg*", "arn:aws:rds:${local.regional}:snapshot:${var.stack_prefix}-final*", "arn:aws:rds:${local.regional}:snapshot:rds:${var.stack_prefix}-*"]
+    resources = ["arn:aws:rds:${local.regional}:db:${var.stack_prefix}", "arn:aws:rds:${local.regional}:db:${var.stack_prefix}-replica-*", "arn:aws:rds:${local.regional}:subgrp:${var.stack_prefix}", "arn:aws:rds:${local.regional}:og:default:postgres-*", "arn:aws:rds:${local.regional}:pg:${var.stack_prefix}-pg*", "arn:aws:rds:${local.regional}:snapshot:${var.stack_prefix}-final", "arn:aws:rds:${local.regional}:snapshot:rds:${var.stack_prefix}-2*"]
   }
 
   statement {
@@ -202,25 +202,49 @@ data "aws_iam_policy_document" "apply" {
   # that boundary, so attaching a broad policy to a stack role cannot escape the cost guardrail.
   statement {
     sid = "IamStackRoles"
-    actions = concat([
+    actions = [
       "iam:DeleteRole", "iam:UpdateRole", "iam:UpdateAssumeRolePolicy", "iam:TagRole",
       "iam:UntagRole", "iam:AttachRolePolicy", "iam:DetachRolePolicy", "iam:PutRolePolicy",
       "iam:DeleteRolePolicy",
-    ], var.permissions_boundary_arn == null ? ["iam:CreateRole"] : [])
+    ]
     resources = ["arn:aws:iam::${local.account_id}:role/${var.stack_prefix}-*"]
   }
 
-  dynamic "statement" {
-    for_each = var.permissions_boundary_arn == null ? [] : [var.permissions_boundary_arn]
-    content {
-      sid       = "IamStackRolesWithBoundary"
-      actions   = ["iam:CreateRole", "iam:PutRolePermissionsBoundary"]
-      resources = ["arn:aws:iam::${local.account_id}:role/${var.stack_prefix}-*"]
-      condition {
-        test     = "StringEquals"
-        variable = "iam:PermissionsBoundary"
-        values   = [statement.value]
-      }
+  statement {
+    sid       = "IamStackRolesWithBoundary"
+    actions   = ["iam:CreateRole", "iam:PutRolePermissionsBoundary"]
+    resources = ["arn:aws:iam::${local.account_id}:role/${var.stack_prefix}-*"]
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PermissionsBoundary"
+      values   = [var.permissions_boundary_arn]
+    }
+  }
+
+  # A stack-named role created outside terraform (no boundary) must not be widened: policy changes need the boundary
+  # (negated operator: a role with no boundary matches and is denied) ...
+  statement {
+    sid       = "DenyPolicyChangesOnUnboundedRoles"
+    effect    = "Deny"
+    actions   = ["iam:AttachRolePolicy", "iam:DetachRolePolicy", "iam:PutRolePolicy", "iam:DeleteRolePolicy"]
+    resources = ["arn:aws:iam::${local.account_id}:role/${var.stack_prefix}-*"]
+    condition {
+      test     = "StringNotEquals"
+      variable = "iam:PermissionsBoundary"
+      values   = [var.permissions_boundary_arn]
+    }
+  }
+
+  # ... and trust or deletion changes need this stack's tag (provider default_tags).
+  statement {
+    sid       = "DenyTrustChangesOnForeignRoles"
+    effect    = "Deny"
+    actions   = ["iam:UpdateAssumeRolePolicy", "iam:UpdateRole", "iam:DeleteRole"]
+    resources = ["arn:aws:iam::${local.account_id}:role/${var.stack_prefix}-*"]
+    condition {
+      test     = "StringNotEquals"
+      variable = "aws:ResourceTag/stack"
+      values   = [var.stack_prefix]
     }
   }
 
@@ -239,6 +263,24 @@ data "aws_iam_policy_document" "apply" {
       effect      = "Deny"
       not_actions = ["ec2:Describe*", "rds:Describe*", "rds:ListTagsForResource", "elasticache:Describe*", "elasticache:ListTagsForResource"]
       resources   = var.protected_resource_arns
+    }
+  }
+
+  dynamic "statement" {
+    for_each = length(var.protected_vpc_arns) == 0 ? [] : [1]
+    content {
+      sid    = "DenyUnmanagedVpcs"
+      effect = "Deny"
+      actions = [
+        "ec2:Delete*", "ec2:Modify*", "ec2:Attach*", "ec2:Detach*", "ec2:Associate*", "ec2:Disassociate*",
+        "ec2:Authorize*", "ec2:Revoke*", "ec2:Replace*", "ec2:Create*",
+      ]
+      resources = ["*"]
+      condition {
+        test     = "ArnEquals"
+        variable = "ec2:Vpc"
+        values   = var.protected_vpc_arns
+      }
     }
   }
 
@@ -277,16 +319,29 @@ data "aws_iam_policy_document" "apply" {
 
 # Deploy: release workflow only. Updates the API service, runs the migrate task, pulls the digest.
 data "aws_iam_policy_document" "deploy" {
+  # Image updates of the existing service only: read, register a new revision (no resource of its own), point the
+  # service at it. No CreateService, RunTask, StopTask, DeleteService or tagging.
   statement {
-    sid       = "EcsReadAndRegister"
-    actions   = ["ecs:DescribeServices", "ecs:DescribeTaskDefinition", "ecs:DescribeTasks", "ecs:ListTasks", "ecs:RegisterTaskDefinition"]
+    sid       = "EcsRead"
+    actions   = ["ecs:DescribeServices", "ecs:DescribeTaskDefinition"]
     resources = ["*"]
   }
 
   statement {
-    sid       = "EcsUpdateStack"
-    actions   = ["ecs:UpdateService", "ecs:RunTask", "ecs:StopTask", "ecs:TagResource"]
-    resources = concat(["arn:aws:ecs:${local.regional}:service/${var.stack_prefix}/*", "arn:aws:ecs:${local.regional}:task-definition/${var.stack_prefix}-*:*"], [for s in var.ecs_service_names : "arn:aws:ecs:${local.regional}:service/${var.stack_prefix}/${s}"])
+    sid       = "EcsRegisterRevision"
+    actions   = ["ecs:RegisterTaskDefinition"]
+    resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestedRegion"
+      values   = [var.region]
+    }
+  }
+
+  statement {
+    sid       = "EcsUpdateExistingService"
+    actions   = ["ecs:UpdateService"]
+    resources = [for s in var.ecs_service_names : "arn:aws:ecs:${local.regional}:service/${var.stack_prefix}/${s}"]
   }
 
   statement {

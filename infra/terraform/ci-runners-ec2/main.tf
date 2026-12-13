@@ -110,8 +110,9 @@ data "aws_iam_policy_document" "assume_ec2" {
 }
 
 resource "aws_iam_role" "runner" {
-  name               = "kovil-ci-runner"
-  assume_role_policy = data.aws_iam_policy_document.assume_ec2.json
+  name                 = "kovil-ci-runner"
+  assume_role_policy   = data.aws_iam_policy_document.assume_ec2.json
+  permissions_boundary = var.permissions_boundary_arn
 }
 
 resource "aws_iam_role_policy_attachment" "ssm" {

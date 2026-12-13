@@ -103,6 +103,12 @@ resource "aws_iam_role" "apply" {
   permissions_boundary = var.permissions_boundary_arn
 }
 
+resource "aws_iam_role_policy_attachment" "apply_freeze" {
+  count      = var.freeze_policy_arn == null ? 0 : 1
+  role       = aws_iam_role.apply.name
+  policy_arn = var.freeze_policy_arn
+}
+
 resource "aws_iam_role_policy" "apply" {
   role   = aws_iam_role.apply.id
   policy = data.aws_iam_policy_document.apply.json

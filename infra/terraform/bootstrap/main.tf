@@ -22,6 +22,8 @@ module "ci" {
   create_github_oidc_provider = var.create_github_oidc_provider
   permissions_boundary_arn    = data.aws_iam_policy.boundary.arn
   protected_resource_arns     = var.protected_resource_arns
+  protected_vpc_arns          = var.protected_vpc_arns
+  freeze_policy_arn           = var.freeze_policy_arn
 }
 
 # Image registry for kovil-api. Tags are immutable: build pushes sha-tagged images only (build.yml).
@@ -58,9 +60,10 @@ data "aws_iam_policy" "boundary" {
   lifecycle {
     postcondition {
       condition = anytrue([
-        for st in flatten([jsondecode(self.policy).Statement]) : st.Effect == "Allow"
+        for st in flatten([jsondecode(self.policy).Statement]) :
+        st.Effect == "Allow" && contains(flatten([try(st.Action, [])]), "*") && contains(flatten([try(st.Resource, [])]), "*") && try(st.Condition, null) == null
       ])
-      error_message = "The permissions boundary has no Allow statement; every role would be powerless. Add an Allow * statement to the guardrail policy (owner) before applying."
+      error_message = "The permissions boundary has no unconditional Allow * on *; every role would be powerless. Add one to the guardrail policy (owner) before applying."
     }
   }
 }

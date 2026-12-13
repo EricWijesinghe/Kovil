@@ -37,6 +37,8 @@ variable "protected_resource_arns" {
     "arn:aws:elasticache:ap-northeast-2:088146583376:subnetgroup:wjf-prod-*",
     "arn:aws:ec2:ap-northeast-2:088146583376:instance/*",
     "arn:aws:ec2:ap-northeast-2:088146583376:vpc/vpc-051fc30ab9ab6d40d",
+    "arn:aws:rds:ap-northeast-2:088146583376:snapshot:*kovil-prod-mysql*",
+    "arn:aws:rds:ap-northeast-2:088146583376:snapshot:*wjf-prod*",
     "arn:aws:kms:ap-northeast-2:088146583376:alias/wjf-prod-*",
     "arn:aws:ecr:ap-northeast-2:088146583376:repository/wjf-prod/*",
   ]
@@ -53,4 +55,16 @@ variable "permissions_boundary_arn" {
     condition     = can(regex("^arn:aws:iam::[0-9]{12}:policy/.+$", var.permissions_boundary_arn))
     error_message = "permissions_boundary_arn must be an IAM policy ARN."
   }
+}
+
+variable "protected_vpc_arns" {
+  type        = list(string)
+  default     = ["arn:aws:ec2:ap-northeast-2:088146583376:vpc/vpc-051fc30ab9ab6d40d"]
+  description = "VPCs of unmanaged workloads (wjf-prod-vpc): the apply role may not change anything inside them."
+}
+
+variable "freeze_policy_arn" {
+  type        = string
+  default     = "arn:aws:iam::088146583376:policy/kovil-cost-hard-stop"
+  description = "Owner's spend-freeze policy, attached permanently to the apply role (not managed here)."
 }

@@ -66,16 +66,27 @@ variable "create_github_oidc_provider" {
 }
 
 # IAM permissions boundary for every role this module creates (KOVIL account: kovil-cost-guardrail, managed outside
-# terraform). null = no boundary (legacy envs only).
+# terraform). Required: the apply role's IAM grants are conditioned on it.
 variable "permissions_boundary_arn" {
-  type    = string
-  default = null
+  type = string
   validation {
-    condition     = var.permissions_boundary_arn == null || can(regex("^arn:aws:iam::[0-9]{12}:policy/.+$", var.permissions_boundary_arn))
+    condition     = can(regex("^arn:aws:iam::[0-9]{12}:policy/.+$", var.permissions_boundary_arn))
     error_message = "permissions_boundary_arn must be an IAM policy ARN."
   }
 }
 
+# Owner's spend-freeze policy (kovil-cost-hard-stop, managed outside terraform). Attached permanently to the apply role,
+# so the infra-apply workflow can never create or start billable resources; the owner applies locally during go-live.
+variable "freeze_policy_arn" {
+  type    = string
+  default = null
+}
+
+# VPCs of workloads this stack does not manage: EC2 changes inside them are denied (ec2:Vpc condition).
+variable "protected_vpc_arns" {
+  type    = list(string)
+  default = []
+}
 # ARNs of workloads in the same account that this stack must never change (explicit Deny on the apply role).
 variable "protected_resource_arns" {
   type    = list(string)

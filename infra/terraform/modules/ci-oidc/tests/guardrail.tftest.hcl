@@ -73,3 +73,45 @@ run "apply_role_never_touches_unmanaged_workloads" {
     error_message = "the RDS grant must not match kovil-prod-* (the unmanaged kovil-prod-mysql)"
   }
 }
+
+run "deploy_role_only_updates_the_existing_service" {
+  command = plan
+
+  assert {
+    condition = length(setintersection(
+      toset(flatten([for st in jsondecode(data.aws_iam_policy_document.deploy.json).Statement : st.Action])),
+      toset(["ecs:CreateService", "ecs:RunTask", "ecs:StartTask", "ecs:StopTask", "ecs:DeleteService", "ecs:TagResource", "ecs:*"])
+    )) == 0
+    error_message = "the deploy role must not create, run, stop, delete or tag ECS resources"
+  }
+
+  assert {
+    condition = flatten([for st in jsondecode(data.aws_iam_policy_document.deploy.json).Statement :
+      st.Resource if st.Sid == "EcsUpdateExistingService"
+    ]) == ["arn:aws:ecs:ap-northeast-2:123456789012:service/kovil-prod/kovil-prod-api"]
+    error_message = "UpdateService must be limited to the existing API service"
+  }
+}
+
+run "apply_role_carries_the_freeze_policy" {
+  command = plan
+
+  variables {
+    freeze_policy_arn = "arn:aws:iam::123456789012:policy/kovil-cost-hard-stop"
+  }
+
+  assert {
+    condition     = aws_iam_role_policy_attachment.apply_freeze[0].policy_arn == "arn:aws:iam::123456789012:policy/kovil-cost-hard-stop"
+    error_message = "the apply role must carry the spend-freeze policy"
+  }
+}
+
+run "unbounded_stack_roles_cannot_be_widened" {
+  command = plan
+
+  assert {
+    condition = length([for st in jsondecode(data.aws_iam_policy_document.apply.json).Statement : st
+    if st.Sid == "DenyPolicyChangesOnUnboundedRoles" && st.Effect == "Deny"]) == 1
+    error_message = "policy changes on stack roles without the boundary must be denied"
+  }
+}

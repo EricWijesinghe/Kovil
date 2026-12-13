@@ -44,23 +44,39 @@ client ──HTTPS──> Cloudflare (proxy, WAF, TLS) ──Tunnel (outbound fr
   leave every role powerless. Terraform refuses to plan until the policy carries an Allow statement (postcondition on
   `data.aws_iam_policy.boundary`). Owner: add `{"Sid":"AllowEverythingElse","Effect":"Allow","Action":"*","Resource":"*"}`
   to the guardrail (it protects itself from new versions, so do it as the admin identity that is not bound by it).
-- `kovil-cost-hard-stop`: applied automatically by budget `kovil-hard-stop` ($250/mo actual) through role
-  `kovil-budgets-action`; it freezes new spend (ECS create/update/run, RDS create/modify, EC2, ELB, S3 buckets...).
-  After bootstrap, add the deploy and apply roles to the action (owner, once, admin identity):
+- `kovil-cost-hard-stop` is the spend freeze. It denies creating or starting EC2, ECS services and tasks, RDS,
+  ElastiCache, ALB, Lambda, CloudFront, S3 buckets, EIPs and volumes. **The account is frozen**:
+  - The policy is attached permanently to the owner's user `eric`.
+  - Terraform attaches it permanently to the GitHub apply role `kovil-github-infra-apply` (`freeze_policy_arn`).
+    Neither can create billable resources outside the go-live window below.
+  - Budget `kovil-hard-stop` ($250/mo actual, role `kovil-budgets-action`) also attaches it automatically.
+
+  After bootstrap, add the deploy role to that budget action (owner, admin identity, inside the window):
 
   ```sh
-  aws budgets update-budget-action --account-id 088146583376 --budget-name kovil-hard-stop \
-    --action-id <id from describe-budget-actions-for-budget> \
-    --definition '{"IamActionDefinition":{"PolicyArn":"arn:aws:iam::088146583376:policy/kovil-cost-hard-stop","Users":["eric"],"Roles":["kovil-github-deploy-prod","kovil-github-infra-apply"]}}'
+  aws budgets describe-budget-actions-for-budget --account-id 088146583376 --budget-name kovil-hard-stop \
+    --query 'Actions[].[ActionId,Definition]'
+  aws budgets update-budget-action --account-id 088146583376 --budget-name kovil-hard-stop --action-id <ActionId> \
+    --definition '{"IamActionDefinition":{"PolicyArn":"arn:aws:iam::088146583376:policy/kovil-cost-hard-stop","Users":["eric"],"Roles":["kovil-github-deploy-prod"]}}'
   ```
 
-  Keep the existing `Users` entry. Check with `aws budgets describe-budget-actions-for-budget ... --query 'Actions[].Definition'`.
+  Keep every existing `Users` entry. Re-run the describe call to confirm.
+- The deploy role `kovil-github-deploy-prod` has only what an image update of the existing service needs:
+  - `ecs:DescribeServices` and `ecs:DescribeTaskDefinition`.
+  - `ecs:RegisterTaskDefinition`. A new revision is not a billable resource.
+  - `ecs:UpdateService` on `service/kovil-prod/kovil-prod-api` only.
+  - `iam:PassRole` of the stack's task roles to ECS, and ECR read.
+
+  It has no CreateService, RunTask, StopTask, DeleteService or tagging. The build role can only push to ECR.
 - ECS: Fargate 0.25-0.5 vCPU (`api_cpu` 256 or 512) and at most 2 tasks (`api_max_count` <= 2), enforced by variable validation.
 - Unmanaged workloads in the same account (EC2 `kovil-prod-ec2-app` t3.medium, RDS `kovil-prod-mysql` db.t4g.small,
   ElastiCache `wjf-prod-valkey`, VPC `wjf-prod-vpc`): no name overlap with this stack (RDS `kovil-prod`, VPC `kovil-prod`,
   KMS `alias/kovil-prod`, ECR `kovil-api`, budget `kovil-prod-monthly`). The apply role's RDS grant names the stack's exact
-  identifiers (not `kovil-prod-*`), and an explicit Deny covers those resources and every EC2 instance
-  (`bootstrap` variable `protected_resource_arns`).
+  identifiers (not `kovil-prod-*`), and explicit Denies cover those resources, their snapshots, every EC2 instance and
+  anything inside `wjf-prod-vpc` (`bootstrap` variables `protected_resource_arns`, `protected_vpc_arns`). Stack-named
+  roles created outside terraform cannot be widened (policy changes need the boundary, trust changes need the
+  `stack=kovil-prod` tag). Recommended for the owner: put the same protected-resource Denies into `kovil-cost-guardrail`,
+  so they hold even if this policy changes.
 
 Rejected:
 - Keep the ALB (previous draft): +$34/mo; only adds request-count scaling and ALB 5xx alarms, which this size does not need.
@@ -121,33 +137,96 @@ Outside the AWS bill: Apple Developer Program $99/yr; Google Play developer acco
 
 ## Go-live checklist
 
-### Company / owner must do (no AWS calls by the agent)
+The agent makes no AWS calls that change anything. Every step below is the owner's, with the owner present.
+
+### Company / owner must do before go-live
 
 In every console that has an account or organization switcher (AWS, Apple, Google Play, Expo, Cloudflare), **select KOVIL, not DODA**, before creating or changing anything.
 
-1. Approve this cost table and the $45/mo stack budget in writing.
-1. Add the Allow statement to `kovil-cost-guardrail` (Account guardrails, above); terraform will not plan until then.
-1. Billing console > Cost allocation tags: activate `Project` (the stack budget filters on `Project=KOVIL`; takes up to 24 h).
-2. AWS account `088146583376` (KOVIL): root MFA, an admin IAM identity for the one-time bootstrap, billing alerts email (company mailbox).
-3. Cloudflare (KOVIL account): confirm the domain zone, give the zone id and account id, create an API token scoped to that account with **Account > Cloudflare Tunnel: Edit** and **Zone > DNS: Edit** for the zone.
-4. Provide the third-party credentials through the secret store / developer console, never in chat: Toss (needs the signed Toss Payments contract), SOLAPI, Turnstile, Delivery Tracker, juso, Expo access token.
-5. Store accounts and Expo transfer: see `docs/store/company-account-blockers.md`.
+1. AWS account `088146583376` (KOVIL): root MFA, admin user `eric` (the one-time bootstrap identity), and a billing alert email (company mailbox).
+2. Add the unconditional Allow statement to `kovil-cost-guardrail` (Account guardrails, above). Terraform will not plan until then.
+3. Billing console > Cost allocation tags: activate `Project`. The stack budget filters on `Project=KOVIL`, and activation can take up to 24 h.
+4. Cloudflare (KOVIL account):
+   - Confirm the domain zone, and give the zone id and account id.
+   - Create an API token scoped to that account with **Account > Cloudflare Tunnel: Edit** and **Zone > DNS: Edit** for the zone.
+5. Provide the third-party credentials through the secret store or developer console, never in chat: Toss (needs the signed Toss Payments contract), SOLAPI, Turnstile, Delivery Tracker, juso, and the Expo access token.
+6. GitHub repo variables and secrets. Nothing account-specific is committed.
+   - Variables: `AWS_ACCOUNT_ID=088146583376`, `AWS_REGION=ap-northeast-2`, `TFSTATE_BUCKET=kovil-tfstate-088146583376`,
+     `ECS_CLUSTER_KOVIL=kovil-prod`, `ECR_REPOSITORY=kovil-api`, `KOVIL_API_BASE_URL=https://api.<domain>`, `TURNSTILE_SITE_KEY`.
+   - Secrets: `CLOUDFLARE_API_TOKEN`, and `KOVIL_PROD_LOCAL_TFVARS` with `domain_name`, `cloudflare_account_id`,
+     `cloudflare_zone_id` and `alert_emails`.
+   - The role ARNs come from bootstrap (window step 4).
+   - Leave `KOVIL_DEPLOY_ENABLED` unset.
+   - Replace or delete the DODA-era values still in the repo settings (`docs/store/company-account-blockers.md`).
+7. GitHub environments `infrastructure` and `production`, each with the owner as required reviewer.
+8. Store accounts and the Expo transfer: see `docs/store/company-account-blockers.md`.
 
-### One click each after approval (repo owner runs these)
+### Go-live window (owner present, in this order)
 
-1. GitHub repo variables (nothing account-specific is committed; the DODA-era ones were deleted):
-   `AWS_ACCOUNT_ID=088146583376`, `AWS_REGION=ap-northeast-2`, `TFSTATE_BUCKET=kovil-tfstate-088146583376`,
-   `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN`, `AWS_DEPLOY_ROLE_ARN`, `AWS_BUILD_ROLE_ARN` (bootstrap outputs),
-   `ECS_CLUSTER_KOVIL=kovil-prod`, `ECR_REPOSITORY=kovil-api`, `KOVIL_API_BASE_URL=https://api.<domain>`, `TURNSTILE_SITE_KEY`.
-   Secrets: `CLOUDFLARE_API_TOKEN`; `KOVIL_PROD_LOCAL_TFVARS` with `domain_name`, `cloudflare_account_id`, `cloudflare_zone_id`, `alert_emails` (and `monthly_budget_usd` only to change $45).
-   Leave `KOVIL_DEPLOY_ENABLED` unset until step 6.
-2. GitHub environments `infrastructure` and `production`, each with the owner as required reviewer.
-3. Bootstrap once with the admin identity: `scripts/deploy-first-time.sh` (tfstate bucket, plan/apply/deploy/build roles with the guardrail boundary, ECR `kovil-api`; the OIDC provider already exists). Copy outputs into step 1. Then add the deploy and apply roles to the `kovil-hard-stop` budget action (Account guardrails, above).
-4. Actions > `infra-apply` > Run workflow (env `kovil-prod`), approve on `infrastructure`. Creates the stack. Tasks crash-loop until step 5 (fail-fast on missing keys), which costs nothing extra.
-5. Fill Secrets Manager `kovil/prod/app` (keys listed in `envs/kovil-prod/secrets.tf`), set `app_secrets_ready = true` in `KOVIL_PROD_LOCAL_TFVARS`, re-run `infra-apply`.
-6. Push to `main` builds and signs the image into ECR (`build.yml`; build only, never deploys). Set `KOVIL_DEPLOY_ENABLED=true`, then Actions > `deploy-kovil-account` > Run workflow with the image digest, approve on `production`. It verifies the cosign signature + SBOM, checks ci and codeql passed on that commit, rolls the service (circuit breaker) and smoke-tests `https://api.<domain>/actuator/health/readiness` and `/v1/categories`, rolling back on failure.
-7. Point the web apps' `KOVIL_API_BASE_URL` at `https://api.<domain>` (web-deploy) and check the budget email arrives.
-8. Mobile store builds are a separate approval (`docs/store/`).
+1. **Cost approval in chat.** The agent posts the filled-in template below, and the owner replies "approved" to that exact list. Nothing else counts as approval. A changed list needs a new approval.
+2. **Unfreeze:** `aws iam detach-user-policy --user-name eric --policy-arn arn:aws:iam::088146583376:policy/kovil-cost-hard-stop`
+   (profile `kovil`). The guardrail stays attached and bounds every role.
+3. **Bootstrap** as `eric`: `scripts/deploy-first-time.sh --apply`. It creates:
+   - the tfstate bucket;
+   - the plan, apply, deploy and build roles, all with the guardrail boundary, and the apply role with the freeze policy;
+   - the ECR repository `kovil-api`.
+
+   The GitHub OIDC provider already exists.
+4. Set the repo vars `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN`, `AWS_DEPLOY_ROLE_ARN` and `AWS_BUILD_ROLE_ARN` from the bootstrap outputs. Add the deploy role to the `kovil-hard-stop` budget action (Account guardrails, above).
+5. **Image:** Actions > `build` > Run workflow on `main` (ECR push only). Note the digest from the step summary.
+6. **Stack** as `eric`, locally (the GitHub apply role is frozen):
+
+   ```sh
+   cd infra/terraform/envs/kovil-prod
+   terraform init -backend-config=bucket=kovil-tfstate-088146583376
+   terraform plan -var-file=kovil-prod.tfvars -var-file=kovil-prod.local.tfvars \
+     -var aws_account_id=088146583376 -var api_image=sha256:<digest> -out=tfplan
+   terraform apply tfplan
+   ```
+
+   Before `apply`, check the plan's resource list against the approved template, line by line.
+7. Fill Secrets Manager `kovil/prod/app` (the keys are listed in `envs/kovil-prod/secrets.tf`). Set `app_secrets_ready = true` in the local tfvars and in `KOVIL_PROD_LOCAL_TFVARS`, then plan and apply again. This registers the revision that reads the keys.
+8. **Re-freeze immediately:** `aws iam attach-user-policy --user-name eric --policy-arn arn:aws:iam::088146583376:policy/kovil-cost-hard-stop`.
+   Confirm with `aws iam list-attached-user-policies --user-name eric`.
+9. **Deploy.** This is allowed while frozen, because it only updates the existing service. Set `KOVIL_DEPLOY_ENABLED=true`, then Actions > `deploy-kovil-account` > Run workflow with the digest, and approve on `production`. The workflow:
+   - verifies the cosign signature and SBOM;
+   - checks that ci and codeql passed on that commit;
+   - rolls the service (circuit breaker);
+   - smoke-tests `https://api.<domain>/actuator/health/readiness` and `/v1/categories`, rolling back on failure.
+10. Point the web apps' `KOVIL_API_BASE_URL` at `https://api.<domain>`, and check that the budget email arrives.
+11. Mobile store builds are a separate approval (`docs/store/`).
+
+Any later infrastructure change (new resource, size change, scaling limit) repeats steps 1, 2, 6 and 8. The `infra-apply` workflow can still apply changes the freeze allows (IAM, log retention, alarms), but nothing billable.
+
+### Cost-approval template (posted in chat at window step 1)
+
+```text
+KOVIL go-live cost approval: AWS account 088146583376 (KOVIL), ap-northeast-2, prices excl. 10% VAT, 730 h/month
+Plan: commit <sha>, image sha256:<digest>
+
+New resources (terraform envs/kovil-prod + bootstrap)       USD/month
+ 1 ECS Fargate ARM task kovil-prod-api, 0.5 vCPU / 1 GB         16.59
+ 2 Public IPv4 for that task (egress only)                       3.65
+ 3 RDS PostgreSQL kovil-prod, db.t4g.micro, single-AZ           18.25
+ 4 RDS gp3 storage 20 GB (+7-day backups, free up to 20 GB)      2.62
+ 5 KMS key alias/kovil-prod                                      1.00
+ 6 Secrets Manager: app, tunnel-token, RDS master (3)            1.20
+ 7 CloudWatch Logs (~3 GB ingest free, 30-day storage)           0.09
+ 8 S3 media bucket (~10 GB)                                      0.35
+ 9 ECR kovil-api (30 images kept)                                0.45
+10 SQS notify + seller + DLQs, VPC, subnets, SGs, S3 endpoint,
+   IAM roles, budget, Cloudflare tunnel + DNS                    0.00
+   Baseline                                                     44.20  (48.62 incl. VAT)
+   Scale-out: 2nd task (lines 1+2) only while CPU > 60 %       +20.23 max (ceiling 64.43)
+
+Existing, not changed (owner's figure)                         ~105
+   EC2 kovil-prod-ec2-app, RDS kovil-prod-mysql, ElastiCache wjf-prod-valkey
+Account total at baseline                                     ~149  (~164 incl. VAT)
+
+Budgets: kovil-prod-monthly $45 (tagged stack cost), kovil-monthly-cost $200, kovil-hard-stop $250 (freeze)
+Limits: Fargate 0.25-0.5 vCPU, max 2 tasks, db.t4g.micro/small, no NAT, no ALB
+Reply "approved" to unfreeze, apply and re-freeze.
+```
 
 Terraform changes to the task definition (env vars, sidecar images, memory) register a new revision but do not roll the service (`ignore_changes`); the next `deploy-kovil-account` run starts from the newest revision of the family and swaps only the `api` image, so it ships them.
 

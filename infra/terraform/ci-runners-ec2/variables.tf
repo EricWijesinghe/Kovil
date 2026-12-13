@@ -52,3 +52,9 @@ variable "on_demand_base_capacity" {
   type    = number
   default = 0 # fleet parked at 0 (see runner_count)
 }
+
+variable "permissions_boundary_arn" {
+  type        = string
+  default     = "arn:aws:iam::088146583376:policy/kovil-cost-guardrail"
+  description = "Permissions boundary of the runner role (KOVIL cost guardrail, managed outside terraform)."
+}
