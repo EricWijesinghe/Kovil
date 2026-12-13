@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.kovil.seller.api.SellerTermsDtos.TermsConsentDraft;
 import com.kovil.testing.PostgresIntegrationTest;
+import java.time.Instant;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
@@ -12,7 +13,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-/** Needs Docker (CI). Real SQL for consent read, write and the idempotent repeat POST. */
+/**
+ * Needs Docker (CI). Real SQL for consent read, write, the idempotent repeat POST and later
+ * marketing opt-in/out changes with their timestamp.
+ */
 class SellerTermsIT extends PostgresIntegrationTest {
 
   private static JdbcClient jdbc;
@@ -54,6 +58,66 @@ class SellerTermsIT extends PostgresIntegrationTest {
             .query(Boolean.class)
             .single();
     assertThat(optIn).isTrue();
+  }
+
+  @Test
+  void omittedMarketingItemIsStoredAsNotAgreedWithATimestamp() {
+    long user = seedUser();
+
+    service.accept(user, draft(null));
+
+    var view = service.get(user);
+    assertThat(view.accepted()).isTrue();
+    assertThat(view.marketingOptIn()).isFalse();
+    assertThat(view.marketingChangedAt()).isNotNull();
+  }
+
+  @Test
+  void laterPostChangesMarketingAndStampsTheChange() {
+    long user = seedUser();
+    service.accept(user, draft(true));
+    Instant past = backdateMarketingChange(user);
+
+    service.accept(user, draft(false));
+
+    var view = service.get(user);
+    assertThat(view.marketingOptIn()).isFalse();
+    assertThat(view.marketingChangedAt()).isAfter(past);
+    assertThat(rowCount(user)).isEqualTo(1L);
+  }
+
+  @Test
+  void repostWithoutMarketingOrWithSameValueKeepsChoiceAndTimestamp() {
+    long user = seedUser();
+    service.accept(user, draft(true));
+    Instant past = backdateMarketingChange(user);
+
+    service.accept(user, draft(null));
+    service.accept(user, draft(true));
+
+    var view = service.get(user);
+    assertThat(view.marketingOptIn()).isTrue();
+    assertThat(view.marketingChangedAt()).isEqualTo(past);
+  }
+
+  private static TermsConsentDraft draft(Boolean marketing) {
+    return new TermsConsentDraft(SellerTermsService.CURRENT_VERSION, true, marketing);
+  }
+
+  private static Instant backdateMarketingChange(long user) {
+    Instant past = Instant.parse("2026-01-01T00:00:00Z");
+    jdbc.sql("UPDATE seller_terms_consent SET marketing_changed_at = :t WHERE user_id = :u")
+        .param("t", java.sql.Timestamp.from(past))
+        .param("u", user)
+        .update();
+    return past;
+  }
+
+  private static long rowCount(long user) {
+    return jdbc.sql("SELECT count(*) FROM seller_terms_consent WHERE user_id = :u")
+        .param("u", user)
+        .query(Long.class)
+        .single();
   }
 
   private static long seedUser() {

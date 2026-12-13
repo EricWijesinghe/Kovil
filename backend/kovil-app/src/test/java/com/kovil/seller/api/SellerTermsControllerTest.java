@@ -16,6 +16,7 @@ import com.kovil.seller.api.SellerTermsDtos.TermsConsentView;
 import com.kovil.seller.internal.SellerTermsService;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
+import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -41,12 +42,45 @@ class SellerTermsControllerTest {
       username = "9",
       authorities = {"ROLE_CUSTOMER"})
   void applicantWithoutConsentSeesNotAccepted() throws Exception {
-    when(service.get(9L)).thenReturn(new TermsConsentView(VERSION, false));
+    when(service.get(9L)).thenReturn(new TermsConsentView(VERSION, false, false, null));
 
     mvc.perform(get(PATH))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.termsVersion").value(VERSION))
-        .andExpect(jsonPath("$.accepted").value(false));
+        .andExpect(jsonPath("$.accepted").value(false))
+        .andExpect(jsonPath("$.marketingOptIn").value(false));
+  }
+
+  @Test
+  @WithMockUser(
+      username = "9",
+      authorities = {"ROLE_CUSTOMER"})
+  void consentedSellerSeesMarketingChoiceAndItsTimestamp() throws Exception {
+    when(service.get(9L))
+        .thenReturn(
+            new TermsConsentView(VERSION, true, true, Instant.parse("2026-12-14T01:02:03Z")));
+
+    mvc.perform(get(PATH))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.accepted").value(true))
+        .andExpect(jsonPath("$.marketingOptIn").value(true))
+        .andExpect(jsonPath("$.marketingChangedAt").value("2026-12-14T01:02:03Z"));
+  }
+
+  @Test
+  @WithMockUser(
+      username = "9",
+      authorities = {"ROLE_CUSTOMER"})
+  void omittedMarketingFieldReachesServiceAsNull() throws Exception {
+    mvc.perform(
+            post(PATH)
+                .with(csrf())
+                .contentType("application/json")
+                .content("{\"termsVersion\":\"" + VERSION + "\",\"requiredAccepted\":true}"))
+        .andExpect(status().isNoContent());
+
+    verify(service)
+        .accept(eq(9L), argThat(d -> d.requiredAccepted() && d.marketingOptIn() == null));
   }
 
   @Test
@@ -64,7 +98,7 @@ class SellerTermsControllerTest {
                 d ->
                     VERSION.equals(d.termsVersion())
                         && d.requiredAccepted()
-                        && d.marketingOptIn()));
+                        && Boolean.TRUE.equals(d.marketingOptIn())));
   }
 
   @Test
