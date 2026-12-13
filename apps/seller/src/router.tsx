@@ -8,6 +8,7 @@ import { ApplyScreen } from "./onboarding/ApplyScreen";
 import { ApplyStatusScreen } from "./onboarding/ApplyStatusScreen";
 import { NoticesScreen } from "./notices/NoticesScreen";
 import { PlaceholderScreen } from "./screens/Placeholder";
+import { PayoutAccountScreen } from "./store/PayoutAccountScreen";
 import { StaffScreen } from "./store/StaffScreen";
 import { StoreScreen } from "./store/StoreScreen";
 import { WithdrawScreen } from "./store/WithdrawScreen";
@@ -69,6 +70,8 @@ const storeRoute = createRoute({ getParentRoute: () => shellRoute, path: "/store
 
 const staffRoute = createRoute({ getParentRoute: () => shellRoute, path: "/staff", component: StaffScreen });
 
+const payoutAccountRoute = createRoute({ getParentRoute: () => shellRoute, path: "/payout-account", component: PayoutAccountScreen });
+
 const withdrawRoute = createRoute({ getParentRoute: () => shellRoute, path: "/withdraw", component: WithdrawScreen });
 
 const productsRoute = createRoute({ getParentRoute: () => shellRoute, path: "/products", component: ProductListScreen });
@@ -122,6 +125,7 @@ const routeTree = rootRoute.addChildren([
     salesRoute,
     settleRoute,
     storeRoute,
+    payoutAccountRoute,
     staffRoute,
     withdrawRoute,
     placeholderRoute,

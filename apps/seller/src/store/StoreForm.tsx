@@ -6,7 +6,7 @@ import { Button } from "../ui/Button";
 import { Field, TextInput } from "../ui/Field";
 import { Panel } from "../ui/Panel";
 import { putStore, type StoreSettingsDraft, type StoreSettingsView } from "./storeApi";
-import { validateStoreDraft, type StoreErrors } from "./storeRules";
+import { DISPATCH_DAY_OPTIONS, validateStoreDraft, type StoreErrors } from "./storeRules";
 
 interface FormState {
   readonly introKo: string;
@@ -15,6 +15,7 @@ interface FormState {
   readonly returnAddress: string;
   readonly returnFee: string;
   readonly alimtalkPhone: string;
+  readonly dispatchDays: string;
 }
 
 const fromView = (v: StoreSettingsView): FormState => ({
@@ -24,6 +25,7 @@ const fromView = (v: StoreSettingsView): FormState => ({
   returnAddress: v.returnAddress,
   returnFee: String(v.returnFeeKrw),
   alimtalkPhone: v.alimtalkPhone,
+  dispatchDays: String(v.dispatchDeadlineDays),
 });
 
 /** Empty number inputs mean zero (fees) or no threshold (free shipping). */
@@ -34,6 +36,7 @@ const toDraft = (f: FormState): StoreSettingsDraft => ({
   returnAddress: f.returnAddress,
   returnFeeKrw: Number(f.returnFee || 0),
   alimtalkPhone: f.alimtalkPhone,
+  dispatchDeadlineDays: Number(f.dispatchDays),
 });
 
 /** Seeded once from the loaded settings; later saves keep the user's draft and only update the cache. */
@@ -92,6 +95,19 @@ export function StoreForm({ initial }: { readonly initial: StoreSettingsView }) 
           </Field>
           <Field label={t("store.freeShippingMin")} error={msg("freeShippingMinKrw")} hint={t("store.freeShippingHint")}>
             <TextInput inputMode="numeric" value={form.freeShippingMin} onChange={set("freeShippingMin")} invalid={errors.freeShippingMinKrw !== undefined} />
+          </Field>
+          <Field label={t("store.dispatchDays")} error={msg("dispatchDeadlineDays")} hint={t("store.dispatchHint")}>
+            <select
+              value={form.dispatchDays}
+              onChange={set("dispatchDays")}
+              className="h-10 w-full rounded-[10px] border border-[#dddddd] bg-canvas px-3 text-sm"
+            >
+              {DISPATCH_DAY_OPTIONS.map((d) => (
+                <option key={d} value={String(d)}>
+                  {t(d === 2 ? "store.dispatchDefault" : "store.dispatchOption", { days: d })}
+                </option>
+              ))}
+            </select>
           </Field>
           <Field label={t("store.returnFee")} error={msg("returnFeeKrw")}>
             <TextInput inputMode="numeric" value={form.returnFee} onChange={set("returnFee")} invalid={errors.returnFeeKrw !== undefined} />
