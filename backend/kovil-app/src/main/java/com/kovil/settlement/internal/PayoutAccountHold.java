@@ -21,7 +21,7 @@ class PayoutAccountHold {
       @Value("${kovil.payout.account-hold.skip-for-testing:false}") boolean skipForTesting,
       Environment environment) {
     if (skipForTesting) {
-      NonProdAdapters.refuseInProd(environment, "payout account hold skip");
+      NonProdAdapters.requireTestProfile(environment, "payout account hold skip");
     }
     this.hold = skipForTesting ? Duration.ZERO : PayoutPolicy.NEW_ACCOUNT_HOLD;
   }

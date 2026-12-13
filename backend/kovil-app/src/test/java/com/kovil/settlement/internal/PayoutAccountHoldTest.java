@@ -42,6 +42,17 @@ class PayoutAccountHoldTest {
   }
 
   @Test
+  void testSwitchRefusesUatAndUnnamedProfiles() {
+    MockEnvironment uat = new MockEnvironment();
+    uat.setActiveProfiles("uat");
+
+    assertThatThrownBy(() -> new PayoutAccountHold(true, uat))
+        .isInstanceOf(IllegalStateException.class);
+    assertThatThrownBy(() -> new PayoutAccountHold(true, new MockEnvironment()))
+        .isInstanceOf(IllegalStateException.class);
+  }
+
+  @Test
   void prodWithoutTheSwitchStarts() {
     MockEnvironment prod = new MockEnvironment();
     prod.setActiveProfiles("prod");
