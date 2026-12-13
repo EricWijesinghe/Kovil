@@ -44,7 +44,7 @@ export function ProductDeleteModal({ productId, title, seller, onClose }: Produc
   const titleId = `delete-${productId}`;
   const subtitle = [title ?? "—", seller ?? "—", productId].join(" · ");
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <Panel strong className="flex w-full max-w-md flex-col gap-4 bg-white">
         <div className="flex flex-col gap-1">
           <h3 id={titleId} className="text-lg font-semibold text-danger">{t("productDelete.title")}</h3>

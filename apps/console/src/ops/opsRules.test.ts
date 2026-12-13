@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canSubmitReason, documentLinkMsLeft, REASON_MAX, REJECT_REASON_PRESET_KEYS, safeDocumentUrl } from "./opsRules";
+import { canApprove, canSubmitReason, documentLinkMsLeft, REVIEW_CHECKLIST_KEYS, REASON_MAX, REJECT_REASON_PRESET_KEYS, safeDocumentUrl } from "./opsRules";
 
 describe("canSubmitReason", () => {
   it("rejects blank and whitespace-only reasons", () => {
@@ -42,5 +42,17 @@ describe("documentLinkMsLeft", () => {
   it("is zero for an expired or unreadable expiry", () => {
     expect(documentLinkMsLeft("2026-12-13T02:59:00Z", now)).toBe(0);
     expect(documentLinkMsLeft("garbage", now)).toBe(0);
+  });
+});
+
+describe("onboarding review checklist", () => {
+  it("lists the five checks staff confirm before approving", () => {
+    expect(REVIEW_CHECKLIST_KEYS).toEqual(["docsComplete", "nameMatches", "bizNoMatches", "accountHolderMatches", "categoryAllowed"]);
+  });
+
+  it("allows approval only when every check is ticked", () => {
+    expect(canApprove(new Set())).toBe(false);
+    expect(canApprove(new Set(REVIEW_CHECKLIST_KEYS.slice(1)))).toBe(false);
+    expect(canApprove(new Set(REVIEW_CHECKLIST_KEYS))).toBe(true);
   });
 });

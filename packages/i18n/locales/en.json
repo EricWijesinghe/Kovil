@@ -1126,7 +1126,16 @@
         "bizReg": "Business reg. no.",
         "docs": "Docs"
       },
-      "pick": "Select an application to review."
+      "pick": "Select an application to review.",
+      "check": {
+        "title": "Review checklist",
+        "docsComplete": "All 3 documents (business registration, mail-order registration, bank account copy) are present",
+        "nameMatches": "The business name on the documents matches the application",
+        "bizNoMatches": "The business registration number matches the documents",
+        "accountHolderMatches": "The bank account holder matches the business owner",
+        "categoryAllowed": "Not a prohibited category",
+        "hint": "Tick every item to enable approval"
+      }
     },
     "appStatus": {
       "REQUESTED": "Requested",
