@@ -47,8 +47,11 @@ public class RolePermissionService {
             .build(id -> roles.presetOf(id).flatMap(StaffPreset::parse));
   }
 
-  /** Explicit grants of the given roles plus implicit grants, as a union. */
-  public Set<String> permissionsFor(Collection<Role> roles) {
+  /**
+   * Explicit grants of the given roles plus implicit grants, as a union. Package-private: callers
+   * outside rbac must use {@link #permissionsFor(Collection, long)} so STAFF presets apply.
+   */
+  Set<String> permissionsFor(Collection<Role> roles) {
     Set<String> explicit =
         roles.stream().flatMap(role -> grants.get(role).stream()).collect(Collectors.toSet());
     return implicitFor(roles, catalog.get(CATALOG_KEY), explicit);

@@ -193,7 +193,7 @@ public class SettingScheduleService {
     }
     Set<Role> roles = creator.get().roles();
     return rolePermissions
-        .permissionsFor(roles)
+        .permissionsFor(roles, due.createdBy())
         .contains(SettingCatalog.FEE_MANAGED.get(due.key()));
   }
 

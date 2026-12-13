@@ -76,7 +76,7 @@ class ChangeRequestFeeApprovalTest {
   @Test
   void approverWithoutFeeAuthorityIsRefusedWithAuditRow() {
     givenApprovableRequest();
-    when(rolePermissions.permissionsFor(any())).thenReturn(Set.of("setting:write"));
+    when(rolePermissions.permissionsFor(any(), anyLong())).thenReturn(Set.of("setting:write"));
 
     assertThatThrownBy(() -> service.apply(DEVELOPER, id, "tok"))
         .isInstanceOf(ChangeRequestService.FeeAuthorityRefused.class);
@@ -88,7 +88,7 @@ class ChangeRequestFeeApprovalTest {
   @Test
   void approverWithFeeAuthorityApplies() {
     givenApprovableRequest();
-    when(rolePermissions.permissionsFor(any())).thenReturn(Set.of(FEE));
+    when(rolePermissions.permissionsFor(any(), anyLong())).thenReturn(Set.of(FEE));
 
     service.apply(DEVELOPER, id, "tok");
 
