@@ -1,5 +1,6 @@
 package com.kovil.settlement.internal;
 
+import com.kovil.order.api.CollectionHoldSql;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
@@ -132,8 +133,9 @@ class SettlementRepository {
     return jdbc.sql(
             """
             SELECT seller_order_id FROM seller_settlement
-             WHERE status = 'PENDING' AND release_at <= :now
-             ORDER BY release_at LIMIT :lim""")
+             WHERE status = 'PENDING' AND release_at <= :now"""
+                + CollectionHoldSql.notHeld("seller_order_id")
+                + " ORDER BY release_at LIMIT :lim")
         .param("now", Timestamp.from(now))
         .param("lim", limit)
         .query(UUID.class)
