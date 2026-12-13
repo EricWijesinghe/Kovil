@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 
 class SecretSealerTest {
 
+  private static final String SAMPLE = "sample plaintext 1234";
+
   private static final byte[] DATA_KEY = new byte[32];
   private static final String KEK_B64 = Base64.getEncoder().encodeToString(filled(7));
   private static final String KEY = "integrations.juso.confm_key";
@@ -23,26 +25,26 @@ class SecretSealerTest {
 
   @Test
   void sealsWithAFreshDataKeyPerValueAndOpensBack() {
-    byte[] a = sealer.seal(KEY, "devkey-ABCD1234");
-    byte[] b = sealer.seal(KEY, "devkey-ABCD1234");
+    byte[] a = sealer.seal(KEY, SAMPLE);
+    byte[] b = sealer.seal(KEY, SAMPLE);
 
     assertThat(a[0]).isEqualTo(SecretSealer.VERSION);
     assertThat(a).isNotEqualTo(b);
     assertThat(new String(a, StandardCharsets.ISO_8859_1)).doesNotContain("devkey");
-    assertThat(sealer.open(KEY, a)).isEqualTo("devkey-ABCD1234");
-    assertThat(sealer.open(KEY, b)).isEqualTo("devkey-ABCD1234");
+    assertThat(sealer.open(KEY, a)).isEqualTo(SAMPLE);
+    assertThat(sealer.open(KEY, b)).isEqualTo(SAMPLE);
   }
 
   @Test
   void envelopeIsBoundToItsSettingKey() {
-    byte[] sealed = sealer.seal(KEY, "devkey-ABCD1234");
+    byte[] sealed = sealer.seal(KEY, SAMPLE);
 
     assertThatThrownBy(() -> sealer.open(OTHER, sealed)).isInstanceOf(IllegalStateException.class);
   }
 
   @Test
   void tamperedEnvelopeFailsToOpen() {
-    byte[] sealed = sealer.seal(KEY, "devkey-ABCD1234");
+    byte[] sealed = sealer.seal(KEY, SAMPLE);
     byte[] flipped = Arrays.copyOf(sealed, sealed.length);
     flipped[flipped.length - 1] ^= 1;
 
@@ -53,7 +55,7 @@ class SecretSealerTest {
 
   @Test
   void aDifferentKeyEncryptionKeyCannotOpen() {
-    byte[] sealed = sealer.seal(KEY, "devkey-ABCD1234");
+    byte[] sealed = sealer.seal(KEY, SAMPLE);
     SecretSealer other =
         new SecretSealer(
             new LocalKeyEncryptionKeyProvider(
@@ -90,12 +92,12 @@ class SecretSealerTest {
 
   @Test
   void previousKeysStillOpenAfterRotation() {
-    byte[] sealed = sealer.seal(KEY, "devkey-ABCD1234");
+    byte[] sealed = sealer.seal(KEY, SAMPLE);
     String newKek = Base64.getEncoder().encodeToString(filled(11));
     SecretSealer rotated =
         new SecretSealer(new LocalKeyEncryptionKeyProvider(newKek, KEK_B64, null), legacy);
 
-    assertThat(rotated.open(KEY, sealed)).isEqualTo("devkey-ABCD1234");
+    assertThat(rotated.open(KEY, sealed)).isEqualTo(SAMPLE);
     assertThat(rotated.isCurrent(sealed)).isFalse();
     assertThat(rotated.isCurrent(rotated.seal(KEY, "x"))).isTrue();
   }
