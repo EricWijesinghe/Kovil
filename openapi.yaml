@@ -11062,7 +11062,7 @@ components:
       properties:
         docType:
           type: string
-          enum: [BUSINESS_REG, SALES_REG]
+          enum: [BUSINESS_REG, SALES_REG, BANK_BOOK]
         mediaId:
           type: string
           format: uuid

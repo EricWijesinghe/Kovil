@@ -28,7 +28,7 @@ export interface ReportView {
 }
 
 export type KycLevel = "L0" | "L1" | "L2";
-export type KycDocType = "BUSINESS_REG" | "SALES_REG" | "EKYC_L2";
+export type KycDocType = "BUSINESS_REG" | "SALES_REG" | "BANK_BOOK" | "EKYC_L2";
 
 export interface KycDocument {
   type: KycDocType;

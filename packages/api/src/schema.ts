@@ -7393,7 +7393,7 @@ export interface components {
         };
         SellerDocumentAttach: {
             /** @enum {string} */
-            docType: "BUSINESS_REG" | "SALES_REG";
+            docType: "BUSINESS_REG" | "SALES_REG" | "BANK_BOOK";
             /** Format: uuid */
             mediaId: string;
         };

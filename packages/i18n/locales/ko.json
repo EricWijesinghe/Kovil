@@ -640,6 +640,7 @@
       "doc": {
         "BUSINESS_REG": "사업자등록증",
         "SALES_REG": "통신판매업 신고증",
+        "BANK_BOOK": "통장 사본",
         "EKYC_L2": "본인확인 (L2, 선택)",
         "uploadPending": "업로드는 추후 제공",
         "upload": "업로드",
@@ -1093,6 +1094,7 @@
         "docType": {
           "BUSINESS_REG": "사업자등록",
           "SALES_REG": "통신판매업 신고",
+          "BANK_BOOK": "통장 사본",
           "EKYC_L2": "L2 본인확인"
         },
         "docStatus": {
@@ -3779,12 +3781,13 @@
       "start": "판매자 센터 시작하기",
       "documents": {
         "title": "입점 서류",
-        "body": "사업자등록증과 통신판매업 신고증을 올려 주세요. 심사에 필요해요.",
+        "body": "사업자등록증, 통신판매업 신고증, 통장 사본을 올려 주세요. 심사에 필요해요.",
         "hint": "PDF, JPG, PNG 파일 · 20MB 이하",
         "choose": "파일 선택",
         "slot": {
           "BUSINESS_REG": "사업자등록증",
-          "SALES_REG": "통신판매업 신고증"
+          "SALES_REG": "통신판매업 신고증",
+          "BANK_BOOK": "통장 사본"
         },
         "uploading": "올리는 중이에요 {percent}%",
         "processing": "파일을 확인하는 중이에요.",
