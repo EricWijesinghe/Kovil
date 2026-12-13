@@ -54,6 +54,7 @@
     "@kovil/config": "workspace:*",
     "@types/node": "^22.15.0",
     "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.1.0",
     "typescript": "^5.9.0",
     "vitest": "^4.1.12"
   }

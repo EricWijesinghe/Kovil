@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useT } from "../../../src/i18n";
 import { FAQ_IDS } from "../../../src/support/faq";
-import { customerCenterContact } from "../../../src/support/customerCenter";
+import { useAppConfig } from "@kovil/config/app-config";
+import { supportContactFor } from "../../../src/config/appConfig";
 import { listTickets, type TicketSummary } from "../../../src/support/supportApi";
 import { statusKey } from "../../../src/support/supportModel";
 import { useSession } from "../../../src/session/SessionProvider";
@@ -26,7 +27,7 @@ export default function SupportHomeScreen() {
   };
   useEffect(load, [token]);
 
-  const contact = customerCenterContact({
+  const contact = supportContactFor(useAppConfig(), {
     email: process.env.EXPO_PUBLIC_CS_EMAIL,
     phone: process.env.EXPO_PUBLIC_CS_PHONE,
   });

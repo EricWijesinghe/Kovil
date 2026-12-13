@@ -2,7 +2,6 @@ import {
   Badge,
   color,
   formatKrw,
-  KovilLogo,
   Glass,
   Press,
   Screen,
@@ -16,6 +15,7 @@ import { router } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 import type { ProductSummary } from "../../../src/api/types";
 import { ResumeBanner } from "../../../src/checkout/ResumeBanner";
+import { BrandLogo } from "../../../src/config/BrandLogo";
 import { CategoryChips } from "../../../src/home/CategoryChips";
 import { DiscoveryList } from "../../../src/home/DiscoveryList";
 import { HeroCarousel } from "../../../src/home/HeroCarousel";
@@ -46,7 +46,7 @@ export default function HomeScreen() {
   const header = (
     <View style={styles.header}>
       <View style={styles.titleRow}>
-        <KovilLogo width={110} />
+        <BrandLogo width={110} />
         <View style={styles.headerActions}>
           <LanguageChip />
           <BellBadge token={token} />

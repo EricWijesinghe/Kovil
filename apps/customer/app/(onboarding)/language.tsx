@@ -1,4 +1,5 @@
-import { Button, KovilLogo, Screen, Txt } from "@kovil/ui";
+import { Button, Screen, Txt } from "@kovil/ui";
+import { BrandLogo } from "../../src/config/BrandLogo";
 import { StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -20,7 +21,7 @@ export default function LanguageFirstScreen() {
   return (
     <Screen>
       <View style={styles.logo}>
-        <KovilLogo width={100} />
+        <BrandLogo width={100} />
       </View>
       <Txt variant="title">{t("languageFirst.title")}</Txt>
       <Txt dim>{t("languageFirst.hint")}</Txt>
