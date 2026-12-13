@@ -1,5 +1,6 @@
 package com.kovil.order.internal;
 
+import com.kovil.order.api.CollectionHoldSql;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -13,7 +14,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 class TrackingAnomalyRepository {
 
-  // shortcut: delivered groups older than 90 days drop out of the monitor, upgrade with
+  // shortcut: delivered groups older than 90 days drop out of the monitor unless still held
+  // (BR-22, so a held payout never leaves the staff queue), upgrade with
   // per-category indexed queries.
   private static final String FACTS_SQL =
       "SELECT so.id, o.order_no, so.seller_id, so.status, o.paid_at, so.shipped_at, so.tracking_no,"
@@ -30,7 +32,9 @@ class TrackingAnomalyRepository {
           + " LEFT JOIN LATERAL (SELECT id, status FROM shipment WHERE seller_order_id = so.id"
           + " ORDER BY created_at DESC LIMIT 1) sh ON true"
           + " WHERE so.status IN ('PAID', 'PREPARING', 'SHIPPED')"
-          + " OR (so.status = 'DELIVERED' AND so.delivered_at > now() - INTERVAL '90 days')";
+          + " OR (so.status = 'DELIVERED' AND (so.delivered_at > now() - INTERVAL '90 days' OR "
+          + CollectionHoldSql.held("so.id")
+          + "))";
 
   private final JdbcClient jdbc;
 

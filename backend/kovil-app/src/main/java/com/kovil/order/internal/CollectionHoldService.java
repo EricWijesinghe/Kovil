@@ -50,7 +50,7 @@ public class CollectionHoldService {
                 "UPDATE seller_orders SET collection_hold_released_at = :now,"
                     + " collection_hold_released_by = :actor, collection_hold_note = :note,"
                     + " updated_at = now(), version = version + 1"
-                    + " WHERE id = :id AND status = 'DELIVERED' AND "
+                    + " WHERE id = :id AND "
                     + CollectionHoldSql.held("seller_orders.id"))
             .param("now", Timestamp.from(clock.instant()))
             .param("actor", actor.userId())

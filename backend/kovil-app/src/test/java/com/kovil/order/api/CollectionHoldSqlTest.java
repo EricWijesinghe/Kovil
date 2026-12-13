@@ -13,10 +13,11 @@ class CollectionHoldSqlTest {
 
     assertThat(sql)
         .startsWith(" AND NOT (")
-        .contains("hs.seller_order_id = so.id")
-        .contains("hs.status = 'DELIVERED'")
-        .contains("he.status IN ('IN_TRANSIT', 'OUT_FOR_DELIVERY')")
-        .contains("hr.id = so.id AND hr.collection_hold_released_at IS NOT NULL");
+        .contains("hr.id = so.id AND hr.status = 'DELIVERED'")
+        .contains("hr.collection_hold_released_at IS NULL")
+        .contains("hs.seller_order_id = so.id ORDER BY hs.created_at DESC LIMIT 1")
+        .contains("ls.status = 'DELIVERED'")
+        .contains("he.status IN ('IN_TRANSIT', 'OUT_FOR_DELIVERY')");
   }
 
   @Test

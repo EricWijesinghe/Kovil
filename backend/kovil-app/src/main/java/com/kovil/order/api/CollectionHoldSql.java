@@ -3,10 +3,11 @@ package com.kovil.order.api;
 import java.util.regex.Pattern;
 
 /**
- * BR-22 hold predicate: a seller order whose delivered waybill never had a carrier pickup or
- * transit event is held from automatic 구매확정 and from settlement release until staff release it
- * (seller_orders.collection_hold_released_at). Shared by shipping and settlement so the rule lives
- * in one place and matches the DELIVERED_NO_COLLECTION anomaly.
+ * BR-22 hold predicate: a DELIVERED seller order whose latest waybill (the one the anomaly monitor
+ * reads) was delivered without any carrier pickup or transit event is held from automatic 구매확정 and
+ * from settlement release until staff release it (seller_orders.collection_hold_released_at).
+ * Shared by shipping and settlement so the rule lives in one place and matches the
+ * DELIVERED_NO_COLLECTION anomaly.
  */
 public final class CollectionHoldSql {
 
@@ -28,12 +29,14 @@ public final class CollectionHoldSql {
       throw new IllegalArgumentException("seller order id must be a plain SQL column reference");
     }
     String id = sellerOrderIdColumn;
-    return "(EXISTS (SELECT 1 FROM shipment hs WHERE hs.seller_order_id = "
+    return "(EXISTS (SELECT 1 FROM seller_orders hr WHERE hr.id = "
         + id
-        + " AND hs.status = 'DELIVERED' AND NOT EXISTS (SELECT 1 FROM shipment_event he"
-        + " WHERE he.shipment_id = hs.id AND he.status IN ('IN_TRANSIT', 'OUT_FOR_DELIVERY')))"
-        + " AND NOT EXISTS (SELECT 1 FROM seller_orders hr WHERE hr.id = "
+        + " AND hr.status = 'DELIVERED' AND hr.collection_hold_released_at IS NULL)"
+        + " AND EXISTS (SELECT 1 FROM (SELECT hs.id, hs.status FROM shipment hs"
+        + " WHERE hs.seller_order_id = "
         + id
-        + " AND hr.collection_hold_released_at IS NOT NULL))";
+        + " ORDER BY hs.created_at DESC LIMIT 1) ls WHERE ls.status = 'DELIVERED'"
+        + " AND NOT EXISTS (SELECT 1 FROM shipment_event he WHERE he.shipment_id = ls.id"
+        + " AND he.status IN ('IN_TRANSIT', 'OUT_FOR_DELIVERY'))))";
   }
 }

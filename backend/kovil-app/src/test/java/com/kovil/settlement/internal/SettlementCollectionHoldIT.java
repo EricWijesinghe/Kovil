@@ -53,6 +53,17 @@ class SettlementCollectionHoldIT extends PostgresIntegrationTest {
     assertThat(repository.dueIds(NOW, 1000)).contains(held, collected);
   }
 
+  @Test
+  void buyerConfirmedOrderIsNeverHeld() {
+    long seller = seedUser();
+    UUID confirmed = deliveredSellerOrder(seller, false);
+    jdbc.sql("UPDATE seller_orders SET status = 'PURCHASE_CONFIRMED' WHERE id = :id")
+        .param("id", confirmed)
+        .update();
+
+    assertThat(repository.dueIds(NOW, 1000)).contains(confirmed);
+  }
+
   private static UUID deliveredSellerOrder(long seller, boolean collected) {
     UUID orderId = UUID.randomUUID();
     UUID sellerOrderId = UUID.randomUUID();
