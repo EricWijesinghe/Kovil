@@ -19,12 +19,15 @@ import {
   dateIsValid,
   earliestIncreaseDate,
   effectiveFromParam,
+  feeTabsFor,
   isIncrease,
   percentToBp,
   pgRateText,
   readyLineKeys,
   type FeeHistoryRow,
+  type FeeTab,
 } from "../fees/feeRules";
+import { SCREEN_MIN_ROLE, type Role } from "../auth/policy";
 
 const MAX_COMMISSION_BP = 3000;
 const MAX_PAYMENT_BP = 1000;
@@ -32,8 +35,6 @@ const PAYMENT_METHODS: readonly PaymentFeeMethod[] = ["OVERSEAS_CARD", "DOMESTIC
 const COMMISSION_KEY = ["fee-commission"];
 const PAYMENT_KEY = ["fee-payment-methods"];
 const PG_RATE_KEY = ["fee-pg-contract-rate"];
-
-type Tab = "commission" | "payment" | "history";
 
 /** One editable fee line: a category, or a payment method. */
 type FeeLine = {
@@ -49,17 +50,18 @@ type FeeLine = {
 };
 
 export function FeesScreen() {
-  return <Gate min="ADMIN">{() => <FeesView />}</Gate>;
+  return <Gate min={SCREEN_MIN_ROLE.fees}>{(me) => <FeesView role={me.role} />}</Gate>;
 }
 
-function FeesView() {
-  const [tab, setTab] = useState<Tab>("commission");
+function FeesView({ role }: { role: Role }) {
+  const tabs = feeTabsFor(role);
+  const [tab, setTab] = useState<FeeTab>(tabs[0] ?? "payment");
   return (
     <>
       <PageTitle>{t("fees.title")}</PageTitle>
       <TabBar label={t("fees.title")} value={tab} onChange={setTab}
-        items={(["commission", "payment", "history"] as const).map((k) => ({ key: k, text: t(`fees.tab.${k}`) }))} />
-      {tab === "commission" ? <CommissionPanel /> : null}
+        items={tabs.map((k) => ({ key: k, text: t(`fees.tab.${k}`) }))} />
+      {tab === "commission" && tabs.includes("commission") ? <CommissionPanel /> : null}
       {tab === "payment" ? <PaymentPanel /> : null}
       {tab === "history" ? <HistoryTab /> : null}
     </>

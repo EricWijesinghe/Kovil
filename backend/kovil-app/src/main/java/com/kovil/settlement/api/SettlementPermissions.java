@@ -12,5 +12,8 @@ public final class SettlementPermissions {
   public static final String FINANCE_SETTLEMENT_WRITE = "finance:settlement:write";
   public static final String FEE_POLICY_MANAGE = "settlement:fee:manage";
 
+  /** Payment fee rates only (결제수수료, SP 2.8): FINANCE holds this, not category commission. */
+  public static final String PAYMENT_FEE_MANAGE = "settlement:paymentfee:manage";
+
   private SettlementPermissions() {}
 }

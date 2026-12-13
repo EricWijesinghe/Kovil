@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bpToPercent, currentBpOf, dateIsValid, earliestIncreaseDate, percentToBp, pgRateText, readyLineKeys } from "./feeRules";
+import { bpToPercent, currentBpOf, dateIsValid, earliestIncreaseDate, percentToBp, pgRateText, feeTabsFor, readyLineKeys } from "./feeRules";
 
 const NOW = new Date("2027-01-01T03:00:00Z");
 
@@ -71,5 +71,20 @@ describe("readyLineKeys", () => {
       "BANK_TRANSFER",
     ]);
     expect(readyLineKeys({}, order)).toEqual([]);
+  });
+});
+
+describe("feeTabsFor", () => {
+  it("gives ADMIN and DEVELOPER every tab, commission first", () => {
+    expect(feeTabsFor("ADMIN")).toEqual(["commission", "payment", "history"]);
+    expect(feeTabsFor("DEVELOPER")).toEqual(["commission", "payment", "history"]);
+  });
+
+  it("gives 재무 (FINANCE) the payment fee tab and history, never commission editing", () => {
+    expect(feeTabsFor("FINANCE")).toEqual(["payment", "history"]);
+  });
+
+  it("gives STAFF nothing", () => {
+    expect(feeTabsFor("STAFF")).toEqual([]);
   });
 });
