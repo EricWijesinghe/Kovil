@@ -114,6 +114,9 @@ const routeTree = rootRoute.addChildren([
   applyStatusRoute,
   shellRoute.addChildren([
     todayRoute,
+    productsRoute,
+    deletedProductsRoute,
+    discountRoute,
     ordersRoute,
     noticesRoute,
     salesRoute,
