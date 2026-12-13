@@ -64,3 +64,20 @@ variable "create_github_oidc_provider" {
   default     = false
   description = "Create the account-wide GitHub OIDC provider. Only for accounts that do not have one yet (not DODA's shared account)."
 }
+
+# IAM permissions boundary for every role this module creates (KOVIL account: kovil-cost-guardrail, managed outside
+# terraform). null = no boundary (legacy envs only).
+variable "permissions_boundary_arn" {
+  type    = string
+  default = null
+  validation {
+    condition     = var.permissions_boundary_arn == null || can(regex("^arn:aws:iam::[0-9]{12}:policy/.+$", var.permissions_boundary_arn))
+    error_message = "permissions_boundary_arn must be an IAM policy ARN."
+  }
+}
+
+# ARNs of workloads in the same account that this stack must never change (explicit Deny on the apply role).
+variable "protected_resource_arns" {
+  type    = list(string)
+  default = []
+}

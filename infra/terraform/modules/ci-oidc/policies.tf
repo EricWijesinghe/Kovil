@@ -115,9 +115,11 @@ data "aws_iam_policy_document" "apply" {
   }
 
   statement {
-    sid       = "RdsStack"
-    actions   = ["rds:*"]
-    resources = ["arn:aws:rds:${local.regional}:db:${var.stack_prefix}-*", "arn:aws:rds:${local.regional}:subgrp:${var.stack_prefix}-*", "arn:aws:rds:${local.regional}:pg:${var.stack_prefix}-*", "arn:aws:rds:${local.regional}:og:${var.stack_prefix}-*", "arn:aws:rds:${local.regional}:snapshot:${var.stack_prefix}-*"]
+    sid     = "RdsStack"
+    actions = ["rds:*"]
+    # Exact names of modules/rds-postgres (kovil-prod, kovil-prod-replica-N, kovil-prod-pg17, kovil-prod-final), not
+    # kovil-prod-*: the account already runs an unmanaged kovil-prod-mysql instance.
+    resources = ["arn:aws:rds:${local.regional}:db:${var.stack_prefix}", "arn:aws:rds:${local.regional}:db:${var.stack_prefix}-replica-*", "arn:aws:rds:${local.regional}:subgrp:${var.stack_prefix}", "arn:aws:rds:${local.regional}:og:default:postgres-*", "arn:aws:rds:${local.regional}:pg:${var.stack_prefix}-pg*", "arn:aws:rds:${local.regional}:snapshot:${var.stack_prefix}-final*", "arn:aws:rds:${local.regional}:snapshot:rds:${var.stack_prefix}-*"]
   }
 
   statement {
@@ -196,15 +198,58 @@ data "aws_iam_policy_document" "apply" {
     }
   }
 
-  # IAM: only roles named for this stack. Pass them only to ECS tasks and AWS Backup.
+  # IAM: only roles named for this stack. With a boundary configured, a role can only be created (or re-bounded) with
+  # that boundary, so attaching a broad policy to a stack role cannot escape the cost guardrail.
   statement {
     sid = "IamStackRoles"
-    actions = [
-      "iam:CreateRole", "iam:DeleteRole", "iam:UpdateRole", "iam:UpdateAssumeRolePolicy", "iam:TagRole",
+    actions = concat([
+      "iam:DeleteRole", "iam:UpdateRole", "iam:UpdateAssumeRolePolicy", "iam:TagRole",
       "iam:UntagRole", "iam:AttachRolePolicy", "iam:DetachRolePolicy", "iam:PutRolePolicy",
       "iam:DeleteRolePolicy",
-    ]
+    ], var.permissions_boundary_arn == null ? ["iam:CreateRole"] : [])
     resources = ["arn:aws:iam::${local.account_id}:role/${var.stack_prefix}-*"]
+  }
+
+  dynamic "statement" {
+    for_each = var.permissions_boundary_arn == null ? [] : [var.permissions_boundary_arn]
+    content {
+      sid       = "IamStackRolesWithBoundary"
+      actions   = ["iam:CreateRole", "iam:PutRolePermissionsBoundary"]
+      resources = ["arn:aws:iam::${local.account_id}:role/${var.stack_prefix}-*"]
+      condition {
+        test     = "StringEquals"
+        variable = "iam:PermissionsBoundary"
+        values   = [statement.value]
+      }
+    }
+  }
+
+  statement {
+    sid       = "DenyBoundaryRemoval"
+    effect    = "Deny"
+    actions   = ["iam:DeleteRolePermissionsBoundary", "iam:DeleteUserPermissionsBoundary"]
+    resources = ["*"]
+  }
+
+  # Workloads in the same account that this stack does not manage (runbook "existing" line). Never modified.
+  dynamic "statement" {
+    for_each = length(var.protected_resource_arns) == 0 ? [] : [1]
+    content {
+      sid         = "DenyUnmanagedWorkloads"
+      effect      = "Deny"
+      not_actions = ["ec2:Describe*", "rds:Describe*", "rds:ListTagsForResource", "elasticache:Describe*", "elasticache:ListTagsForResource"]
+      resources   = var.protected_resource_arns
+    }
+  }
+
+  statement {
+    sid    = "DenyEc2Instances"
+    effect = "Deny"
+    actions = [
+      "ec2:RunInstances", "ec2:StartInstances", "ec2:StopInstances", "ec2:RebootInstances", "ec2:TerminateInstances",
+      "ec2:ModifyInstanceAttribute",
+    ]
+    resources = ["*"]
   }
 
   statement {

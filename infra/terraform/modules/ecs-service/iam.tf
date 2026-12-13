@@ -10,8 +10,9 @@ data "aws_iam_policy_document" "ecs_assume" {
 
 # Execution role: pull image, write logs, read only the secrets the task injects.
 resource "aws_iam_role" "exec" {
-  name               = "kovil-${var.env}-${var.container_name}-exec"
-  assume_role_policy = data.aws_iam_policy_document.ecs_assume.json
+  name                 = "kovil-${var.env}-${var.container_name}-exec"
+  assume_role_policy   = data.aws_iam_policy_document.ecs_assume.json
+  permissions_boundary = var.permissions_boundary_arn
 }
 
 resource "aws_iam_role_policy_attachment" "exec" {
@@ -43,8 +44,9 @@ resource "aws_iam_role_policy" "exec_secrets" {
 
 # Task role: AWS access only what the caller grants (S3 media, SQS). Toss, SOLAPI and juso use app credentials.
 resource "aws_iam_role" "task" {
-  name               = "kovil-${var.env}-${var.container_name}-task"
-  assume_role_policy = data.aws_iam_policy_document.ecs_assume.json
+  name                 = "kovil-${var.env}-${var.container_name}-task"
+  assume_role_policy   = data.aws_iam_policy_document.ecs_assume.json
+  permissions_boundary = var.permissions_boundary_arn
 }
 
 resource "aws_iam_role_policy" "task" {

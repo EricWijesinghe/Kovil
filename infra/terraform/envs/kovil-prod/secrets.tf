@@ -77,3 +77,15 @@ resource "aws_secretsmanager_secret" "app" {
   kms_key_id              = aws_kms_key.stack.arn
   recovery_window_in_days = 30
 }
+
+data "aws_iam_policy" "boundary" {
+  arn = var.permissions_boundary_arn
+  lifecycle {
+    postcondition {
+      condition = anytrue([
+        for st in flatten([jsondecode(self.policy).Statement]) : st.Effect == "Allow"
+      ])
+      error_message = "The permissions boundary has no Allow statement; every role would be powerless. Add an Allow * statement to the guardrail policy (owner) before applying."
+    }
+  }
+}

@@ -20,6 +20,8 @@ module "ci" {
   ecr_repository_name = var.ecr_repository_name
   # Fresh company account: no GitHub OIDC provider yet. Set false for an account that already has one.
   create_github_oidc_provider = var.create_github_oidc_provider
+  permissions_boundary_arn    = data.aws_iam_policy.boundary.arn
+  protected_resource_arns     = var.protected_resource_arns
 }
 
 # Image registry for kovil-api. Tags are immutable: build pushes sha-tagged images only (build.yml).
@@ -49,4 +51,16 @@ resource "aws_ecr_lifecycle_policy" "api" {
       action = { type = "expire" }
     }]
   })
+}
+
+data "aws_iam_policy" "boundary" {
+  arn = var.permissions_boundary_arn
+  lifecycle {
+    postcondition {
+      condition = anytrue([
+        for st in flatten([jsondecode(self.policy).Statement]) : st.Effect == "Allow"
+      ])
+      error_message = "The permissions boundary has no Allow statement; every role would be powerless. Add an Allow * statement to the guardrail policy (owner) before applying."
+    }
+  }
 }

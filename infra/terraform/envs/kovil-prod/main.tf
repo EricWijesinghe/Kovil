@@ -107,20 +107,22 @@ module "api" {
   secret_kms_key_arns        = [aws_kms_key.stack.arn]
   has_task_policy            = true
   task_policy_json           = data.aws_iam_policy_document.api_task.json
+  permissions_boundary_arn   = data.aws_iam_policy.boundary.arn
   autoscale_on_cpu           = true
   autoscaling_min            = var.api_min_count
   autoscaling_max            = var.api_max_count
   autoscaling_cpu_target     = 60
 }
 
-# Dedicated account: whole-account budget, ex-VAT, limit = the estimate (runbook cost table). Alerts when actual spend
-# passes the limit, or when the forecast says it will (for example the second task stays scaled out).
+# Stack budget, ex-VAT, limit = the estimate (runbook cost table). The account also runs unmanaged workloads (~$105/mo,
+# untagged), so the budget counts only Project=KOVIL-tagged cost; the owner's account-wide budgets (kovil-monthly-cost
+# $200, kovil-hard-stop $250 with an IAM deny action) cover the total. Alerts on actual or forecast spend over the limit.
 module "budget" {
   source                = "../../modules/budgets"
   env                   = "prod"
   monthly_limit_usd     = var.monthly_budget_usd
   alert_emails          = var.alert_emails
-  filter_by_project_tag = false
+  filter_by_project_tag = true
   include_tax           = false
   actual_thresholds     = [100]
   forecast_thresholds   = [100]

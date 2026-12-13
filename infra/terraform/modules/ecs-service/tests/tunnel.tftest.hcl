@@ -136,3 +136,17 @@ run "tunnel_rejects_too_little_app_memory" {
 
   expect_failures = [aws_ecs_task_definition.this]
 }
+
+run "task_roles_use_the_permissions_boundary" {
+  command = plan
+
+  variables {
+    permissions_boundary_arn = "arn:aws:iam::123456789012:policy/kovil-cost-guardrail"
+  }
+
+  assert {
+    condition = (aws_iam_role.exec.permissions_boundary == "arn:aws:iam::123456789012:policy/kovil-cost-guardrail"
+    && aws_iam_role.task.permissions_boundary == "arn:aws:iam::123456789012:policy/kovil-cost-guardrail")
+    error_message = "execution and task roles must carry the cost guardrail boundary"
+  }
+}

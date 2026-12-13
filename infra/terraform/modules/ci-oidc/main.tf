@@ -69,6 +69,7 @@ resource "aws_iam_role" "plan" {
   name                 = "kovil-github-infra-plan"
   assume_role_policy   = data.aws_iam_policy_document.assume["plan"].json
   max_session_duration = 3600
+  permissions_boundary = var.permissions_boundary_arn
 }
 
 resource "aws_iam_role_policy_attachment" "plan_readonly" {
@@ -99,6 +100,7 @@ resource "aws_iam_role" "apply" {
   name                 = "kovil-github-infra-apply"
   assume_role_policy   = data.aws_iam_policy_document.assume["apply"].json
   max_session_duration = 3600
+  permissions_boundary = var.permissions_boundary_arn
 }
 
 resource "aws_iam_role_policy" "apply" {
@@ -116,6 +118,7 @@ resource "aws_iam_role" "deploy" {
   name                 = "kovil-github-deploy-prod"
   assume_role_policy   = data.aws_iam_policy_document.assume["deploy"].json
   max_session_duration = 3600
+  permissions_boundary = var.permissions_boundary_arn
 }
 
 resource "aws_iam_role_policy" "deploy" {
@@ -128,6 +131,7 @@ resource "aws_iam_role" "build" {
   name                 = "kovil-github-build"
   assume_role_policy   = data.aws_iam_policy_document.assume["build"].json
   max_session_duration = 3600
+  permissions_boundary = var.permissions_boundary_arn
 }
 
 resource "aws_iam_role_policy" "build" {
