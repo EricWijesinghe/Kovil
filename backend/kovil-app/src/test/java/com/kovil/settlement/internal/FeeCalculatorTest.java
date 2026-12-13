@@ -44,6 +44,37 @@ class FeeCalculatorTest {
   }
 
   @Test
+  void saleAmountWithShippingAtThreePercentAndDomesticCardFee() {
+    // 58,000 items + 3,000 shipping = 61,000 sale amount (plan 2.9: fees on items + shipping)
+    FeeSplit split =
+        FeeCalculator.split(List.of(new FeeCalculator.CommissionBase(61_000L, 300)), 220);
+
+    assertThat(split).isEqualTo(new FeeSplit(61_000L, 1_830L, 1_342L, 57_828L));
+  }
+
+  @Test
+  void commissionIsFlooredPerRateBucketAndPgFeeOnTheWholeSaleAmount() {
+    // 10,999 at 3 % = 329.97 -> 329; 5,001 at 5 % = 250.05 -> 250; pg 16,000 at 3.4 % = 544
+    FeeSplit split =
+        FeeCalculator.split(
+            List.of(
+                new FeeCalculator.CommissionBase(10_999L, 300),
+                new FeeCalculator.CommissionBase(5_001L, 500)),
+            340);
+
+    assertThat(split).isEqualTo(new FeeSplit(16_000L, 579L, 544L, 14_877L));
+  }
+
+  @Test
+  void bucketSplitRejectsEmptyOrNegativeBases() {
+    assertThatThrownBy(() -> FeeCalculator.split(List.of(), 220))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(
+            () -> FeeCalculator.split(List.of(new FeeCalculator.CommissionBase(-1L, 300)), 220))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
   void zeroGrossYieldsZeroSplit() {
     assertThat(FeeCalculator.split(0L, DEFAULT_POLICY)).isEqualTo(new FeeSplit(0L, 0L, 0L, 0L));
   }

@@ -2,12 +2,19 @@ package com.kovil.settlement.internal;
 
 import static com.kovil.settlement.internal.LedgerJournals.paymentConfirmed;
 
+import com.kovil.settlement.internal.SellerLineFees.PolicyAmount;
+import com.kovil.settlement.internal.SellerLineFees.Quote;
+import com.kovil.settlement.internal.SettlementRepository.CategoryAmount;
 import com.kovil.settlement.internal.SettlementRepository.SellerOrderLine;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -45,7 +52,11 @@ public class SettlementService {
     this.clock = clock;
   }
 
-  /** Buyer funds to PG clearing; each seller order becomes a pending settlement line. */
+  /**
+   * Buyer funds to PG clearing; each seller order becomes a pending settlement line. Sale amount =
+   * items + that seller's shipping before coupon and points (plan 2.9); commission by category,
+   * payment fee by the payment's method, both snapshotted on the line (BR-02, BR-03, BR-04).
+   */
   @Transactional
   public void onPaymentConfirmed(UUID orderId, UUID paymentId, long amountKrw) {
     List<SellerOrderLine> lines = repository.sellerOrders(orderId);
@@ -53,14 +64,46 @@ public class SettlementService {
       // Fail loudly so the event is retried; a silent skip would lose the payable.
       throw new IllegalStateException("no seller orders for order " + orderId);
     }
-    FeePolicy policy = policies.current(null, clock.instant());
+    Instant at = clock.instant();
+    Map<UUID, List<CategoryAmount>> items =
+        repository.itemsByCategory(orderId).stream()
+            .collect(Collectors.groupingBy(CategoryAmount::sellerOrderId));
+    Map<Long, FeePolicy> byCategory = new HashMap<>();
+    int pgFeeBp = pgFeeBp(paymentId, at);
     long grossSum = 0L;
     for (SellerOrderLine line : lines) {
-      FeeSplit split = FeeCalculator.split(line.subtotalKrw(), policy);
-      repository.insertPending(line.sellerOrderId(), orderId, line.sellerId(), policy, split);
-      grossSum = Math.addExact(grossSum, line.subtotalKrw());
+      List<PolicyAmount> priced =
+          items.getOrDefault(line.sellerOrderId(), List.of()).stream()
+              .map(c -> new PolicyAmount(policyFor(c.categoryId(), at, byCategory), c.amountKrw()))
+              .toList();
+      Quote quote = SellerLineFees.quote(priced, line.subtotalKrw(), line.shippingKrw(), pgFeeBp);
+      repository.insertPending(
+          line.sellerOrderId(), orderId, line.sellerId(), quote.snapshot(), quote.split());
+      grossSum = Math.addExact(grossSum, quote.split().grossKrw());
     }
     poster.postOnce("payment_confirmed", paymentId, paymentConfirmed(amountKrw, grossSum));
+  }
+
+  private FeePolicy policyFor(Long categoryId, Instant at, Map<Long, FeePolicy> cache) {
+    if (categoryId == null) {
+      return policies.current(null, at);
+    }
+    return cache.computeIfAbsent(categoryId, id -> policies.current(id, at));
+  }
+
+  /** The payment method's rate; the default policy's rate when the method has none. */
+  private int pgFeeBp(UUID paymentId, Instant at) {
+    Optional<Integer> methodBp =
+        repository
+            .paidWith(paymentId)
+            .flatMap(p -> PgFeeMethod.classify(p.method(), p.cardBrand(), p.domesticCard()))
+            .flatMap(method -> policies.paymentMethodBp(method, at));
+    if (methodBp.isPresent()) {
+      return methodBp.get();
+    }
+    int fallback = policies.current(null, at).pgPassThroughBp();
+    LOG.warn("payment fee falls back to default rate paymentId={} bp={}", paymentId, fallback);
+    return fallback;
   }
 
   /** 구매확정: the buyer confirmed, so the payable releases now. */
@@ -96,13 +139,15 @@ public class SettlementService {
   }
 
   /**
-   * Cancel of one open seller line. Cash, coupon recovery and seller share come from the returns
-   * module, which runs the same refund math as a partial return (ADR-MRP-1 rev.1). A failure
-   * propagates and rolls the cancel back, so the ledger and the refund never disagree.
+   * Cancel of one open seller line. Coupon recovery and seller share come from the returns module,
+   * which runs the same refund math as a partial return (ADR-MRP-1 rev.1); grossKrw covers the open
+   * items only, so the posting also reverses the line's unrefunded shipping, which the cancel pays
+   * back too. A failure propagates and rolls the cancel back, so the ledger and the refund never
+   * disagree.
    */
   public void onSellerOrderCancelled(
       UUID sellerOrderId, long grossKrw, long recoveryKrw, long sellerRecoveryKrw) {
-    posting.reverse(sellerOrderId, sellerOrderId, grossKrw, recoveryKrw, sellerRecoveryKrw);
+    posting.cancel(sellerOrderId, grossKrw, recoveryKrw, sellerRecoveryKrw);
   }
 
   /** Price-protection credit: platform marketing expense against the points liability. */

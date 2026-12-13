@@ -23,6 +23,6 @@ public class SellerBalanceService {
         ledger.payableKrw(userId),
         payouts.sumByStatuses(userId, "PROPOSED", "APPROVED"),
         settlement.pendingPayableKrw(userId),
-        payouts.sumByStatuses(userId, "SENT", "SENT"));
+        payouts.sumByStatuses(userId, "SENT", "COMPLETED"));
   }
 }

@@ -33,6 +33,7 @@ class SettlementPostingReverseTest {
           repository, poster, Clock.fixed(Instant.parse("2026-12-08T00:00:00Z"), ZoneOffset.UTC));
 
   private void line(String status, long refundedPayable, long refundedFee) {
+    when(repository.shippingKrw(sellerOrderId)).thenReturn(100L);
     SettlementRow row =
         new SettlementRow(sellerOrderId, SELLER, status, SPLIT, refundedPayable, refundedFee);
     when(repository.lockRow(sellerOrderId)).thenReturn(Optional.of(row));
@@ -62,6 +63,56 @@ class SettlementPostingReverseTest {
         .postOnce(
             "refund_reversal", refundId, LedgerJournals.releaseReversed(SELLER, 400L, 360L, 40L));
     verify(repository).applyRefund(sellerOrderId, 360L, 40L, "RELEASED");
+  }
+
+  @Test
+  void cancelReversesTheOpenItemsAndTheBuyerShippingOfTheLine() {
+    // Arrange: gross 1000 = 900 items + 100 shipping; the cancel refunds both to the buyer
+    line("PENDING", 0, 0);
+
+    // Act
+    assertThat(posting.cancel(sellerOrderId, 900L, 50L, 0L)).isTrue();
+
+    // Assert: the whole line is reversed, cash back = 1000 - 50 coupon recovery
+    verify(poster)
+        .postOnce(
+            "refund_issued", sellerOrderId, LedgerJournals.refundIssued(SELLER, 1000L, 50L, 0L));
+    verify(repository).applyRefund(sellerOrderId, 900L, 100L, "REVERSED");
+  }
+
+  @Test
+  void cancelAfterAPartialReturnReversesOnlyWhatIsLeft() {
+    // Arrange: 400 of items already refunded (360 payable + 40 fee)
+    line("RELEASED", 360, 40);
+
+    // Act
+    posting.cancel(sellerOrderId, 500L, 0L, 0L);
+
+    // Assert: remaining 600 (500 items + 100 shipping) clawed back
+    verify(poster)
+        .postOnce(
+            "refund_reversal",
+            sellerOrderId,
+            LedgerJournals.releaseReversed(SELLER, 600L, 540L, 60L));
+    verify(repository).applyRefund(sellerOrderId, 540L, 60L, "REVERSED");
+  }
+
+  @Test
+  void cancelWhoseItemsLeaveMoreThanTheShippingUnreversedIsRejected() {
+    // Arrange: remaining 1000 but only 800 of items priced: 200 left exceeds 100 shipping
+    line("PENDING", 0, 0);
+
+    // Act and assert: ledger and cash refund would diverge, so fail loudly
+    assertThatThrownBy(() -> posting.cancel(sellerOrderId, 800L, 0L, 0L))
+        .isInstanceOf(IllegalStateException.class);
+  }
+
+  @Test
+  void cancelOfMoreItemsThanTheLineHoldsIsRejected() {
+    line("PENDING", 0, 0);
+
+    assertThatThrownBy(() -> posting.cancel(sellerOrderId, 1001L, 0L, 0L))
+        .isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test

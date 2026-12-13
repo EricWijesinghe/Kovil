@@ -13,13 +13,16 @@ import java.util.List;
 
 /**
  * Pure journal builders. Every list sums to zero; LedgerJournalsPropertyTest checks this over
- * random inputs. The shipping and discount remainder of a payment is booked as platform revenue
- * (shortcut: no carrier cost or coupon accounts until P5).
+ * random inputs. Buyer shipping is part of each seller's gross (sale amount = items + shipping,
+ * plan 2.9), so it reaches the seller payable on release. The payment remainder (gross - paid) is
+ * the coupon and points discount Kovil funds, debited to platform fee revenue as contra-revenue
+ * (shortcut: no separate coupon expense account until P5).
  */
 final class LedgerJournals {
 
   private LedgerJournals() {}
 
+  /** grossSumKrw: every seller line's items + shipping; amountKrw: what the buyer paid. */
   static List<JournalLine> paymentConfirmed(long amountKrw, long grossSumKrw) {
     return List.of(
         new JournalLine(PG_CLEARING, amountKrw),

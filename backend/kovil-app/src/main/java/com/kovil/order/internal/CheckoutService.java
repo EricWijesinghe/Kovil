@@ -169,7 +169,7 @@ public class CheckoutService {
         total,
         expires,
         DeliveryMemo.render(note));
-    writeGroups(orderId, priced);
+    writeGroups(orderId, priced, fees);
     if (fromCart) {
       cart.clear(buyerId);
     }
@@ -430,11 +430,15 @@ public class CheckoutService {
     return fees.values().stream().mapToLong(Long::longValue).sum();
   }
 
-  private void writeGroups(UUID orderId, PricedCart priced) {
+  private void writeGroups(UUID orderId, PricedCart priced, Map<Long, Long> shippingBySeller) {
     for (Map.Entry<Long, List<PricedLine>> group : priced.bySeller().entrySet()) {
       UUID sellerOrderId = Ids.newUuidV7();
       repo.insertSellerOrder(
-          sellerOrderId, orderId, group.getKey(), CheckoutPricing.subtotal(group.getValue()));
+          sellerOrderId,
+          orderId,
+          group.getKey(),
+          CheckoutPricing.subtotal(group.getValue()),
+          shippingBySeller.get(group.getKey()));
       for (PricedLine line : group.getValue()) {
         repo.insertLine(newLine(orderId, sellerOrderId, line));
       }

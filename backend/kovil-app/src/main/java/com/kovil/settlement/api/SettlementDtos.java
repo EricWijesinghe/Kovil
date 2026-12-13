@@ -21,7 +21,11 @@ public final class SettlementDtos {
   public record AccountView(
       String bankCode, String maskedAccount, Instant setAt, Instant holdEndsAt) {}
 
-  /** availableKrw: payable not yet reserved. pendingKrw: sold, awaiting 구매확정 or D+N. */
+  /**
+   * availableKrw: payable not yet reserved. reservedKrw: payouts PROPOSED or APPROVED, not sent.
+   * pendingKrw: sold, awaiting 구매확정 or D+N. paidOutKrw: payouts sent to the bank, SENT (transfer in
+   * flight) or COMPLETED (bank confirmed); FAILED and REJECTED payouts return to available.
+   */
   public record BalanceView(
       long availableKrw, long reservedKrw, long pendingKrw, long paidOutKrw) {}
 

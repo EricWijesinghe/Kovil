@@ -11,7 +11,7 @@ import { StatusDot } from "../ui/StatusDot";
 import { downloadStatementCsv, getSellerBalance, getSellerPayouts, getSettlementStatement } from "./settlementApi";
 import { SettleLinesTable } from "./SettleLinesTable";
 import { SettlementTabs } from "./SettlementTabs";
-import { formatKrw, rangeEndingOn, scheduledKrw, toIsoDate } from "./settlementRules";
+import { formatKrw, payoutLabel, rangeEndingOn, scheduledKrw, toIsoDate } from "./settlementRules";
 
 type PeriodDays = 30 | 90;
 
@@ -94,13 +94,16 @@ export function SettleScreen() {
         {payouts.data !== undefined && payouts.data.length === 0 && <p className="text-sm text-dim">{t("settle.payoutsEmpty")}</p>}
         {payouts.data !== undefined && payouts.data.length > 0 && (
           <ul className="flex flex-col">
-            {payouts.data.map((p) => (
-              <li key={p.id} className="flex items-center justify-between border-b border-[#f4f4f5] py-2.5 text-sm">
-                <span className="tabular-nums">{p.proposedAt.slice(0, 10)}</span>
-                <span className="font-bold tabular-nums">{formatKrw(p.amountKrw)}</span>
-                <StatusDot tone={p.status === "PAID" ? "green" : "default"}>{t(p.status === "PAID" ? "settle.payoutPaid" : "settle.payoutPending")}</StatusDot>
-              </li>
-            ))}
+            {payouts.data.map((p) => {
+              const label = payoutLabel(p.status);
+              return (
+                <li key={p.id} className="flex items-center justify-between border-b border-[#f4f4f5] py-2.5 text-sm">
+                  <span className="tabular-nums">{p.proposedAt.slice(0, 10)}</span>
+                  <span className="font-bold tabular-nums">{formatKrw(p.amountKrw)}</span>
+                  <StatusDot tone={label.tone}>{t(label.key)}</StatusDot>
+                </li>
+              );
+            })}
           </ul>
         )}
       </Panel>

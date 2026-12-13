@@ -12,7 +12,14 @@ import org.springframework.stereotype.Repository;
 @Repository
 class SettlementRepository {
 
-  record SellerOrderLine(UUID sellerOrderId, long sellerId, long subtotalKrw) {}
+  /** One seller group of an order: item subtotal plus the buyer shipping fee it was charged. */
+  record SellerOrderLine(UUID sellerOrderId, long sellerId, long subtotalKrw, long shippingKrw) {}
+
+  /** Item total of one seller order in one product category (null when the product is gone). */
+  record CategoryAmount(UUID sellerOrderId, Long categoryId, long amountKrw) {}
+
+  /** How a confirmed payment was made, enough to pick its payment fee rate. */
+  record PaidWith(String method, String cardBrand, Boolean domesticCard) {}
 
   /** Original split plus cumulative refunded amounts; remaining* is what is still owed. */
   record SettlementRow(
@@ -52,15 +59,59 @@ class SettlementRepository {
 
   List<SellerOrderLine> sellerOrders(UUID orderId) {
     return jdbc.sql(
-            "SELECT id, seller_id, subtotal_krw FROM seller_orders WHERE order_id = :o ORDER BY id")
+            "SELECT id, seller_id, subtotal_krw, shipping_krw FROM seller_orders"
+                + " WHERE order_id = :o ORDER BY id")
         .param("o", orderId)
         .query(
             (rs, n) ->
                 new SellerOrderLine(
                     rs.getObject("id", UUID.class),
                     rs.getLong("seller_id"),
-                    rs.getLong("subtotal_krw")))
+                    rs.getLong("subtotal_krw"),
+                    rs.getLong("shipping_krw")))
         .list();
+  }
+
+  /** Buyer shipping charged on one seller order; 0 when the row is missing. */
+  long shippingKrw(UUID sellerOrderId) {
+    return jdbc.sql("SELECT shipping_krw FROM seller_orders WHERE id = :id")
+        .param("id", sellerOrderId)
+        .query(Long.class)
+        .optional()
+        .orElse(0L);
+  }
+
+  /** Line totals of the order grouped by seller order and the product's category. */
+  List<CategoryAmount> itemsByCategory(UUID orderId) {
+    return jdbc.sql(
+            """
+            SELECT ol.seller_order_id, p.category_id, SUM(ol.line_total_krw) AS amount
+              FROM order_lines ol
+              LEFT JOIN product_variant v ON v.id = ol.sku_id
+              LEFT JOIN products p ON p.id = v.product_id
+             WHERE ol.order_id = :o
+             GROUP BY ol.seller_order_id, p.category_id
+             ORDER BY ol.seller_order_id, p.category_id NULLS LAST""")
+        .param("o", orderId)
+        .query(
+            (rs, n) ->
+                new CategoryAmount(
+                    rs.getObject("seller_order_id", UUID.class),
+                    rs.getObject("category_id", Long.class),
+                    rs.getLong("amount")))
+        .list();
+  }
+
+  Optional<PaidWith> paidWith(UUID paymentId) {
+    return jdbc.sql("SELECT method, card_brand, is_domestic_card FROM payment WHERE id = :id")
+        .param("id", paymentId)
+        .query(
+            (rs, n) ->
+                new PaidWith(
+                    rs.getString("method"),
+                    rs.getString("card_brand"),
+                    rs.getObject("is_domestic_card", Boolean.class)))
+        .optional();
   }
 
   void insertPending(
