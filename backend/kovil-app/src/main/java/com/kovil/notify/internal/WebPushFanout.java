@@ -18,6 +18,11 @@ class WebPushFanout {
   /** The service worker opens this path when the notification is tapped. */
   static final String OPEN_PATH = "/inbox";
 
+  /** One RFC 8291 record is 4096 bytes; keep text well under it (Korean is 3 bytes per char). */
+  static final int MAX_TITLE_CHARS = 120;
+
+  static final int MAX_BODY_CHARS = 900;
+
   private final WebPushSubscriptionRepository subscriptions;
   private final WebPushSender sender;
   private final ObjectMapper json;
@@ -37,8 +42,8 @@ class WebPushFanout {
   /** Returns a provider id for the first accepted send; throws when none was accepted. */
   String deliver(List<Subscription> targets, String title, String body) {
     Map<String, String> message = new LinkedHashMap<>();
-    message.put("title", title);
-    message.put("body", body);
+    message.put("title", clip(title, MAX_TITLE_CHARS));
+    message.put("body", clip(body, MAX_BODY_CHARS));
     message.put("url", OPEN_PATH);
     String payload = json.writeValueAsString(message);
     String accepted = null;
@@ -58,5 +63,13 @@ class WebPushFanout {
       throw failure != null ? failure : new DeliveryException("no live web push subscription");
     }
     return accepted;
+  }
+
+  private static String clip(String text, int max) {
+    if (text == null || text.length() <= max) {
+      return text;
+    }
+    int end = Character.isHighSurrogate(text.charAt(max - 2)) ? max - 2 : max - 1;
+    return text.substring(0, end) + "…";
   }
 }

@@ -63,4 +63,18 @@ class WebPushFanoutTest {
     assertThatThrownBy(() -> fanout.deliver(List.of(EXPIRED), "t", "b"))
         .isInstanceOf(DeliveryException.class);
   }
+
+  @Test
+  void longTextIsClippedToFitOneRecord() {
+    when(sender.send(anyString(), anyString(), anyString(), anyString()))
+        .thenReturn(WebPushSender.Result.SENT);
+    String body = "가".repeat(5_000);
+
+    fanout.deliver(List.of(LIVE), "t", body);
+
+    org.mockito.ArgumentCaptor<String> payload = org.mockito.ArgumentCaptor.forClass(String.class);
+    verify(sender).send(eq(LIVE.endpoint()), eq("k"), eq("a"), payload.capture());
+    assertThat(payload.getValue().getBytes(java.nio.charset.StandardCharsets.UTF_8).length)
+        .isLessThan(3_900);
+  }
 }

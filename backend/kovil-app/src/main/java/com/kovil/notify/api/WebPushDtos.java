@@ -13,8 +13,8 @@ public final class WebPushDtos {
   private static final String B64URL = "^[A-Za-z0-9_-]+$";
 
   public record Keys(
-      @NotNull @Size(min = 80, max = 100) @Pattern(regexp = B64URL) String p256dh,
-      @NotNull @Size(min = 16, max = 32) @Pattern(regexp = B64URL) String auth) {}
+      @NotNull @Size(min = 87, max = 87) @Pattern(regexp = B64URL) String p256dh,
+      @NotNull @Size(min = 22, max = 22) @Pattern(regexp = B64URL) String auth) {}
 
   public record Subscribe(
       @NotNull @Size(max = 1024) @Pattern(regexp = "^https://.+") String endpoint,

@@ -1,6 +1,7 @@
 package com.kovil.notify.internal;
 
 import java.util.List;
+import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -19,8 +20,12 @@ class WebPushSubscriptionRepository {
     this.jdbc = jdbc;
   }
 
-  /** Insert or re-own: a browser's endpoint moves to whichever account subscribed on it last. */
-  long upsert(long userId, String endpoint, String p256dh, String auth, String locale) {
+  /**
+   * Insert or refresh. A live endpoint owned by another account moves only when the caller also
+   * holds the same browser keys (the same subscription, e.g. a shared device after logout);
+   * otherwise empty.
+   */
+  Optional<Long> upsert(long userId, String endpoint, String p256dh, String auth, String locale) {
     return jdbc.sql(
             """
             INSERT INTO web_push_subscription (user_id, endpoint, p256dh, auth, locale, last_seen_at)
@@ -28,6 +33,10 @@ class WebPushSubscriptionRepository {
             ON CONFLICT (endpoint) DO UPDATE SET
               user_id = EXCLUDED.user_id, p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth,
               locale = EXCLUDED.locale, last_seen_at = now(), revoked_at = NULL
+            WHERE web_push_subscription.user_id = EXCLUDED.user_id
+               OR web_push_subscription.revoked_at IS NOT NULL
+               OR (web_push_subscription.p256dh = EXCLUDED.p256dh
+                   AND web_push_subscription.auth = EXCLUDED.auth)
             RETURNING id
             """)
         .param("userId", userId)
@@ -36,7 +45,7 @@ class WebPushSubscriptionRepository {
         .param("auth", auth)
         .param("locale", locale)
         .query(Long.class)
-        .single();
+        .optional();
   }
 
   /** Idempotent: a missing or foreign id is a no-op. */

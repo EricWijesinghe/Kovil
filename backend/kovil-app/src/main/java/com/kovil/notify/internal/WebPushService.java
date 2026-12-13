@@ -32,8 +32,14 @@ public class WebPushService {
           ErrorCode.VALIDATION_FAILED,
           "unsupported push service");
     }
-    return subscriptions.upsert(
-        userId, body.endpoint(), body.keys().p256dh(), body.keys().auth(), body.locale());
+    return subscriptions
+        .upsert(userId, body.endpoint(), body.keys().p256dh(), body.keys().auth(), body.locale())
+        .orElseThrow(
+            () ->
+                new ApiException(
+                    HttpStatus.CONFLICT,
+                    ErrorCode.VALIDATION_FAILED,
+                    "push subscription belongs to another account"));
   }
 
   @Transactional

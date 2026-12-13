@@ -34,6 +34,8 @@ class WebPushSenderTest {
     assertThat(WebPushSender.allowedEndpoint("https://push.apple.com.evil.example/x")).isFalse();
     assertThat(WebPushSender.allowedEndpoint("https://user@fcm.googleapis.com/x")).isFalse();
     assertThat(WebPushSender.allowedEndpoint("not a url")).isFalse();
+    assertThat(WebPushSender.allowedEndpoint("https://fcm.googleapis.com:6379/x")).isFalse();
+    assertThat(WebPushSender.allowedEndpoint("https://fcm.googleapis.com:443/x")).isTrue();
   }
 
   @Test

@@ -33,15 +33,30 @@ class WebPushSubscriptionRepositoryIntegrationTest extends PostgresIntegrationTe
   }
 
   @Test
-  void upsertReownsEndpointAndRevokeIsScopedToOwner() {
+  void liveEndpointMovesOnlyWithTheSameBrowserKeys() {
     long alice = newUser();
     long bob = newUser();
-    long id = subs.upsert(alice, ENDPOINT, "k1", "a1", "en");
+    long id = subs.upsert(alice, ENDPOINT, "k1", "a1", "en").orElseThrow();
 
-    assertThat(subs.upsert(bob, ENDPOINT, "k2", "a2", null)).isEqualTo(id);
+    assertThat(subs.upsert(bob, ENDPOINT, "k2", "a2", null)).isEmpty();
+    assertThat(subs.activeFor(alice)).extracting(Subscription::id).containsExactly(id);
+
+    assertThat(subs.upsert(bob, ENDPOINT, "k1", "a1", null)).contains(id);
     assertThat(subs.activeFor(alice)).isEmpty();
+  }
+
+  @Test
+  void revokeIsScopedToOwnerAndFreesTheEndpoint() {
+    String endpoint = ENDPOINT + "-2";
+    long alice = newUser();
+    long bob = newUser();
+    long id = subs.upsert(alice, endpoint, "k1", "a1", "en").orElseThrow();
+
+    subs.revoke(bob, id);
+    assertThat(subs.activeFor(alice)).hasSize(1);
     subs.revoke(alice, id);
-    assertThat(subs.activeFor(bob)).extracting(Subscription::p256dh).containsExactly("k2");
+    assertThat(subs.upsert(bob, endpoint, "k3", "a3", "ko")).contains(id);
+    assertThat(subs.activeFor(bob)).extracting(Subscription::p256dh).containsExactly("k3");
 
     subs.revokeById(id);
     assertThat(subs.activeFor(bob)).isEmpty();

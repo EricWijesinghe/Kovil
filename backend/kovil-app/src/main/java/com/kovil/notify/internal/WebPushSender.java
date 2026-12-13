@@ -2,6 +2,7 @@ package com.kovil.notify.internal;
 
 import com.kovil.notify.api.DeliveryException;
 import java.net.URI;
+import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.PrivateKey;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -40,6 +42,9 @@ class WebPushSender {
           ".notify.windows.com");
 
   private static final Duration TOKEN_TTL = Duration.ofHours(12);
+  private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(3);
+  private static final Duration READ_TIMEOUT = Duration.ofSeconds(5);
+  private static final int HTTPS_PORT = 443;
   private static final String TTL_SECONDS = "86400";
   private static final Base64.Encoder B64URL = Base64.getUrlEncoder().withoutPadding();
   private static final Base64.Decoder B64URL_IN = Base64.getUrlDecoder();
@@ -56,7 +61,17 @@ class WebPushSender {
       @Value("${kovil.notify.webpush.vapid-public-key:}") String publicKey,
       @Value("${kovil.notify.webpush.vapid-private-key:}") String privateKey,
       @Value("${kovil.notify.webpush.subject:mailto:support@kovilstyle.com}") String subject) {
-    this.http = builder.build();
+    // Never follow redirects: the host whitelist must hold for every hop. Short timeouts keep a
+    // slow
+    // push service from stalling the notify worker.
+    JdkClientHttpRequestFactory factory =
+        new JdkClientHttpRequestFactory(
+            HttpClient.newBuilder()
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .connectTimeout(CONNECT_TIMEOUT)
+                .build());
+    factory.setReadTimeout(READ_TIMEOUT);
+    this.http = builder.requestFactory(factory).build();
     this.clock = clock;
     this.publicKey = publicKey.trim();
     this.privateKey = privateKey.trim();
@@ -80,7 +95,11 @@ class WebPushSender {
       return false;
     }
     String host = uri.getHost();
-    if (!"https".equals(uri.getScheme()) || host == null || uri.getUserInfo() != null) {
+    int port = uri.getPort();
+    if (!"https".equals(uri.getScheme())
+        || host == null
+        || uri.getUserInfo() != null
+        || (port != -1 && port != HTTPS_PORT)) {
       return false;
     }
     String h = host.toLowerCase(java.util.Locale.ROOT);
