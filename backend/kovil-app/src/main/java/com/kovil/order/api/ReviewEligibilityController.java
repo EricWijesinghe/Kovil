@@ -41,6 +41,19 @@ public class ReviewEligibilityController {
     static ReviewEligibility ineligible(String reason) {
       return new ReviewEligibility(false, null, null, reason, null, null, null, null);
     }
+
+    static ReviewEligibility of(ReviewPurchasePort.DeliveredPurchase p, ReviewPointsRule rule) {
+      int minChars = Math.toIntExact(rule.minChars());
+      return new ReviewEligibility(
+          true,
+          p.orderId(),
+          p.sellerOrderId(),
+          null,
+          p.paidKrw(),
+          rule.points(p.paidKrw(), false, minChars),
+          rule.points(p.paidKrw(), true, minChars),
+          minChars);
+    }
   }
 
   private final ReviewPurchasePort purchases;
@@ -63,21 +76,7 @@ public class ReviewEligibilityController {
     }
     return purchases
         .findDeliveredPurchase(buyer, productId)
-        .map(p -> eligible(p, ReviewPointsRule.from(settings)))
+        .map(p -> ReviewEligibility.of(p, ReviewPointsRule.from(settings)))
         .orElse(ReviewEligibility.ineligible(NOT_PURCHASED));
-  }
-
-  private static ReviewEligibility eligible(
-      ReviewPurchasePort.DeliveredPurchase p, ReviewPointsRule rule) {
-    int minChars = Math.toIntExact(rule.minChars());
-    return new ReviewEligibility(
-        true,
-        p.orderId(),
-        p.sellerOrderId(),
-        null,
-        p.paidKrw(),
-        rule.points(p.paidKrw(), false, minChars),
-        rule.points(p.paidKrw(), true, minChars),
-        minChars);
   }
 }
