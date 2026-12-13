@@ -4275,6 +4275,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/size-conversions/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Korean sizes to US, EU, UK and JP reference sizes for one table (for reference only)
+         * @description Service plan 2.11 tables. tops = KR 44-88, bottoms = waist inches, shoes = foot length in mm, underwear = bra band (65-85) and brief size (90-100). A product's table follows its category.
+         */
+        get: operations["listSizeConversions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/bundles/{id}": {
         parameters: {
             query?: never;
@@ -15269,6 +15289,29 @@ export interface operations {
                     "application/json": components["schemas"]["SizeConversionRow"][];
                 };
             };
+        };
+    };
+    listSizeConversions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "tops" | "bottoms" | "shoes" | "underwear";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reference table */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SizeConversionRow"][];
+                };
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     getBundle: {

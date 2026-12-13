@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.kovil.catalog.api.CatalogDtos.SizeReference;
 import com.kovil.catalog.api.CatalogDtos.Variant;
+import com.kovil.catalog.internal.SizeConversion.SizeKind;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,7 @@ class ProductViewsSizeTest {
   void eachDistinctKnownTopSizeConvertsOnce() {
     List<SizeReference> out =
         ProductViews.sizeConversions(
+            SizeKind.TOPS,
             List.of(variant("55", "BLACK"), variant("55", "WHITE"), variant("66", "BLACK")));
 
     assertThat(out)
@@ -24,8 +26,15 @@ class ProductViewsSizeTest {
 
   @Test
   void unknownSizesAreSkippedNotFailed() {
-    assertThat(ProductViews.sizeConversions(List.of(variant("XL", "BLACK")))).isEmpty();
-    assertThat(ProductViews.sizeConversions(List.of())).isEmpty();
+    assertThat(ProductViews.sizeConversions(SizeKind.TOPS, List.of(variant("XL", "BLACK"))))
+        .isEmpty();
+    assertThat(ProductViews.sizeConversions(SizeKind.TOPS, List.of())).isEmpty();
+  }
+
+  @Test
+  void bottomsProductsConvertWaistSizes() {
+    assertThat(ProductViews.sizeConversions(SizeKind.BOTTOMS, List.of(variant("27", "BLUE"))))
+        .containsExactly(new SizeReference("27", "6", "38", "10", "11"));
   }
 
   private static Variant variant(String size, String color) {

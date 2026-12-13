@@ -72,15 +72,15 @@ class ProductViews {
         thumb,
         category,
         r.sourceLocale(),
-        sizeConversions(products.variants(r.id())));
+        sizeConversions(queries.sizeKind(r.categoryId()), products.variants(r.id())));
   }
 
-  /** One reference row per distinct KR top size that has a conversion; other sizes are skipped. */
-  static List<SizeReference> sizeConversions(List<Variant> variants) {
+  /** One reference row per distinct KR size the category's table knows; other sizes are skipped. */
+  static List<SizeReference> sizeConversions(SizeConversion.SizeKind kind, List<Variant> variants) {
     return variants.stream()
         .map(Variant::size)
         .distinct()
-        .map(SizeConversion::lookupTop)
+        .map(size -> SizeConversion.lookup(kind, size))
         .flatMap(Optional::stream)
         .map(ref -> new SizeReference(ref.kr(), ref.us(), ref.eu(), ref.uk(), ref.jp()))
         .toList();
