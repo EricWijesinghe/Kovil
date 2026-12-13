@@ -1,6 +1,6 @@
 import { apiRequest } from "./client";
 import type { CursorPage } from "./commerceTypes";
-import type { ReportRequest, ReviewRequest, ReviewSummary, ReviewView } from "./reviewTypes";
+import type { AppealRequest, ReportRequest, ReviewRequest, ReviewSummary, ReviewView } from "./reviewTypes";
 
 const pageQuery = (cursor?: string) => `?limit=20${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
 const reviewPath = (id: string) => `/v1/reviews/${encodeURIComponent(id)}`;
@@ -17,7 +17,16 @@ export const createProductReview = (token: string, productId: string, body: Revi
   apiRequest<ReviewView>(`/v1/products/${encodeURIComponent(productId)}/reviews`, { method: "POST", token, body });
 
 /** Server decides: eligible only for a verified buyer with a delivered line of this product. */
-export interface ReviewEligibility { eligible: boolean; orderId: string | null; sellerOrderId: string | null }
+export interface ReviewEligibility {
+  eligible: boolean;
+  orderId: string | null;
+  sellerOrderId: string | null;
+  /** Set only when eligible: what was paid, and what a review earns without / with a photo (관-02). */
+  paidKrw?: number | null;
+  textPoints?: number | null;
+  photoPoints?: number | null;
+  minChars?: number | null;
+}
 
 export const getMyReviewEligibility = (token: string, productId: string) =>
   apiRequest<ReviewEligibility>(`/v1/me/review-eligibility?productId=${encodeURIComponent(productId)}`, { token });
@@ -37,6 +46,10 @@ export const setReviewHelpful = (token: string, reviewId: string, helpful: boole
 
 export const reportReview = (token: string, reviewId: string, body: ReportRequest) =>
   apiRequest<void>(`${reviewPath(reviewId)}/reports`, { method: "POST", token, body });
+
+/** Author appeal on a review held for a report. Allowed once, and only while the hold runs. */
+export const appealReview = (token: string, reviewId: string, body: AppealRequest) =>
+  apiRequest<void>(`${reviewPath(reviewId)}/appeal`, { method: "POST", token, body });
 
 /** My review for one product, if any. The contract has no product filter, so this walks my pages. */
 export async function findMyReview(token: string, productId: string): Promise<ReviewView | undefined> {

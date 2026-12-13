@@ -20,12 +20,17 @@ public class ReviewEngagementService {
   private final ReviewRepository reviews;
   private final ReviewEngagementRepository engagement;
   private final RateLimiter rateLimiter;
+  private final ReviewHoldService holds;
 
   ReviewEngagementService(
-      ReviewRepository reviews, ReviewEngagementRepository engagement, RateLimiter rateLimiter) {
+      ReviewRepository reviews,
+      ReviewEngagementRepository engagement,
+      RateLimiter rateLimiter,
+      ReviewHoldService holds) {
     this.reviews = reviews;
     this.engagement = engagement;
     this.rateLimiter = rateLimiter;
+    this.holds = holds;
   }
 
   /** Locks the review row so the vote insert and the counter bump commit together. */
@@ -49,6 +54,8 @@ public class ReviewEngagementService {
     }
   }
 
+  /** A new report hides the review for up to 30 days (see ReviewHoldService). */
+  @Transactional
   public void report(long userId, UUID reviewPublicId, ReportRequest request) {
     rateLimiter.consume(String.valueOf(userId), REPORT_RULE);
     ReviewRow row = reviews.findByPublicId(reviewPublicId).orElseThrow(ReviewErrors::notFound);
@@ -61,6 +68,7 @@ public class ReviewEngagementService {
     if (!engagement.insertReport(Ids.newUuidV7(), row.id(), userId, request)) {
       throw ReviewErrors.alreadyReported();
     }
+    holds.startHold(row.id());
   }
 
   private ReviewRow publishedForUpdate(UUID reviewPublicId) {

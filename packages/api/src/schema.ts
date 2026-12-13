@@ -2126,6 +2126,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/reviews/{reviewId}/appeal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Author appeal on a review held for a report. Once per review, only while the hold runs. */
+        post: operations["appealReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller/reviews/{reviewId}/reply": {
         parameters: {
             query?: never;
@@ -5955,6 +5974,26 @@ export interface components {
              * @enum {string|null}
              */
             reason?: "ALREADY_REVIEWED" | "NOT_PURCHASED" | null;
+            /**
+             * Format: int64
+             * @description What the buyer paid for this product in the reviewed order. Set only when eligible.
+             */
+            paidKrw?: number | null;
+            /**
+             * Format: int64
+             * @description Points a review earns without a photo once the body has minChars characters (5% of paidKrw, capped). Set only when eligible.
+             */
+            textPoints?: number | null;
+            /**
+             * Format: int64
+             * @description Points a review with a photo earns. Set only when eligible.
+             */
+            photoPoints?: number | null;
+            /**
+             * Format: int32
+             * @description Minimum body length for a text review to earn. Set only when eligible.
+             */
+            minChars?: number | null;
         };
         OrderItem: {
             id: components["schemas"]["Id"];
@@ -6480,7 +6519,7 @@ export interface components {
         };
         ReportRequest: {
             /** @enum {string} */
-            reason: "SPAM" | "ABUSE" | "FAKE" | "PERSONAL_INFO" | "OTHER";
+            reason: "SPAM" | "ABUSE" | "FAKE" | "PERSONAL_INFO" | "OTHER" | "NOT_OWN_PHOTO";
             detail?: string;
         };
         ReportView: {
@@ -6488,10 +6527,16 @@ export interface components {
             id?: string;
             review?: components["schemas"]["ReviewView"];
             /** @enum {string} */
-            reason?: "SPAM" | "ABUSE" | "FAKE" | "PERSONAL_INFO" | "OTHER";
+            reason?: "SPAM" | "ABUSE" | "FAKE" | "PERSONAL_INFO" | "OTHER" | "NOT_OWN_PHOTO";
             detail?: string | null;
             /** @enum {string} */
             status?: "OPEN" | "UPHELD" | "DISMISSED";
+            /** @description The author's appeal on the held review, or null. */
+            appeal?: {
+                body?: string;
+                /** Format: date-time */
+                createdAt?: string;
+            } | null;
             /** Format: date-time */
             createdAt?: string;
         };
@@ -11613,6 +11658,34 @@ export interface operations {
             404: components["responses"]["Problem"];
             409: components["responses"]["Problem"];
             429: components["responses"]["Problem"];
+        };
+    };
+    appealReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Appeal recorded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
         };
     };
     replySellerReview: {

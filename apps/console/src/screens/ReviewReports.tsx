@@ -43,6 +43,11 @@ function ReportRow({ report: r }: { report: ReportView }) {
       </div>
       <p className="whitespace-pre-wrap text-ink">{r.review.title ? `${r.review.title} — ` : ""}{r.review.body}</p>
       {r.detail ? <Muted>{r.detail}</Muted> : null}
+      {r.review.status === "HIDDEN" ? <Muted>{t("ops.reports.holdNotice")}</Muted> : null}
+      <div className="flex flex-col gap-1">
+        <span className="text-sm font-medium text-ink">{t("ops.reports.appealTitle")}</span>
+        {r.appeal ? <p className="whitespace-pre-wrap text-ink">{r.appeal.body}</p> : <Muted>{t("ops.reports.noAppeal")}</Muted>}
+      </div>
       {m.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(m.error)}</p> : null}
       {isOpen ? (
         <div className="flex flex-wrap gap-2">

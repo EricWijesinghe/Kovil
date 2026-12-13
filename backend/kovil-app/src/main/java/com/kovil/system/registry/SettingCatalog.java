@@ -136,6 +136,13 @@ public final class SettingCatalog {
               .in("promo")
               .dir(DOWN),
 
+          // benefits: review points (관-02). ReviewPointsRule reads them for the earn and the
+          // preview.
+          integer("benefits.points.ratePercent", 5, 0, 100).in("benefits").dir(UP),
+          integer("benefits.points.max", 1000, 0, 1_000_000).in("benefits").dir(UP),
+          money("benefits.points.textOnlyBelowKrw", 10_000, 0, 10_000_000).in("benefits").dir(UP),
+          integer("benefits.points.minChars", 20, 0, 1_000).in("benefits").dir(DOWN),
+
           // 2.8 notifications
           bool("notify.channel.push", true).dir(DOWN),
           bool("notify.channel.sms", false).crit(),

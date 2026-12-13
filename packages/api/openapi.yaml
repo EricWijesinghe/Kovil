@@ -3763,6 +3763,42 @@ paths:
           $ref: '#/components/responses/Problem'
         '429':
           $ref: '#/components/responses/Problem'
+  /v1/reviews/{reviewId}/appeal:
+    parameters:
+    - name: reviewId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: appealReview
+      summary: Author appeal on a review held for a report. Once per review, only while the hold runs.
+      tags:
+      - reviews
+      x-permission: review:write
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - body
+              properties:
+                body:
+                  type: string
+                  minLength: 1
+                  maxLength: 1000
+      responses:
+        '204':
+          description: Appeal recorded
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
   /v1/seller/reviews/{reviewId}/reply:
     parameters:
     - name: reviewId
@@ -9881,6 +9917,30 @@ components:
           - NOT_PURCHASED
           - null
           description: Set only when not eligible.
+        paidKrw:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: What the buyer paid for this product in the reviewed order. Set only when eligible.
+        textPoints:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: Points a review earns without a photo once the body has minChars characters (5% of paidKrw, capped). Set only when eligible.
+        photoPoints:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: Points a review with a photo earns. Set only when eligible.
+        minChars:
+          type:
+          - integer
+          - 'null'
+          format: int32
+          description: Minimum body length for a text review to earn. Set only when eligible.
     OrderItem:
       type: object
       required:
@@ -11090,6 +11150,7 @@ components:
           - FAKE
           - PERSONAL_INFO
           - OTHER
+          - NOT_OWN_PHOTO
         detail:
           type: string
           maxLength: 500
@@ -11109,6 +11170,7 @@ components:
           - FAKE
           - PERSONAL_INFO
           - OTHER
+          - NOT_OWN_PHOTO
         detail:
           type:
           - string
@@ -11119,6 +11181,17 @@ components:
           - OPEN
           - UPHELD
           - DISMISSED
+        appeal:
+          description: The author's appeal on the held review, or null.
+          type:
+          - object
+          - 'null'
+          properties:
+            body:
+              type: string
+            createdAt:
+              type: string
+              format: date-time
         createdAt:
           type: string
           format: date-time

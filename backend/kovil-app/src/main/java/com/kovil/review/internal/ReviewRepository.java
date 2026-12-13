@@ -4,6 +4,8 @@ import com.kovil.review.api.ReviewDtos.ReviewRequest;
 import com.kovil.review.api.ReviewDtos.ReviewStatus;
 import com.kovil.review.api.ReviewDtos.ReviewView;
 import com.kovil.shared.crypto.BodyMetricCipher;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -150,14 +152,31 @@ class ReviewRepository {
         .update();
   }
 
+  /** Any status change ends a report hold; use updateHold to start one. */
   void updateStatus(long id, ReviewStatus status, String moderationNote) {
+    updateHold(id, status, moderationNote, null);
+  }
+
+  void updateHold(long id, ReviewStatus status, String moderationNote, Instant holdUntil) {
     jdbc.sql(
-            "UPDATE review SET status = :status, moderation_note = :note, updated_at = now()"
-                + " WHERE id = :id")
+            "UPDATE review SET status = :status, moderation_note = :note, hold_until = :hold,"
+                + " updated_at = now() WHERE id = :id")
         .param("id", id)
         .param("status", status.name())
         .param("note", moderationNote)
+        .param("hold", holdUntil == null ? null : Timestamp.from(holdUntil))
         .update();
+  }
+
+  /** Held reviews whose hold has run out, oldest first. */
+  List<Long> expiredHoldIds(Instant now, int limit) {
+    return jdbc.sql(
+            "SELECT id FROM review WHERE hold_until IS NOT NULL AND hold_until <= :now"
+                + " ORDER BY hold_until LIMIT :limit")
+        .param("now", Timestamp.from(now))
+        .param("limit", limit)
+        .query(Long.class)
+        .list();
   }
 
   void setSellerReply(long id, String body) {
