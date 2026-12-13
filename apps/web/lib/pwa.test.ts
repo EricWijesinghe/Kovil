@@ -43,7 +43,7 @@ describe("referral capture", () => {
 });
 
 describe("app link and platform detection", () => {
-  it("builds the product deep link", () => expect(appProductLink("demo-01")).toBe("kovil://product/demo-01"));
+  it("builds the product deep link", () => expect(appProductLink("p-0001")).toBe("kovil://product/p-0001"));
   it("detects iOS Safari but not iOS Chrome", () => {
     const safari = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1";
     const chrome = safari.replace("Version/17.0", "CriOS/120.0");

@@ -14,7 +14,7 @@ const NAV: readonly { readonly key: string; readonly to: string; readonly icon: 
   { key: "orders", to: "/orders/paid", icon: "box", badge: "orders" },
   { key: "chat", to: "/chat", icon: "chat", badge: "chat" },
   { key: "settlement", to: "/sales", icon: "chart" },
-  { key: "store", to: "/soon/store", icon: "store" },
+  { key: "store", to: "/store", icon: "store" },
   { key: "notices", to: "/soon/notices", icon: "mega" },
 ];
 
