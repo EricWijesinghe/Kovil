@@ -29,6 +29,7 @@ import homeFeedEn from "@kovil/i18n/locales/pending/c1-browse-pdp-01-home-feed.e
 import signupEn from "@kovil/i18n/locales/pending/c1-signup-terms-verify.en.json";
 import optionsShareChatEn from "@kovil/i18n/locales/pending/c29-31-options-share-chat.en.json";
 import signupConsentEn from "@kovil/i18n/locales/pending/c1-signup-consent-resume.en.json";
+import homeHwEn from "@kovil/i18n/locales/pending/cust-hw-home.en.json";
 import loginGateEn from "@kovil/i18n/locales/pending/cust-hw-login-gate.en.json";
 
 /** Deep-merges locale files so a pending file can add keys under a shared namespace (e.g. `auth`). */
@@ -48,6 +49,7 @@ export const BUILTIN: Partial<Record<Locale, Dict>> = {
     quizEn,
     signupEn,
     signupConsentEn,
+    homeHwEn,
     loginGateEn,
     authEn,
     sellerShellEn,
@@ -99,6 +101,7 @@ const KO_PARTS: Part[] = [
   () => import("@kovil/i18n/locales/pending/onboarding.ko.json"),
   () => import("@kovil/i18n/locales/pending/c1-signup-terms-verify.ko.json"),
   () => import("@kovil/i18n/locales/pending/c1-signup-consent-resume.ko.json"),
+  () => import("@kovil/i18n/locales/pending/cust-hw-home.ko.json"),
   () => import("@kovil/i18n/locales/pending/cust-hw-login-gate.ko.json"),
   () => import("@kovil/i18n/locales/pending/fx1.ko.json"),
   () => import("@kovil/i18n/locales/pending/seller-pc-shell.ko.json"),

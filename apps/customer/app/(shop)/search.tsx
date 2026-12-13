@@ -63,7 +63,7 @@ export default function SearchScreen() {
             value={input}
             onChangeText={setInput}
             onSubmitEditing={() => remember(input)}
-            placeholder={t("shop.searchPlaceholder")}
+            placeholder={t("homeHw.searchPlaceholder")}
             autoFocus
             returnKeyType="search"
             role="searchbox"
