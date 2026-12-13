@@ -2,6 +2,8 @@ package com.kovil.auth.internal;
 
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
+import com.kovil.system.api.IntegrationCredentials;
+import com.kovil.system.api.IntegrationProbe;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -10,6 +12,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,12 +24,21 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Cloudflare Turnstile Siteverify. Fails closed: a missing secret stops startup, and any transport,
- * status or parse failure rejects the token. The secret and token are never logged.
+ * Cloudflare Turnstile Siteverify. The env secret is required at startup outside local: staff
+ * sign-in (the only way into the developer console) needs a working bot check, so a fresh deploy
+ * must not lock the developer out. A console secret overrides it per call, so rotation needs no
+ * restart. Fails closed on any transport, status or parse failure. The secret and token are never
+ * logged. Also the Test-connection probe for the {@code turnstile} vendor.
  */
 @Component
 @Profile("!local")
-class CloudflareTurnstileVerifier implements TurnstileVerifier {
+class CloudflareTurnstileVerifier implements TurnstileVerifier, IntegrationProbe {
+
+  static final String VENDOR = "turnstile";
+  static final String SECRET_KEY = "integrations.turnstile.secret_key";
+  static final String SITE_KEY = "integrations.turnstile.site_key";
+  private static final String PROBE_TOKEN = "kovil-connection-test";
+  private static final String BAD_SECRET = "invalid-input-secret";
 
   private static final Logger LOG = LoggerFactory.getLogger(CloudflareTurnstileVerifier.class);
   private static final Duration TIMEOUT = Duration.ofSeconds(5);
@@ -34,27 +46,34 @@ class CloudflareTurnstileVerifier implements TurnstileVerifier {
   private static final String DEFAULT_SITEVERIFY =
       "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
-  private final String secret;
+  private final String envSecret;
   private final URI siteverify;
   private final HttpClient http;
   private final ObjectMapper json;
+  private final IntegrationCredentials credentials;
 
   CloudflareTurnstileVerifier(
       @Value("${kovil.turnstile.secret-key:}") String secret,
       @Value("${kovil.turnstile.siteverify-url:" + DEFAULT_SITEVERIFY + "}") String siteverify,
       @Value("${kovil.turnstile.site-key:}") String siteKey,
-      ObjectMapper json) {
+      ObjectMapper json,
+      IntegrationCredentials credentials) {
     if (secret == null || secret.isBlank()) {
       throw new IllegalStateException("kovil.turnstile.secret-key is required outside local");
     }
     if (siteKey == null || siteKey.isBlank()) {
-      // Not fatal: the running task definition predates the key. Sign-in fails until it is set.
-      LOG.warn("kovil.turnstile.site-key is blank: clients cannot obtain a Turnstile token");
+      LOG.warn("kovil.turnstile.site-key is blank: clients need the console site key");
     }
-    this.secret = secret;
+    this.envSecret = secret;
     this.siteverify = URI.create(siteverify);
     this.http = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
     this.json = json;
+    this.credentials = credentials;
+  }
+
+  private Optional<String> secret() {
+    Optional<String> stored = credentials.secret(SECRET_KEY);
+    return stored.isPresent() ? stored : Optional.ofNullable(envSecret);
   }
 
   @Override
@@ -62,36 +81,67 @@ class CloudflareTurnstileVerifier implements TurnstileVerifier {
     if (token == null || token.isBlank()) {
       throw rejected("missing");
     }
-    if (!siteverify(token, ip)) {
+    String secret = secret().orElseThrow(() -> rejected("unconfigured"));
+    JsonNode body = siteverify(secret, token, ip);
+    if (body == null || !body.path("success").asBoolean(false)) {
       throw rejected("invalid");
     }
   }
 
-  private boolean siteverify(String token, String ip) {
+  @Override
+  public String vendor() {
+    return VENDOR;
+  }
+
+  @Override
+  public boolean configured() {
+    return credentials.enabled(VENDOR) && secret().isPresent();
+  }
+
+  /** Sends a dummy token: a good secret yields invalid-input-response, a bad one -secret. */
+  @Override
+  public ProbeResult probe() {
+    Optional<String> secret = secret();
+    if (secret.isEmpty() || !credentials.enabled(VENDOR)) {
+      return ProbeResult.notConfigured();
+    }
+    JsonNode body = siteverify(secret.get(), PROBE_TOKEN, null);
+    if (body == null) {
+      return ProbeResult.unreachable();
+    }
+    for (JsonNode code : body.path("error-codes")) {
+      if (BAD_SECRET.equals(code.asString(""))) {
+        return ProbeResult.rejected();
+      }
+    }
+    return ProbeResult.passed();
+  }
+
+  /** Parsed Siteverify body, or null on any transport, status or parse failure. */
+  private JsonNode siteverify(String secret, String token, String ip) {
     HttpRequest request =
         HttpRequest.newBuilder(siteverify)
             .timeout(TIMEOUT)
             .header("Content-Type", "application/x-www-form-urlencoded")
-            .POST(HttpRequest.BodyPublishers.ofString(form(token, ip)))
+            .POST(HttpRequest.BodyPublishers.ofString(form(secret, token, ip)))
             .build();
     try {
       HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
       if (response.statusCode() != HTTP_OK) {
         LOG.warn("turnstile.siteverify status={}", response.statusCode());
-        return false;
+        return null;
       }
-      JsonNode body = json.readTree(response.body());
-      return body.path("success").asBoolean(false);
+      return json.readTree(response.body());
     } catch (IOException | JacksonException e) {
       LOG.warn("turnstile.siteverify unavailable");
-      return false;
+      return null;
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
-      return false;
+      return null;
     }
   }
 
-  private String form(String token, String ip) {
+  private static String form(String secret, String token, String ip) {
     StringBuilder sb = new StringBuilder();
     sb.append("secret=").append(encode(secret)).append("&response=").append(encode(token));
     if (ip != null && !ip.isBlank()) {

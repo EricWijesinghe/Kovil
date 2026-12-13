@@ -3,6 +3,7 @@ package com.kovil.media.internal;
 import com.kovil.media.api.MediaDtos.MediaAssetView;
 import com.kovil.media.api.MediaView;
 import com.kovil.media.internal.MediaRepository.MediaRow;
+import com.kovil.shared.config.RuntimeText;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -16,14 +17,18 @@ class MediaViews {
   static final String READY = "READY";
   static final String APPROVED = "APPROVED";
 
+  static final String PUBLIC_BASE_URL = "integrations.storage.public_base_url";
+
   private final ObjectStorage storage;
   private final MediaProperties props;
   private final Clock clock;
+  private final RuntimeText credentials;
 
-  MediaViews(ObjectStorage storage, MediaProperties props, Clock clock) {
+  MediaViews(ObjectStorage storage, MediaProperties props, Clock clock, RuntimeText credentials) {
     this.storage = storage;
     this.props = props;
     this.clock = clock;
+    this.credentials = credentials;
   }
 
   static boolean isPublicReady(MediaRow row) {
@@ -65,8 +70,9 @@ class MediaViews {
     return urls;
   }
 
+  /** CDN base: developer console first (no redeploy for a new CDN host), env second. */
   private String publicBaseUrl() {
-    String base = props.publicBaseUrl();
+    String base = credentials.text(PUBLIC_BASE_URL).orElse(props.publicBaseUrl());
     return base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
   }
 

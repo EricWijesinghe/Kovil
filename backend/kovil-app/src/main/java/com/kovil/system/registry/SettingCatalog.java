@@ -29,6 +29,9 @@ public final class SettingCatalog {
   private static final String CIDR = "^\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}/\\d{1,2}$";
   private static final String HEX = "^#[0-9A-Fa-f]{6}$";
   private static final String EMAIL_OR_EMPTY = "^$|^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$";
+  // https, a DNS host with a letter TLD (no userinfo, IP literal or localhost), optional port/path.
+  private static final String HTTPS_OR_EMPTY =
+      "^$|^https://([A-Za-z0-9-]+\\.)+[A-Za-z]{2,63}(:[0-9]{2,5})?(/[A-Za-z0-9._~%!$&'()*+,;=:@/-]*)?$";
   private static final String PHONE_OR_EMPTY = "^$|^[0-9+()\\- ]{1,20}$";
   private static final String WEEKDAY = "^(mon|tue|wed|thu|fri|sat|sun)$";
   private static final String LOCALE = "^[a-z]{2}(-[A-Za-z]{2,4})?$";
@@ -261,6 +264,30 @@ public final class SettingCatalog {
           text("integrations.google_login.android_client_id", "", 128).crit(),
           bool("integrations.apple_login.enabled", false).crit(),
           text("integrations.apple_login.client_id", "", 128).crit(),
+          // Bot check for sign-in. site_key is public (served in app-config); secret_key stays
+          // here.
+          bool("integrations.turnstile.enabled", true).crit(),
+          text("integrations.turnstile.site_key", "", 128).crit(),
+          secret("integrations.turnstile.secret_key").crit(),
+          // Text translation vendor; picked after the company's 100-sample quality check.
+          bool("integrations.translation.enabled", true).crit(),
+          choice("integrations.translation.provider", "none", "none", "deepl", "google").crit(),
+          secret("integrations.translation.api_key").crit(),
+          // SES sends with the task role; these are the sender identity values only.
+          bool("integrations.email.enabled", true).crit(),
+          text("integrations.email.from", "", 254).pattern(EMAIL_OR_EMPTY).crit(),
+          text("integrations.email.reply_to", "", 254).pattern(EMAIL_OR_EMPTY).crit(),
+          text("integrations.email.configuration_set", "", 64).crit(),
+          // S3 with the task role; the bucket stays infra config (moving it would orphan media).
+          bool("integrations.storage.enabled", true).crit(),
+          text("integrations.storage.public_base_url", "", 255).pattern(HTTPS_OR_EMPTY).crit(),
+          // Expo push; access_token is needed once Expo enhanced push security is on.
+          bool("integrations.push.enabled", true).crit(),
+          secret("integrations.push.access_token").crit(),
+          // Delivery Tracker (tracker.delivery) waybill polling; client_id is not secret.
+          bool("integrations.delivery_tracker.enabled", true).crit(),
+          text("integrations.delivery_tracker.client_id", "", 128).crit(),
+          secret("integrations.delivery_tracker.client_secret").crit(),
           // PG contract rate in basis points as digits; "" = not set (fee screen shows "-").
           // Non-secret. Preferred write path: fee-policy endpoint (FEE_POLICY_MANAGE).
           text("fees.pg.tossContractRateBp", "", 4).in("integrations").pattern("^$|^[0-9]{1,4}$"),

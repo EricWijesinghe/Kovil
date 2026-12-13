@@ -1683,8 +1683,8 @@ paths:
   /v1/admin/integrations:
     get:
       operationId: listIntegrations
-      summary: Third-party integrations (Toss, SOLAPI, juso, Kakao maps) with status and field metadata. Secret values are never returned
-      x-permission: setting:read (ADMIN, DEVELOPER)
+      summary: Third-party integrations (developer setup cards) with status and field metadata. Secret values are never returned; secrets show only set and last4
+      x-permission: setting:read + DEVELOPER role
       tags:
       - admin
       responses:
@@ -1712,7 +1712,7 @@ paths:
     post:
       operationId: testIntegration
       summary: Run a live connection test for one vendor and record the result. No body
-      x-permission: setting:read (ADMIN, DEVELOPER)
+      x-permission: setting:read + DEVELOPER role
       tags:
       - admin
       responses:
@@ -1723,7 +1723,70 @@ paths:
               schema:
                 $ref: '#/components/schemas/IntegrationTestResult'
         '403':
-          description: Not ADMIN or DEVELOPER (code AUTH_FORBIDDEN)
+          description: Not DEVELOPER (code AUTH_FORBIDDEN)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/admin/integrations/{vendor}/fields/{field}:
+    parameters:
+    - name: vendor
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/IntegrationVendor'
+    - name: field
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: ^[a-z0-9_]{1,64}$
+    - name: X-Step-Up-Token
+      in: header
+      required: false
+      schema:
+        type: string
+    put:
+      operationId: setupIntegrationField
+      summary: Setup-card first save. Fills a secret that was never set (or is cleared) or a blank text field at once, without the 24 h cooldown. Replacing a stored value, toggles, mode and payout keys answer 409 ALREADY_CONFIGURED and go through change requests
+      x-permission: setting:read + DEVELOPER role + step-up
+      tags:
+      - admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - value
+              properties:
+                value:
+                  description: Plaintext secret or text value. Sealed before storage; never echoed
+                  type: string
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationSetupSaved'
+        '403':
+          description: Not DEVELOPER (code AUTH_FORBIDDEN)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: A value is stored or a change is pending (ALREADY_CONFIGURED, ILLEGAL_TRANSITION)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '412':
+          description: Step-up required (STEP_UP_REQUIRED)
           content:
             application/problem+json:
               schema:
@@ -9294,6 +9357,29 @@ components:
       - solapi
       - juso
       - maps
+      - kakao_login
+      - google_login
+      - apple_login
+      - turnstile
+      - translation
+      - email
+      - storage
+      - push
+      - delivery_tracker
+    IntegrationSetupSaved:
+      type: object
+      required:
+      - key
+      - secret
+      properties:
+        key:
+          type: string
+        secret:
+          type: boolean
+        last4:
+          type:
+          - string
+          - 'null'
     IntegrationStatus:
       type: string
       description: DORMANT = not configured or disabled; ERROR = last connection test failed

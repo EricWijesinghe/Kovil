@@ -1,6 +1,6 @@
 package com.kovil.system;
 
-import com.kovil.shared.crypto.FieldCipher;
+import com.kovil.shared.crypto.SecretSealer;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.system.live.ConfigEpoch;
@@ -16,13 +16,16 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Encrypted store for integration secrets (spec 2.18). A secret is written only from an applied
- * change request, as a FieldCipher envelope; plaintext exists in memory for one request and is
+ * Encrypted store for integration secrets (spec 2.18). A secret is written from an applied change
+ * request or a first-time setup save, as a {@link SecretSealer} envelope (per-secret data key
+ * wrapped by the KEK, bound to the setting key); plaintext exists in memory for one request and is
  * never stored, audited or returned. Reads go through a short cache.
  */
 @Component
@@ -44,8 +47,15 @@ public class IntegrationSecrets {
 
   private static final int MAX_LENGTH = 512;
   private static final int MASK_CHARS = 4;
+  private static final int MIN_LENGTH_FOR_LAST4 = 12;
+  static final String TURNSTILE_SECRET_KEY = "integrations.turnstile.secret_key";
+  // Cloudflare's published always-pass / always-fail / spent-token test secrets.
+  private static final java.util.regex.Pattern TURNSTILE_TEST_SECRET =
+      java.util.regex.Pattern.compile("^[123]x0{31}AA$");
+  private static final org.slf4j.Logger LOG =
+      org.slf4j.LoggerFactory.getLogger(IntegrationSecrets.class);
 
-  private final FieldCipher cipher;
+  private final SecretSealer sealer;
   private final IntegrationSecretRepository rows;
   private final ConfigEpoch epoch;
   private final SettingRegistry registry;
@@ -56,14 +66,14 @@ public class IntegrationSecrets {
   private record Cached(Optional<String> value, Instant expires) {}
 
   IntegrationSecrets(
-      FieldCipher cipher,
+      SecretSealer sealer,
       IntegrationSecretRepository rows,
       ConfigEpoch epoch,
       SettingRegistry registry,
       SettingsRepository settings,
       Clock clock,
       ConfigStreamHub hub) {
-    this.cipher = cipher;
+    this.sealer = sealer;
     this.rows = rows;
     this.epoch = epoch;
     this.registry = registry;
@@ -89,7 +99,7 @@ public class IntegrationSecrets {
       return SettingJson.of(Map.of(CLEARED, true));
     }
     checkShape(key, raw);
-    byte[] envelope = cipher.encrypt(raw);
+    byte[] envelope = sealer.seal(key, raw);
     return SettingJson.of(
         Map.of(
             ENVELOPE, Base64.getEncoder().encodeToString(envelope),
@@ -108,7 +118,11 @@ public class IntegrationSecrets {
     epoch.bump(key);
   }
 
-  /** Decrypted value for adapters, or empty when unset. Plaintext never leaves the process. */
+  /**
+   * Decrypted value for adapters, or empty when unset. Plaintext never leaves the process. An
+   * envelope that no longer opens (KEK lost or tampered row) is logged by key only and reads as
+   * empty, so adapters fall back to env instead of failing every request.
+   */
   public Optional<String> secret(String key) {
     Instant now = clock.instant();
     Cached hit = cache.get(key);
@@ -116,11 +130,43 @@ public class IntegrationSecrets {
       return hit.value();
     }
     Optional<String> value =
-        rows.find(key)
-            .map(IntegrationSecretRepository.Row::envelope)
-            .map(envelope -> cipher.decrypt(envelope));
+        rows.find(key).map(IntegrationSecretRepository.Row::envelope).flatMap(e -> open(key, e));
     cache.put(key, new Cached(value, now.plus(CACHE_TTL)));
     return value;
+  }
+
+  private Optional<String> open(String key, byte[] envelope) {
+    try {
+      return Optional.of(sealer.open(key, envelope));
+    } catch (IllegalStateException | IllegalArgumentException e) {
+      LOG.error(
+          "integration secret unreadable key={} reason={}", key, e.getClass().getSimpleName());
+      return Optional.empty();
+    }
+  }
+
+  /**
+   * Re-seals every stored envelope that is legacy (v1, no owner binding) or under an old KEK, so a
+   * rotation finishes without manual steps. Runs once per instance at startup; compare-and-swap
+   * makes concurrent instances safe. Values and last4 never change.
+   */
+  @EventListener(ApplicationReadyEvent.class)
+  public int resealStale() {
+    int done = 0;
+    for (IntegrationSecretRepository.Row row : rows.listSet()) {
+      if (sealer.isCurrent(row.envelope())) {
+        continue;
+      }
+      Optional<String> plain = open(row.key(), row.envelope());
+      if (plain.isPresent()
+          && rows.rewrap(row.key(), sealer.seal(row.key(), plain.get()), row.envelope())) {
+        done++;
+      }
+    }
+    if (done > 0) {
+      LOG.info("integration secrets re-sealed count={}", done);
+    }
+    return done;
   }
 
   /** Whether a value is stored for this key; the value itself is never exposed. */
@@ -154,13 +200,17 @@ public class IntegrationSecrets {
     if (raw.length() > MAX_LENGTH || raw.chars().anyMatch(Character::isWhitespace)) {
       throw validation("secret value must be one token up to 512 characters");
     }
+    if (TURNSTILE_SECRET_KEY.equals(key) && TURNSTILE_TEST_SECRET.matcher(raw).matches()) {
+      throw validation("Cloudflare test secrets are not accepted");
+    }
     if (TOSS_SECRET_KEY.equals(key)) {
       checkTossMode(raw);
     }
   }
 
+  /** Last four characters, only for values long enough that four reveal little. */
   static String last4(String raw) {
-    return raw.length() <= MASK_CHARS ? "" : raw.substring(raw.length() - MASK_CHARS);
+    return raw.length() < MIN_LENGTH_FOR_LAST4 ? "" : raw.substring(raw.length() - MASK_CHARS);
   }
 
   private static ProblemException validation(String detail) {

@@ -4,6 +4,7 @@ import com.kovil.shared.web.StrongEtag;
 import com.kovil.system.FeatureFlagService;
 import com.kovil.system.Setting;
 import com.kovil.system.SettingsService;
+import com.kovil.system.api.IntegrationCredentials;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -23,6 +24,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class PublicConfigService {
 
   static final Duration TTL = Duration.ofSeconds(30);
+  static final String TURNSTILE_SITE_KEY = "integrations.turnstile.site_key";
 
   /** A built document with its strong ETag (SHA-256 of the JSON body, truncated). */
   public record Snapshot(PublicConfigDoc doc, String etag, long version, Instant builtAt) {}
@@ -31,7 +33,8 @@ public class PublicConfigService {
   private final FeatureFlagService flags;
   private final EpochStore store;
   private final Clock clock;
-  private final String turnstileSiteKey;
+  private final String envTurnstileSiteKey;
+  private final IntegrationCredentials credentials;
   private final Map<LiveAudience, Snapshot> cache = new ConcurrentHashMap<>();
 
   PublicConfigService(
@@ -39,9 +42,11 @@ public class PublicConfigService {
       FeatureFlagService flags,
       EpochStore store,
       Clock clock,
-      @Value("${kovil.turnstile.site-key:}") String turnstileSiteKey) {
-    this.turnstileSiteKey =
+      @Value("${kovil.turnstile.site-key:}") String turnstileSiteKey,
+      IntegrationCredentials credentials) {
+    this.envTurnstileSiteKey =
         turnstileSiteKey == null || turnstileSiteKey.isBlank() ? null : turnstileSiteKey.trim();
+    this.credentials = credentials;
     this.settings = settings;
     this.flags = flags;
     this.store = store;
@@ -74,9 +79,14 @@ public class PublicConfigService {
     for (String key : audience.flagKeys()) {
       flags.find(key).ifPresent(flag -> flagValues.put(key, flag.enabled()));
     }
-    PublicConfigDoc doc = new PublicConfigDoc(version, values, flagValues, turnstileSiteKey);
+    PublicConfigDoc doc = new PublicConfigDoc(version, values, flagValues, turnstileSiteKey());
     String json = JsonMapper.shared().writeValueAsString(doc);
     return new Snapshot(doc, etagOf(json), version, clock.instant());
+  }
+
+  /** Public site key: developer console first, env second. Never the secret. */
+  public String turnstileSiteKey() {
+    return credentials.text(TURNSTILE_SITE_KEY).orElse(envTurnstileSiteKey);
   }
 
   private static String etagOf(String json) {

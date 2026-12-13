@@ -45,6 +45,43 @@ class IntegrationSecretRepository {
         .optional();
   }
 
+  /** Every stored (non-cleared) envelope, for the startup re-seal. */
+  java.util.List<Row> listSet() {
+    return jdbc.sql(
+            """
+            SELECT s.setting_key, s.envelope, s.last4, s.updated_at, u.public_id
+              FROM integration_secret s
+              LEFT JOIN users u ON u.id = s.updated_by
+             WHERE s.envelope IS NOT NULL
+            """)
+        .query(
+            (rs, n) ->
+                new Row(
+                    rs.getString("setting_key"),
+                    rs.getBytes("envelope"),
+                    rs.getString("last4"),
+                    rs.getTimestamp("updated_at").toInstant(),
+                    rs.getObject("public_id", UUID.class)))
+        .list();
+  }
+
+  /**
+   * Swaps an envelope for a re-sealed copy of the same value. Compare-and-swap on the old bytes, so
+   * a concurrent write or another instance's re-seal wins. Value, last4 and version are unchanged.
+   */
+  boolean rewrap(String key, byte[] next, byte[] previous) {
+    return jdbc.sql(
+                """
+                UPDATE integration_secret SET envelope = :next
+                 WHERE setting_key = :key AND envelope = :previous
+                """)
+            .param("next", new SqlParameterValue(Types.BINARY, next))
+            .param("previous", new SqlParameterValue(Types.BINARY, previous))
+            .param("key", key)
+            .update()
+        == 1;
+  }
+
   void upsert(String key, byte[] envelope, String last4, long actorId) {
     jdbc.sql(
             """

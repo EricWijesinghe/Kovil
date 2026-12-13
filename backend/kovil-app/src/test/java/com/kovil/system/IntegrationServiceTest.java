@@ -63,4 +63,38 @@ class IntegrationServiceTest {
     assertThat(IntegrationVendor.of("toss")).contains(IntegrationVendor.TOSS);
     assertThat(IntegrationVendor.of("TOSS")).isEmpty();
   }
+
+  @Test
+  void onlyDevelopersSeeOrTestIntegrations() {
+    IntegrationService service =
+        new IntegrationService(
+            new com.kovil.system.registry.SettingRegistry(
+                new org.springframework.mock.env.MockEnvironment()),
+            org.mockito.Mockito.mock(SettingsService.class),
+            org.mockito.Mockito.mock(IntegrationSecrets.class),
+            org.mockito.Mockito.mock(IntegrationStatusRepository.class),
+            java.util.List.of(),
+            org.mockito.Mockito.mock(com.kovil.audit.AuditWriter.class),
+            java.time.Clock.systemUTC());
+    com.kovil.shared.security.Actor admin =
+        new com.kovil.shared.security.Actor(
+            2L, java.util.Set.of(com.kovil.shared.security.Role.ADMIN));
+
+    org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.list(admin))
+        .isInstanceOf(com.kovil.shared.error.ProblemException.class);
+    org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.test(admin, "juso"))
+        .isInstanceOf(com.kovil.shared.error.ProblemException.class);
+  }
+
+  @Test
+  void everyVendorFitsTheStatusTableCheck() {
+    for (IntegrationVendor vendor : IntegrationVendor.values()) {
+      assertThat(vendor.id()).matches("[a-z_]{2,32}");
+    }
+    assertThat(IntegrationVendor.of("turnstile")).isPresent();
+    assertThat(IntegrationVendor.of("translation")).isPresent();
+    assertThat(IntegrationVendor.of("email")).isPresent();
+    assertThat(IntegrationVendor.of("storage")).isPresent();
+    assertThat(IntegrationVendor.of("push")).isPresent();
+  }
 }

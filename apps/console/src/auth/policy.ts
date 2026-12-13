@@ -62,6 +62,8 @@ export const SCREEN_MIN_ROLE = {
   health: "ADMIN",
   recon: "ADMIN",
   flags: "DEVELOPER",
+  /** API keys and setup cards: DEVELOPER only, even masked (server enforces). */
+  integrations: "DEVELOPER",
   deals: "ADMIN",
   reco: "ADMIN",
   support: "STAFF",

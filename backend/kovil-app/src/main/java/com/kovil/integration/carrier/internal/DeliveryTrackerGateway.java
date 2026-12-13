@@ -22,7 +22,8 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Delivery Tracker GraphQL adapter, polled by TrackingPoller. Field names and endpoint are
- * UNVERIFIED (docs page rendered without the schema). Refuses every call unless both keys are set.
+ * UNVERIFIED (docs page rendered without the schema). Refuses every call unless both keys are set
+ * (developer console first, env second; see DeliveryTrackerKeys).
  */
 @Component
 @ConditionalOnProperty(name = "kovil.carrier.tracking.provider", havingValue = "delivery-tracker")
@@ -33,14 +34,18 @@ class DeliveryTrackerGateway implements CarrierTrackingPort {
           + " track(carrierId: $carrierId, trackingNumber: $trackingNumber) {"
           + " lastEvent { time status { code } } } }";
 
-  private final DeliveryTrackerProperties properties;
+  private final DeliveryTrackerKeys keys;
   private final ObjectMapper json;
   private final Clock clock;
   private final CarrierCallLimiter limiter;
   private final RestClient client;
 
-  DeliveryTrackerGateway(DeliveryTrackerProperties properties, ObjectMapper json, Clock clock) {
-    this.properties = properties;
+  DeliveryTrackerGateway(
+      DeliveryTrackerProperties properties,
+      DeliveryTrackerKeys keys,
+      ObjectMapper json,
+      Clock clock) {
+    this.keys = keys;
     this.json = json;
     this.clock = clock;
     this.limiter = new CarrierCallLimiter(properties.maxCallsPerMinute(), clock);
@@ -53,7 +58,7 @@ class DeliveryTrackerGateway implements CarrierTrackingPort {
 
   @Override
   public TrackingSnapshot track(CarrierCode carrier, String trackingNo) {
-    if (!properties.configured()) {
+    if (!keys.configured()) {
       throw new CarrierUnavailableException("carrier tracking not configured", null);
     }
     if (!limiter.tryAcquire()) {
@@ -72,7 +77,7 @@ class DeliveryTrackerGateway implements CarrierTrackingPort {
       String raw =
           client
               .post()
-              .header(HttpHeaders.AUTHORIZATION, authHeader())
+              .header(HttpHeaders.AUTHORIZATION, keys.authHeader())
               .contentType(MediaType.APPLICATION_JSON)
               .body(body.toString())
               .retrieve()
@@ -81,10 +86,6 @@ class DeliveryTrackerGateway implements CarrierTrackingPort {
     } catch (RestClientException | JacksonException ex) {
       throw new CarrierUnavailableException("delivery tracker call failed", ex);
     }
-  }
-
-  private String authHeader() {
-    return "TRACKQL-API-KEY " + properties.clientId() + ":" + properties.clientSecret();
   }
 
   TrackingSnapshot toSnapshot(JsonNode root) {

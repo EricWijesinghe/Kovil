@@ -23,9 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Control center view of the integrations group and the Test-connection action. Reads are open to
- * anyone with setting:read; writes never come through here (they are critical settings and change
- * requests).
+ * Control center view of the integrations group and the Test-connection action. DEVELOPER only;
+ * writes never come through here (change requests, or the first-save path in IntegrationSetup).
  */
 @Service
 public class IntegrationService {
@@ -77,14 +76,17 @@ public class IntegrationService {
     this.clock = clock;
   }
 
+  /** DEVELOPER only: even masked key metadata is hidden from ADMIN. */
   @Transactional(readOnly = true)
-  public List<VendorStatus> list() {
+  public List<VendorStatus> list(Actor actor) {
+    requireDeveloper(actor);
     return Arrays.stream(IntegrationVendor.values()).map(this::view).toList();
   }
 
   /** One harmless provider call. The result is stored; the value is not. */
   @Transactional
   public TestOutcome test(Actor actor, String vendorId) {
+    requireDeveloper(actor);
     IntegrationVendor vendor =
         IntegrationVendor.of(vendorId)
             .orElseThrow(() -> ProblemException.notFound("unknown vendor"));
@@ -105,6 +107,12 @@ public class IntegrationService {
     boolean configured = probeConfigured(vendor);
     String status = status(configured, test);
     return new TestOutcome(result.ok(), status, result.message(), now);
+  }
+
+  static void requireDeveloper(Actor actor) {
+    if (!actor.hasRole(com.kovil.shared.security.Role.DEVELOPER)) {
+      throw ProblemException.forbidden("integrations: DEVELOPER only");
+    }
   }
 
   private ProbeResult run(IntegrationProbe probe) {

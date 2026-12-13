@@ -319,7 +319,9 @@ class MediaFlowIT extends PostgresIntegrationTest {
 
     Harness() {
       MediaRepository repo = new MediaRepository(jdbc);
-      MediaViews views = new MediaViews(STORAGE, PROPS, CLOCK);
+      MediaViews views =
+          new MediaViews(
+              STORAGE, PROPS, CLOCK, new com.kovil.integration.FakeIntegrationCredentials());
       this.service =
           new MediaService(
               repo, STORAGE, PROPS, (key, rule) -> {}, CLOCK, views, DB_OPEN_APPLICATIONS);

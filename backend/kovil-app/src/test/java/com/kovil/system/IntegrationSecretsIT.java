@@ -63,7 +63,10 @@ class IntegrationSecretsIT extends PostgresIntegrationTest {
     FieldCipher cipher = new FieldCipher(() -> new SecretKeySpec(new byte[32], "AES"));
     secrets =
         new IntegrationSecrets(
-            cipher,
+            new com.kovil.shared.crypto.SecretSealer(
+                new com.kovil.shared.crypto.LocalKeyEncryptionKeyProvider(
+                    java.util.Base64.getEncoder().encodeToString(new byte[32]), "", null),
+                cipher),
             new IntegrationSecretRepository(jdbc),
             mock(ConfigEpoch.class),
             registry,

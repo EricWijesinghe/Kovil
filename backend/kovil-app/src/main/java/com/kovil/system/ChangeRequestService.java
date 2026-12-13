@@ -85,7 +85,10 @@ public class ChangeRequestService {
     if (replay.isPresent()) {
       return replay.get();
     }
-    settings.find(key).orElseThrow(() -> ProblemException.notFound("setting not found"));
+    // Row lock: serialises with the setup-card first save and with a concurrent request.
+    if (settings.lockForUpdate(List.of(key)).get(key) == null) {
+      throw ProblemException.notFound("setting not found");
+    }
     if (changes.findPending(key).isPresent()) {
       throw ProblemException.conflict(
           ProblemException.ILLEGAL_TRANSITION, "change already pending");
