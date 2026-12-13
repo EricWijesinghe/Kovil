@@ -1,0 +1,16 @@
+{
+  "chatx": {
+    "placeholder": "어떤 언어로든 입력하세요",
+    "replyBy": "{time}까지 Kovil 고객센터가 여기로 답변드려요",
+    "pinnedA11y": "{title} 문의 중",
+    "openFailed": "채팅을 열지 못했어요. 다시 시도해 주세요.",
+    "photo": {
+      "title": "사진",
+      "album": "앨범",
+      "camera": "카메라",
+      "remove": "사진 빼기",
+      "limit": "{count} / {max}",
+      "send": "보내기 ({count})"
+    }
+  }
+}

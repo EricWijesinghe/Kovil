@@ -19,7 +19,7 @@ export function ChatComposer({ draft, photoCount, error, busy, canAttach, onChan
         </Press>
         <View style={styles.field}>
           <Field label={t("chat.room.composeLabel")} value={draft} multiline maxLength={2000}
-            placeholder={t("chat.room.composePlaceholder")} error={error ? t(error) : undefined} onChangeText={onChange} />
+            placeholder={t("chatx.placeholder")} error={error ? t(error) : undefined} onChangeText={onChange} />
         </View>
       </View>
       <Button label={t("chat.room.send")} busy={busy} onPress={onSend} />

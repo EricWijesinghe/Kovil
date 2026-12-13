@@ -270,4 +270,42 @@ class ChatServiceTest {
     assertThat(shown.originalBody()).isNull();
     verify(translations, never()).translate(any(), any());
   }
+
+  @Test
+  void productInquiryOpensTheThreadWithTheProductSeller() {
+    long product = 501L;
+    UUID opened = UUID.randomUUID();
+    when(repo.productSeller(product)).thenReturn(Optional.of(SELLER));
+    when(repo.isSeller(SELLER)).thenReturn(true);
+    when(repo.productOwnedBy(product, SELLER)).thenReturn(true);
+    when(repo.openThread(any(), eq(BUYER), eq(SELLER), eq(product), eq(null)))
+        .thenReturn(new ChatRepository.OpenResult(opened, true));
+    ChatDtos.ThreadView view =
+        new ChatDtos.ThreadView(
+            opened, BUYER, SELLER, product, null, AT, 0, null, "Shop", null, null);
+    when(repo.findView(opened, BUYER)).thenReturn(Optional.of(view));
+
+    ChatDtos.ThreadView result =
+        service.openThread(BUYER, new ChatDtos.OpenThreadRequest(null, product, null));
+
+    assertThat(result.sellerId()).isEqualTo(SELLER);
+    assertThat(result.productId()).isEqualTo(product);
+  }
+
+  @Test
+  void productInquiryForAnUnknownProductIsNotFound() {
+    when(repo.productSeller(404L)).thenReturn(Optional.empty());
+
+    assertThatThrownBy(
+            () -> service.openThread(BUYER, new ChatDtos.OpenThreadRequest(null, 404L, null)))
+        .isInstanceOf(ApiException.class);
+    verify(repo, never()).openThread(any(), anyLong(), anyLong(), any(), any());
+  }
+
+  @Test
+  void openingWithNeitherSellerNorProductIsRejected() {
+    assertThatThrownBy(
+            () -> service.openThread(BUYER, new ChatDtos.OpenThreadRequest(null, null, null)))
+        .isInstanceOf(ApiException.class);
+  }
 }

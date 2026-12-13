@@ -1,7 +1,6 @@
 package com.kovil.chat.api;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
@@ -21,7 +20,11 @@ public final class ChatDtos {
   /**
    * Buyer opens (or re-opens) the thread with a seller; product and order are optional card refs.
    */
-  public record OpenThreadRequest(@NotNull Long sellerId, Long productId, UUID orderId) {}
+  /**
+   * {@code sellerId} may be left out for a product inquiry (C-31): the thread then goes to the
+   * product's seller. One of the two is required.
+   */
+  public record OpenThreadRequest(Long sellerId, Long productId, UUID orderId) {}
 
   /** Text, photos, or both. The service rejects a message with neither. */
   public record SendMessageRequest(

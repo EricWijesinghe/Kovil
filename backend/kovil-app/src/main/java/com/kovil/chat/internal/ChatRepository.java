@@ -233,6 +233,13 @@ class ChatRepository {
         .single();
   }
 
+  Optional<Long> productSeller(long productId) {
+    return jdbc.sql("SELECT seller_id FROM products WHERE id = :p")
+        .param("p", productId)
+        .query(Long.class)
+        .optional();
+  }
+
   boolean productOwnedBy(long productId, long sellerId) {
     return jdbc.sql("SELECT EXISTS (SELECT 1 FROM products WHERE id = :p AND seller_id = :s)")
         .param("p", productId)

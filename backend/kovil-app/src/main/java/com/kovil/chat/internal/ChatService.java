@@ -79,7 +79,7 @@ public class ChatService {
 
   @Transactional
   public ThreadView openThread(long buyerId, OpenThreadRequest request) {
-    long sellerId = request.sellerId();
+    long sellerId = sellerFor(request);
     if (sellerId == buyerId || !repo.isSeller(sellerId)) {
       throw notFound();
     }
@@ -97,6 +97,18 @@ public class ChatService {
     return repo.findView(result.threadId(), buyerId)
         .map(thread -> withPreview(thread, buyerId, DEFAULT_LOCALE))
         .orElseThrow(ChatService::notFound);
+  }
+
+  /** The named seller, or for a product inquiry without one, the product's seller. */
+  private long sellerFor(OpenThreadRequest request) {
+    if (request.sellerId() != null) {
+      return request.sellerId();
+    }
+    if (request.productId() == null) {
+      throw new ApiException(
+          HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "sellerId or productId is required");
+    }
+    return repo.productSeller(request.productId()).orElseThrow(ChatService::notFound);
   }
 
   /** C-32: the seller's text comes back translated for {@code lang}, with the original kept. */
