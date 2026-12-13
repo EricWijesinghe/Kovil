@@ -6,6 +6,7 @@ import { color, stackAnimation } from "@kovil/ui";
 import { useReducedMotion } from "react-native-reanimated";
 import { CartProvider } from "../src/cart/CartProvider";
 import { CartMergeNotice } from "../src/cart/CartMergeNotice";
+import { LoginGateProvider } from "../src/auth/LoginGate";
 import { I18nProvider } from "../src/i18n";
 import { SessionProvider } from "../src/session/SessionProvider";
 import { usePushRegistration } from "../src/notifications/pushRegistration";
@@ -26,6 +27,7 @@ export default function RootLayout() {
     <I18nProvider>
       <SessionProvider>
         <CartProvider>
+          <LoginGateProvider>
           <PushBridge />
           <NetworkBridge />
           <CartMergeNotice />
@@ -35,6 +37,7 @@ export default function RootLayout() {
             <Stack.Screen name="(auth)" options={{ presentation: "modal", animation: stackAnimation("modal", reduced) }} />
             <Stack.Screen name="(seller)" />
           </Stack>
+          </LoginGateProvider>
         </CartProvider>
       </SessionProvider>
     </I18nProvider>
