@@ -2,7 +2,9 @@ import type { ApiClient } from "../../api/client";
 import { stepUpHeaders } from "../../auth/stepUp";
 
 // Wire shapes for /v1/admin/integrations and /v1/admin/change-requests (packages/api/openapi.yaml). camelCase.
-export type IntegrationVendor = "toss" | "solapi" | "juso" | "maps";
+export type IntegrationVendor =
+  | "toss" | "solapi" | "juso" | "maps" | "kakao_login" | "google_login" | "apple_login"
+  | "turnstile" | "translation" | "email" | "storage" | "push" | "delivery_tracker";
 export type IntegrationStatus = "DORMANT" | "ACTIVE" | "ERROR";
 export type FieldKind = "SECRET" | "VALUE" | "BOOL" | "ENUM";
 
@@ -38,6 +40,12 @@ export interface TestResult extends LastTest {
   status: IntegrationStatus;
 }
 
+export interface SetupSaved {
+  key: string;
+  secret: boolean;
+  last4?: string | null;
+}
+
 export interface ChangeRequest {
   id: string;
   settingKey: string;
@@ -65,6 +73,14 @@ export const createIntegrationsApi = (api: ApiClient) => ({
       "Idempotency-Key": idempotencyKey,
       ...stepUpHeaders(stepUpToken),
     }),
+  /** Setup card first save (DEVELOPER + step-up); 409 ALREADY_CONFIGURED once a value exists. */
+  setup: (vendor: IntegrationVendor, field: string, value: string, stepUpToken?: string): Promise<SetupSaved> =>
+    api.send<SetupSaved>(
+      "PUT",
+      `/v1/admin/integrations/${encodeURIComponent(vendor)}/fields/${encodeURIComponent(field)}`,
+      { value },
+      stepUpHeaders(stepUpToken),
+    ),
   apply: (id: string, stepUpToken?: string): Promise<ChangeRequest> =>
     api.send<ChangeRequest>("POST", `/v1/admin/change-requests/${encodeURIComponent(id)}/apply`, undefined, stepUpHeaders(stepUpToken)),
 });

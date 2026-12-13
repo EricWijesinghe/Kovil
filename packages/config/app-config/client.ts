@@ -219,7 +219,7 @@ export function createAppConfigClient(options: AppConfigClientOptions): AppConfi
     try {
       const res = await doFetch(url, {
         headers: etag ? { Accept: "application/json", "If-None-Match": etag } : { Accept: "application/json" },
-        signal: controller?.signal,
+        ...(controller ? { signal: controller.signal } : {}),
       });
       if (res.status === HTTP_NOT_MODIFIED) return;
       if (res.status !== HTTP_OK) return;

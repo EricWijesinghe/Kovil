@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  canApply, canWrite, errorKeyFor, isLiveConfirmed, maskSecret, needsLiveConfirm, parseValueInput, pendingFor, proposedDisplay, statusKey, statusTone,
+  canApply, canSetupDirectly, canWrite, errorKeyFor, isLiveConfirmed, maskSecret, needsLiveConfirm, parseValueInput, pendingFor, proposedDisplay, statusKey, statusTone,
 } from "../../integrations/integrations";
-import type { ChangeRequest } from "../../integrations/integrationsApi";
-import { SECRET_PLAINTEXT, capsFor } from "./fixtures";
+import type { ChangeRequest, IntegrationField } from "../../integrations/integrationsApi";
+import { SECRET_PLAINTEXT, capsFor, field } from "./fixtures";
 
 const cr = (over: Partial<ChangeRequest>): ChangeRequest => ({
   id: "1", settingKey: "integrations.toss.mode", proposedValue: "live", status: "PENDING",
@@ -98,5 +98,30 @@ describe("errorKeyFor", () => {
     expect(errorKeyFor("COOLDOWN_ACTIVE")).toBe("cc.integrations.err.COOLDOWN_ACTIVE");
     expect(errorKeyFor("HTTP_500")).toBeNull();
     expect(errorKeyFor(undefined)).toBeNull();
+  });
+});
+
+describe("canSetupDirectly", () => {
+  const f = (over: Partial<IntegrationField> & Pick<IntegrationField, "kind">): IntegrationField =>
+    field({ key: "integrations.turnstile.site_key", name: "site_key", ...over });
+  it("offers the setup card for an unset secret or blank value", () => {
+    expect(canSetupDirectly(f({ kind: "SECRET", set: false }))).toBe(true);
+    expect(canSetupDirectly(f({ kind: "VALUE", value: "" }))).toBe(true);
+    expect(canSetupDirectly(f({ kind: "VALUE", value: null }))).toBe(true);
+  });
+  it("routes stored values, toggles and choices through a change request", () => {
+    expect(canSetupDirectly(f({ kind: "SECRET", set: true, last4: "9f3a" }))).toBe(false);
+    expect(canSetupDirectly(f({ kind: "VALUE", value: "abc" }))).toBe(false);
+    expect(canSetupDirectly(f({ kind: "BOOL", value: false }))).toBe(false);
+    expect(canSetupDirectly(f({ kind: "ENUM", value: "none" }))).toBe(false);
+  });
+  it("never offers it for JSON fields", () => {
+    expect(canSetupDirectly(f({ kind: "VALUE", name: "template_codes", value: null }))).toBe(false);
+  });
+});
+
+describe("errorKeyFor ALREADY_CONFIGURED", () => {
+  it("has dedicated copy", () => {
+    expect(errorKeyFor("ALREADY_CONFIGURED")).toBe("cc.integrations.err.ALREADY_CONFIGURED");
   });
 });
