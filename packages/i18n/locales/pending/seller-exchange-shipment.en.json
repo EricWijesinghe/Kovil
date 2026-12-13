@@ -1,0 +1,13 @@
+{
+  "sellerExchange": {
+    "title": "Send exchange item",
+    "notice": "The returned item passed inspection. Enter the replacement waybill; the buyer is notified.",
+    "carrier": "Carrier",
+    "tracking": "Tracking number",
+    "submit": "Ship exchange item",
+    "carrierRequired": "Choose a carrier.",
+    "trackingInvalid": "Tracking number: 4 to 40 letters, digits or hyphens.",
+    "waybillInUse": "This tracking number is already used for another parcel.",
+    "shipped": "Exchange shipped: {carrier} {number}"
+  }
+}

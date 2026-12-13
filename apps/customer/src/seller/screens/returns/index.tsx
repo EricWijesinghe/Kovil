@@ -4,6 +4,7 @@ import Animated, { useReducedMotion } from "react-native-reanimated";
 import { listSellerReturns, type ReturnView } from "../../../api/sellerOps";
 import { useT } from "../../../i18n";
 import { ReturnCard } from "../../ReturnCard";
+import { useSellerStrings } from "../../sellerStrings";
 import { useSession } from "../../../session/SessionProvider";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; items: ReturnView[] };
@@ -13,6 +14,7 @@ export default function SellerReturnsScreen() {
   const { t } = useT();
   const { token } = useSession();
   const reduced = useReducedMotion() ?? false;
+  const strings = useSellerStrings();
   const [state, setState] = useState<State>({ status: "loading" });
 
   const load = () => {
@@ -24,7 +26,7 @@ export default function SellerReturnsScreen() {
   };
   useEffect(load, [token]);
 
-  if (state.status === "loading") return <Screen><ListSkeleton /></Screen>;
+  if (state.status === "loading" || !strings) return <Screen><ListSkeleton /></Screen>;
   if (state.status === "error") return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
   return (
     <Screen>

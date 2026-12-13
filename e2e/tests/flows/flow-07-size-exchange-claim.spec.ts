@@ -7,6 +7,8 @@ import { FLOW_USE, ORDER_PATH, fixme, openSignedIn, orderAt } from "./flow-helpe
 
 test.use(FLOW_USE);
 
+const EXCHANGE_RETURN_PATH = "/returns/01938a00-0000-7000-8000-0000000000e7";
+
 test.describe("Flow 7: size exchange claim", () => {
   // fixme: not on main: getByRole('button', { name: 'Request return or exchange', exact: true }) missing in the customer build
   test.fixme("step 1 delivered order offers Request return or exchange", async ({ page }) => {
@@ -77,12 +79,11 @@ test.describe("Flow 7: size exchange claim", () => {
     },
   );
 
-  test.fixme(
-    "step 8 exchange item shipped: shipping card with exchange tracking number",
-    fixme("no exchange shipment card; depends on the seller-side returns flow"),
-    async ({ page }) => {
-      await openSignedIn(page, "/returns");
-      await expect(page.getByText("Exchange shipped", { exact: true })).toBeVisible();
-    },
-  );
+  // Claim fixture: fixtures/api/v1/returns/{id}/GET.json (exchange passed inspection, replacement waybill entered).
+  test("step 8 exchange item shipped: shipping card with exchange tracking number", async ({ page }) => {
+    await openSignedIn(page, EXCHANGE_RETURN_PATH);
+    await expect(page.getByText("Exchange shipped", { exact: true })).toBeVisible();
+    await expect(page.getByText("Courier: CJ Logistics", { exact: true })).toBeVisible();
+    await expect(page.getByText("Tracking: 689312047710", { exact: true })).toBeVisible();
+  });
 });

@@ -62,7 +62,11 @@ public final class ReturnDtos {
       /** Photos attached to the claim. Set on the detail view only, null in lists. */
       Integer photoCount,
       /** Buyer display name, masked ("홍**"). Set on the detail view only, null in lists. */
-      String buyerNameMasked) {}
+      String buyerNameMasked,
+      /** Replacement waybill carrier (S-29), set once the seller ships an EXCHANGE. */
+      CarrierCode exchangeCarrier,
+      String exchangeTrackingNo,
+      Instant exchangeShippedAt) {}
 
   /**
    * A-16 discretionary (직권) refund on a help-requested claim; finance approves before money moves.
@@ -100,4 +104,9 @@ public final class ReturnDtos {
       @NotBlank @Pattern(regexp = "^[A-Za-z0-9-]{4,40}$") String trackingNo) {}
 
   public record InspectionRequest(boolean passed, @Size(max = 500) String note) {}
+
+  /** S-29 replacement waybill for a passed EXCHANGE; same rules as the pickup waybill. */
+  public record ExchangeShipmentRequest(
+      @NotNull CarrierCode carrierCode,
+      @NotBlank @Pattern(regexp = "^[A-Za-z0-9-]{4,40}$") String trackingNo) {}
 }

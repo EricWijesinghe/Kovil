@@ -10,6 +10,8 @@
   "claim.approved.koreanOriginal": "Send the item to (Korean address, show this to the courier)",
   "claim.approved.how": "Pack the item and ship it with a tracked courier to the address above.",
   "claim.approved.fee": "Return shipping fee: {amount}",
-  "claim.exchangeShipped.title": "Exchange item shipped",
+  "claim.exchangeShipped.title": "Exchange shipped",
+  "claim.exchangeShipped.courier": "Courier",
+  "claim.exchangeShipped.tracking": "Tracking",
   "purchase.confirmNotice": "After you confirm, returns and exchanges are no longer possible. Write a review to earn {textPoints}P, or {photoPoints}P with a photo."
 }

@@ -1,10 +1,12 @@
 package com.kovil.returns.api;
 
+import com.kovil.returns.api.ReturnDtos.ExchangeShipmentRequest;
 import com.kovil.returns.api.ReturnDtos.InspectionRequest;
 import com.kovil.returns.api.ReturnDtos.PickupInfoView;
 import com.kovil.returns.api.ReturnDtos.PickupRequest;
 import com.kovil.returns.api.ReturnDtos.RejectRequest;
 import com.kovil.returns.api.ReturnDtos.ReturnView;
+import com.kovil.returns.internal.ExchangeShipmentService;
 import com.kovil.returns.internal.SellerReturnService;
 import com.kovil.shared.security.Actor;
 import jakarta.validation.Valid;
@@ -29,9 +31,11 @@ public class SellerReturnsController {
   private static final String WRITE = "hasAuthority('" + ReturnPermissions.SELLER_WRITE + "')";
 
   private final SellerReturnService service;
+  private final ExchangeShipmentService exchanges;
 
-  public SellerReturnsController(SellerReturnService service) {
+  public SellerReturnsController(SellerReturnService service, ExchangeShipmentService exchanges) {
     this.service = service;
+    this.exchanges = exchanges;
   }
 
   @GetMapping
@@ -86,5 +90,16 @@ public class SellerReturnsController {
       @PathVariable("id") UUID id,
       @Valid @RequestBody InspectionRequest request) {
     return service.inspect(Actor.from(authentication).userId(), id, request);
+  }
+
+  /** S-29: replacement waybill for an EXCHANGE that passed inspection; notifies the buyer. */
+  @PostMapping("/{id}/exchange-shipment")
+  @PreAuthorize(WRITE)
+  public ReturnView shipExchange(
+      Authentication authentication,
+      @PathVariable("id") UUID id,
+      @Valid @RequestBody ExchangeShipmentRequest request) {
+    return exchanges.ship(
+        Actor.from(authentication).userId(), id, request.carrierCode(), request.trackingNo());
   }
 }

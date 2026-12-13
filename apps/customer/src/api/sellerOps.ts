@@ -26,6 +26,10 @@ export interface ReturnView {
   helpRequestedAt: string | null;
   /** Buyer's free-text note on the claim (S-27). */
   reasonNote: string;
+  /** Replacement waybill of a passed exchange (S-29); null until the seller ships it. */
+  exchangeCarrier: string | null;
+  exchangeTrackingNo: string | null;
+  exchangeShippedAt: string | null;
 }
 
 export interface PickupInfoView {
@@ -64,6 +68,10 @@ export const approveReturn = (token: string | undefined, id: string) =>
 
 export const rejectReturn = (token: string | undefined, id: string, reason: string) =>
   apiRequest<ReturnView>(`/v1/seller/returns/${enc(id)}/reject`, { method: "POST", body: { reason }, ...auth(token) });
+
+/** S-29: replacement waybill for an exchange that passed inspection (409 WAYBILL_IN_USE on a reused number). */
+export const shipReturnExchange = (token: string | undefined, id: string, input: { carrierCode: string; trackingNo: string }) =>
+  apiRequest<ReturnView>(`/v1/seller/returns/${enc(id)}/exchange-shipment`, { method: "POST", body: input, ...auth(token) });
 
 export const inspectReturn = (token: string | undefined, id: string, input: { passed: boolean; note?: string | undefined }) =>
   apiRequest<ReturnView>(`/v1/seller/returns/${enc(id)}/inspection`, { method: "POST", body: input, ...auth(token) });

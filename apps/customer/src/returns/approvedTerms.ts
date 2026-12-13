@@ -11,8 +11,14 @@ export function returnTermsOf(item: ReturnView): ReturnTerms | null {
   return { address: item.returnAddress, feeKrw: item.returnFeeKrw ?? 0 };
 }
 
-/** Exchange item shipped by the seller: carrier and tracking are both set (C-57). */
-export function exchangeShipmentOf(item: ReturnView): { carrier: string; trackingNo: string } | null {
-  if (item.kind !== "EXCHANGE" || !item.pickupCarrier || !item.pickupTrackingNo) return null;
-  return { carrier: item.pickupCarrier, trackingNo: item.pickupTrackingNo };
+export interface ExchangeShipment {
+  carrier: string;
+  trackingNo: string;
+  shippedAt: string;
+}
+
+/** Replacement waybill the seller entered after the exchange passed inspection (C-57, S-29). */
+export function exchangeShipmentOf(item: ReturnView): ExchangeShipment | null {
+  if (item.kind !== "EXCHANGE" || !item.exchangeCarrier || !item.exchangeTrackingNo || !item.exchangeShippedAt) return null;
+  return { carrier: item.exchangeCarrier, trackingNo: item.exchangeTrackingNo, shippedAt: item.exchangeShippedAt };
 }

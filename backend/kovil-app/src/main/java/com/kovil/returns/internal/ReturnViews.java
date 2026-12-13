@@ -36,6 +36,9 @@ final class ReturnViews {
         r.returnFeeKrw(),
         r.reasonNote(),
         photoCount,
-        buyerNameMasked);
+        buyerNameMasked,
+        r.exchangeCarrier(),
+        r.exchangeTrackingNo(),
+        r.exchangeShippedAt());
   }
 }

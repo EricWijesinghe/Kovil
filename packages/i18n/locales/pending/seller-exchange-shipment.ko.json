@@ -1,0 +1,13 @@
+{
+  "sellerExchange": {
+    "title": "교환품 보내기",
+    "notice": "반품 확인이 끝났어요. 교환품 송장을 입력하면 구매자에게 알림이 가요.",
+    "carrier": "택배사",
+    "tracking": "송장번호",
+    "submit": "교환품 발송",
+    "carrierRequired": "택배사를 선택하세요.",
+    "trackingInvalid": "송장번호는 영문, 숫자, 하이픈 4~40자예요.",
+    "waybillInUse": "이미 다른 배송에 쓴 송장번호예요.",
+    "shipped": "교환품 발송: {carrier} {number}"
+  }
+}

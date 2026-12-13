@@ -27,6 +27,10 @@ export interface ReturnView {
   helpEscalationDueAt: string | null;
   returnAddress: string | null;
   returnFeeKrw: number | null;
+  /** Replacement waybill the seller entered after a passed exchange inspection (S-29). */
+  exchangeCarrier: string | null;
+  exchangeTrackingNo: string | null;
+  exchangeShippedAt: string | null;
 }
 
 export interface ReturnRequestCreate {
