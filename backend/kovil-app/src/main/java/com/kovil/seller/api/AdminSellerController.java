@@ -7,6 +7,7 @@ import com.kovil.seller.api.SellerDtos.ApplicationView;
 import com.kovil.seller.api.SellerDtos.RejectRequest;
 import com.kovil.seller.api.SellerDtos.SellerCounts;
 import com.kovil.seller.api.SellerDtos.SellerQualityMetrics;
+import com.kovil.seller.internal.SellerDocumentReviewService;
 import com.kovil.seller.internal.SellerService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
@@ -24,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Staff seller review: queue (with KYC summary), approve and reject (grants SELLER via
- * SellerApproved), seller list, seller KYC detail.
+ * SellerApproved), per-document rejection, seller list, seller KYC detail.
  */
 @RestController
 @RequestMapping("/v1/admin")
@@ -36,9 +37,11 @@ public class AdminSellerController {
   private static final String STAFF_PLUS = "hasAnyRole('DEVELOPER','ADMIN','STAFF')";
 
   private final SellerService service;
+  private final SellerDocumentReviewService documentReview;
 
-  public AdminSellerController(SellerService service) {
+  public AdminSellerController(SellerService service, SellerDocumentReviewService documentReview) {
     this.service = service;
+    this.documentReview = documentReview;
   }
 
   @GetMapping("/sellers")
@@ -88,5 +91,20 @@ public class AdminSellerController {
       @PathVariable UUID id, @RequestBody RejectRequest body, Authentication authentication) {
     String reason = body == null ? null : body.reason();
     return service.reject(id, Actor.from(authentication).userId(), reason);
+  }
+
+  /**
+   * Rejects one uploaded document with a reason shown to the applicant next to that slot (A-02). An
+   * open application moves to REJECTED; the applicant re-uploads and reapplies (S-02).
+   */
+  @PostMapping("/seller-applications/{id}/documents/{docType}/reject")
+  @PreAuthorize("hasAuthority('" + SellerPermissions.KYC_REVIEW + "')")
+  public AdminApplicationView rejectDocument(
+      @PathVariable UUID id,
+      @PathVariable String docType,
+      @RequestBody RejectRequest body,
+      Authentication authentication) {
+    String reason = body == null ? null : body.reason();
+    return documentReview.reject(Actor.from(authentication), id, docType, reason);
   }
 }

@@ -1,0 +1,21 @@
+{
+  "sellerDocReject": {
+    "title": "Your seller application was declined",
+    "intro": "Check the reason, upload that document again, then reapply.",
+    "doc": {
+      "BUSINESS_REG": "Business registration certificate",
+      "SALES_REG": "Mail-order sales registration",
+      "BANK_BOOK": "Bank account copy"
+    },
+    "state": {
+      "UPLOADED": "Uploaded",
+      "REJECTED": "Declined",
+      "MISSING": "Not uploaded"
+    },
+    "reupload": "Upload again",
+    "reuploaded": "Uploaded again.",
+    "uploadFailed": "Upload failed. Please try again.",
+    "reapply": "Reapply",
+    "reapplyHint": "You can reapply once every declined document is uploaded again."
+  }
+}

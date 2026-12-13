@@ -58,6 +58,13 @@ export interface KycDocumentLink {
   expiresAt: string;
 }
 
+/** One uploaded onboarding document with its per-document review state (openapi SellerApplicationDocument). */
+export interface ApplicationDocument {
+  docType: "BUSINESS_REG" | "SALES_REG" | "BANK_BOOK";
+  status: "UPLOADED" | "REJECTED";
+  reason: string | null;
+}
+
 export interface SellerApplication {
   id: string;
   shopName: string;
@@ -66,6 +73,7 @@ export interface SellerApplication {
   submittedAt: string;
   updatedAt: string;
   kyc: KycSummary;
+  documents?: ApplicationDocument[];
 }
 
 export interface SellerKycDetail {
@@ -130,6 +138,9 @@ export const createOpsApi = (client: ApiClient) => ({
   approveApplication: (id: string) => client.send<SellerApplication>("POST", `/v1/admin/seller-applications/${id}/approve`),
   rejectApplication: (id: string, reason: string) =>
     client.send<SellerApplication>("POST", `/v1/admin/seller-applications/${id}/reject`, { reason }),
+  /** Rejects one uploaded document; the reason shows next to that slot on the seller's application (A-02). */
+  rejectApplicationDocument: (id: string, docType: ApplicationDocument["docType"], reason: string) =>
+    client.send<SellerApplication>("POST", `/v1/admin/seller-applications/${id}/documents/${docType}/reject`, { reason }),
 });
 
 export const opsApi = createOpsApi(createApiClient(env, navigator.language));

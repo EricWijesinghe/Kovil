@@ -24,3 +24,28 @@ export const documentLinkMsLeft = (expiresAt: string, now: number): number => {
   const at = Date.parse(expiresAt);
   return Number.isNaN(at) ? 0 : Math.max(0, at - now);
 };
+
+/** One slot's review state in the application detail; MISSING means nothing was uploaded for it. */
+export interface ApplicationDocState {
+  status: "UPLOADED" | "REJECTED" | "MISSING";
+  reason: string | null;
+}
+
+interface ApplicationDocLike {
+  readonly docType: string;
+  readonly status: string;
+  readonly reason: string | null;
+}
+
+/** Looks up a document slot in the application's per-document review list (A-02). */
+export const applicationDocState = (
+  documents: readonly ApplicationDocLike[] | undefined,
+  docType: string,
+): ApplicationDocState => {
+  const doc = documents?.find((d) => d.docType === docType);
+  if (!doc) return { status: "MISSING", reason: null };
+  return doc.status === "REJECTED" ? { status: "REJECTED", reason: doc.reason } : { status: "UPLOADED", reason: null };
+};
+
+/** Only an uploaded, not yet rejected document can be rejected; the server answers 404 for a missing one. */
+export const canRejectDocument = (state: ApplicationDocState): boolean => state.status === "UPLOADED";

@@ -5039,6 +5039,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/seller-applications/{id}/documents/{docType}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                docType: "BUSINESS_REG" | "SALES_REG" | "BANK_BOOK";
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject one uploaded document with a reason shown to the applicant next to that slot (audited)
+         * @description An open application (REQUESTED or VERIFYING) moves to REJECTED with this reason as its reviewNote. The applicant's latest REJECTED application can take further document rejections. The applicant re-uploads the document (POST /v1/seller-applications/me/documents), which clears its rejection, then reapplies; reapplying is refused with DOCUMENT_REJECTED while any document is still rejected.
+         */
+        post: operations["rejectSellerApplicationDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller-applications/me/documents": {
         parameters: {
             query?: never;
@@ -5048,7 +5071,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Attach an uploaded registration document to my open seller application */
+        /** Attach an uploaded registration document to my open (or latest rejected) seller application */
         post: operations["attachMySellerDocument"];
         delete?: never;
         options?: never;
@@ -5600,6 +5623,16 @@ export interface components {
             submittedAt: string;
             /** Format: date-time */
             updatedAt: string;
+            /** @description Uploaded onboarding documents with their per-document review state (S-02) */
+            documents?: components["schemas"]["SellerApplicationDocument"][];
+        };
+        SellerApplicationDocument: {
+            /** @enum {string} */
+            docType: "BUSINESS_REG" | "SALES_REG" | "BANK_BOOK";
+            /** @enum {string} */
+            status: "UPLOADED" | "REJECTED";
+            /** @description Reviewer's reason for this document; set only when REJECTED. Cleared by a re-upload. */
+            reason?: string | null;
         };
         SellerApplicationPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerApplication"][];
@@ -6663,6 +6696,8 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
             kyc: components["schemas"]["KycSummary"];
+            /** @description The applicant's uploaded documents with per-document review state (A-02) */
+            documents?: components["schemas"]["SellerApplicationDocument"][];
         };
         AdminApplicationPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["AdminApplicationView"][];
@@ -8422,7 +8457,7 @@ export interface operations {
                     "application/json": components["schemas"]["SellerApplication"];
                 };
             };
-            /** @description Open application already exists (code APPLICATION_OPEN) */
+            /** @description Open application already exists (code APPLICATION_OPEN), or a document is still rejected (code DOCUMENT_REJECTED) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -16896,6 +16931,53 @@ export interface operations {
             };
         };
     };
+    rejectSellerApplicationDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                docType: "BUSINESS_REG" | "SALES_REG" | "BANK_BOOK";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectRequest"];
+            };
+        };
+        responses: {
+            /** @description The application after the rejection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminApplicationView"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            /** @description No such application, or no document of this type was uploaded */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description ILLEGAL_TRANSITION when the application is APPROVED or superseded by a newer one */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
     attachMySellerDocument: {
         parameters: {
             query?: never;
@@ -16909,7 +16991,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Recorded. Replaces any earlier document of the same type. */
+            /** @description Recorded. Replaces any earlier document of the same type and clears its rejection. */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -16918,7 +17000,7 @@ export interface operations {
             };
             400: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
-            /** @description NO_OPEN_APPLICATION when no REQUESTED or VERIFYING application exists */
+            /** @description NO_OPEN_APPLICATION when no REQUESTED or VERIFYING application exists and the latest is not REJECTED with a rejected document */
             409: {
                 headers: {
                     [name: string]: unknown;

@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import com.kovil.seller.api.SellerDtos.ApplicationView;
 import com.kovil.user.api.TestSellerAccountSeeded;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -33,7 +34,8 @@ class TestSellerSeedListenerTest {
     when(repo.profileExistsForUser(7L)).thenReturn(false);
     when(repo.findOpenByUser(7L)).thenReturn(Optional.empty());
     when(sellers.apply(7L, TestSellerSeedListener.DRAFT))
-        .thenReturn(new ApplicationView(applicationId, "REQUESTED", null, Instant.EPOCH, null));
+        .thenReturn(
+            new ApplicationView(applicationId, "REQUESTED", null, Instant.EPOCH, null, List.of()));
 
     listener.onSeeded(new TestSellerAccountSeeded(7L, 3L));
 

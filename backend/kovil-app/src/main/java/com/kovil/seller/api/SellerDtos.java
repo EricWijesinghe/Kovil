@@ -25,8 +25,20 @@ public final class SellerDtos {
       String contact,
       Address address) {}
 
+  /**
+   * One uploaded application document. status is UPLOADED or REJECTED; reason is the reviewer's
+   * note for that document and is set only when REJECTED.
+   */
+  public record ApplicationDocument(String docType, String status, String reason) {}
+
+  /** documents lists the uploaded documents with their per-document review state. */
   public record ApplicationView(
-      UUID id, String status, String reviewNote, Instant submittedAt, Instant updatedAt) {}
+      UUID id,
+      String status,
+      String reviewNote,
+      Instant submittedAt,
+      Instant updatedAt,
+      List<ApplicationDocument> documents) {}
 
   public record ProfileView(
       String displayName,
@@ -113,7 +125,8 @@ public final class SellerDtos {
       String reviewNote,
       Instant submittedAt,
       Instant updatedAt,
-      KycSummary kyc) {}
+      KycSummary kyc,
+      List<ApplicationDocument> documents) {}
 
   public record RejectRequest(String reason) {}
 

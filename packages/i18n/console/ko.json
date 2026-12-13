@@ -322,5 +322,19 @@
   "claim.q.buyer": "구매자",
   "claim.q.inquiry": "문의 시각",
   "claim.judge.askSent": "판매자에게 의견을 요청했어요.",
-  "claim.judge.askFailed": "의견 요청을 보내지 못했어요. 다시 시도해 주세요."
+  "claim.judge.askFailed": "의견 요청을 보내지 못했어요. 다시 시도해 주세요.",
+  "ops": {
+    "apps": {
+      "docReview": {
+        "reject": "이 서류 반려",
+        "title": "서류 반려",
+        "body": "판매자 화면에서 이 서류 옆에 빨간 한 줄로 그대로 보여요. 판매자가 다시 올린 뒤 재신청해요.",
+        "status": {
+          "UPLOADED": "제출됨",
+          "REJECTED": "반려됨",
+          "MISSING": "미제출"
+        }
+      }
+    }
+  }
 }

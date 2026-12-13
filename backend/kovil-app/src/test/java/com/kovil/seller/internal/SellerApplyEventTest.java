@@ -1,5 +1,6 @@
 package com.kovil.seller.internal;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -61,6 +62,19 @@ class SellerApplyEventTest {
 
     assertThatThrownBy(() -> service.apply(USER, draft())).isInstanceOf(ApiException.class);
 
+    verify(events, never()).publishEvent(any(SellerRequestSubmitted.class));
+  }
+
+  @Test
+  void aStillRejectedDocumentBlocksReapplying() {
+    when(repo.hasRejectedDocument(USER)).thenReturn(true);
+
+    assertThatThrownBy(() -> service.apply(USER, draft()))
+        .isInstanceOfSatisfying(
+            ApiException.class,
+            e -> assertThat(e.code()).isEqualTo(SellerErrors.DOCUMENT_REJECTED));
+
+    verify(repo, never()).insertApplication(any());
     verify(events, never()).publishEvent(any(SellerRequestSubmitted.class));
   }
 

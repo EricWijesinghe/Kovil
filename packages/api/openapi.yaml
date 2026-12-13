@@ -677,7 +677,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/SellerApplication'
         '409':
-          description: Open application already exists (code APPLICATION_OPEN)
+          description: Open application already exists (code APPLICATION_OPEN), or a document is still rejected (code DOCUMENT_REJECTED)
           content:
             application/problem+json:
               schema:
@@ -7630,10 +7630,63 @@ paths:
                   $ref: '#/components/schemas/SystemHealthCheck'
         '403':
           description: Caller lacks setting:read
+  /v1/admin/seller-applications/{id}/documents/{docType}/reject:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    - name: docType
+      in: path
+      required: true
+      schema:
+        type: string
+        enum:
+        - BUSINESS_REG
+        - SALES_REG
+        - BANK_BOOK
+    post:
+      operationId: rejectSellerApplicationDocument
+      summary: Reject one uploaded document with a reason shown to the applicant next to that slot (audited)
+      description: >-
+        An open application (REQUESTED or VERIFYING) moves to REJECTED with this reason as its
+        reviewNote. The applicant's latest REJECTED application can take further document
+        rejections. The applicant re-uploads the document (POST /v1/seller-applications/me/documents),
+        which clears its rejection, then reapplies; reapplying is refused with DOCUMENT_REJECTED
+        while any document is still rejected.
+      x-permission: seller:kyc:review
+      tags:
+      - admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RejectRequest'
+      responses:
+        '200':
+          description: The application after the rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminApplicationView'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          description: No such application, or no document of this type was uploaded
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: ILLEGAL_TRANSITION when the application is APPROVED or superseded by a newer one
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/seller-applications/me/documents:
     post:
       operationId: attachMySellerDocument
-      summary: Attach an uploaded registration document to my open seller application
+      summary: Attach an uploaded registration document to my open (or latest rejected) seller application
       x-permission: self (authenticated CUSTOMER); media must be READY, SELLER_DOC, owned by caller
       tags:
       - seller
@@ -7645,13 +7698,13 @@ paths:
               $ref: '#/components/schemas/SellerDocumentAttach'
       responses:
         '204':
-          description: Recorded. Replaces any earlier document of the same type.
+          description: Recorded. Replaces any earlier document of the same type and clears its rejection.
         '400':
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
         '409':
-          description: NO_OPEN_APPLICATION when no REQUESTED or VERIFYING application exists
+          description: NO_OPEN_APPLICATION when no REQUESTED or VERIFYING application exists and the latest is not REJECTED with a rejected document
           content:
             application/problem+json:
               schema:
@@ -8968,6 +9021,34 @@ components:
         updatedAt:
           type: string
           format: date-time
+        documents:
+          type: array
+          description: Uploaded onboarding documents with their per-document review state (S-02)
+          items:
+            $ref: '#/components/schemas/SellerApplicationDocument'
+    SellerApplicationDocument:
+      type: object
+      required:
+      - docType
+      - status
+      properties:
+        docType:
+          type: string
+          enum:
+          - BUSINESS_REG
+          - SALES_REG
+          - BANK_BOOK
+        status:
+          type: string
+          enum:
+          - UPLOADED
+          - REJECTED
+        reason:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+          description: Reviewer's reason for this document; set only when REJECTED. Cleared by a re-upload.
     SellerApplicationPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -11475,6 +11556,11 @@ components:
           format: date-time
         kyc:
           $ref: '#/components/schemas/KycSummary'
+        documents:
+          type: array
+          description: The applicant's uploaded documents with per-document review state (A-02)
+          items:
+            $ref: '#/components/schemas/SellerApplicationDocument'
     AdminApplicationPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'

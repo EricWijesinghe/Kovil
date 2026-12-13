@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { opsApi, type KycDocumentLink, type KycSummary, type SellerApplication } from "../api/ops";
+import { opsApi, type ApplicationDocument, type KycDocumentLink, type KycSummary, type SellerApplication } from "../api/ops";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
 import { withStepUp } from "../auth/stepUp";
@@ -10,10 +10,12 @@ import { CursorList } from "../ui/CursorList";
 import { ReasonModal, type ReasonPreset } from "../ui/ReasonModal";
 import { Badge, Button, Muted, Panel, PageTitle, TabBar } from "../ui/primitives";
 import { t } from "../i18n/useT";
-import { documentLinkMsLeft, REJECT_REASON_PRESET_KEYS, safeDocumentUrl } from "../ops/opsRules";
+import {
+  applicationDocState, canRejectDocument, documentLinkMsLeft, REASON_MAX, REJECT_REASON_PRESET_KEYS, safeDocumentUrl,
+} from "../ops/opsRules";
 
 const APPLICATIONS_KEY = ["ops-seller-applications"];
-const DOC_TYPES = ["BUSINESS_REG", "SALES_REG"] as const;
+const DOC_TYPES = ["BUSINESS_REG", "SALES_REG", "BANK_BOOK"] as const;
 type DocType = (typeof DOC_TYPES)[number];
 
 /** Prototype a-sellers split pane: application list on the left, the selected application's documents and decision on the right. */
@@ -88,8 +90,11 @@ function rejectPresets(): ReasonPreset[] {
   }));
 }
 
-function ApplicationDetail({ app, onDone }: { app: SellerApplication; onDone: () => void }) {
+function ApplicationDetail({ app: initial, onDone }: { app: SellerApplication; onDone: () => void }) {
   const qc = useQueryClient();
+  // A document rejection returns the updated application; keep showing it so another slot can be rejected too.
+  const [app, setApp] = useState(initial);
+  const decided = app.status === "REJECTED" || app.status === "APPROVED";
   const { prompt, modal } = useStepUp();
   const [docType, setDocType] = useState<DocType>("BUSINESS_REG");
   const [link, setLink] = useState<KycDocumentLink | null>(null);
@@ -156,11 +161,19 @@ function ApplicationDetail({ app, onDone }: { app: SellerApplication; onDone: ()
         <Button variant="ghost" onClick={() => void view()}>{t("ops.apps.kyc.view")}</Button>
       )}
       {viewError ? <p role="alert" className="text-sm text-danger">{viewError}</p> : null}
+      <DocumentReview
+        app={app}
+        docType={docType}
+        onRejected={(next) => {
+          setApp(next);
+          void qc.invalidateQueries({ queryKey: APPLICATIONS_KEY });
+        }}
+      />
       <KycBlock kyc={app.kyc} />
       {m.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(m.error)}</p> : null}
       <div className="flex flex-wrap gap-2">
-        <Button disabled={busy} onClick={() => m.mutate(() => opsApi.approveApplication(app.id))}>{t("ops.apps.approve")}</Button>
-        <Button variant="danger" disabled={busy} onClick={() => setRejecting(true)}>{t("ops.apps.reject")}</Button>
+        <Button disabled={busy || decided} onClick={() => m.mutate(() => opsApi.approveApplication(app.id))}>{t("ops.apps.approve")}</Button>
+        <Button variant="danger" disabled={busy || decided} onClick={() => setRejecting(true)}>{t("ops.apps.reject")}</Button>
       </div>
       {rejecting ? (
         <ReasonModal
@@ -168,6 +181,7 @@ function ApplicationDetail({ app, onDone }: { app: SellerApplication; onDone: ()
           body={t("ops.apps.rejectBody")}
           confirmLabel={t("ops.apps.reject")}
           presets={rejectPresets()}
+          maxLength={REASON_MAX}
           onConfirm={(reason) => {
             setRejecting(false);
             m.mutate(() => opsApi.rejectApplication(app.id, reason));
@@ -176,6 +190,52 @@ function ApplicationDetail({ app, onDone }: { app: SellerApplication; onDone: ()
         />
       ) : null}
     </Panel>
+  );
+}
+
+/**
+ * The selected slot's review state and its 반려 action (A-02 per-document rejection). The reason shows to the
+ * seller next to that slot as one red line (S-02); re-uploading clears it.
+ */
+function DocumentReview({ app, docType, onRejected }: {
+  app: SellerApplication;
+  docType: ApplicationDocument["docType"];
+  onRejected: (next: SellerApplication) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const state = applicationDocState(app.documents, docType);
+  const docLabel = t(`ops.apps.kyc.docType.${docType}`);
+  const m = useMutation({
+    mutationFn: (reason: string) => opsApi.rejectApplicationDocument(app.id, docType, reason),
+    onSuccess: onRejected,
+  });
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border border-hairline px-3 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm">
+          {docLabel} · {t(`ops.apps.docReview.status.${state.status}`)}
+        </span>
+        <Button variant="danger" disabled={m.isPending || !canRejectDocument(state)} onClick={() => setOpen(true)}>
+          {t("ops.apps.docReview.reject")}
+        </Button>
+      </div>
+      {state.reason ? <p className="text-sm text-danger">{state.reason}</p> : null}
+      {m.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(m.error)}</p> : null}
+      {open ? (
+        <ReasonModal
+          title={`${t("ops.apps.docReview.title")} · ${docLabel}`}
+          body={t("ops.apps.docReview.body")}
+          confirmLabel={t("ops.apps.docReview.reject")}
+          presets={rejectPresets()}
+          maxLength={REASON_MAX}
+          onConfirm={(reason) => {
+            setOpen(false);
+            m.mutate(reason);
+          }}
+          onCancel={() => setOpen(false)}
+        />
+      ) : null}
+    </div>
   );
 }
 

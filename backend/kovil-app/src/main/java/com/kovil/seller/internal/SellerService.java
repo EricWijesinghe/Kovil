@@ -99,13 +99,17 @@ public class SellerService implements SellerApi {
     if (repo.findOpenByUser(userId).isPresent()) {
       throw SellerErrors.conflict(SellerErrors.APPLICATION_OPEN, "Application already open");
     }
+    if (repo.hasRejectedDocument(userId)) {
+      throw SellerErrors.conflict(
+          SellerErrors.DOCUMENT_REJECTED, "Upload the rejected document again before reapplying");
+    }
     try {
       repo.insertApplication(seal(userId, draft));
     } catch (DuplicateKeyException race) {
       throw SellerErrors.conflict(SellerErrors.APPLICATION_OPEN, "Application already open");
     }
     ApplicationView view =
-        repo.findLatestByUser(userId).map(SellerService::applicationView).orElseThrow();
+        repo.findLatestByUser(userId).map(r -> applicationView(r, userId)).orElseThrow();
     events.publishEvent(new SellerRequestSubmitted(view.id(), userId));
     return view;
   }
@@ -113,7 +117,7 @@ public class SellerService implements SellerApi {
   @Transactional(readOnly = true)
   public ApplicationView myApplication(long userId) {
     return repo.findLatestByUser(userId)
-        .map(SellerService::applicationView)
+        .map(r -> applicationView(r, userId))
         .orElseThrow(SellerErrors::notFound);
   }
 
@@ -137,7 +141,12 @@ public class SellerService implements SellerApi {
     audit(reviewerId, "SELLER_APPLICATION_APPROVED", app.publicId());
     events.publishEvent(new SellerApproved(app.publicId(), f.userId()));
     return new ApplicationView(
-        app.publicId(), decided.name(), null, app.submittedAt(), Instant.now());
+        app.publicId(),
+        decided.name(),
+        null,
+        app.submittedAt(),
+        Instant.now(),
+        repo.documentsOf(f.userId()));
   }
 
   /** Rejection needs a non-blank reason of at most MAX_REASON characters (400 otherwise). */
@@ -157,7 +166,12 @@ public class SellerService implements SellerApi {
     repo.updateApplicationStatus(app.id(), decided, reviewerId, reason);
     audit(reviewerId, "SELLER_APPLICATION_REJECTED", app.publicId());
     return new ApplicationView(
-        app.publicId(), decided.name(), reason, app.submittedAt(), Instant.now());
+        app.publicId(),
+        decided.name(),
+        reason,
+        app.submittedAt(),
+        Instant.now(),
+        repo.documentsOf(app.fields().userId()));
   }
 
   @Transactional(readOnly = true)
@@ -223,7 +237,8 @@ public class SellerService implements SellerApi {
         warnings);
   }
 
-  private AdminApplicationView adminApplicationView(ApplicationRow r) {
+  /** Admin view of one application, with the applicant's per-document review state. */
+  AdminApplicationView adminApplicationView(ApplicationRow r) {
     SellerFields f = r.fields();
     KycSummary kyc =
         SellerKyc.summary(
@@ -239,7 +254,8 @@ public class SellerService implements SellerApi {
         r.reviewNote(),
         r.submittedAt(),
         r.updatedAt(),
-        kyc);
+        kyc,
+        repo.documentsOf(f.userId()));
   }
 
   @Transactional(readOnly = true)
@@ -373,8 +389,13 @@ public class SellerService implements SellerApi {
     return MASK + value.substring(Math.max(0, value.length() - 4));
   }
 
-  private static ApplicationView applicationView(ApplicationRow r) {
+  private ApplicationView applicationView(ApplicationRow r, long userId) {
     return new ApplicationView(
-        r.publicId(), r.status().name(), r.reviewNote(), r.submittedAt(), r.updatedAt());
+        r.publicId(),
+        r.status().name(),
+        r.reviewNote(),
+        r.submittedAt(),
+        r.updatedAt(),
+        repo.documentsOf(userId));
   }
 }

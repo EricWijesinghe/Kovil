@@ -1,0 +1,21 @@
+{
+  "sellerDocReject": {
+    "title": "입점 신청이 반려됐어요",
+    "intro": "반려 사유를 확인하고 해당 서류를 다시 올린 뒤 재신청해 주세요.",
+    "doc": {
+      "BUSINESS_REG": "사업자등록증",
+      "SALES_REG": "통신판매업 신고증",
+      "BANK_BOOK": "통장 사본"
+    },
+    "state": {
+      "UPLOADED": "제출됨",
+      "REJECTED": "반려됨",
+      "MISSING": "미제출"
+    },
+    "reupload": "다시 올리기",
+    "reuploaded": "다시 올렸어요.",
+    "uploadFailed": "올리지 못했어요. 다시 시도해 주세요.",
+    "reapply": "재신청하기",
+    "reapplyHint": "반려된 서류를 모두 다시 올리면 재신청할 수 있어요."
+  }
+}

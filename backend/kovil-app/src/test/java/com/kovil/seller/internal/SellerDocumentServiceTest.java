@@ -64,6 +64,44 @@ class SellerDocumentServiceTest {
   }
 
   @Test
+  void rejectedApplicantMayReuploadBeforeReapplying() {
+    ApplicationRow rejected = mock(ApplicationRow.class);
+    when(rejected.status()).thenReturn(SellerApplicationStatus.REJECTED);
+    when(repo.findOpenByUser(7L)).thenReturn(Optional.empty());
+    when(repo.findLatestByUser(7L)).thenReturn(Optional.of(rejected));
+    when(repo.hasRejectedDocument(7L)).thenReturn(true);
+
+    service.attach(7L, "SALES_REG", mediaId);
+
+    verify(repo).upsertDocument(7L, "SALES_REG", mediaId);
+  }
+
+  @Test
+  void wholeApplicationRejectionAloneDoesNotReopenUploads() {
+    ApplicationRow rejected = mock(ApplicationRow.class);
+    when(rejected.status()).thenReturn(SellerApplicationStatus.REJECTED);
+    when(repo.findOpenByUser(7L)).thenReturn(Optional.empty());
+    when(repo.findLatestByUser(7L)).thenReturn(Optional.of(rejected));
+    when(repo.hasRejectedDocument(7L)).thenReturn(false);
+
+    assertThatThrownBy(() -> service.attach(7L, "SALES_REG", mediaId))
+        .isInstanceOf(ApiException.class);
+    verify(repo, never()).upsertDocument(anyLong(), any(), any());
+  }
+
+  @Test
+  void approvedApplicantMayNotUploadOnboardingDocuments() {
+    ApplicationRow approved = mock(ApplicationRow.class);
+    when(approved.status()).thenReturn(SellerApplicationStatus.APPROVED);
+    when(repo.findOpenByUser(7L)).thenReturn(Optional.empty());
+    when(repo.findLatestByUser(7L)).thenReturn(Optional.of(approved));
+
+    assertThatThrownBy(() -> service.attach(7L, "SALES_REG", mediaId))
+        .isInstanceOf(ApiException.class);
+    verify(repo, never()).upsertDocument(anyLong(), any(), any());
+  }
+
+  @Test
   void foreignOrUnreadyMediaIsNotRecorded() {
     when(repo.findOpenByUser(7L)).thenReturn(Optional.of(mock(ApplicationRow.class)));
     org.mockito.Mockito.doThrow(

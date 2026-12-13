@@ -11,8 +11,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.kovil.rbac.MethodSecurityConfig;
 import com.kovil.seller.api.SellerDtos.ApplicationView;
+import com.kovil.seller.internal.SellerDocumentReviewService;
 import com.kovil.seller.internal.SellerService;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +35,7 @@ class AdminSellerReviewControllerTest {
 
   @Autowired private MockMvc mvc;
   @MockitoBean private SellerService service;
+  @MockitoBean private SellerDocumentReviewService documentReview;
 
   @Test
   @WithMockUser(
@@ -60,7 +63,8 @@ class AdminSellerReviewControllerTest {
       authorities = {"ROLE_STAFF", "seller:kyc:review"})
   void reviewerApprovesWithTheirOwnId() throws Exception {
     when(service.approve(any(), anyLong()))
-        .thenReturn(new ApplicationView(APP, "APPROVED", null, Instant.EPOCH, Instant.EPOCH));
+        .thenReturn(
+            new ApplicationView(APP, "APPROVED", null, Instant.EPOCH, Instant.EPOCH, List.of()));
 
     mvc.perform(post(APPROVE).with(csrf())).andExpect(status().isOk());
     verify(service).approve(APP, 9L);
@@ -72,7 +76,9 @@ class AdminSellerReviewControllerTest {
       authorities = {"ROLE_STAFF", "seller:kyc:review"})
   void reviewerRejectsWithReason() throws Exception {
     when(service.reject(any(), anyLong(), any()))
-        .thenReturn(new ApplicationView(APP, "REJECTED", "missing", Instant.EPOCH, Instant.EPOCH));
+        .thenReturn(
+            new ApplicationView(
+                APP, "REJECTED", "missing", Instant.EPOCH, Instant.EPOCH, List.of()));
 
     mvc.perform(
             post(REJECT)

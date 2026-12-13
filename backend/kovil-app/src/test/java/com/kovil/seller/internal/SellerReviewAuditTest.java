@@ -27,7 +27,13 @@ class SellerReviewAuditTest {
         .thenReturn(
             Optional.of(
                 new ApplicationRow(
-                    1L, APP_ID, SellerApplicationStatus.REQUESTED, null, now, now, null)));
+                    1L,
+                    APP_ID,
+                    SellerApplicationStatus.REQUESTED,
+                    null,
+                    now,
+                    now,
+                    mock(SellerFields.class))));
     SellerService service =
         new SellerService(
             repo,
