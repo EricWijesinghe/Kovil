@@ -6,6 +6,8 @@ export interface StyleQuizDraft {
   categories: string[];
   sizeSystem: SizeSystem | null;
   size: string | null;
+  waist: string | null;
+  heightCm: number | null;
   budget: { minKrw: number; maxKrw: number } | null;
 }
 
@@ -13,7 +15,7 @@ export const MIN_STYLES = 2;
 export const SIZE_SYSTEMS = ["US", "EU", "UK", "JP"] as const;
 export type SizeSystem = (typeof SIZE_SYSTEMS)[number];
 
-const EMPTY: StyleQuizDraft = { styles: [], categories: [], sizeSystem: null, size: null, budget: null };
+const EMPTY: StyleQuizDraft = { styles: [], categories: [], sizeSystem: null, size: null, waist: null, heightCm: null, budget: null };
 let draft: StyleQuizDraft = EMPTY;
 
 export const getStyleQuizDraft = (): StyleQuizDraft => draft;
@@ -34,6 +36,8 @@ export const toSurveyAnswers = (d: StyleQuizDraft): StyleSurveyAnswers => ({
   categories: d.categories,
   sizeSystem: d.sizeSystem,
   size: d.size,
+  waist: d.waist,
+  heightCm: d.heightCm,
   budgetMinKrw: d.budget?.minKrw ?? null,
   budgetMaxKrw: d.budget?.maxKrw ?? null,
 });

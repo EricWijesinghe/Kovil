@@ -1,0 +1,11 @@
+{
+  "quizHw": {
+    "band": "스타일 설문 완료하고 20% 할인받기",
+    "bandGo": "바로가기 ›",
+    "sizePants": "바지 (허리)",
+    "height": "키 (선택, cm)",
+    "budgetSubtitle": "끌어서 범위를 정해 주세요.",
+    "budgetMin": "최저 예산",
+    "budgetMax": "최고 예산"
+  }
+}

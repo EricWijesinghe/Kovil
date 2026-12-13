@@ -24,6 +24,8 @@ describe("style quiz draft", () => {
       categories: [],
       sizeSystem: null,
       size: null,
+      waist: null,
+      heightCm: null,
       budgetMinKrw: null,
       budgetMaxKrw: null,
     });

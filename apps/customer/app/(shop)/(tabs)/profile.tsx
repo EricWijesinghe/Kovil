@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { lazy, Suspense, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { GuestSignupBand } from "../../../src/auth/GuestSignupBand";
+import { SurveyBand } from "../../../src/home/SurveyBand";
 import { signInHref } from "../../../src/auth/signInHref";
 import { useT } from "../../../src/i18n";
 import { MenuRow } from "../../../src/profile/MenuRow";
@@ -39,6 +40,7 @@ export default function ProfileScreen() {
           <View style={styles.head}>
             <Txt variant="bodyLg">{me.name}</Txt>
           </View>
+          <SurveyBand />
           {hasRole("SELLER") ? (
             <MenuRow icon="storefront-outline" label={t("shop.sellerMode")} onPress={() => router.push("/seller/dashboard")} />
           ) : null}

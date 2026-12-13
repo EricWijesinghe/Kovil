@@ -16,6 +16,8 @@ final class StyleSurveyRules {
   static final int MAX_CATEGORIES = 10;
   static final int MAX_SIZE_LENGTH = 12;
   static final long MAX_BUDGET_KRW = 10_000_000L;
+  static final int MIN_HEIGHT_CM = 100;
+  static final int MAX_HEIGHT_CM = 250;
 
   static final Set<String> STYLES =
       Set.of("minimal", "street", "lovely", "casual", "office", "vintage");
@@ -42,8 +44,34 @@ final class StyleSurveyRules {
     String sizeSystem = sizeSystem(r.sizeSystem(), r.size());
     String size = size(r.size(), sizeSystem);
     budget(r.budgetMinKrw(), r.budgetMaxKrw());
+    String waist = waist(r.waist(), sizeSystem);
+    height(r.heightCm());
     return new StyleSurveyView(
-        styles, categories, sizeSystem, size, r.budgetMinKrw(), r.budgetMaxKrw());
+        styles,
+        categories,
+        sizeSystem,
+        size,
+        r.budgetMinKrw(),
+        r.budgetMaxKrw(),
+        waist,
+        r.heightCm());
+  }
+
+  private static String waist(String waist, String system) {
+    if (waist == null) {
+      return null;
+    }
+    String trimmed = waist.trim();
+    if (system == null || trimmed.isEmpty() || trimmed.length() > MAX_SIZE_LENGTH) {
+      throw invalid("waist must be 1 to " + MAX_SIZE_LENGTH + " characters with a sizeSystem");
+    }
+    return trimmed;
+  }
+
+  private static void height(Integer cm) {
+    if (cm != null && (cm < MIN_HEIGHT_CM || cm > MAX_HEIGHT_CM)) {
+      throw invalid("heightCm must be " + MIN_HEIGHT_CM + " to " + MAX_HEIGHT_CM);
+    }
   }
 
   private static List<String> distinctCodes(

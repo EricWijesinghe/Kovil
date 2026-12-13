@@ -7,7 +7,7 @@ import { useT } from "../i18n";
 
 export const QUIZ_STEPS = 4;
 
-/** One style-survey screen: progress, title, picks, and Next / Skip. Skip leaves the quiz unsaved. */
+/** One style-quiz screen (prototype c-quiz-n): back · "n / 4" · Skip, pink progress bar, title, picks, Next. */
 export function QuizStep({ step, title, subtitle, children, nextLabel, canNext = true, busy, onNext, onSkip }: {
   step: number; title: string; subtitle: string; children: ReactNode; nextLabel?: string;
   canNext?: boolean; busy?: boolean; onNext: () => void; onSkip: () => void;
@@ -16,10 +16,11 @@ export function QuizStep({ step, title, subtitle, children, nextLabel, canNext =
   return (
     <Screen>
       <View style={styles.bar}>
-        <Press onPress={() => router.back()} accessibilityLabel={t("onboarding.quiz.back")}>
+        <Press onPress={() => router.back()} accessibilityLabel={t("onboarding.quiz.back")} style={styles.side}>
           <Ionicons name="chevron-back" size={24} color={color.text} />
         </Press>
-        <Press onPress={onSkip} accessibilityRole="button" accessibilityLabel={t("onboarding.quiz.skip")}>
+        <Txt variant="bodyLg" style={styles.count}>{`${step} / ${QUIZ_STEPS}`}</Txt>
+        <Press onPress={onSkip} style={[styles.side, styles.end]} accessibilityRole="button" accessibilityLabel={t("onboarding.quiz.skip")}>
           <Txt variant="caption" dim>{t("onboarding.quiz.skip")}</Txt>
         </Press>
       </View>
@@ -31,7 +32,6 @@ export function QuizStep({ step, title, subtitle, children, nextLabel, canNext =
       >
         <View style={[styles.fill, { width: `${(step / QUIZ_STEPS) * 100}%` }]} />
       </View>
-      <Txt variant="caption" dim>{t("onboarding.quiz.progress", { step, total: QUIZ_STEPS })}</Txt>
       <Txt variant="headline" accessibilityRole="header">{title}</Txt>
       <Txt variant="body" dim>{subtitle}</Txt>
       <View style={styles.body}>{children}</View>
@@ -41,8 +41,11 @@ export function QuizStep({ step, title, subtitle, children, nextLabel, canNext =
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: space.md },
-  track: { height: 4, borderRadius: radius.pill, backgroundColor: color.light.bg, overflow: "hidden", marginBottom: space.sm },
+  bar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: space.md, minHeight: 44 },
+  side: { minWidth: 44, minHeight: 44, justifyContent: "center" },
+  end: { alignItems: "flex-end" },
+  count: { fontSize: 17, fontWeight: "700" },
+  track: { height: 4, borderRadius: radius.pill, backgroundColor: color.line, overflow: "hidden", marginBottom: space.sm },
   fill: { height: 4, borderRadius: radius.pill, backgroundColor: color.brand.bg },
   body: { gap: space.md, marginVertical: space.lg },
 });

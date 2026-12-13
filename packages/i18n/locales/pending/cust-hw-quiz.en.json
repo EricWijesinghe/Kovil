@@ -1,0 +1,11 @@
+{
+  "quizHw": {
+    "band": "Finish style quiz, get 20% off",
+    "bandGo": "Go ›",
+    "sizePants": "Pants (waist)",
+    "height": "Height (optional, cm)",
+    "budgetSubtitle": "Drag to set a range.",
+    "budgetMin": "Lowest budget",
+    "budgetMax": "Highest budget"
+  }
+}
