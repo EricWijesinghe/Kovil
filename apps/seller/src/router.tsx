@@ -1,6 +1,9 @@
 import { createRootRoute, createRoute, createRouter, Navigate, Outlet } from "@tanstack/react-router";
 import { useAuth } from "./auth";
+import { useT } from "./i18n";
 import { shellAccess } from "./session";
+import { decideSellerGate } from "./termsRules";
+import { useTermsConsent, toConsentState } from "./useTermsConsent";
 import { ChatScreen, ClaimApproveScreen, ClaimRejectScreen, ClaimScreen, ReturnConfirmScreen } from "./screens/chat/ChatScreens";
 import { LoginScreen } from "./screens/Login";
 import { OrdersRoute } from "./screens/OrdersRoute";
@@ -11,6 +14,8 @@ import { PlaceholderScreen } from "./screens/Placeholder";
 import { StaffScreen } from "./store/StaffScreen";
 import { StoreScreen } from "./store/StoreScreen";
 import { WithdrawScreen } from "./store/WithdrawScreen";
+import { TermsScreen } from "./screens/Terms";
+import { TermsStatus } from "./screens/TermsParts";
 import { TodayScreen } from "./screens/Today";
 import { SalesScreen } from "./settlement/SalesScreen";
 import { SettleScreen } from "./settlement/SettleScreen";
@@ -31,15 +36,26 @@ const rootRoute = createRootRoute({ component: Outlet });
 
 const loginRoute = createRoute({ getParentRoute: () => rootRoute, path: "/login", component: LoginScreen });
 
+const termsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/terms", component: TermsScreen });
+
 /**
  * Every seller screen sits under the shell. No session goes to /login; a signed-in applicant without the
- * SELLER role goes to their 입점 status instead, so applicants can sign in and apply.
+ * SELLER role goes to their 입점 status; an approved seller who has not accepted the seller terms goes to
+ * /terms (prototype s-approved) before anything else.
  */
 function ProtectedShell() {
   const { session } = useAuth();
+  const { t } = useT();
+  const consent = useTermsConsent();
   const access = shellAccess(session);
   if (access === "login") return <Navigate to="/login" />;
-  if (access === "applicant") return <Navigate to="/apply/status" />;
+  const gate = decideSellerGate({ access, consent: toConsentState(consent) });
+  if (gate === "apply") return <Navigate to="/apply/status" />;
+  if (gate === "terms") return <Navigate to="/terms" />;
+  if (gate === "wait") return <TermsStatus message={t("terms.loading")} />;
+  if (gate === "error") {
+    return <TermsStatus message={t("terms.loadError")} action={{ label: t("terms.retry"), onClick: () => void consent.refetch() }} />;
+  }
   return (
     <SellerShell>
       <Outlet />
@@ -112,6 +128,7 @@ const routeTree = rootRoute.addChildren([
   loginRoute,
   applyRoute,
   applyStatusRoute,
+  termsRoute,
   shellRoute.addChildren([
     todayRoute,
     productsRoute,
