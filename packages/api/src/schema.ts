@@ -760,6 +760,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/withdrawal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Caller's leave request state and the open items that block it (S-35) */
+        get: operations["getSellerWithdrawal"];
+        put?: never;
+        /** File a leave request; blocked while orders, claims or settlement holds are open (409 WITHDRAWAL_BLOCKED); LIVE products are paused */
+        post: operations["requestSellerWithdrawal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/seller-withdrawals/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin processing; closes an open request once nothing is left and delists the seller's products */
+        post: operations["completeSellerWithdrawal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/seller-applications": {
         parameters: {
             query?: never;
@@ -5289,6 +5326,20 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string | null;
         };
+        /** @description Leave-the-platform request state. The open counts are what block a request. canRequest is true only when ACTIVE and nothing blocks. */
+        SellerWithdrawal: {
+            /** @enum {string} */
+            status: "ACTIVE" | "REQUESTED" | "COMPLETED";
+            /** Format: date-time */
+            requestedAt: string | null;
+            /** Format: int64 */
+            openOrders: number;
+            /** Format: int64 */
+            openClaims: number;
+            /** Format: int64 */
+            openSettlementHolds: number;
+            canRequest: boolean;
+        };
         /** @description Shown above the fold (FR-CUS-008, E-Commerce Act art. 20). businessNo is masked */
         SellerIdentity: {
             name: string;
@@ -8898,6 +8949,89 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminSellerPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSellerWithdrawal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Withdrawal state (ACTIVE, REQUESTED or COMPLETED) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerWithdrawal"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestSellerWithdrawal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Request filed (REQUESTED) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerWithdrawal"];
+                };
+            };
+            /** @description Blocked (WITHDRAWAL_BLOCKED) or already filed (WITHDRAWAL_ALREADY_REQUESTED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    completeSellerWithdrawal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Request COMPLETED */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerWithdrawal"];
+                };
+            };
+            /** @description Blocked (WITHDRAWAL_BLOCKED) or not open (WITHDRAWAL_NOT_REQUESTED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             default: components["responses"]["Problem"];
