@@ -62,3 +62,7 @@ GET /v1/admin/integrations added the new `push` enum value to the `vendors/items
 GET /v1/admin/integrations added the new `storage` enum value to the `vendors/items/vendor` response property for the response status `200`
 GET /v1/admin/integrations added the new `translation` enum value to the `vendors/items/vendor` response property for the response status `200`
 GET /v1/admin/integrations added the new `turnstile` enum value to the `vendors/items/vendor` response property for the response status `200`
+# Media purpose: CHAT and COMMUNITY were already accepted by the server (V9890, V10336) but missing from the contract; BRAND is the developer-console logo override. Readers treat purpose as informational.
+GET /v1/media/{id} added the new `BRAND` enum value to the `purpose` response property for the response status `200`
+GET /v1/media/{id} added the new `CHAT` enum value to the `purpose` response property for the response status `200`
+GET /v1/media/{id} added the new `COMMUNITY` enum value to the `purpose` response property for the response status `200`
