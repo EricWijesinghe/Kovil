@@ -1,0 +1,15 @@
+{
+  "files": {
+    "apps/customer/assets/icon.png": "ebfd2943691fbacf9cb3ffaf77602707d88be4418f309e36bc358d92b064417a",
+    "apps/customer/assets/adaptive-icon.png": "fbdcdda43bae5137c0f7ccf6fdb6ec5e2aa43a6e881ec95b718576895ac7845b",
+    "apps/customer/assets/favicon.png": "18a5a3eab552e6238270de0e63cec0f58a2e97f9030fc65eb66e62ef619293e3",
+    "apps/customer/assets/splash.png": "74aa9b9707cb3280b8f9546a1d434563191d4fc6bb099fd78c7e862f01e2e328",
+    "apps/customer/public/icon.svg": "ef3032fad6050bfd7315eba33f42fd19eacddb71924479b2a912eeb5e8af815a",
+    "apps/console/public/icon.svg": "4581876b145f8303fe22c1230640309574219db15567333e8eab30553d693d44",
+    "apps/seller/public/icon.svg": "4581876b145f8303fe22c1230640309574219db15567333e8eab30553d693d44",
+    "apps/web/public/icon.svg": "adeaa4e13960de0f883d4bd81198691cdea020021b9e98268362effd1087358e",
+    "apps/web/public/icon-192.png": "e99b0c76eb11b5fa6378d016c789b3a0520966c2206c02dfb4f51e50558ae11c",
+    "apps/web/public/icon-512.png": "27c6554582e98df01a97ee2465352121380c8e0a11a7ddd8d7db9968d15952cb",
+    "packages/ui/src/kovilLogoPaths.ts": "18dba51f97271fe82f13741beba2cfc02ffcd95aae62ca4c6df763f933608a4f"
+  }
+}
