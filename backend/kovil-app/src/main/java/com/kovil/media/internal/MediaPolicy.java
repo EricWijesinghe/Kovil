@@ -23,6 +23,7 @@ final class MediaPolicy {
   static final String PDF_MIME = "application/pdf";
   private static final Set<Role> SELLER_SIDE =
       EnumSet.of(Role.DEVELOPER, Role.ADMIN, Role.STAFF, Role.SELLER);
+  private static final Set<Role> BRAND_EDITORS = EnumSet.of(Role.DEVELOPER, Role.ADMIN);
   private static final int MAGIC_LENGTH = 12;
   private static final byte[] PNG_MAGIC = {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
   private static final byte[] PDF_MAGIC = "%PDF-".getBytes(StandardCharsets.US_ASCII);
@@ -60,6 +61,10 @@ final class MediaPolicy {
     if (!mayUpload(actor, purpose, openApplicant)) {
       throw new ApiException(
           HttpStatus.FORBIDDEN, ErrorCode.AUTH_FORBIDDEN, "seller role required");
+    }
+    if (purpose == MediaPurpose.BRAND
+        && actor.roles().stream().noneMatch(BRAND_EDITORS::contains)) {
+      throw new ApiException(HttpStatus.FORBIDDEN, ErrorCode.AUTH_FORBIDDEN, "admin role required");
     }
     if (!allowedType(purpose, request.contentType())) {
       throw new ApiException(

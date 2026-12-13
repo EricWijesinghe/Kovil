@@ -80,6 +80,7 @@ class SecurityConfig {
     "/v1/bundles/*",
     "/v1/deals",
     "/v1/config/public",
+    "/v1/public/app-config",
     "/v1/config/stream",
     "/v1/payments/fail",
     "/v1/recently-viewed/products",

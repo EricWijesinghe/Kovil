@@ -164,4 +164,14 @@ class MediaPolicyTest {
   private static byte[] bytes(String ascii) {
     return ascii.getBytes(StandardCharsets.ISO_8859_1);
   }
+
+  @Test
+  void brandLogoUploadsAreAdminOrDeveloperOnly() {
+    UploadRequest logo = new UploadRequest(MediaPurpose.BRAND, "image/png", 1024);
+
+    assertThatThrownBy(() -> MediaPolicy.requireUpload(SELLER, logo))
+        .isInstanceOf(com.kovil.shared.web.ApiException.class);
+    assertThatCode(() -> MediaPolicy.requireUpload(new Actor(3L, EnumSet.of(Role.ADMIN)), logo))
+        .doesNotThrowAnyException();
+  }
 }

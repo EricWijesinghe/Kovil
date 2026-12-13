@@ -5680,7 +5680,7 @@ paths:
               type: object
               required: [purpose, contentType, contentLength]
               properties:
-                purpose: {type: string, enum: [PRODUCT, REVIEW, RETURN, SELLER_DOC, SUPPORT]}
+                purpose: {type: string, enum: [PRODUCT, REVIEW, RETURN, SELLER_DOC, SUPPORT, CHAT, COMMUNITY, BRAND]}
                 contentType: {type: string, enum: [image/jpeg, image/png, image/webp, application/pdf]}
                 contentLength: {type: integer, minimum: 1, maximum: 20971520}
       responses:
@@ -5689,7 +5689,7 @@ paths:
         "400":
           description: Unsupported type or file too large (VALIDATION_FAILED)
         "403":
-          description: Seller role required for PRODUCT or SELLER_DOC (AUTH_FORBIDDEN)
+          description: Seller role required for PRODUCT or SELLER_DOC; ADMIN or DEVELOPER for BRAND (AUTH_FORBIDDEN)
         "429":
           description: Upload rate limit reached (RATE_LIMITED)
         "503":
@@ -5731,7 +5731,7 @@ paths:
                 required: [id, purpose, status, moderationStatus, urls]
                 properties:
                   id: {type: string, format: uuid}
-                  purpose: {type: string, enum: [PRODUCT, REVIEW, RETURN, SELLER_DOC, SUPPORT]}
+                  purpose: {type: string, enum: [PRODUCT, REVIEW, RETURN, SELLER_DOC, SUPPORT, CHAT, COMMUNITY, BRAND]}
                   status: {type: string, enum: [PENDING_UPLOAD, UPLOADED, PROCESSING, READY, REJECTED, FAILED]}
                   moderationStatus: {type: string, enum: [PENDING, APPROVED, REJECTED]}
                   urls:
@@ -7206,6 +7206,38 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+      security: []
+  /v1/public/app-config:
+    get:
+      operationId: getAppConfig
+      summary: Public runtime app config (app name, logo override, colors, social, store and legal links, support contacts, client flags, Turnstile site key, app versions). Clients read it at startup, cache it and fall back to bundled defaults. Null values mean keep the bundled default
+      tags:
+      - public
+      parameters:
+      - name: If-None-Match
+        in: header
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: App config document
+          headers:
+            ETag:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+                example: max-age=60, stale-while-revalidate=300, public
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppConfigDoc'
+        '304':
+          description: Not modified since If-None-Match
+        default:
+          $ref: '#/components/responses/Problem'
       security: []
   /v1/config/stream:
     get:
@@ -9289,6 +9321,169 @@ components:
       - storage
       - push
       - delivery_tracker
+    AppConfigDoc:
+      type: object
+      required:
+      - version
+      - appName
+      - logo
+      - colors
+      - social
+      - stores
+      - support
+      - legal
+      - features
+      - versions
+      properties:
+        version:
+          type: integer
+          format: int64
+        appName:
+          type: string
+        logo:
+          type: object
+          required:
+          - custom
+          properties:
+            url:
+              description: Custom logo URL; null means show the locked bundled logo
+              type:
+              - string
+              - 'null'
+            custom:
+              type: boolean
+        colors:
+          type: object
+          required:
+          - primary
+          - action
+          properties:
+            primary:
+              type:
+              - string
+              - 'null'
+            action:
+              type:
+              - string
+              - 'null'
+        social:
+          description: Only set links, keyed instagram, youtube, tiktok, x, facebook, kakao_channel, blog
+          type: object
+          additionalProperties:
+            type: string
+        stores:
+          type: object
+          required:
+          - ios
+          - android
+          properties:
+            ios:
+              type:
+              - string
+              - 'null'
+            android:
+              type:
+              - string
+              - 'null'
+        support:
+          type: object
+          required:
+          - email
+          - phone
+          - hours
+          - kakaoUrl
+          properties:
+            email:
+              type:
+              - string
+              - 'null'
+            phone:
+              type:
+              - string
+              - 'null'
+            hours:
+              type:
+              - string
+              - 'null'
+            kakaoUrl:
+              type:
+              - string
+              - 'null'
+        legal:
+          type: object
+          required:
+          - termsUrl
+          - privacyUrl
+          - sellerTermsUrl
+          - companyName
+          - ceoName
+          - businessRegNo
+          - mailOrderNo
+          - address
+          properties:
+            termsUrl:
+              type:
+              - string
+              - 'null'
+            privacyUrl:
+              type:
+              - string
+              - 'null'
+            sellerTermsUrl:
+              type:
+              - string
+              - 'null'
+            companyName:
+              type:
+              - string
+              - 'null'
+            ceoName:
+              type:
+              - string
+              - 'null'
+            businessRegNo:
+              type:
+              - string
+              - 'null'
+            mailOrderNo:
+              type:
+              - string
+              - 'null'
+            address:
+              type:
+              - string
+              - 'null'
+        features:
+          description: client.* feature flags, true only when fully on for everyone
+          type: object
+          additionalProperties:
+            type: boolean
+        turnstileSiteKey:
+          type:
+          - string
+          - 'null'
+        versions:
+          type: object
+          required:
+          - min
+          - latest
+          properties:
+            min:
+              type: object
+              additionalProperties:
+                type:
+                - string
+                - 'null'
+            latest:
+              type: object
+              additionalProperties:
+                type:
+                - string
+                - 'null'
+            forceUpdateMode:
+              type:
+              - string
+              - 'null'
     IntegrationSetupSaved:
       type: object
       required:
