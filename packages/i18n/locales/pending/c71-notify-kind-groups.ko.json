@@ -1,0 +1,13 @@
+{
+  "notify": {
+    "kind": {
+      "title": "알림 받을 항목",
+      "explain": "끄면 그 종류의 새 알림이 오지 않아요. 이미 받은 알림은 알림함에 남아 있어요.",
+      "orders": { "title": "주문·배송", "explain": "결제, 배송, 배송 완료, 환불" },
+      "chat": { "title": "채팅", "explain": "판매자와 코빌의 답장" },
+      "community": { "title": "커뮤니티", "explain": "댓글, 좋아요, 답변" },
+      "points": { "title": "포인트", "explain": "포인트 적립과 소멸 예정 안내" },
+      "deals": { "title": "혜택", "explain": "찜한 상품 가격 인하, 쿠폰 (수신 동의 필요)" }
+    }
+  }
+}

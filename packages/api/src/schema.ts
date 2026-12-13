@@ -5126,12 +5126,13 @@ export interface components {
         };
         PasswordReset: {
             token: string;
+            /** @description 8+ characters with letters and numbers (PASSWORD_WEAK otherwise); HIBP k-anonymity check */
             password: string;
         };
         PasswordSignUp: {
             /** Format: email */
             email: string;
-            /** @description Min 10 chars, no composition rules; HIBP k-anonymity check (ADR-009) */
+            /** @description 8+ characters with letters and numbers (PASSWORD_WEAK otherwise); HIBP k-anonymity check */
             password: string;
             name: string;
             turnstileToken?: string;
@@ -7654,7 +7655,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Link invalid or expired (EMAIL_LINK_INVALID), or password too common (PASSWORD_BREACHED) */
+            /** @description Link invalid or expired (EMAIL_LINK_INVALID), or password too weak (PASSWORD_WEAK) or too common (PASSWORD_BREACHED) */
             400: {
                 headers: {
                     [name: string]: unknown;

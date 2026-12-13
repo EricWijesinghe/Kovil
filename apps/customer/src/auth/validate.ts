@@ -13,19 +13,21 @@ export function isOtpCode(input: string): boolean {
   return /^\d{6}$/.test(input.trim());
 }
 
-/** Min 10 chars, no composition rules (openapi PasswordSignUp; ADR-009). Server also runs the HIBP check. */
-export const PASSWORD_MIN_LENGTH = 10;
+/** 8+ characters with letters and numbers (prototype c-email-signup; owner decision 2026-12-13). Server enforces the same rule and the HIBP check. */
+export const PASSWORD_MIN_LENGTH = 8;
+
+const hasLettersAndNumbers = (input: string): boolean => /\p{L}/u.test(input) && /\p{Nd}/u.test(input);
 
 export function isPassword(input: string): boolean {
-  return input.length >= PASSWORD_MIN_LENGTH;
+  return [...input].length >= PASSWORD_MIN_LENGTH && hasLettersAndNumbers(input);
 }
 
 /** Sign-up asks for the password twice (prototype c-email-signup). */
 export const passwordsMatch = (password: string, confirm: string): boolean => password.length > 0 && password === confirm;
 
 /** Live checklist for the sign-up form; `isPassword` is the gate. */
-export function passwordRules(input: string): { minLength: boolean } {
-  return { minLength: isPassword(input) };
+export function passwordRules(input: string): { minLength: boolean; lettersAndNumbers: boolean } {
+  return { minLength: [...input].length >= PASSWORD_MIN_LENGTH, lettersAndNumbers: hasLettersAndNumbers(input) };
 }
 
 /** Real calendar date in YYYY-MM-DD form (rejects 2020-02-31). */

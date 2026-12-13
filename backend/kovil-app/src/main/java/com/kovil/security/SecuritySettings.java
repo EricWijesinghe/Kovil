@@ -50,7 +50,7 @@ public class SecuritySettings {
   static final int API_RATE_DEFAULT = 300;
   static final int PASSWORD_MIN = 8;
   static final int PASSWORD_MAX = 64;
-  static final int PASSWORD_DEFAULT = 10;
+  static final int PASSWORD_DEFAULT = 8;
 
   private final LoadingCache<String, Map<String, JsonNode>> cache;
 
