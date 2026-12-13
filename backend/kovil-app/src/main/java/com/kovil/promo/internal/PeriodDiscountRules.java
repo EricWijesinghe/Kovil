@@ -18,6 +18,7 @@ final class PeriodDiscountRules {
    * charged.
    */
   static final long PRICE_STEP_KRW = 10L;
+
   static final long MIN_PRICE_KRW = 1L;
 
   private PeriodDiscountRules() {}
@@ -35,8 +36,8 @@ final class PeriodDiscountRules {
   }
 
   /**
-   * Discounted selling price: the pre-discount price less the shared percent math, floored to a
-   * 10 KRW step (ADR-091). Never below 1 KRW.
+   * Discounted selling price: the pre-discount price less the shared percent math, floored to a 10
+   * KRW step (ADR-091). Never below 1 KRW.
    */
   static long discountedPrice(long prePriceKrw, int percent) {
     long raw = prePriceKrw - DiscountCalculator.percentOff(prePriceKrw, percent);

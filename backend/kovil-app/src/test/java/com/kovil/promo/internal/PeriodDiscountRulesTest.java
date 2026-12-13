@@ -16,7 +16,8 @@ class PeriodDiscountRulesTest {
 
   @Test
   void discountedPriceFloorsTheDiscountAndThenTheResultToTenWon() {
-    // Arrange / Act / Assert: 30 percent of 10,000 KRW is 3,000 off; the result is already a 10 step
+    // Arrange / Act / Assert: 30 percent of 10,000 KRW is 3,000 off; the result is already a 10
+    // step
     assertThat(PeriodDiscountRules.discountedPrice(10_000, 30)).isEqualTo(7_000);
     // 18 percent of 64,400 leaves 52,808, floored to the 52,800 shown in the prototype
     assertThat(PeriodDiscountRules.discountedPrice(64_400, 18)).isEqualTo(52_800);
