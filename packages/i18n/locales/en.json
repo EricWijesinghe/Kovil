@@ -648,7 +648,10 @@
         "uploadPending": "Upload opens later",
         "upload": "Upload",
         "uploaded": "Uploaded",
-        "uploadFailed": "Upload failed. Try again."
+        "uploadFailed": "Upload failed. Try again.",
+        "badType": "Use a PDF, JPG, PNG or WebP file.",
+        "tooLarge": "The file is over 20 MB.",
+        "fileHint": "PDF or photo, up to 20 MB"
       },
       "reviewBody": "We review applications before you can sell.",
       "openStatus": "Open status",

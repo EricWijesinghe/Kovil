@@ -9,6 +9,7 @@ import { getMySellerApplication } from "../../api/sellerMoney";
 import { useAsyncData } from "../money/useAsyncData";
 import { applyForSeller } from "./sellerApi";
 import { uploadSellerDocument, type PickedDocument, type SellerDocType } from "./sellerDocuments";
+import { documentProblem } from "./documentPicker";
 import {
   emptyOnboarding, nextOnboardingStep, ONBOARDING_STEPS, prevOnboardingStep, toApplicationBody,
   validateOnboarding, type BusinessType, type OnboardingDraft, type OnboardingStep,
@@ -112,19 +113,30 @@ function DocumentsStep({ pickDocument }: { pickDocument?: PickDocument | undefin
   const { token } = useSession();
   const [done, setDone] = useState<Partial<Record<SellerDocType, boolean>>>({});
   const [busyDoc, setBusyDoc] = useState<SellerDocType | null>(null);
-  const [failedDoc, setFailedDoc] = useState<SellerDocType | null>(null);
+  const [failed, setFailed] = useState<{ readonly docType: SellerDocType; readonly key: string } | null>(null);
 
   const upload = async (docType: SellerDocType) => {
     if (!pickDocument) return;
-    const file = await pickDocument(docType);
+    setFailed(null);
+    let file: PickedDocument | null;
+    try {
+      file = await pickDocument(docType);
+    } catch {
+      setFailed({ docType, key: "seller.onboarding.doc.uploadFailed" });
+      return;
+    }
     if (!file) return;
+    const problem = documentProblem(file);
+    if (problem) {
+      setFailed({ docType, key: problem === "type" ? "seller.onboarding.doc.badType" : "seller.onboarding.doc.tooLarge" });
+      return;
+    }
     setBusyDoc(docType);
-    setFailedDoc(null);
     try {
       await uploadSellerDocument(token, docType, file);
       setDone((prev) => ({ ...prev, [docType]: true }));
     } catch {
-      setFailedDoc(docType);
+      setFailed({ docType, key: "seller.onboarding.doc.uploadFailed" });
     } finally {
       setBusyDoc(null);
     }
@@ -132,6 +144,7 @@ function DocumentsStep({ pickDocument }: { pickDocument?: PickDocument | undefin
 
   return (
     <GlassCard strong>
+      {pickDocument ? <Txt variant="caption" dim>{t("seller.onboarding.doc.fileHint")}</Txt> : null}
       {DOCUMENTS.map((d) => {
         const canUpload = pickDocument !== undefined && UPLOADABLE.includes(d);
         const docType = d as SellerDocType;
@@ -139,7 +152,7 @@ function DocumentsStep({ pickDocument }: { pickDocument?: PickDocument | undefin
           <View key={d} style={styles.docLine}>
             <Txt style={{ flex: 1 }}>{t(`seller.onboarding.doc.${d}`)}</Txt>
             {done[docType] ? <Txt variant="caption" dim>{t("seller.onboarding.doc.uploaded")}</Txt> : null}
-            {failedDoc === docType ? <Txt variant="caption" tone={color.danger}>{t("seller.onboarding.doc.uploadFailed")}</Txt> : null}
+            {failed?.docType === docType ? <Txt variant="caption" tone={color.danger}>{t(failed.key)}</Txt> : null}
             {canUpload && !done[docType] ? (
               <Button label={t("seller.onboarding.doc.upload")} kind="glass" busy={busyDoc === docType} onPress={() => upload(docType)} />
             ) : null}
