@@ -106,6 +106,26 @@ public final class OrderDtos {
       Shipment shipment,
       Instant shipDueAt) {}
 
+  /**
+   * Seller order list row (S-19 PC table): {@link SellerOrder} plus the buyer order number, payment
+   * time and method. Here shipDueAt follows the seller's own 발송 기한 store setting. paymentMethod is
+   * the PG method name (null before payment or when the PG did not report one).
+   */
+  public record SellerOrderListItem(
+      UUID id,
+      String status,
+      long subtotalKrw,
+      List<OrderItem> items,
+      Shipment shipment,
+      Instant shipDueAt,
+      String orderNo,
+      Instant paidAt,
+      String paymentMethod) {}
+
+  /** Tab badges of the seller order list; cancelRequests are pending buyer cancel requests. */
+  public record SellerOrderCounts(
+      long paid, long preparing, long shipped, long delivered, long cancelRequests) {}
+
   public record Order(
       UUID id,
       String orderNo,

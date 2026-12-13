@@ -35,6 +35,19 @@ export interface SellerOrder {
   readonly shipment: SellerShipment | null;
   /** Dispatch deadline while the group awaits its waybill (PAID or PREPARING); null otherwise. */
   readonly shipDueAt?: string | null | undefined;
+  /** List rows only (GET /v1/seller/orders): buyer order number, payment and 발송 기한. */
+  readonly orderNo?: string;
+  readonly paidAt?: string | null;
+  readonly paymentMethod?: string | null;
+}
+
+/** GET /v1/seller/orders/counts: tab badges. */
+export interface SellerOrderCounts {
+  readonly paid: number;
+  readonly preparing: number;
+  readonly shipped: number;
+  readonly delivered: number;
+  readonly cancelRequests: number;
 }
 
 /** Backend GET /v1/seller/orders/cancel-requests item (pending buyer cancel on one seller group). */
@@ -83,19 +96,29 @@ export async function signIn(email: string, password: string): Promise<SellerSes
 export interface SellerOrderQuery {
   readonly cursor?: string | undefined;
   readonly status?: SellerOrderStatus | undefined;
+  /** ISO instant: only groups created at or after it. */
+  readonly since?: string | undefined;
+  /** Order number or product title search. */
+  readonly q?: string | undefined;
 }
 
-/** Builds `?cursor=…&status=…` from the set parameters only. */
+/** Builds `?cursor=…&status=…&since=…&q=…` from the set parameters only. */
 export function orderListPath(query: SellerOrderQuery): string {
   const params = new URLSearchParams();
   if (query.cursor) params.set("cursor", query.cursor);
   if (query.status) params.set("status", query.status);
+  if (query.since) params.set("since", query.since);
+  if (query.q) params.set("q", query.q);
   const qs = params.toString();
   return qs ? `/v1/seller/orders?${qs}` : "/v1/seller/orders";
 }
 
 export function listSellerOrders(session: SellerSession, query: SellerOrderQuery = {}): Promise<CursorPage<SellerOrder>> {
   return sellerRequest<CursorPage<SellerOrder>>(session, orderListPath(query));
+}
+
+export function getSellerOrderCounts(session: SellerSession): Promise<SellerOrderCounts> {
+  return sellerRequest<SellerOrderCounts>(session, "/v1/seller/orders/counts");
 }
 
 export function markSellerOrderPreparing(session: SellerSession, id: string): Promise<SellerOrder> {

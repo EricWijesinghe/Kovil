@@ -1359,6 +1359,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/orders/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tab badges of my seller order list */
+        get: operations["countMySellerOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller/orders/cancel-requests": {
         parameters: {
             query?: never;
@@ -6027,7 +6044,26 @@ export interface components {
             shipDueAt?: string | null;
         };
         SellerOrderPage: components["schemas"]["CursorPageInfo"] & {
-            items: components["schemas"]["SellerOrder"][];
+            items: components["schemas"]["SellerOrderListItem"][];
+        };
+        SellerOrderListItem: components["schemas"]["SellerOrder"] & {
+            orderNo: string;
+            /** Format: date-time */
+            paidAt: string | null;
+            /** @description PG method name as reported (for example 카드, 간편결제). */
+            paymentMethod: string | null;
+        };
+        SellerOrderCounts: {
+            /** Format: int64 */
+            paid: number;
+            /** Format: int64 */
+            preparing: number;
+            /** Format: int64 */
+            shipped: number;
+            /** Format: int64 */
+            delivered: number;
+            /** Format: int64 */
+            cancelRequests: number;
         };
         SellerDashboardSummary: {
             /**
@@ -10139,6 +10175,10 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
                 status?: components["schemas"]["SellerOrderStatus"];
+                /** @description Only groups created at or after this instant (period filter). */
+                since?: string;
+                /** @description Search over the order number and own product titles. */
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -10223,6 +10263,27 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    countMySellerOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Groups per status and pending buyer cancel requests */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrderCounts"];
                 };
             };
             default: components["responses"]["Problem"];

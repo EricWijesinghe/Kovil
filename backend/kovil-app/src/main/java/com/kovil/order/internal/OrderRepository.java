@@ -512,21 +512,6 @@ class OrderRepository {
         .list();
   }
 
-  List<SellerOrderRow> sellerOrderPage(long sellerId, UUID after, int limit) {
-    return jdbc.sql(
-            "SELECT "
-                + SELLER_COLUMNS
-                + " FROM seller_orders so"
-                + " WHERE so.seller_id = :seller AND (CAST(:after AS UUID) IS NULL"
-                + " OR (so.created_at, so.id) < (SELECT created_at, id FROM seller_orders WHERE id = :after))"
-                + " ORDER BY so.created_at DESC, so.id DESC LIMIT :limit")
-        .param("seller", sellerId)
-        .param("after", after)
-        .param("limit", limit)
-        .query(OrderRepository::sellerRow)
-        .list();
-  }
-
   /**
    * Status moments of one order, oldest first, read from the timestamps the order and its seller
    * orders already keep. shortcut: no history table, so a status set twice shows its last time

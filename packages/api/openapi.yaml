@@ -2189,6 +2189,20 @@ paths:
         required: false
         schema:
           $ref: '#/components/schemas/SellerOrderStatus'
+      - name: since
+        in: query
+        required: false
+        description: Only groups created at or after this instant (period filter).
+        schema:
+          type: string
+          format: date-time
+      - name: q
+        in: query
+        required: false
+        description: Search over the order number and own product titles.
+        schema:
+          type: string
+          maxLength: 100
       responses:
         '200':
           description: Page of my seller orders
@@ -2255,6 +2269,22 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/counts:
+    get:
+      operationId: countMySellerOrders
+      summary: Tab badges of my seller order list
+      x-permission: seller:order:read (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Groups per status and pending buyer cancel requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerOrderCounts'
         default:
           $ref: '#/components/responses/Problem'
   /v1/seller/orders/cancel-requests:
@@ -10040,7 +10070,52 @@ components:
           items:
             type: array
             items:
-              $ref: '#/components/schemas/SellerOrder'
+              $ref: '#/components/schemas/SellerOrderListItem'
+    SellerOrderListItem:
+      allOf:
+      - $ref: '#/components/schemas/SellerOrder'
+      - type: object
+        required:
+        - orderNo
+        - paidAt
+        - paymentMethod
+        properties:
+          orderNo:
+            type: string
+          paidAt:
+            type:
+            - string
+            - 'null'
+            format: date-time
+          paymentMethod:
+            type:
+            - string
+            - 'null'
+            description: PG method name as reported (for example 카드, 간편결제).
+    SellerOrderCounts:
+      type: object
+      required:
+      - paid
+      - preparing
+      - shipped
+      - delivered
+      - cancelRequests
+      properties:
+        paid:
+          type: integer
+          format: int64
+        preparing:
+          type: integer
+          format: int64
+        shipped:
+          type: integer
+          format: int64
+        delivered:
+          type: integer
+          format: int64
+        cancelRequests:
+          type: integer
+          format: int64
     SellerDashboardSummary:
       type: object
       required:

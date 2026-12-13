@@ -64,9 +64,14 @@ final class TrackingAnomaly {
    * weekdays later.
    */
   static Instant dispatchDeadline(Instant paidAt) {
+    return dispatchDeadline(paidAt, DISPATCH_BUSINESS_DAYS);
+  }
+
+  /** Same rule with the seller's own 발송 기한 (store setting, 1-7 business days). */
+  static Instant dispatchDeadline(Instant paidAt, int businessDays) {
     var paid = paidAt.atZone(BUSINESS_ZONE);
     LocalDate day = paid.toLocalDate();
-    for (int added = 0; added < DISPATCH_BUSINESS_DAYS; ) {
+    for (int added = 0; added < businessDays; ) {
       day = day.plusDays(1);
       if (!isWeekend(day)) {
         added++;

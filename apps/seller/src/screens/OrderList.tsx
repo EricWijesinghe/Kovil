@@ -5,6 +5,7 @@ import { useAuth } from "../auth";
 import { SOLD_OUT_REASONS, soldOutRateLine, type SoldOutReason } from "../cancelRules";
 import { useT } from "../i18n";
 import { runPerOrder, type RowResult } from "../orderActions";
+import { ORDER_PERIODS, periodSince, searchParam, type OrderPeriod } from "../orderListRules";
 import { canConfirm, canSoldOut, shortId, statusForTab, toggleSelection } from "../orderRules";
 import { Button } from "../ui/Button";
 import { BatchReport } from "../ui/BatchReport";
@@ -19,7 +20,12 @@ export function OrderListScreen({ tab }: { readonly tab: string }) {
   const { t } = useT();
   const { session } = useAuth();
   const status = statusForTab(tab);
-  const orders = useSellerOrders(status);
+  const [period, setPeriod] = useState<OrderPeriod>("30d");
+  const [searchDraft, setSearchDraft] = useState("");
+  const [search, setSearch] = useState<string | undefined>(undefined);
+  // Period start is fixed when the period is picked, so the query key stays stable across renders.
+  const [since, setSince] = useState<string | undefined>(() => periodSince("30d", new Date()));
+  const orders = useSellerOrders(status, { since, q: search });
   const refresh = useRefreshSellerData();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [soldOutOpen, setSoldOutOpen] = useState(false);
@@ -53,6 +59,43 @@ export function OrderListScreen({ tab }: { readonly tab: string }) {
   return (
     <PageFrame title={t("nav.orders")}>
       <OrderTabs active={tab} />
+      <form
+        role="search"
+        className="mb-3 flex flex-wrap items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSearch(searchParam(searchDraft));
+        }}
+      >
+        <select
+          aria-label={t("orders.periodLabel")}
+          value={period}
+          onChange={(e) => {
+            const next = e.target.value as OrderPeriod;
+            setPeriod(next);
+            setSince(periodSince(next, new Date()));
+          }}
+          className="h-8 rounded-[10px] border border-[#dddddd] bg-white px-2 text-xs"
+        >
+          {ORDER_PERIODS.map((p) => (
+            <option key={p} value={p}>
+              {t(`orders.period.${p}`)}
+            </option>
+          ))}
+        </select>
+        <input
+          type="search"
+          aria-label={t("orders.searchLabel")}
+          placeholder={t("orders.searchHint")}
+          value={searchDraft}
+          maxLength={100}
+          onChange={(e) => setSearchDraft(e.target.value)}
+          className="h-8 w-64 rounded-[10px] border border-[#dddddd] bg-white px-2.5 text-xs"
+        />
+        <Button type="submit" variant="outline" size="sm">
+          {t("orders.search")}
+        </Button>
+      </form>
       <div className="mb-3.5 flex flex-wrap items-center justify-end gap-2">
         <Button variant="outline" size="sm" disabled={soldOutIds.length === 0 || busy} onClick={() => setSoldOutOpen(true)}>
           {t("orders.soldOut")}

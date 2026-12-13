@@ -1,19 +1,37 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { listSellerCancelRequests, listSellerCarriers, listSellerOrders, type SellerOrder, type SellerOrderStatus } from "./api";
+import {
+  getSellerOrderCounts,
+  listSellerCancelRequests,
+  listSellerCarriers,
+  listSellerOrders,
+  type SellerOrder,
+  type SellerOrderStatus,
+} from "./api";
 import { useAuth } from "./auth";
 
-/** Cursor-paged order list for one status filter. Flattens loaded pages into one array. */
-export function useSellerOrders(status: SellerOrderStatus) {
+/** Cursor-paged order list for one status filter, optional period start and search. Flattens loaded pages. */
+export function useSellerOrders(status: SellerOrderStatus, filter: { readonly since?: string | undefined; readonly q?: string | undefined } = {}) {
   const { session } = useAuth();
+  const { since, q } = filter;
   const query = useInfiniteQuery({
-    queryKey: ["seller", "orders", status, session?.me.id],
-    queryFn: ({ pageParam }) => listSellerOrders(session!, { cursor: pageParam, status }),
+    queryKey: ["seller", "orders", status, since ?? null, q ?? null, session?.me.id],
+    queryFn: ({ pageParam }) => listSellerOrders(session!, { cursor: pageParam, status, since, q }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     enabled: session !== null,
   });
   const rows: readonly SellerOrder[] = query.data?.pages.flatMap((page) => page.items) ?? [];
   return { ...query, rows };
+}
+
+/** Tab badges; refreshed with the order lists (same query-key prefix). */
+export function useSellerOrderCounts() {
+  const { session } = useAuth();
+  return useQuery({
+    queryKey: ["seller", "orders", "counts", session?.me.id],
+    queryFn: () => getSellerOrderCounts(session!),
+    enabled: session !== null,
+  });
 }
 
 export function useSellerCancelRequests() {

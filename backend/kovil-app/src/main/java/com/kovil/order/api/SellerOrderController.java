@@ -6,8 +6,11 @@ import static com.kovil.order.api.OrderPermissions.SELLER_ORDER_WRITE;
 import com.kovil.order.api.OrderDtos.CancelRejectRequest;
 import com.kovil.order.api.OrderDtos.CancelRequest;
 import com.kovil.order.api.OrderDtos.SellerOrder;
+import com.kovil.order.api.OrderDtos.SellerOrderCounts;
+import com.kovil.order.api.OrderDtos.SellerOrderListItem;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
 import com.kovil.order.api.OrderDtos.SoldOutRequest;
+import com.kovil.order.internal.SellerOrderListService;
 import com.kovil.order.internal.SellerOrderService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
@@ -40,18 +43,34 @@ public class SellerOrderController {
   private static final String WRITE = "hasAuthority('" + SELLER_ORDER_WRITE + "')";
 
   private final SellerOrderService service;
+  private final SellerOrderListService listing;
 
-  public SellerOrderController(SellerOrderService service) {
+  public SellerOrderController(SellerOrderService service, SellerOrderListService listing) {
     this.service = service;
+    this.listing = listing;
   }
 
+  /**
+   * Own groups, newest first. Optional status tab, period start ({@code since}, ISO instant) and
+   * search over the order number and product titles ({@code q}).
+   */
   @GetMapping
   @PreAuthorize(READ)
-  public CursorPage<SellerOrder> list(
+  public CursorPage<SellerOrderListItem> list(
       Authentication authentication,
+      @RequestParam(required = false) String status,
+      @RequestParam(required = false) String since,
+      @RequestParam(required = false) String q,
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit) {
-    return service.list(Actor.from(authentication).userId(), cursor, limit);
+    return listing.list(Actor.from(authentication).userId(), status, since, q, cursor, limit);
+  }
+
+  /** Tab badges: groups per status and pending buyer cancel requests. */
+  @GetMapping("/counts")
+  @PreAuthorize(READ)
+  public SellerOrderCounts counts(Authentication authentication) {
+    return listing.counts(Actor.from(authentication).userId());
   }
 
   /** Courier bulk-upload CSV (UTF-8 with BOM) of the caller's groups still to ship. */

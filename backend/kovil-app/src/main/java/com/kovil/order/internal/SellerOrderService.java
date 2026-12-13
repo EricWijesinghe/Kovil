@@ -15,9 +15,7 @@ import com.kovil.order.internal.OrderRows.LineStatus;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
 import com.kovil.seller.api.SellerSoldOutRecorder;
 import com.kovil.shared.web.ApiException;
-import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.ErrorCode;
-import com.kovil.shared.web.Limit;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -60,15 +58,6 @@ public class SellerOrderService {
     this.soldOutRecorder = soldOutRecorder;
     this.entry = entry;
     this.tx = tx;
-  }
-
-  @Transactional(readOnly = true)
-  public CursorPage<SellerOrder> list(long sellerId, String cursor, Integer limit) {
-    int size = Limit.clamp(limit);
-    List<SellerOrderRow> rows =
-        repo.sellerOrderPage(sellerId, OrderViews.afterId(cursor), size + 1);
-    return CursorPage.of(
-        rows.stream().map(views::sellerView).toList(), size, s -> s.id().toString());
   }
 
   @Transactional
