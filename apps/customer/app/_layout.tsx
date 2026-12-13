@@ -1,4 +1,4 @@
-import { Platform } from "react-native";
+import { Platform, View } from "react-native";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -12,6 +12,8 @@ import { SessionProvider } from "../src/session/SessionProvider";
 import { usePushRegistration } from "../src/notifications/pushRegistration";
 import { NetworkBridge } from "../src/network/NetworkBridge";
 import { KOVIL_FONT_ASSETS } from "../src/fonts";
+import { AddToHomeProvider } from "../src/pwa/AddToHome";
+import { OpenAppBand } from "../src/pwa/OpenAppBand";
 
 function PushBridge() {
   usePushRegistration();
@@ -28,15 +30,20 @@ export default function RootLayout() {
       <SessionProvider>
         <CartProvider>
           <LoginGateProvider>
-          <PushBridge />
-          <NetworkBridge />
-          <CartMergeNotice />
-          <StatusBar style="dark" />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.light.bg }, animation: stackAnimation("push", reduced) }}>
-            <Stack.Screen name="(shop)" />
-            <Stack.Screen name="(auth)" options={{ presentation: "modal", animation: stackAnimation("modal", reduced) }} />
-            <Stack.Screen name="seller" />
-          </Stack>
+            <AddToHomeProvider>
+              <PushBridge />
+              <NetworkBridge />
+              <CartMergeNotice />
+              <StatusBar style="dark" />
+              <View style={{ flex: 1 }}>
+                <OpenAppBand />
+                <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.light.bg }, animation: stackAnimation("push", reduced) }}>
+                  <Stack.Screen name="(shop)" />
+                  <Stack.Screen name="(auth)" options={{ presentation: "modal", animation: stackAnimation("modal", reduced) }} />
+                  <Stack.Screen name="seller" />
+                </Stack>
+              </View>
+            </AddToHomeProvider>
           </LoginGateProvider>
         </CartProvider>
       </SessionProvider>
