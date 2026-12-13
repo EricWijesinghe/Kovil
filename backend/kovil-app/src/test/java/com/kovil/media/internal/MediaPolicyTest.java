@@ -169,9 +169,10 @@ class MediaPolicyTest {
   void brandLogoUploadsAreAdminOrDeveloperOnly() {
     UploadRequest logo = new UploadRequest(MediaPurpose.BRAND, "image/png", 1024);
 
-    assertThatThrownBy(() -> MediaPolicy.requireUpload(SELLER, logo))
+    assertThatThrownBy(() -> MediaPolicy.requireUpload(SELLER, logo, CLOSED))
         .isInstanceOf(com.kovil.shared.web.ApiException.class);
-    assertThatCode(() -> MediaPolicy.requireUpload(new Actor(3L, EnumSet.of(Role.ADMIN)), logo))
+    assertThatCode(
+            () -> MediaPolicy.requireUpload(new Actor(3L, EnumSet.of(Role.ADMIN)), logo, CLOSED))
         .doesNotThrowAnyException();
   }
 }
