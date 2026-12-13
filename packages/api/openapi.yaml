@@ -9879,10 +9879,10 @@ components:
           type: boolean
           description: A coupon is still reserved for this order (resume banner says "coupon still applied")
         toss:
-          allOf:
-          - $ref: '#/components/schemas/TossClientParams'
-          nullable: true
           description: Toss SDK params to relaunch payment; set on a successful resume, null in the list
+          oneOf:
+          - $ref: '#/components/schemas/TossClientParams'
+          - type: 'null'
     CheckoutOrder:
       type: object
       required:
