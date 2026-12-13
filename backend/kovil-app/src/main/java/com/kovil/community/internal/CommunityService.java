@@ -140,6 +140,17 @@ public class CommunityService implements CommunityApi {
   @Override
   @Transactional
   public CreatedPost createPost(long authorId, NewPost request) {
+    return publish(authorId, request, true);
+  }
+
+  @Override
+  @Transactional
+  public CreatedPost createOperatorPost(long operatorId, NewPost request) {
+    return publish(operatorId, request, false);
+  }
+
+  /** The caller verifies the photo's uploader when {@code checkPhoto} is false (operator posts). */
+  private CreatedPost publish(long authorId, NewPost request, boolean checkPhoto) {
     requireCanPost(authorId);
     rateLimiter.consume(String.valueOf(authorId), WRITE_RULE);
     String kind = kindOf(request.kind());
@@ -148,7 +159,7 @@ public class CommunityService implements CommunityApi {
     if (KIND_OOTD.equals(kind) && photo == null) {
       throw CommunityErrors.invalid("An OOTD post needs a photo");
     }
-    if (photo != null) {
+    if (checkPhoto && photo != null) {
       media.requireReadyOwned(authorId, MediaPurpose.COMMUNITY, List.of(photo));
     }
     String topic = KIND_QUESTION.equals(kind) ? topicOf(request.topic()) : null;

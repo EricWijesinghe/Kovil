@@ -23,6 +23,7 @@ final class MediaPolicy {
   static final String PDF_MIME = "application/pdf";
   private static final Set<Role> SELLER_SIDE =
       EnumSet.of(Role.DEVELOPER, Role.ADMIN, Role.STAFF, Role.SELLER);
+
   private static final int MAGIC_LENGTH = 12;
   private static final byte[] PNG_MAGIC = {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
   private static final byte[] PDF_MAGIC = "%PDF-".getBytes(StandardCharsets.US_ASCII);
