@@ -1,5 +1,10 @@
 # Deploy and rollback
 
+> KOVIL account (2026-12-13): deploy and roll back with `deploy-kovil-account.yml` (manual dispatch, owner approval on
+> `production`). Roll back = run it again with the previous good digest (the workflow summary of each build lists it).
+> There is no ALB: health is the cloudflared container's readiness probe (300 s start period). Steps below that mention
+> tfvars `api_image`, stg or target groups describe the old DODA-era stack.
+
 Deploys are digest-pinned container images (`api_image` with `@sha256:` in each env tfvars) rolled out by ECS. The ECS service has a deployment circuit breaker with rollback enabled and `minimumHealthyPercent=100`, `maximumPercent=200`. Target group health check: `/actuator/health/readiness`, grace period 60 s.
 
 ## Before deploying to prod
