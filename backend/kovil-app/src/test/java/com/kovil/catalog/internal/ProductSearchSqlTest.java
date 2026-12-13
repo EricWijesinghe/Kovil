@@ -2,17 +2,18 @@ package com.kovil.catalog.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.kovil.catalog.api.ExposureBlockSql;
 import org.junit.jupiter.api.Test;
 
 class ProductSearchSqlTest {
 
   @Test
-  void plainListingHasOnlyLiveFilter() {
+  void plainListingHasLiveAndExposureBlockFilters() {
     ProductSearchSql.Filter f =
         ProductSearchSql.filter(
             new ProductQuery(null, null, null, null, null, null, ProductSort.NEWEST, "ko"));
 
-    assertThat(f.where()).isEqualTo(" WHERE p.status = 'LIVE'");
+    assertThat(f.where()).isEqualTo(" WHERE p.status = 'LIVE'" + ExposureBlockSql.notHidden("p"));
     assertThat(f.params()).isEmpty();
   }
 

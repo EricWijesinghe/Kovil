@@ -3,8 +3,13 @@ package com.kovil.recs.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.kovil.recs.api.RecsDtos.FeedPage;
+import com.kovil.recs.internal.FeedRanker.Candidate;
 import com.kovil.testing.PostgresIntegrationTest;
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
@@ -79,6 +84,46 @@ class FeedFlowIT extends PostgresIntegrationTest {
     } finally {
       jdbc.sql("UPDATE reco_weights SET explore_every = 5 WHERE id = 1").update();
     }
+  }
+
+  @Test
+  void exposureBlockHidesOnlyProductsCreatedSinceTheBlock() {
+    long seller = user();
+    long category =
+        jdbc.sql("INSERT INTO categories (slug) VALUES (:s) RETURNING id")
+            .param("s", "cat-" + UUID.randomUUID())
+            .query(Long.class)
+            .single();
+    UUID before = product(seller, category, "Before block");
+    jdbc.sql("UPDATE products SET created_at = now() - interval '2 days' WHERE public_id = :p")
+        .param("p", before)
+        .update();
+    jdbc.sql(
+            "INSERT INTO seller_penalty (seller_user_id, kind, created_at, expires_at)"
+                + " VALUES (:s, 'EXPOSURE_BLOCK', now() - interval '1 hour', now() + interval '14 days')")
+        .param("s", seller)
+        .update();
+    UUID during = product(seller, category, "During block");
+    Instant now = Instant.now();
+
+    List<UUID> ids =
+        new FeedRepository(jdbc)
+            .candidates(now.minus(Duration.ofDays(30)), Map.of(), now).stream()
+                .map(Candidate::publicId)
+                .toList();
+
+    assertThat(ids).contains(before).doesNotContain(during);
+
+    jdbc.sql(
+            "UPDATE seller_penalty SET expires_at = now() - interval '1 minute' WHERE seller_user_id = :s")
+        .param("s", seller)
+        .update();
+    List<UUID> afterExpiry =
+        new FeedRepository(jdbc)
+            .candidates(now.minus(Duration.ofDays(30)), Map.of(), now).stream()
+                .map(Candidate::publicId)
+                .toList();
+    assertThat(afterExpiry).contains(before, during);
   }
 
   private static long user() {

@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.catalog.api.ExposureBlockSql;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -31,9 +32,9 @@ class BestSellerRanking {
           GROUP BY v.product_id
         ) s
         JOIN products p ON p.id = s.product_id AND p.status = 'LIVE'
-      ) ranked
-      WHERE rn <= :topN
-      """;
+      """
+          + ExposureBlockSql.notHidden("p")
+          + " ) ranked WHERE rn <= :topN";
 
   private final JdbcClient jdbc;
 

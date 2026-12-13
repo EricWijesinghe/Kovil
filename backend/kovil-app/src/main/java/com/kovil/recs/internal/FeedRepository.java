@@ -1,5 +1,6 @@
 package com.kovil.recs.internal;
 
+import com.kovil.catalog.api.ExposureBlockSql;
 import com.kovil.recs.internal.FeedRanker.Candidate;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -79,9 +80,9 @@ class FeedRepository {
               p.created_at
             FROM products p
             WHERE p.status = 'LIVE'
-            ORDER BY p.created_at DESC, p.id DESC
-            LIMIT :limit
-            """)
+            """
+                + ExposureBlockSql.notHidden("p")
+                + " ORDER BY p.created_at DESC, p.id DESC LIMIT :limit")
         .param("since", Timestamp.from(since))
         .param("limit", CANDIDATE_LIMIT)
         .query(
