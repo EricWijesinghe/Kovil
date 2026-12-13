@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [dev, stg, uat, prod]
+        env: [dev, stg, uat, prod, kovil-prod]
     defaults:
       run:
         working-directory: infra/terraform/envs/${{ matrix.env }}
@@ -45,13 +45,18 @@ jobs:
           aws-region: ${{ vars.AWS_REGION || 'ap-northeast-2' }}
           role-session-name: kovil-plan-${{ matrix.env }}
       - name: Owner values for prod and stg (gitignored files, from secrets)
-        if: steps.present.outputs.present == 'true' && (matrix.env == 'prod' || matrix.env == 'stg')
+        if: steps.present.outputs.present == 'true' && (matrix.env == 'prod' || matrix.env == 'stg' || matrix.env == 'kovil-prod')
         env:
           PROD_LOCAL_TFVARS: "${{ secrets.PROD_LOCAL_TFVARS }}"
           STG_LOCAL_TFVARS: "${{ secrets.STG_LOCAL_TFVARS }}"
+          KOVIL_PROD_LOCAL_TFVARS: "${{ secrets.KOVIL_PROD_LOCAL_TFVARS }}"
         run: |
           set -euo pipefail
-          if [ "${{ matrix.env }}" = "stg" ]; then v="$STG_LOCAL_TFVARS"; else v="$PROD_LOCAL_TFVARS"; fi
+          case "${{ matrix.env }}" in
+            stg) v="$STG_LOCAL_TFVARS" ;;
+            kovil-prod) v="$KOVIL_PROD_LOCAL_TFVARS" ;;
+            *) v="$PROD_LOCAL_TFVARS" ;;
+          esac
           [ -z "$v" ] || printf '%s\n' "$v" > "${{ matrix.env }}.local.tfvars"
       - name: Init and plan
         if: steps.present.outputs.present == 'true'

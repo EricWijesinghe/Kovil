@@ -58,3 +58,9 @@ variable "deploy_environment" {
   default     = "production"
   description = "GitHub environment whose jobs may assume the deploy role."
 }
+
+variable "create_github_oidc_provider" {
+  type        = bool
+  default     = false
+  description = "Create the account-wide GitHub OIDC provider. Only for accounts that do not have one yet (not DODA's shared account)."
+}

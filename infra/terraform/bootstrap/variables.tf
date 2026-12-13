@@ -17,3 +17,9 @@ variable "ecr_repository_name" {
   type    = string
   default = "kovil-api"
 }
+
+variable "create_github_oidc_provider" {
+  type        = bool
+  default     = true
+  description = "True for KOVIL's own account (no provider yet). False if the account already has token.actions.githubusercontent.com."
+}

@@ -18,6 +18,8 @@ module "ci" {
   state_kms_key_arn   = module.state.kms_key_arn
   region              = var.region
   ecr_repository_name = var.ecr_repository_name
+  # Fresh company account: no GitHub OIDC provider yet. Set false for an account that already has one.
+  create_github_oidc_provider = var.create_github_oidc_provider
 }
 
 # Image registry for kovil-api. Tags are immutable: build pushes sha-tagged images only (build.yml).
