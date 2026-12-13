@@ -6557,6 +6557,34 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/SizeConversionRow'
+  /v1/size-conversions/{kind}:
+    get:
+      operationId: listSizeConversions
+      summary: Korean sizes to US, EU, UK and JP reference sizes for one table (for reference only)
+      description: >-
+        Service plan 2.11 tables. tops = KR 44-88, bottoms = waist inches, shoes = foot length in mm,
+        underwear = bra band (65-85) and brief size (90-100). A product's table follows its category.
+      security: []
+      tags:
+      - catalog
+      parameters:
+      - name: kind
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: [tops, bottoms, shoes, underwear]
+      responses:
+        '200':
+          description: Reference table
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SizeConversionRow'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /v1/bundles/{id}:
     get:
       summary: Get a LIVE newcomer kit with contents and derived stock
