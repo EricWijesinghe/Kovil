@@ -13,9 +13,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.kovil.address.api.CourierAddressPort;
-import com.kovil.integration.carrier.api.CarrierCode;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
 import com.kovil.order.api.OrderEvents.OrderShipped;
+import com.kovil.order.api.WaybillCheck.TrackingLookup;
 import com.kovil.order.internal.OrderRows.LineStatus;
 import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.order.internal.OrderRows.PackingKey;
@@ -47,6 +47,7 @@ class SellerOrderItemShipTest {
   private final OrderRepository repo = mock(OrderRepository.class);
   private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
   private final OrderService orders = mock(OrderService.class);
+  private final FakeWaybillCheck waybills = new FakeWaybillCheck();
   private final SellerOrderService service =
       new SellerOrderService(
           repo,
@@ -55,13 +56,14 @@ class SellerOrderItemShipTest {
           orders,
           mock(CourierAddressPort.class),
           mock(com.kovil.seller.api.SellerSoldOutRecorder.class),
-          new ShipmentEntry(raw -> CarrierCode.parse(raw).map(CarrierCode::name)));
+          new ShipmentEntry(waybills));
 
   private void givenGroup(OrderState status) {
     when(repo.lockSellerOrder(GROUP, SELLER))
         .thenReturn(
             Optional.of(
-                new SellerOrderRow(GROUP, ORDER, SELLER, status, 100L, null, null, null, null)));
+                new SellerOrderRow(
+                    GROUP, ORDER, SELLER, status, 100L, null, null, null, null, null)));
     when(repo.packingKey(GROUP)).thenReturn(Optional.of(new PackingKey(BUYER, ADDRESS)));
     when(repo.trackingOwners(any(), any(), any())).thenReturn(List.of());
     when(repo.findOrder(ORDER))
@@ -162,12 +164,55 @@ class SellerOrderItemShipTest {
   }
 
   @Test
+  void waybillTheCarrierCannotFindIsRejectedBeforeShipping() {
+    givenGroup(PREPARING);
+    waybills.answer(TrackingLookup.NOT_FOUND);
+
+    assertThatThrownBy(() -> service.markShipped(SELLER, GROUP, REQUEST))
+        .isInstanceOfSatisfying(
+            ApiException.class,
+            e -> {
+              assertThat(e.status()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+              assertThat(e.code()).isEqualTo(ErrorCode.TRACKING_NOT_FOUND);
+            });
+    verify(repo, never()).setShipment(any(), any(), any());
+    verify(events, never()).publishEvent(any(Object.class));
+  }
+
+  @Test
+  void itemWaybillTheCarrierCannotFindIsRejected() {
+    givenGroup(PREPARING);
+    givenItems(List.of(PREPARING, PREPARING), List.of(SHIPPED, PREPARING));
+    waybills.answer(TrackingLookup.NOT_FOUND);
+
+    assertThatThrownBy(() -> service.markItemShipped(SELLER, GROUP, LINE_1, REQUEST))
+        .isInstanceOfSatisfying(
+            ApiException.class, e -> assertThat(e.code()).isEqualTo(ErrorCode.TRACKING_NOT_FOUND));
+    verify(repo, never()).setItemShipment(any(), any(), any());
+  }
+
+  @Test
+  void carrierLookupOutageIsRetryableAndShipsNothing() {
+    givenGroup(PREPARING);
+    waybills.answer(TrackingLookup.UNAVAILABLE);
+
+    assertThatThrownBy(() -> service.markShipped(SELLER, GROUP, REQUEST))
+        .isInstanceOfSatisfying(
+            ApiException.class,
+            e -> {
+              assertThat(e.status()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+              assertThat(e.code()).isEqualTo(ErrorCode.TRACKING_LOOKUP_UNAVAILABLE);
+            });
+    verify(repo, never()).setShipment(any(), any(), any());
+  }
+
+  @Test
   void undoIsRefusedForItemOnlyGroups() {
     when(repo.lockSellerOrder(GROUP, SELLER))
         .thenReturn(
             Optional.of(
                 new SellerOrderRow(
-                    GROUP, ORDER, SELLER, SHIPPED, 100L, null, null, Instant.now(), null)));
+                    GROUP, ORDER, SELLER, SHIPPED, 100L, null, null, Instant.now(), null, null)));
 
     assertThatThrownBy(() -> service.undoShipment(SELLER, GROUP, Instant.now()))
         .isInstanceOf(ApiException.class);

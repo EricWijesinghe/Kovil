@@ -33,6 +33,8 @@ export interface SellerOrder {
   readonly subtotalKrw: number;
   readonly items: readonly SellerOrderItem[];
   readonly shipment: SellerShipment | null;
+  /** Dispatch deadline while the group awaits its waybill (PAID or PREPARING); null otherwise. */
+  readonly shipDueAt?: string | null | undefined;
 }
 
 /** Backend GET /v1/seller/orders/cancel-requests item (pending buyer cancel on one seller group). */
@@ -59,6 +61,19 @@ export interface CarrierOption {
 
 export function listSellerCarriers(session: SellerSession): Promise<readonly CarrierOption[]> {
   return sellerRequest<readonly CarrierOption[]>(session, "/v1/seller/carriers");
+}
+
+export type WaybillLookup = "FOUND" | "NOT_FOUND" | "UNAVAILABLE";
+
+/** POST /v1/seller/waybill-checks: the carrier lookup a ship call runs, without saving anything. */
+export interface WaybillCheckResult {
+  readonly carrierCode: string;
+  readonly trackingNo: string;
+  readonly result: WaybillLookup;
+}
+
+export function checkSellerWaybill(session: SellerSession, input: ShipmentInput): Promise<WaybillCheckResult> {
+  return sellerRequest<WaybillCheckResult>(session, "/v1/seller/waybill-checks", { method: "POST", body: input });
 }
 
 export async function signIn(email: string, password: string): Promise<SellerSession> {

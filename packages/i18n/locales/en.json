@@ -3699,7 +3699,29 @@
         "VALIDATION_FAILED": "Check the carrier and tracking number",
         "NOT_FOUND": "Order not found",
         "NETWORK_ERROR": "Connection lost before saving. Try again",
-        "unknown": "Could not save. Try again shortly"
+        "unknown": "Could not save. Try again shortly",
+        "TRACKING_NOT_FOUND": "Carrier tracking cannot find this number",
+        "TRACKING_LOOKUP_UNAVAILABLE": "Carrier tracking is briefly unavailable. Save again shortly",
+        "RATE_LIMITED": "Too many requests. Try again shortly"
+      },
+      "colStatus": "Status",
+      "status": {
+        "found": "Found by carrier",
+        "notFound": "Carrier tracking cannot find this number",
+        "unavailable": "Cannot check right now · checked again on save",
+        "checking": "Checking",
+        "typing": "Typing",
+        "dueSoon": "Due D-1",
+        "overdue": "Past due"
+      },
+      "banner": {
+        "done": "{count} orders moved to In transit.",
+        "failedTitle": "{count} could not be saved",
+        "failedBody": "Fix them and save again. The other {count} moved to In transit.",
+        "failedBodyNone": "Fix them and save again."
+      },
+      "result": {
+        "shipped": "Moved to In transit"
       }
     },
     "cancels": {

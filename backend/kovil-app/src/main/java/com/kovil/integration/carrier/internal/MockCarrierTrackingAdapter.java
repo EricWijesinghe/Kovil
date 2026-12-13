@@ -11,8 +11,9 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 /**
- * Deterministic stand-in. Waybills ending in "D" report DELIVERED, all others IN_TRANSIT. shortcut:
- * no real carrier data, replace with the vendor adapter once the tracking contract (SmartTracker or
+ * Deterministic stand-in. Waybills ending in "D" report DELIVERED, all others IN_TRANSIT; waybills
+ * starting with "00" are unknown to the carrier (for testing the entry refusal). shortcut: no real
+ * carrier data, replace with the vendor adapter once the tracking contract (SmartTracker or
  * Delivery Tracker, unverified) is signed.
  */
 @Component
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Component;
 class MockCarrierTrackingAdapter implements CarrierTrackingPort {
 
   private static final String DELIVERED_SUFFIX = "D";
+  private static final String UNKNOWN_PREFIX = "00";
 
   private final Clock clock;
 
@@ -36,5 +38,10 @@ class MockCarrierTrackingAdapter implements CarrierTrackingPort {
     CarrierStatus status =
         trackingNo.endsWith(DELIVERED_SUFFIX) ? CarrierStatus.DELIVERED : CarrierStatus.IN_TRANSIT;
     return new TrackingSnapshot(status, clock.instant());
+  }
+
+  @Override
+  public boolean exists(CarrierCode carrier, String trackingNo) {
+    return !trackingNo.startsWith(UNKNOWN_PREFIX);
   }
 }

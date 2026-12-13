@@ -60,6 +60,12 @@ public final class ErrorCode {
   /** Tracking number already used for another buyer or address (combined packing only). */
   public static final String TRACKING_NO_IN_USE = "TRACKING_NO_IN_USE";
 
+  /** The carrier's tracking has no such waybill; nothing ships until the number is fixed. */
+  public static final String TRACKING_NOT_FOUND = "TRACKING_NOT_FOUND";
+
+  /** The carrier tracking lookup failed; the seller retries later. */
+  public static final String TRACKING_LOOKUP_UNAVAILABLE = "TRACKING_LOOKUP_UNAVAILABLE";
+
   public static final String IDEMPOTENCY_KEY_REUSED = "IDEMPOTENCY_KEY_REUSED";
   public static final String IDEMPOTENCY_IN_PROGRESS = "IDEMPOTENCY_IN_PROGRESS";
 

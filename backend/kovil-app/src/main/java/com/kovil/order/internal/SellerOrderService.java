@@ -90,6 +90,7 @@ public class SellerOrderService {
   public SellerOrder markShipped(long sellerId, UUID id, ShipmentRequest request) {
     String carrier = carrierOf(request);
     String tracking = trackingOf(request);
+    entry.requireKnownWaybill(carrier, tracking);
     SellerOrderRow group = lock(sellerId, id);
     group.status().moveTo(SHIPPED);
     checkPacking(id, carrier, tracking);
@@ -107,6 +108,7 @@ public class SellerOrderService {
   public SellerOrder markItemShipped(long sellerId, UUID id, UUID lineId, ShipmentRequest request) {
     String carrier = carrierOf(request);
     String tracking = trackingOf(request);
+    entry.requireKnownWaybill(carrier, tracking);
     SellerOrderRow group = lock(sellerId, id);
     lineStatus(id, lineId).moveTo(SHIPPED);
     checkPacking(id, carrier, tracking);

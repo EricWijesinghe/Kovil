@@ -34,6 +34,13 @@ class MockCarrierTrackingAdapterTest {
   }
 
   @Test
+  void waybillsStartingWithDoubleZeroAreUnknownToTheCarrier() {
+    assertThat(adapter.exists(CarrierCode.CJ_LOGISTICS, "00123456")).isFalse();
+    assertThat(adapter.exists(CarrierCode.CJ_LOGISTICS, "1234567890")).isTrue();
+    assertThat(adapter.exists(CarrierCode.CJ_LOGISTICS, "1234567890D")).isTrue();
+  }
+
+  @Test
   void otherWaybillsAreInTransit() {
     assertThat(adapter.track(CarrierCode.HANJIN, "1234567890").status())
         .isEqualTo(CarrierStatus.IN_TRANSIT);
