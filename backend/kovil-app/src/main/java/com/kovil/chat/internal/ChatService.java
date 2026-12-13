@@ -136,10 +136,49 @@ public class ChatService {
   @Transactional
   public MessageView send(long senderId, UUID threadId, String rawBody, List<UUID> rawPhotoIds) {
     ChatThread thread = requireParticipant(senderId, threadId);
+    return post(thread, senderId, senderId, rawBody, rawPhotoIds);
+  }
+
+  /**
+   * S-04 seller inbox: only threads where the store is the seller. A staff member acting for the
+   * store never sees the owner's own buyer threads.
+   */
+  public List<ThreadView> listSellerThreads(long sellerId, String lang) {
+    String locale = readerLocale(lang);
+    return repo.listSellerThreads(sellerId, THREAD_LIMIT).stream()
+        .map(thread -> withPreview(thread, sellerId, locale))
+        .toList();
+  }
+
+  public List<MessageView> listSellerMessages(long sellerId, UUID threadId, String lang) {
+    requireSellerThread(sellerId, threadId);
+    return readAs(sellerId, threadId, lang);
+  }
+
+  /**
+   * S-04: a reply in the store's name. {@code uploaderId} is the caller (owner or staff) whose
+   * READY uploads the photos must be; the message is sent as the store.
+   */
+  @Transactional
+  public MessageView sendAsSeller(
+      long sellerId, long uploaderId, UUID threadId, String rawBody, List<UUID> rawPhotoIds) {
+    ChatThread thread = requireSellerThread(sellerId, threadId);
+    return post(thread, sellerId, uploaderId, rawBody, rawPhotoIds);
+  }
+
+  @Transactional
+  public void markSellerRead(long sellerId, UUID threadId) {
+    requireSellerThread(sellerId, threadId);
+    repo.markRead(threadId, sellerId);
+  }
+
+  private MessageView post(
+      ChatThread thread, long senderId, long uploaderId, String rawBody, List<UUID> rawPhotoIds) {
+    UUID threadId = thread.id();
     List<UUID> photoIds = rawPhotoIds == null ? List.of() : rawPhotoIds;
     String body = ChatMessageBody.normalize(rawBody, !photoIds.isEmpty());
     if (!photoIds.isEmpty()) {
-      media.requireReadyOwned(senderId, MediaPurpose.CHAT, photoIds);
+      media.requireReadyOwned(uploaderId, MediaPurpose.CHAT, photoIds);
     }
     UUID messageId = Ids.newUuidV7();
     Instant sentAt = repo.insertMessage(messageId, threadId, senderId, body, false);
@@ -291,6 +330,12 @@ public class ChatService {
   private ChatThread requireParticipant(long userId, UUID threadId) {
     return repo.findThread(threadId)
         .filter(thread -> thread.includes(userId))
+        .orElseThrow(ChatService::notFound);
+  }
+
+  private ChatThread requireSellerThread(long sellerId, UUID threadId) {
+    return repo.findThread(threadId)
+        .filter(thread -> thread.sellerId() == sellerId)
         .orElseThrow(ChatService::notFound);
   }
 

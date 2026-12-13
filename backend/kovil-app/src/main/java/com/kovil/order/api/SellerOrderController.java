@@ -2,6 +2,7 @@ package com.kovil.order.api;
 
 import static com.kovil.order.api.OrderPermissions.SELLER_ORDER_READ;
 import static com.kovil.order.api.OrderPermissions.SELLER_ORDER_WRITE;
+import static com.kovil.shared.security.Permissions.SELLER_ORDERS_WRITE;
 
 import com.kovil.order.api.OrderDtos.CancelRejectRequest;
 import com.kovil.order.api.OrderDtos.CancelRequest;
@@ -9,7 +10,8 @@ import com.kovil.order.api.OrderDtos.SellerOrder;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
 import com.kovil.order.api.OrderDtos.SoldOutRequest;
 import com.kovil.order.internal.SellerOrderService;
-import com.kovil.shared.security.Actor;
+import com.kovil.rbac.api.SellerAccessGuard;
+import com.kovil.rbac.api.SellerStaffGuards;
 import com.kovil.shared.web.CursorPage;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -36,13 +38,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/v1/seller/orders")
 public class SellerOrderController {
 
-  private static final String READ = "hasAuthority('" + SELLER_ORDER_READ + "')";
-  private static final String WRITE = "hasAuthority('" + SELLER_ORDER_WRITE + "')";
+  private static final String READ =
+      "hasAuthority('" + SELLER_ORDER_READ + "') or " + SellerStaffGuards.ORDERS;
+  private static final String WRITE =
+      "hasAuthority('" + SELLER_ORDER_WRITE + "') or " + SellerStaffGuards.ORDERS;
 
   private final SellerOrderService service;
+  private final SellerAccessGuard guard;
 
-  public SellerOrderController(SellerOrderService service) {
+  public SellerOrderController(SellerOrderService service, SellerAccessGuard guard) {
     this.service = service;
+    this.guard = guard;
   }
 
   @GetMapping
@@ -51,7 +57,7 @@ public class SellerOrderController {
       Authentication authentication,
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit) {
-    return service.list(Actor.from(authentication).userId(), cursor, limit);
+    return service.list(guard.actingSeller(authentication, SELLER_ORDERS_WRITE), cursor, limit);
   }
 
   /** Courier bulk-upload CSV (UTF-8 with BOM) of the caller's groups still to ship. */
@@ -61,13 +67,13 @@ public class SellerOrderController {
     return ResponseEntity.ok()
         .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
         .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"shipping-labels.csv\"")
-        .body(service.shippingLabelsCsv(Actor.from(authentication).userId()));
+        .body(service.shippingLabelsCsv(guard.actingSeller(authentication, SELLER_ORDERS_WRITE)));
   }
 
   @PostMapping("/{id}/preparing")
   @PreAuthorize(WRITE)
   public SellerOrder preparing(Authentication authentication, @PathVariable UUID id) {
-    return service.markPreparing(Actor.from(authentication).userId(), id);
+    return service.markPreparing(guard.actingSeller(authentication, SELLER_ORDERS_WRITE), id);
   }
 
   @PostMapping("/{id}/sold-out")
@@ -76,14 +82,16 @@ public class SellerOrderController {
       Authentication authentication,
       @PathVariable UUID id,
       @RequestBody(required = false) SoldOutRequest request) {
-    return service.markSoldOut(Actor.from(authentication).userId(), id, request);
+    return service.markSoldOut(
+        guard.actingSeller(authentication, SELLER_ORDERS_WRITE), id, request);
   }
 
   @PostMapping("/{id}/shipment")
   @PreAuthorize(WRITE)
   public SellerOrder shipped(
       Authentication authentication, @PathVariable UUID id, @RequestBody ShipmentRequest request) {
-    return service.markShipped(Actor.from(authentication).userId(), id, request);
+    return service.markShipped(
+        guard.actingSeller(authentication, SELLER_ORDERS_WRITE), id, request);
   }
 
   /** One line ships on its own waybill; the group turns SHIPPED once all its lines have shipped. */
@@ -94,13 +102,14 @@ public class SellerOrderController {
       @PathVariable UUID id,
       @PathVariable UUID lineId,
       @RequestBody ShipmentRequest request) {
-    return service.markItemShipped(Actor.from(authentication).userId(), id, lineId, request);
+    return service.markItemShipped(
+        guard.actingSeller(authentication, SELLER_ORDERS_WRITE), id, lineId, request);
   }
 
   @GetMapping("/cancel-requests")
   @PreAuthorize(READ)
   public List<CancelRequest> cancelRequests(Authentication authentication) {
-    return service.pendingCancelRequests(Actor.from(authentication).userId());
+    return service.pendingCancelRequests(guard.actingSeller(authentication, SELLER_ORDERS_WRITE));
   }
 
   /** Approve a buyer's post-confirm cancel: full refund, coupon and points restored. */
@@ -108,7 +117,7 @@ public class SellerOrderController {
   @PreAuthorize(WRITE)
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void approveCancel(Authentication authentication, @PathVariable UUID id) {
-    service.approveCancelRequest(Actor.from(authentication).userId(), id);
+    service.approveCancelRequest(guard.actingSeller(authentication, SELLER_ORDERS_WRITE), id);
   }
 
   /** Reject only after shipment, with the tracking number on record (S-24); 409/422 otherwise. */
@@ -119,13 +128,15 @@ public class SellerOrderController {
       Authentication authentication,
       @PathVariable UUID id,
       @RequestBody CancelRejectRequest request) {
-    service.rejectCancelRequest(Actor.from(authentication).userId(), id, request.trackingNo());
+    service.rejectCancelRequest(
+        guard.actingSeller(authentication, SELLER_ORDERS_WRITE), id, request.trackingNo());
   }
 
   /** Undo a tracking entry; the service rejects it once the 30-minute window has closed. */
   @DeleteMapping("/{id}/shipment")
   @PreAuthorize(WRITE)
   public SellerOrder undoShipped(Authentication authentication, @PathVariable UUID id) {
-    return service.undoShipment(Actor.from(authentication).userId(), id, Instant.now());
+    return service.undoShipment(
+        guard.actingSeller(authentication, SELLER_ORDERS_WRITE), id, Instant.now());
   }
 }
