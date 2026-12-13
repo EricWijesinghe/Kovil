@@ -39,6 +39,8 @@ export interface CheckoutPreview {
   platformDiscountKrw?: number;
   /** Coupons the quote was computed with, including the auto-picked best combination. */
   couponIds?: string[];
+  /** True when an item is cosmetics: checkout shows the opened-cosmetics no-return notice (IR 고-15). */
+  hasCosmetics?: boolean;
 }
 
 export interface StoreFollowState {

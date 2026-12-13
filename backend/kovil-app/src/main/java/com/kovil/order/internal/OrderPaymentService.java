@@ -3,6 +3,9 @@ package com.kovil.order.internal;
 import static com.kovil.order.internal.OrderState.PAID;
 import static com.kovil.order.internal.OrderState.PENDING_PAYMENT;
 
+import com.kovil.cart.api.CartApi;
+import com.kovil.cart.api.CartLine;
+import com.kovil.catalog.api.CatalogSkuApi;
 import com.kovil.inventory.api.InventoryApi;
 import com.kovil.order.api.OrderEvents.OrderPaid;
 import com.kovil.order.api.OrderEvents.SellerOrdersPaid;
@@ -35,6 +38,8 @@ class OrderPaymentService implements OrderPaymentApi {
   private final PromoApi promo;
   private final TimeDealApi timeDeals;
   private final Clock clock;
+  private final CartApi cart;
+  private final CatalogSkuApi catalog;
 
   OrderPaymentService(
       OrderRepository repo,
@@ -43,7 +48,9 @@ class OrderPaymentService implements OrderPaymentApi {
       ApplicationEventPublisher events,
       PromoApi promo,
       TimeDealApi timeDeals,
-      Clock clock) {
+      Clock clock,
+      CartApi cart,
+      CatalogSkuApi catalog) {
     this.repo = repo;
     this.orders = orders;
     this.inventory = inventory;
@@ -51,6 +58,8 @@ class OrderPaymentService implements OrderPaymentApi {
     this.promo = promo;
     this.timeDeals = timeDeals;
     this.clock = clock;
+    this.cart = cart;
+    this.catalog = catalog;
   }
 
   @Override
@@ -97,6 +106,24 @@ class OrderPaymentService implements OrderPaymentApi {
   public void markPaymentFailed(UUID orderId) {
     repo.lockOrder(orderId)
         .filter(o -> o.status() == PENDING_PAYMENT)
-        .ifPresent(o -> orders.cancelOrder(o, "PAYMENT_FAILED"));
+        .ifPresent(
+            o -> {
+              List<CartLine> lines = restorableLines(orderId);
+              orders.cancelOrder(o, "PAYMENT_FAILED");
+              // A failed payment leaves the cart as it was, so the buyer can check out again.
+              cart.restore(o.buyerId(), lines);
+            });
+  }
+
+  /** Order lines as cart lines. A SKU no longer sold is skipped, never failing the failure path. */
+  private List<CartLine> restorableLines(UUID orderId) {
+    return repo.lines(orderId).stream()
+        .flatMap(
+            line ->
+                catalog
+                    .findByPublicId(line.skuPublicId())
+                    .map(sku -> new CartLine(sku.skuId(), line.qty()))
+                    .stream())
+        .toList();
   }
 }

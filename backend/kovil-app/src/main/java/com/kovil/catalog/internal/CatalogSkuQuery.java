@@ -43,6 +43,28 @@ class CatalogSkuQuery implements CatalogSkuApi {
         .list();
   }
 
+  @Override
+  public boolean anyCosmetics(Collection<Long> skuIds) {
+    if (skuIds.isEmpty()) {
+      return false;
+    }
+    return jdbc.sql(
+            """
+            SELECT EXISTS (
+              WITH RECURSIVE anc AS (
+                SELECT c.id, c.parent_id, c.slug FROM product_variant v
+                  JOIN products p ON p.id = v.product_id
+                  JOIN categories c ON c.id = p.category_id
+                 WHERE v.id IN (:ids)
+                UNION
+                SELECT a.id, a.parent_id, a.slug FROM categories a JOIN anc ON a.id = anc.parent_id)
+              SELECT 1 FROM anc WHERE slug = 'beauty')
+            """)
+        .param("ids", skuIds)
+        .query(Boolean.class)
+        .single();
+  }
+
   private static SkuSnapshot map(java.sql.ResultSet rs, int rowNum) throws java.sql.SQLException {
     return new SkuSnapshot(
         rs.getLong("sku_id"),

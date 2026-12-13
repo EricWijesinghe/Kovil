@@ -30,7 +30,7 @@ export function ResumeBanner() {
       <Glass radius={radius.lg} style={{ padding: space.md, flexDirection: "row", alignItems: "center", gap: space.sm }}>
         <View style={{ flex: 1 }}>
           <Txt variant="bodyLg">{t("resume.banner.title")}</Txt>
-          <Txt variant="caption" dim>{t("resume.banner.amount", { amount: formatKrw(open.totalKrw) })}</Txt>
+          <Txt variant="caption" dim>{t(open.couponApplied ? "resume.banner.couponKept" : "resume.banner.amount", { amount: formatKrw(open.totalKrw) })}</Txt>
         </View>
       </Glass>
     </Pressable>

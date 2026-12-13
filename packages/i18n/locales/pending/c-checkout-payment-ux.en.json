@@ -1,0 +1,61 @@
+{
+  "payment": {
+    "krGuide": {
+      "header": "Before you pay",
+      "title": "The next screen is in Korean",
+      "sub": "Here's what to tap.",
+      "step1": "Agree to all",
+      "step1Hint": "Tick the top box.",
+      "step2": "Phone number",
+      "step2Hint": "Enter the number in your name.",
+      "step3": "Code",
+      "step3Hint": "Type the 6-digit SMS code.",
+      "step4": "Pay",
+      "step4Hint": "Tap the big button at the bottom.",
+      "continue": "Got it, continue",
+      "helpChip": "English help"
+    },
+    "threeDs": {
+      "title": "Secure payment · KRW {amount}",
+      "verify": "Verify with your bank",
+      "verifyBody": "Your bank app or SMS code will open next (3-D Secure)."
+    },
+    "fail": {
+      "title": "Payment didn't go through",
+      "otherTitle": "Other reasons we may show",
+      "kept": "Your cart and coupon are kept.",
+      "retry": {
+        "OVERSEAS_CARD": "Try another card",
+        "KOREAN_CARD": "Korean card",
+        "BANK_TRANSFER": "Bank transfer"
+      },
+      "reason": {
+        "overseasBlocked": "Overseas payments are blocked on this card.",
+        "overseasBlockedBody": "Your bank turned off online payments abroad. Turn it on in your bank app, or use another card.",
+        "limit": "Card limit reached.",
+        "limitBody": "This card or account hit its payment limit. Use another card or a smaller amount.",
+        "threeDs": "3-D Secure check failed.",
+        "threeDsBody": "Your bank could not verify the payment. Try again and finish the check in your bank app or SMS.",
+        "expired": "Card expired.",
+        "expiredBody": "This card is expired or stopped. Use another card.",
+        "canceled": "You closed the payment window.",
+        "canceledBody": "Nothing was charged. Pay again when you're ready.",
+        "declined": "Your bank declined this payment.",
+        "declinedBody": "Check the card or account details, or use another method.",
+        "other": "The payment could not be completed.",
+        "otherBody": "Nothing was charged. Try again or use another method.",
+        "noCode": "Didn't get the verification code"
+      }
+    }
+  },
+  "order": {
+    "earnUpTo": "You earn up to {points}P with reviews and OOTD",
+    "cosmeticNoReturn": "Opened cosmetics can't be returned."
+  },
+  "resume": {
+    "pay": "Continue payment",
+    "banner": {
+      "couponKept": "{amount} · coupon still applied"
+    }
+  }
+}

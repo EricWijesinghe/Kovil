@@ -1,0 +1,61 @@
+{
+  "payment": {
+    "krGuide": {
+      "header": "결제 전에",
+      "title": "다음 화면은 한국어예요",
+      "sub": "이렇게 누르면 돼요.",
+      "step1": "전체 동의",
+      "step1Hint": "맨 위 칸을 체크하세요.",
+      "step2": "휴대폰 번호",
+      "step2Hint": "본인 명의 번호를 입력하세요.",
+      "step3": "인증번호",
+      "step3Hint": "문자로 받은 6자리를 입력하세요.",
+      "step4": "결제하기",
+      "step4Hint": "아래 큰 버튼을 누르세요.",
+      "continue": "확인했어요, 계속",
+      "helpChip": "영문 도움말"
+    },
+    "threeDs": {
+      "title": "안전 결제 · 원화 {amount}",
+      "verify": "은행 인증",
+      "verifyBody": "다음 화면에서 은행 앱이나 문자 인증(3-D Secure)이 열려요."
+    },
+    "fail": {
+      "title": "결제가 완료되지 않았어요",
+      "otherTitle": "이런 이유일 수도 있어요",
+      "kept": "장바구니와 쿠폰은 그대로예요.",
+      "retry": {
+        "OVERSEAS_CARD": "다른 카드로",
+        "KOREAN_CARD": "한국 카드",
+        "BANK_TRANSFER": "계좌이체"
+      },
+      "reason": {
+        "overseasBlocked": "이 카드는 해외 결제가 막혀 있어요.",
+        "overseasBlockedBody": "은행에서 해외 온라인 결제를 꺼 두었어요. 은행 앱에서 켜거나 다른 카드를 쓰세요.",
+        "limit": "카드 한도를 넘었어요.",
+        "limitBody": "카드나 계좌의 결제 한도에 도달했어요. 다른 카드나 더 작은 금액으로 결제하세요.",
+        "threeDs": "3-D Secure 인증에 실패했어요.",
+        "threeDsBody": "은행이 결제를 확인하지 못했어요. 다시 시도해 은행 앱이나 문자 인증을 끝내 주세요.",
+        "expired": "카드가 만료됐어요.",
+        "expiredBody": "만료되거나 정지된 카드예요. 다른 카드를 쓰세요.",
+        "canceled": "결제창을 닫았어요.",
+        "canceledBody": "결제되지 않았어요. 준비되면 다시 결제하세요.",
+        "declined": "은행이 결제를 거절했어요.",
+        "declinedBody": "카드나 계좌 정보를 확인하거나 다른 결제 수단을 쓰세요.",
+        "other": "결제를 완료하지 못했어요.",
+        "otherBody": "결제되지 않았어요. 다시 시도하거나 다른 결제 수단을 쓰세요.",
+        "noCode": "인증번호를 받지 못했어요"
+      }
+    }
+  },
+  "order": {
+    "earnUpTo": "리뷰와 OOTD로 최대 {points}P 적립",
+    "cosmeticNoReturn": "개봉한 화장품은 반품할 수 없어요."
+  },
+  "resume": {
+    "pay": "결제 이어하기",
+    "banner": {
+      "couponKept": "{amount} · 쿠폰 적용 유지"
+    }
+  }
+}
