@@ -35,7 +35,7 @@ public class AcceptanceService {
 
   @Transactional
   public void accept(long userId, Collection<UUID> documentIds, String source) {
-    List<LegalDocument> current = documents.current(clock.instant());
+    List<LegalDocument> current = documents.current(clock.instant(), PolicyService.CUSTOMER_KINDS);
     Set<UUID> currentIds = new HashSet<>();
     current.forEach(d -> currentIds.add(d.id()));
     Set<UUID> requested = new HashSet<>(documentIds);

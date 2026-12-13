@@ -30,7 +30,7 @@ class AcceptanceServiceTest {
 
   @Test
   void rejectsWhenRequiredDocumentMissing() {
-    when(documents.current(NOW)).thenReturn(current());
+    when(documents.current(NOW, PolicyService.CUSTOMER_KINDS)).thenReturn(current());
 
     assertThatThrownBy(() -> service.accept(7L, List.of(terms), AcceptanceService.SIGNUP))
         .isInstanceOf(ApiException.class)
@@ -40,7 +40,7 @@ class AcceptanceServiceTest {
 
   @Test
   void rejectsSupersededVersion() {
-    when(documents.current(NOW)).thenReturn(current());
+    when(documents.current(NOW, PolicyService.CUSTOMER_KINDS)).thenReturn(current());
 
     assertThatThrownBy(
             () -> service.accept(7L, List.of(terms, privacy, UUID.randomUUID()), "SIGNUP"))
@@ -50,7 +50,7 @@ class AcceptanceServiceTest {
 
   @Test
   void recordsEachAcceptedVersionWhenRequiredPresent() {
-    when(documents.current(NOW)).thenReturn(current());
+    when(documents.current(NOW, PolicyService.CUSTOMER_KINDS)).thenReturn(current());
 
     service.accept(7L, List.of(terms, privacy), AcceptanceService.SETTINGS);
 

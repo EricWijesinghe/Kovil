@@ -3739,6 +3739,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/legal/documents/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current legal texts for buyers or sellers (public), behind the "보기" links */
+        get: operations["legalListCurrentDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/privacy/consents": {
         parameters: {
             query?: never;
@@ -6025,6 +6042,17 @@ export interface components {
             shipment: components["schemas"]["Shipment"] | null;
             /** @description Dispatch deadline while the group awaits its tracking number (PAID or PREPARING); null otherwise */
             shipDueAt?: string | null;
+        };
+        LegalDocumentView: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            version: string;
+            title: string;
+            body: string;
+            required: boolean;
+            /** Format: date-time */
+            effectiveAt: string;
         };
         SellerOrderPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerOrder"][];
@@ -14724,6 +14752,35 @@ export interface operations {
         responses: {
             /** @description Current document versions */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    legalListCurrentDocuments: {
+        parameters: {
+            query?: {
+                audience?: "customer" | "seller";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Latest effective document per kind. Customer kinds TERMS, PRIVACY_POLICY, MARKETING; seller kinds SELLER_TERMS, SELLER_PERSONAL_DATA, SELLER_MARKETING. Empty until staff publish one. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalDocumentView"][];
+                };
+            };
+            /** @description Unknown audience */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

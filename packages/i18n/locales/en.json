@@ -3292,7 +3292,7 @@
         "marketing": "[Optional] Receive seller education and promotion emails"
       },
       "viewTerms": "View",
-      "viewUnavailable": "The full terms text is not available yet.",
+      "viewUnavailable": "The full texts are not published yet. Once published, open them with View.",
       "requiredHint": "Agree to all required items to continue.",
       "start": "Agree and start",
       "saveError": "We could not save your consent. Please try again.",

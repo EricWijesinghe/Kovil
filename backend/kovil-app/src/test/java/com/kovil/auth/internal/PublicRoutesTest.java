@@ -44,6 +44,13 @@ class PublicRoutesTest {
   }
 
   @Test
+  void legalTextsArePublicForSignupAndSellerTerms() {
+    String[] get = SecurityConfig.PUBLIC_GET_ROUTES;
+    assertThat(matches(get, "/v1/legal/documents/current")).isTrue();
+    assertThat(matches(get, "/v1/me/privacy/consents")).isFalse();
+  }
+
+  @Test
   void personalFeedRoutesStayPrivate() {
     assertThat(matches(SecurityConfig.PUBLIC_GET_ROUTES, "/v1/me/likes")).isFalse();
     assertThat(matches(SecurityConfig.PUBLIC_GET_ROUTES, "/v1/community/posts/mine")).isFalse();

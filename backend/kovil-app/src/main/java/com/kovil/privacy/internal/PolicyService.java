@@ -23,7 +23,21 @@ import org.springframework.stereotype.Service;
 @Service
 public class PolicyService {
 
-  static final Set<String> KINDS = Set.of("TERMS", "PRIVACY_POLICY", "MARKETING");
+  /** Buyer documents: shown at signup and tracked for re-consent. */
+  static final Set<String> CUSTOMER_KINDS = Set.of("TERMS", "PRIVACY_POLICY", "MARKETING");
+
+  /** Seller terms screen documents; consent itself is recorded by the seller module. */
+  static final Set<String> SELLER_KINDS =
+      Set.of("SELLER_TERMS", "SELLER_PERSONAL_DATA", "SELLER_MARKETING");
+
+  static final Set<String> KINDS =
+      Set.of(
+          "TERMS",
+          "PRIVACY_POLICY",
+          "MARKETING",
+          "SELLER_TERMS",
+          "SELLER_PERSONAL_DATA",
+          "SELLER_MARKETING");
 
   private final LegalDocumentRepository documents;
   private final AcceptanceRepository acceptances;
@@ -42,7 +56,19 @@ public class PolicyService {
   }
 
   public List<DocumentView> current() {
-    return documents.current(clock.instant()).stream().map(PolicyService::view).toList();
+    return current(Audience.CUSTOMER);
+  }
+
+  /** Who reads a document set: buyers (signup, settings) or sellers (terms screen). */
+  public enum Audience {
+    CUSTOMER,
+    SELLER
+  }
+
+  /** Current documents for one audience; empty when none has been published yet. */
+  public List<DocumentView> current(Audience audience) {
+    Set<String> kinds = audience == Audience.SELLER ? SELLER_KINDS : CUSTOMER_KINDS;
+    return documents.current(clock.instant(), kinds).stream().map(PolicyService::view).toList();
   }
 
   public List<DocumentView> all() {
@@ -52,7 +78,7 @@ public class PolicyService {
   public ConsentStatus status(long userId) {
     Set<UUID> accepted = acceptances.acceptedDocumentIds(userId);
     List<DocumentStatus> rows =
-        documents.current(clock.instant()).stream()
+        documents.current(clock.instant(), CUSTOMER_KINDS).stream()
             .map(
                 d ->
                     new DocumentStatus(

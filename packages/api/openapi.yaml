@@ -5950,6 +5950,35 @@ paths:
       responses:
         "200":
           description: Current document versions
+  /v1/legal/documents/current:
+    get:
+      operationId: legalListCurrentDocuments
+      summary: Current legal texts for buyers or sellers (public), behind the "보기" links
+      security: []
+      parameters:
+      - name: audience
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - customer
+          - seller
+          default: customer
+      responses:
+        "200":
+          description: >-
+            Latest effective document per kind. Customer kinds TERMS, PRIVACY_POLICY, MARKETING;
+            seller kinds SELLER_TERMS, SELLER_PERSONAL_DATA, SELLER_MARKETING. Empty until staff
+            publish one.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LegalDocumentView'
+        "400":
+          description: Unknown audience
   /v1/me/privacy/consents:
     get:
       operationId: privacyGetConsentStatus
@@ -10043,6 +10072,33 @@ components:
           - type: string
             format: date-time
           - type: 'null'
+    LegalDocumentView:
+      type: object
+      required:
+      - id
+      - kind
+      - version
+      - title
+      - body
+      - required
+      - effectiveAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        version:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        required:
+          type: boolean
+        effectiveAt:
+          type: string
+          format: date-time
     SellerOrderPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'

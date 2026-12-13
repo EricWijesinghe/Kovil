@@ -74,6 +74,18 @@ class PrivacySqlIT extends PostgresIntegrationTest {
   }
 
   @Test
+  void sellerDocumentsStayOutOfTheCustomerSet() {
+    publish("SELLER_TERMS", "seller-it-1", true);
+
+    assertThat(policies.current(PolicyService.Audience.SELLER))
+        .extracting(DocumentView::kind)
+        .contains("SELLER_TERMS");
+    assertThat(policies.current(PolicyService.Audience.CUSTOMER))
+        .extracting(DocumentView::kind)
+        .doesNotContain("SELLER_TERMS");
+  }
+
+  @Test
   void duplicateVersionIsConflict() {
     publish("MARKETING", "2.0.0", false);
 
