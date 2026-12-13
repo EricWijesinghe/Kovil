@@ -10,9 +10,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { ConsentBanner } from "@/components/ConsentBanner";
 import { BusinessFooter } from "@/components/BusinessFooter";
 import { Motion } from "@/components/Motion";
-import { AquaBackdrop, WaterFilter } from "@/components/AquaBackdrop";
 import { PwaRegister } from "@/components/PwaRegister";
-import { AddToHomePrompt } from "@/components/AddToHomePrompt";
 import "../globals.css";
 
 // Search-engine verification tokens (Google, Naver, Daum) come from env; absent tokens render nothing.
@@ -47,25 +45,12 @@ export default async function LocaleLayout({
         <a href="#main" className="k-skip">
           {t(locale, "w.skip")}
         </a>
-        <AquaBackdrop />
-        <WaterFilter />
         <SiteHeader locale={locale} />
         <ConsentBanner locale={locale} />
         <main id="main">{children}</main>
         <BusinessFooter locale={locale} />
         <Motion />
         <PwaRegister />
-        <AddToHomePrompt
-          labels={{
-            title: t(locale, "pwa.install.title"),
-            body: t(locale, "pwa.install.body"),
-            close: t(locale, "pwa.openApp.close"),
-            install: t(locale, "pwa.install.button"),
-            more: t(locale, "pwa.install.more"),
-            moreHref: `/${locale}/add-to-home`,
-            steps: [t(locale, "pwa.install.step1"), t(locale, "pwa.install.step2"), t(locale, "pwa.install.step3")],
-          }}
-        />
       </body>
     </html>
   );
