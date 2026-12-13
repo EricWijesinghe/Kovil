@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.seller.api.SellerWithdrawalCompleted;
 import com.kovil.seller.api.SellerWithdrawalRequested;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -17,12 +18,22 @@ class WithdrawalProductHider {
 
   @EventListener
   void onWithdrawalRequested(SellerWithdrawalRequested event) {
+    pauseLive(event.sellerId());
+  }
+
+  /** Completion delists: nothing of the seller stays LIVE once admin processes the request. */
+  @EventListener
+  void onWithdrawalCompleted(SellerWithdrawalCompleted event) {
+    pauseLive(event.sellerId());
+  }
+
+  private void pauseLive(long sellerId) {
     jdbc.sql(
             """
             UPDATE products SET status = 'PAUSED', version = version + 1, updated_at = now()
             WHERE seller_id = :seller AND status = 'LIVE'
             """)
-        .param("seller", event.sellerId())
+        .param("seller", sellerId)
         .update();
   }
 }

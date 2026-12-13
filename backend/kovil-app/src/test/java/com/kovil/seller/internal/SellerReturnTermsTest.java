@@ -24,7 +24,8 @@ class SellerReturnTermsTest {
             mock(SellerRepository.class),
             mock(SellerCrypto.class),
             mock(ApplicationEventPublisher.class),
-            store);
+            store,
+            mock(com.kovil.audit.AuditWriter.class));
 
     assertThat(service.returnTermsOf(1L)).contains(new SellerReturnTerms("서울 중구 1", 2_500L));
   }
@@ -38,7 +39,8 @@ class SellerReturnTermsTest {
             mock(SellerRepository.class),
             mock(SellerCrypto.class),
             mock(ApplicationEventPublisher.class),
-            store);
+            store,
+            mock(com.kovil.audit.AuditWriter.class));
 
     assertThat(service.returnTermsOf(1L)).isEmpty();
   }

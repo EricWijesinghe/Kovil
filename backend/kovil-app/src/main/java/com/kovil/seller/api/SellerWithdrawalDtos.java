@@ -9,7 +9,8 @@ public final class SellerWithdrawalDtos {
 
   /**
    * Withdrawal state plus the open counts behind it. {@code status} is ACTIVE until a request is
-   * open, then REQUESTED. {@code canRequest} is true only when nothing blocks a new request.
+   * filed, then REQUESTED while open and COMPLETED after admin processing. {@code canRequest} is
+   * true only when nothing blocks a new request.
    */
   public record WithdrawalView(
       String status,
@@ -25,10 +26,15 @@ public final class SellerWithdrawalDtos {
       return new WithdrawalView("ACTIVE", null, openOrders, openClaims, openSettlementHolds, clear);
     }
 
-    public static WithdrawalView requested(
-        Instant requestedAt, long openOrders, long openClaims, long openSettlementHolds) {
+    /** A filed request: REQUESTED while open, COMPLETED once admin processed it. Never blocks. */
+    public static WithdrawalView filed(
+        String status,
+        Instant requestedAt,
+        long openOrders,
+        long openClaims,
+        long openSettlementHolds) {
       return new WithdrawalView(
-          "REQUESTED", requestedAt, openOrders, openClaims, openSettlementHolds, false);
+          status, requestedAt, openOrders, openClaims, openSettlementHolds, false);
     }
   }
 }
