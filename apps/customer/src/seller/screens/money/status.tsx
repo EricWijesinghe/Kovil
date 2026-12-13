@@ -1,16 +1,10 @@
 import { Failed, Loading, Screen, Txt } from "@kovil/ui";
-import { ApiError } from "../../../api/client";
 import { getMySellerApplication, getMySellerProfile } from "../../../api/sellerMoney";
 import { useT } from "../../../i18n";
 import { ApplicationStatusCard } from "../../money/ApplicationStatusCard";
+import { expectedMissing } from "../../money/expectedMissing";
 import { useAsyncData } from "../../money/useAsyncData";
 import { useSession } from "../../../session/SessionProvider";
-
-/** 404 (no application yet) and 403 (SELLER grant not issued) are expected states, so they resolve to null. */
-const expectedMissing = (e: unknown): null => {
-  if (e instanceof ApiError && (e.status === 403 || e.status === 404)) return null;
-  throw e;
-};
 
 const loadStatus = (token: string) =>
   Promise.all([getMySellerApplication(token).catch(expectedMissing), getMySellerProfile(token).catch(expectedMissing)])

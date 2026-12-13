@@ -1,4 +1,5 @@
-import { Badge, GlassCard, Txt, color, space } from "@kovil/ui";
+import { Badge, Button, GlassCard, Txt, color, space } from "@kovil/ui";
+import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import type { KycStatus, SellerApplication, SellerProfile } from "../../api/sellerMoney";
 import { useT } from "../../i18n";
@@ -22,7 +23,12 @@ export function ApplicationStatusCard({ application, profile }: {
           <>
             <Badge label={t(`sellerMoney.status.applicationStatus.${application.status}`)} />
             <Txt variant="caption" dim>{t("sellerMoney.status.submitted", { date: isoDate(application.submittedAt) })}</Txt>
-            {application.reviewNote ? <Txt variant="caption" dim>{application.reviewNote}</Txt> : null}
+            {application.status === "REJECTED" ? (
+              <>
+                <Txt variant="caption" tone={color.danger}>{application.reviewNote ?? t("sellerRejected.noReason")}</Txt>
+                <Button label={t("sellerRejected.open")} onPress={() => router.push("/(seller)/onboarding/rejected")} />
+              </>
+            ) : application.reviewNote ? <Txt variant="caption" dim>{application.reviewNote}</Txt> : null}
           </>
         ) : (
           <Txt dim>{t("sellerMoney.status.none")}</Txt>

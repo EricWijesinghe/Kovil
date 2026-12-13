@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { opsApi, type KycSummary, type SellerApplication } from "../api/ops";
+import { opsApi, type KycDocType, type KycSummary, type SellerApplication } from "../api/ops";
 import { errorMessage } from "../api/errors";
 import { Gate } from "../ui/Gate";
 import { CursorList } from "../ui/CursorList";
@@ -37,11 +37,14 @@ function rejectPresets(): ReasonPreset[] {
 function ApplicationRow({ app }: { app: SellerApplication }) {
   const qc = useQueryClient();
   const [rejecting, setRejecting] = useState(false);
+  const [refusingDoc, setRefusingDoc] = useState<KycDocType | null>(null);
   const m = useMutation({
     mutationFn: (job: () => Promise<unknown>) => job(),
     onSuccess: () => qc.invalidateQueries({ queryKey: APPLICATIONS_KEY }),
   });
   const busy = m.isPending;
+  const isOpen = app.status === "REQUESTED" || app.status === "VERIFYING";
+  const refusable = app.kyc.documents.filter((d) => d.type === "BUSINESS_REG" || d.type === "SALES_REG");
   return (
     <Panel className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -52,6 +55,15 @@ function ApplicationRow({ app }: { app: SellerApplication }) {
       </div>
       {app.reviewNote ? <Muted>{app.reviewNote}</Muted> : null}
       <KycBlock kyc={app.kyc} />
+      {isOpen ? (
+        <div className="flex flex-wrap gap-2">
+          {refusable.map((d) => (
+            <Button key={d.type} variant="danger" disabled={busy} onClick={() => setRefusingDoc(d.type)}>
+              {t("ops.apps.refuseDoc")}: {t(`ops.apps.kyc.docType.${d.type}`)}
+            </Button>
+          ))}
+        </div>
+      ) : null}
       {m.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(m.error)}</p> : null}
       <div className="flex flex-wrap gap-2">
         <Button disabled={busy} onClick={() => m.mutate(() => opsApi.approveApplication(app.id))}>{t("ops.apps.approve")}</Button>
@@ -68,6 +80,20 @@ function ApplicationRow({ app }: { app: SellerApplication }) {
             m.mutate(() => opsApi.rejectApplication(app.id, reason));
           }}
           onCancel={() => setRejecting(false)}
+        />
+      ) : null}
+      {refusingDoc ? (
+        <ReasonModal
+          title={t("ops.apps.refuseDocTitle")}
+          body={t("ops.apps.refuseDocBody")}
+          confirmLabel={t("ops.apps.refuseDoc")}
+          presets={rejectPresets()}
+          onConfirm={(reason) => {
+            const docType = refusingDoc;
+            setRefusingDoc(null);
+            m.mutate(() => opsApi.rejectDocument(app.id, docType, reason));
+          }}
+          onCancel={() => setRefusingDoc(null)}
         />
       ) : null}
     </Panel>

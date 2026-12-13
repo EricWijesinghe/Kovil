@@ -3,9 +3,11 @@ package com.kovil.seller.api;
 import com.kovil.seller.api.SellerDtos.ApplicationDraft;
 import com.kovil.seller.api.SellerDtos.ApplicationView;
 import com.kovil.seller.api.SellerDtos.DocumentRequest;
+import com.kovil.seller.api.SellerDtos.DocumentView;
 import com.kovil.seller.internal.SellerDocumentService;
 import com.kovil.seller.internal.SellerService;
 import com.kovil.shared.security.Actor;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -50,5 +52,12 @@ public class SellerApplicationController {
   @PreAuthorize("isAuthenticated()")
   public ApplicationView mine(Authentication authentication) {
     return service.myApplication(Actor.from(authentication).userId());
+  }
+
+  /** The caller's onboarding documents, each with the reviewer's rejection reason when refused. */
+  @GetMapping("/me/documents")
+  @PreAuthorize("isAuthenticated()")
+  public List<DocumentView> myDocuments(Authentication authentication) {
+    return documents.mine(Actor.from(authentication).userId());
   }
 }

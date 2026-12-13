@@ -82,6 +82,7 @@ export default function StaffScreen() {
             <GlassCard key={member.id}>
               <Txt variant="bodyLg">{member.displayName ?? member.phone}</Txt>
               <Txt variant="caption" dim>{member.phone}</Txt>
+              {member.accepted ? null : <Txt variant="caption" dim>{t("sellerStaff.pending")}</Txt>}
               <Txt variant="caption">{t(`sellerStaff.roles.${member.role}`)}</Txt>
               <Txt variant="caption" dim>
                 {ROLE_PERMISSION_KEYS[member.role].map((p) => t(`sellerStaff.permissions.${p}`)).join(" · ")}

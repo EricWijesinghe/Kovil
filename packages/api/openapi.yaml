@@ -7252,6 +7252,23 @@ paths:
         '403':
           description: Caller lacks setting:read
   /v1/seller-applications/me/documents:
+    get:
+      operationId: listMySellerDocuments
+      summary: My onboarding documents, each with the reviewer's rejection reason when refused
+      x-permission: self (authenticated CUSTOMER)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Documents on file
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SellerDocumentView'
+        default:
+          $ref: '#/components/responses/Problem'
     post:
       operationId: attachMySellerDocument
       summary: Attach an uploaded registration document to my open seller application
@@ -7278,6 +7295,227 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         default:
+          $ref: '#/components/responses/Problem'
+  /v1/admin/seller-applications/{id}/documents/{docType}/reject:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    - name: docType
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [BUSINESS_REG, SALES_REG]
+    post:
+      operationId: rejectSellerDocument
+      summary: Refuse one onboarding document of an open application, with a reason
+      x-permission: seller:kyc:review
+      tags:
+      - admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RejectRequest'
+      responses:
+        '204':
+          description: Recorded; the applicant sees the reason on that document
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: NO_OPEN_APPLICATION when the application is already decided
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/terms:
+    get:
+      operationId: getSellerTermsStatus
+      summary: Seller terms and fee notice versions, and whether I agreed to them
+      x-permission: self (approved seller)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Terms status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerTermsStatus'
+        '403':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/terms/agreements:
+    post:
+      operationId: agreeSellerTerms
+      summary: Agree to the current seller terms and fee notice (required before first login)
+      x-permission: self (approved seller)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SellerTermsAgreement'
+      responses:
+        '204':
+          description: Recorded
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: SELLER_TERMS_STALE when the versions are not the current ones
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/staff:
+    get:
+      operationId: listSellerStaff
+      summary: Staff memberships of my seller (pending invitations included, accepted=false)
+      x-permission: seller:staff:manage
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Staff rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SellerStaffMember'
+        '403':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: inviteSellerStaff
+      summary: Invite an active account by phone as pending staff
+      x-permission: seller:staff:manage
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SellerStaffInvite'
+      responses:
+        '201':
+          description: Invitation created (pending until the invitee accepts)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/staff/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    patch:
+      operationId: changeSellerStaffRole
+      summary: Change a staff member's role (pending or active)
+      x-permission: seller:staff:manage
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SellerStaffRoleChange'
+      responses:
+        '204':
+          description: Changed
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: removeSellerStaff
+      summary: Remove a staff member or cancel a pending invitation
+      x-permission: seller:staff:manage
+      tags:
+      - seller
+      responses:
+        '204':
+          description: Removed
+        '404':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/staff/me:
+    get:
+      operationId: getMySellerStaffAccess
+      summary: My seller access (role and permissions), NONE when I act for no seller
+      x-permission: self (authenticated)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Access
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerStaffAccess'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/staff/invitations/me:
+    get:
+      operationId: listMySellerInvitations
+      summary: Staff invitations waiting for my accept or decline
+      x-permission: self (authenticated)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Pending invitations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SellerInvitation'
+        default:
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: declineMySellerInvitation
+      summary: Decline my pending staff invitation
+      x-permission: self (authenticated)
+      tags:
+      - seller
+      responses:
+        '204':
+          description: Declined
+        '404':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/staff/invitations/me/accept:
+    post:
+      operationId: acceptMySellerInvitation
+      summary: Accept my pending staff invitation; permissions start with the role offered
+      x-permission: self (authenticated)
+      tags:
+      - seller
+      responses:
+        '204':
+          description: Accepted
+        '404':
           $ref: '#/components/responses/Problem'
   /v1/feed/home:
     get:
@@ -12648,6 +12886,98 @@ components:
         version:
           type: integer
           format: int64
+    SellerDocumentView:
+      type: object
+      required: [docType, mediaId]
+      properties:
+        docType:
+          type: string
+          enum: [BUSINESS_REG, SALES_REG]
+        mediaId:
+          type: string
+          format: uuid
+        rejectReason:
+          type: [string, 'null']
+          description: Set when a reviewer refused this document; shown in red next to it
+    SellerTermsStatus:
+      type: object
+      required: [termsVersion, feeNoticeVersion, agreed]
+      properties:
+        termsVersion:
+          type: string
+        feeNoticeVersion:
+          type: string
+        agreed:
+          type: boolean
+          description: True only when both current versions were agreed
+    SellerTermsAgreement:
+      type: object
+      additionalProperties: false
+      required: [termsVersion, feeNoticeVersion]
+      properties:
+        termsVersion:
+          type: string
+        feeNoticeVersion:
+          type: string
+    SellerStaffMember:
+      type: object
+      required: [id, role, displayName, phone, accepted]
+      properties:
+        id:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum: [REPRESENTATIVE, PRODUCTS, ORDERS_CS]
+        displayName:
+          type: [string, 'null']
+        phone:
+          type: string
+          description: Masked
+        accepted:
+          type: boolean
+    SellerStaffInvite:
+      type: object
+      additionalProperties: false
+      required: [phone, role]
+      properties:
+        phone:
+          type: string
+          description: E.164
+        role:
+          type: string
+          enum: [REPRESENTATIVE, PRODUCTS, ORDERS_CS]
+    SellerStaffRoleChange:
+      type: object
+      additionalProperties: false
+      required: [role]
+      properties:
+        role:
+          type: string
+          enum: [REPRESENTATIVE, PRODUCTS, ORDERS_CS]
+    SellerStaffAccess:
+      type: object
+      required: [role, permissions]
+      properties:
+        role:
+          type: string
+          description: OWNER, REPRESENTATIVE, PRODUCTS, ORDERS_CS or NONE
+        permissions:
+          type: array
+          items:
+            type: string
+    SellerInvitation:
+      type: object
+      required: [id, shopName, role]
+      properties:
+        id:
+          type: string
+          format: uuid
+        shopName:
+          type: string
+        role:
+          type: string
+          enum: [REPRESENTATIVE, PRODUCTS, ORDERS_CS]
     SellerDocumentAttach:
       type: object
       additionalProperties: false

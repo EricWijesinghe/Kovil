@@ -9,7 +9,10 @@ import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-/** Staff invitations and role changes for a seller. Only seller:staff:manage holders may act. */
+/**
+ * Staff invitations and role changes for a seller. Only seller:staff:manage holders may act. An
+ * invitation is pending until the invitee accepts; only accepted memberships hold permissions.
+ */
 @Service
 public class SellerStaffService {
 
@@ -27,7 +30,7 @@ public class SellerStaffService {
     return repo.membersOf(access.requireSeller(actorId, SELLER_STAFF_MANAGE));
   }
 
-  /** Invites an existing active account by phone. Returns the new membership's public id. */
+  /** Invites an existing active account by phone as pending. Returns the invitation's public id. */
   public UUID invite(long actorId, String phone, SellerStaffRole role) {
     long sellerId = access.requireSeller(actorId, SELLER_STAFF_MANAGE);
     if (phone == null || !E164.matcher(phone).matches()) {
@@ -40,10 +43,27 @@ public class SellerStaffService {
     if (target == sellerId || repo.isOwner(target)) {
       throw ProblemException.conflict("SELLER_STAFF_IS_OWNER", "account already owns a seller");
     }
-    if (repo.membershipOf(target).isPresent()) {
+    if (repo.hasAnyMembership(target)) {
       throw ProblemException.conflict("SELLER_STAFF_EXISTS", "account is already seller staff");
     }
     return repo.insert(sellerId, target, role, actorId);
+  }
+
+  /** Invitations waiting for the caller to accept or decline. */
+  public List<PendingInvitation> myInvitations(long userId) {
+    return repo.pendingInvitationsOf(userId);
+  }
+
+  public void acceptInvitation(long userId) {
+    if (!repo.acceptInvitation(userId)) {
+      throw ProblemException.notFound("no pending invitation");
+    }
+  }
+
+  public void declineInvitation(long userId) {
+    if (!repo.declineInvitation(userId)) {
+      throw ProblemException.notFound("no pending invitation");
+    }
   }
 
   public void changeRole(long actorId, UUID publicId, SellerStaffRole role) {

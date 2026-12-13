@@ -16,6 +16,21 @@ public final class SellerDtos {
    */
   public record DocumentRequest(String docType, UUID mediaId) {}
 
+  /**
+   * One onboarding document as the applicant sees it; rejectReason is set when reviewers refused
+   * it.
+   */
+  public record DocumentView(String docType, UUID mediaId, String rejectReason) {}
+
+  /** Admin refusal of one document; reason is shown to the applicant verbatim. */
+  public record DocumentRejectRequest(String reason) {}
+
+  /** Seller terms and fee notice agreement state for the caller. */
+  public record TermsStatus(String termsVersion, String feeNoticeVersion, boolean agreed) {}
+
+  /** Agreement to the exact versions the client rendered. Stale versions are refused. */
+  public record TermsAgreement(String termsVersion, String feeNoticeVersion) {}
+
   public record ApplicationDraft(
       String businessType,
       String displayName,

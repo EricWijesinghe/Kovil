@@ -47,6 +47,11 @@ class SellerStaffIT extends PostgresIntegrationTest {
 
     var id = staff.invite(owner, member.phone(), SellerStaffRole.PRODUCTS);
     assertThat(staff.list(owner)).hasSize(1);
+    assertThat(staff.list(owner).get(0).accepted()).isFalse();
+    assertThat(access.resolve(member.id())).isEmpty();
+
+    staff.acceptInvitation(member.id());
+    assertThat(staff.list(owner).get(0).accepted()).isTrue();
     assertThat(access.resolve(member.id()).orElseThrow().permissions())
         .containsExactly("seller:products:write");
 
@@ -63,6 +68,7 @@ class SellerStaffIT extends PostgresIntegrationTest {
     long owner = approvedSeller();
     TestUser productsStaff = newUser();
     staff.invite(owner, productsStaff.phone(), SellerStaffRole.PRODUCTS);
+    staff.acceptInvitation(productsStaff.id());
 
     assertThatThrownBy(
             () -> staff.invite(productsStaff.id(), newUser().phone(), SellerStaffRole.PRODUCTS))
@@ -80,6 +86,23 @@ class SellerStaffIT extends PostgresIntegrationTest {
 
     staff.invite(owner, member.phone(), SellerStaffRole.PRODUCTS);
     assertThatThrownBy(() -> staff.invite(owner, member.phone(), SellerStaffRole.ORDERS_CS))
+        .isInstanceOf(ProblemException.class);
+  }
+
+  @Test
+  void invitationIsVisibleToInviteeAndDeclineRemovesIt() {
+    long owner = approvedSeller();
+    TestUser invitee = newUser();
+    staff.invite(owner, invitee.phone(), SellerStaffRole.ORDERS_CS);
+
+    assertThat(staff.myInvitations(invitee.id())).hasSize(1);
+    assertThat(staff.myInvitations(invitee.id()).get(0).role())
+        .isEqualTo(SellerStaffRole.ORDERS_CS);
+
+    staff.declineInvitation(invitee.id());
+    assertThat(staff.myInvitations(invitee.id())).isEmpty();
+    assertThat(staff.list(owner)).isEmpty();
+    assertThatThrownBy(() -> staff.acceptInvitation(invitee.id()))
         .isInstanceOf(ProblemException.class);
   }
 

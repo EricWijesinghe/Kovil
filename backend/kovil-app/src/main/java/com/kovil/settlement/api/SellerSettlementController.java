@@ -1,7 +1,9 @@
 package com.kovil.settlement.api;
 
 import static com.kovil.settlement.api.SettlementPermissions.BALANCE_READ;
+import static com.kovil.shared.security.Permissions.SELLER_SETTLEMENT_READ;
 
+import com.kovil.rbac.api.SellerAccessGuard;
 import com.kovil.settlement.api.SettlementDtos.FeeNoticeView;
 import com.kovil.settlement.api.SettlementDtos.SettlementStatementView;
 import com.kovil.settlement.internal.StatementCsv;
@@ -32,21 +34,26 @@ public class SellerSettlementController {
 
   private final SellerSettlementQuery query;
   private final Clock clock;
+  private final SellerAccessGuard access;
 
-  SellerSettlementController(SellerSettlementQuery query, Clock clock) {
+  SellerSettlementController(SellerSettlementQuery query, Clock clock, SellerAccessGuard access) {
+    this.access = access;
     this.query = query;
     this.clock = clock;
   }
 
   @GetMapping
-  @PreAuthorize("hasAuthority('" + BALANCE_READ + "')")
+  @PreAuthorize("isAuthenticated()")
   public SettlementStatementView statement(
       Authentication authentication,
       @RequestParam(required = false) LocalDate from,
       @RequestParam(required = false) LocalDate to) {
     StatementPeriod period = StatementPeriod.resolve(from, to, clock);
     return query.statement(
-        Actor.from(authentication).userId(), period.from(), period.to(), LINE_LIMIT);
+        access.requireSeller(Actor.from(authentication).userId(), SELLER_SETTLEMENT_READ),
+        period.from(),
+        period.to(),
+        LINE_LIMIT);
   }
 
   /**
@@ -59,7 +66,7 @@ public class SellerSettlementController {
   }
 
   @GetMapping("/statement.csv")
-  @PreAuthorize("hasAuthority('" + BALANCE_READ + "')")
+  @PreAuthorize("isAuthenticated()")
   public ResponseEntity<String> statementCsv(
       Authentication authentication,
       @RequestParam(required = false) LocalDate from,
@@ -67,7 +74,10 @@ public class SellerSettlementController {
     StatementPeriod period = StatementPeriod.resolve(from, to, clock);
     SettlementStatementView view =
         query.statement(
-            Actor.from(authentication).userId(), period.from(), period.to(), Integer.MAX_VALUE);
+            access.requireSeller(Actor.from(authentication).userId(), SELLER_SETTLEMENT_READ),
+            period.from(),
+            period.to(),
+            Integer.MAX_VALUE);
     return ResponseEntity.ok()
         .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
         // Fixed filename: the period comes from request params and must not reach a header.

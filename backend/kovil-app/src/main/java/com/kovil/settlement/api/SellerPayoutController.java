@@ -1,8 +1,9 @@
 package com.kovil.settlement.api;
 
-import static com.kovil.settlement.api.SettlementPermissions.BALANCE_READ;
 import static com.kovil.settlement.api.SettlementPermissions.PAYOUT_ACCOUNT_MANAGE;
+import static com.kovil.shared.security.Permissions.SELLER_SETTLEMENT_READ;
 
+import com.kovil.rbac.api.SellerAccessGuard;
 import com.kovil.settlement.api.SettlementDtos.AccountRequest;
 import com.kovil.settlement.api.SettlementDtos.AccountView;
 import com.kovil.settlement.api.SettlementDtos.BalanceView;
@@ -22,7 +23,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Seller's own money. Every operation uses the principal's id; no id arrives in the path. */
+/**
+ * Seller's own money. No id arrives in the path. Balance and payout history resolve the seller the
+ * caller acts for, so a representative staff member reads the same settlement as the owner.
+ */
 @RestController
 @RequestMapping("/v1/seller")
 public class SellerPayoutController {
@@ -30,18 +34,25 @@ public class SellerPayoutController {
   private final SellerBalanceService balances;
   private final PayoutAccountService accounts;
   private final PayoutService payouts;
+  private final SellerAccessGuard access;
 
   SellerPayoutController(
-      SellerBalanceService balances, PayoutAccountService accounts, PayoutService payouts) {
+      SellerBalanceService balances,
+      PayoutAccountService accounts,
+      PayoutService payouts,
+      SellerAccessGuard access) {
     this.balances = balances;
     this.accounts = accounts;
     this.payouts = payouts;
+    this.access = access;
   }
 
   @GetMapping("/balance")
-  @PreAuthorize("hasAuthority('" + BALANCE_READ + "')")
+  @PreAuthorize("isAuthenticated()")
   public BalanceView balance(Authentication authentication) {
-    return balances.balance(Actor.from(authentication).userId());
+    long sellerId =
+        access.requireSeller(Actor.from(authentication).userId(), SELLER_SETTLEMENT_READ);
+    return balances.balance(sellerId);
   }
 
   @GetMapping("/payout-account")
@@ -58,8 +69,10 @@ public class SellerPayoutController {
   }
 
   @GetMapping("/payouts")
-  @PreAuthorize("hasAuthority('" + BALANCE_READ + "')")
+  @PreAuthorize("isAuthenticated()")
   public List<PayoutView> payouts(Authentication authentication) {
-    return payouts.listForSeller(Actor.from(authentication).userId());
+    long sellerId =
+        access.requireSeller(Actor.from(authentication).userId(), SELLER_SETTLEMENT_READ);
+    return payouts.listForSeller(sellerId);
   }
 }
