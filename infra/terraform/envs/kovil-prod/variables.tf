@@ -16,7 +16,12 @@ variable "vpc_cidr" {
 
 variable "domain_name" {
   type        = string
-  description = "Public API base domain in Cloudflare (api.<domain_name> -> ALB). Required: Cloudflare is the only ingress."
+  description = "Public API base domain in Cloudflare (api.<domain_name> -> Cloudflare Tunnel). Required: the tunnel is the only ingress."
+}
+
+variable "cloudflare_account_id" {
+  type        = string
+  description = "Cloudflare account id (KOVIL's Cloudflare account) that owns the zone; tunnels are account-level."
 }
 
 variable "cloudflare_zone_id" {
@@ -45,26 +50,6 @@ variable "api_min_count" {
 }
 
 variable "api_max_count" {
-  type    = number
-  default = 2
-}
-
-variable "worker_cpu" {
-  type    = number
-  default = 256
-}
-
-variable "worker_memory" {
-  type    = number
-  default = 512
-}
-
-variable "worker_min_count" {
-  type    = number
-  default = 1
-}
-
-variable "worker_max_count" {
   type    = number
   default = 2
 }
@@ -107,8 +92,8 @@ variable "turnstile_site_key" {
 
 variable "monthly_budget_usd" {
   type        = number
-  default     = 120
-  description = "Budget alarm threshold. The estimated always-on baseline is ~$90 (docs/runbooks/deploy-kovil-account.md)."
+  default     = 50
+  description = "Budget alarm (USD, excl. VAT). Always-on baseline is ~$46/month; alerts at 50/80/100% (docs/runbooks/deploy-kovil-account.md)."
 }
 
 variable "alert_emails" {

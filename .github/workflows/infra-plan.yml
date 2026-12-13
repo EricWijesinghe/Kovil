@@ -24,7 +24,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [dev, stg, uat, prod, kovil-prod]
+        # DODA-era envs (dev, stg, uat, prod) belonged to the deleted account; only the KOVIL company stack is planned.
+        env: [kovil-prod]
     defaults:
       run:
         working-directory: infra/terraform/envs/${{ matrix.env }}

@@ -2,8 +2,8 @@ output "api_public_url" {
   value = "https://api.${var.domain_name}"
 }
 
-output "api_alb_dns_name" {
-  value = module.api.alb_dns_name
+output "cloudflare_tunnel_id" {
+  value = module.edge_tunnel.tunnel_id
 }
 
 output "db_address" {
@@ -20,10 +20,6 @@ output "ecs_cluster" {
 
 output "ecs_api_service" {
   value = module.api.service_name
-}
-
-output "ecs_worker_service" {
-  value = module.worker.service_name
 }
 
 output "app_secret_name" {

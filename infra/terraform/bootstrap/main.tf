@@ -40,11 +40,11 @@ resource "aws_ecr_lifecycle_policy" "api" {
   policy = jsonencode({
     rules = [{
       rulePriority = 1
-      description  = "Keep the most recent 100 images (rollback targets)"
+      description  = "Keep the most recent 30 images (rollback targets; ~150 MB unique layer each, ~$0.45/mo)"
       selection = {
         tagStatus   = "any"
         countType   = "imageCountMoreThan"
-        countNumber = 100
+        countNumber = 30
       }
       action = { type = "expire" }
     }]

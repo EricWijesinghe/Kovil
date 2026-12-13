@@ -2,9 +2,65 @@ locals {
   name         = "kovil-${var.env}-${var.container_name}"
   cluster_name = coalesce(var.existing_cluster_name, one(aws_ecs_cluster.this[*].name))
   task_subnets = var.assign_public_ip ? var.public_subnet_ids : var.private_subnet_ids
+  logs_kms_arn = var.kms_key_arn != null ? var.kms_key_arn : one(aws_kms_key.logs[*].arn)
+  tunnel       = var.tunnel_token_secret_arn != null
+  log_options = {
+    awslogs-group  = aws_cloudwatch_log_group.api.name
+    awslogs-region = var.region
+  }
+
+  app_container = {
+    name      = var.container_name
+    image     = var.image
+    essential = true
+    # Sidecars have hard limits; the app (JVM sizes heap from this) gets the remainder of the task memory.
+    memory = local.tunnel ? var.memory - var.sidecar_memory["cloudflared"] - var.sidecar_memory["health"] : null
+    # shortcut: root filesystem writable so Tomcat can use the image /tmp (task volumes are root-owned, app runs as 65532). Upgrade: readonlyRootFilesystem plus a volume owned by 65532, or an EFS access point.
+    readonlyRootFilesystem = false
+    portMappings           = [{ containerPort = var.container_port, protocol = "tcp" }]
+    environment            = [for k, v in var.environment : { name = k, value = v }]
+    secrets                = [for k, v in var.secret_arns : { name = k, valueFrom = v }]
+    logConfiguration       = { logDriver = "awslogs", options = merge(local.log_options, { awslogs-stream-prefix = var.container_name }) }
+  }
+
+  health_container = {
+    name                   = "health"
+    image                  = var.health_check_image
+    essential              = true
+    memory                 = var.sidecar_memory["health"]
+    readonlyRootFilesystem = true
+    user                   = "65534:65534"
+    command                = ["sleep", "2147483647"]
+    dependsOn              = [{ containerName = var.container_name, condition = "START" }]
+    healthCheck = {
+      command     = ["CMD-SHELL", "wget -q -T 3 -O /dev/null http://127.0.0.1:${var.container_port}${var.health_check_path} || exit 1"]
+      interval    = 15
+      timeout     = 5
+      retries     = 3
+      startPeriod = var.health_check_grace_period_seconds
+    }
+    logConfiguration = { logDriver = "awslogs", options = merge(local.log_options, { awslogs-stream-prefix = "health" }) }
+  }
+
+  cloudflared_container = {
+    name                   = "cloudflared"
+    image                  = var.cloudflared_image
+    essential              = true
+    memory                 = var.sidecar_memory["cloudflared"]
+    readonlyRootFilesystem = true
+    command                = ["tunnel", "--no-autoupdate", "--grace-period", "30s", "run"]
+    secrets                = local.tunnel ? [{ name = "TUNNEL_TOKEN", valueFrom = var.tunnel_token_secret_arn }] : []
+    dependsOn              = [{ containerName = "health", condition = "HEALTHY" }]
+    logConfiguration       = { logDriver = "awslogs", options = merge(local.log_options, { awslogs-stream-prefix = "cloudflared" }) }
+  }
+
+  # null-valued keys are dropped so the JSON matches what ECS stores (no perpetual diff).
+  containers = [for c in [local.app_container, local.health_container, local.cloudflared_container] :
+  { for k, v in c : k => v if v != null } if local.tunnel || c.name == var.container_name]
 }
 
 resource "aws_kms_key" "logs" {
+  count                   = var.kms_key_arn == null ? 1 : 0
   description             = "kovil-${var.env}-ecs-logs"
   enable_key_rotation     = true
   deletion_window_in_days = 30
@@ -37,7 +93,7 @@ data "aws_iam_policy_document" "logs_kms" {
 resource "aws_cloudwatch_log_group" "api" {
   name              = "/kovil/${var.env}/${var.container_name}"
   retention_in_days = 30
-  kms_key_id        = aws_kms_key.logs.arn
+  kms_key_id        = local.logs_kms_arn
 }
 
 resource "aws_ecs_cluster" "this" {
@@ -57,29 +113,12 @@ resource "aws_ecs_task_definition" "this" {
     cpu_architecture        = "ARM64"
     operating_system_family = "LINUX"
   }
-  container_definitions = jsonencode([{
-    name      = var.container_name
-    image     = var.image
-    essential = true
-    # shortcut: root filesystem writable so Tomcat can use the image /tmp (task volumes are root-owned, app runs as 65532). Upgrade: readonlyRootFilesystem plus a volume owned by 65532, or an EFS access point.
-    readonlyRootFilesystem = false
-    portMappings           = [{ containerPort = var.container_port, protocol = "tcp" }]
-    environment            = [for k, v in var.environment : { name = k, value = v }]
-    secrets                = [for k, v in var.secret_arns : { name = k, valueFrom = v }]
-    logConfiguration = {
-      logDriver = "awslogs"
-      options = {
-        awslogs-group         = aws_cloudwatch_log_group.api.name
-        awslogs-region        = var.region
-        awslogs-stream-prefix = var.container_name
-      }
-    }
-  }])
+  container_definitions = jsonencode(local.containers)
 }
 
 resource "aws_security_group" "task" {
   name        = "${local.name}-task"
-  description = "ECS tasks: ingress from ALB only; egress to HTTPS and data stores"
+  description = "ECS tasks: ingress from ALB only (none with a tunnel); egress to HTTPS and data stores"
   vpc_id      = var.vpc_id
 }
 
@@ -94,7 +133,7 @@ resource "aws_vpc_security_group_ingress_rule" "task_from_alb" {
 
 resource "aws_vpc_security_group_egress_rule" "task_https" {
   security_group_id = aws_security_group.task.id
-  description       = "Toss, SOLAPI, juso, Turnstile, Expo, ECR, Secrets Manager, S3 (via gateway endpoint)"
+  description       = "Toss, SOLAPI, juso, Turnstile, Expo, ECR, Secrets Manager, Cloudflare Tunnel (HTTP/2), S3 (via gateway endpoint)"
   cidr_ipv4         = "0.0.0.0/0"
   from_port         = 443
   to_port           = 443
@@ -174,4 +213,10 @@ resource "aws_ecs_service" "this" {
     # alarms: the deploy action sets the ALB rollback alarms; Terraform must not send an empty block.
     ignore_changes = [task_definition, desired_count, alarms]
   }
+}
+
+# Keeps state of stacks created before the key became optional.
+moved {
+  from = aws_kms_key.logs
+  to   = aws_kms_key.logs[0]
 }

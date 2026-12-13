@@ -190,3 +190,43 @@ variable "queue_scale_out_threshold" {
   default     = 100
   description = "Visible messages above which the worker scales out."
 }
+
+variable "kms_key_arn" {
+  type        = string
+  default     = null
+  description = "Existing CMK for the log group (its policy must allow logs.<region>.amazonaws.com). Null = create one per service."
+}
+
+variable "autoscale_on_cpu" {
+  type        = bool
+  default     = false
+  description = "CPU target tracking for a service without an ALB (load_balanced = false). Load-balanced services always get it."
+}
+
+# Cloudflare Tunnel ingress (no ALB). When set, two sidecars join the task:
+#   health:      busybox polling health_check_path on localhost; essential, so a hung app gets the task replaced.
+#   cloudflared: outbound-only tunnel connector; starts after health is HEALTHY, so a new task gets traffic only when ready,
+#                and stops first on scale-in or deploy, so in-flight requests drain before the app shuts down.
+variable "tunnel_token_secret_arn" {
+  type        = string
+  default     = null
+  description = "Secrets Manager ARN holding the Cloudflare Tunnel token. Null = no tunnel sidecars."
+}
+
+variable "cloudflared_image" {
+  type        = string
+  default     = "docker.io/cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254"
+  description = "cloudflared image, pinned by multi-arch index digest."
+}
+
+variable "health_check_image" {
+  type        = string
+  default     = "public.ecr.aws/docker/library/busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec"
+  description = "Health sidecar image (needs sh + wget), pinned by multi-arch index digest."
+}
+
+variable "sidecar_memory" {
+  type        = map(number)
+  default     = { cloudflared = 96, health = 16 }
+  description = "Hard memory limits (MiB) for the tunnel sidecars; the app container gets the rest of the task memory."
+}

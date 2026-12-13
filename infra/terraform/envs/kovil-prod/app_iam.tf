@@ -1,4 +1,4 @@
-# Task-role grants: what the app may touch in AWS. Toss, SOLAPI, juso, Expo and Turnstile use their own keys.
+# Task-role grants (API + in-process worker): what the app may touch in AWS. Toss, SOLAPI, juso, Expo and Turnstile use their own keys.
 data "aws_iam_policy_document" "media_rw" {
   statement {
     actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload"]
@@ -21,14 +21,10 @@ data "aws_iam_policy_document" "queues" {
   }
   statement {
     actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
-    resources = [module.notify_events.kms_key_arn, module.seller_events.kms_key_arn]
+    resources = distinct([module.notify_events.kms_key_arn, module.seller_events.kms_key_arn])
   }
 }
 
 data "aws_iam_policy_document" "api_task" {
-  source_policy_documents = [data.aws_iam_policy_document.media_rw.json, data.aws_iam_policy_document.queues.json]
-}
-
-data "aws_iam_policy_document" "worker_task" {
   source_policy_documents = [data.aws_iam_policy_document.media_rw.json, data.aws_iam_policy_document.queues.json]
 }

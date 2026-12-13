@@ -7,5 +7,5 @@ output "bucket_arn" {
 }
 
 output "kms_key_arn" {
-  value = aws_kms_key.this.arn
+  value = local.kms_key_arn
 }

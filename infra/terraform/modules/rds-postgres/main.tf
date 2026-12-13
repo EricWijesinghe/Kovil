@@ -1,4 +1,9 @@
+locals {
+  kms_key_arn = var.kms_key_arn != null ? var.kms_key_arn : one(aws_kms_key.this[*].arn)
+}
+
 resource "aws_kms_key" "this" {
+  count                   = var.kms_key_arn == null ? 1 : 0
   description             = "kovil-${var.env}-postgres"
   enable_key_rotation     = true
   deletion_window_in_days = 30
@@ -42,11 +47,11 @@ resource "aws_db_instance" "this" {
   max_allocated_storage           = var.max_allocated_storage_gb
   storage_type                    = "gp3"
   storage_encrypted               = true
-  kms_key_id                      = aws_kms_key.this.arn
+  kms_key_id                      = local.kms_key_arn
   db_name                         = "kovil"
   username                        = "kovil"
   manage_master_user_password     = true
-  master_user_secret_kms_key_id   = aws_kms_key.this.arn
+  master_user_secret_kms_key_id   = local.kms_key_arn
   db_subnet_group_name            = aws_db_subnet_group.this.name
   vpc_security_group_ids          = [aws_security_group.db.id]
   parameter_group_name            = aws_db_parameter_group.this.name
@@ -59,7 +64,7 @@ resource "aws_db_instance" "this" {
   auto_minor_version_upgrade      = true
   copy_tags_to_snapshot           = true
   performance_insights_enabled    = true
-  performance_insights_kms_key_id = aws_kms_key.this.arn
+  performance_insights_kms_key_id = local.kms_key_arn
 }
 
 # Off by default (count 0). Enabling it needs the app side too: KOVIL_DB_REPLICA_ENABLED=true and
@@ -70,7 +75,7 @@ resource "aws_db_instance" "replica" {
   replicate_source_db             = aws_db_instance.this.identifier
   instance_class                  = coalesce(var.read_replica_instance_class, var.instance_class)
   storage_encrypted               = true
-  kms_key_id                      = aws_kms_key.this.arn
+  kms_key_id                      = local.kms_key_arn
   db_subnet_group_name            = aws_db_subnet_group.this.name
   vpc_security_group_ids          = [aws_security_group.db.id]
   parameter_group_name            = aws_db_parameter_group.this.name
@@ -80,5 +85,11 @@ resource "aws_db_instance" "replica" {
   auto_minor_version_upgrade      = true
   copy_tags_to_snapshot           = true
   performance_insights_enabled    = true
-  performance_insights_kms_key_id = aws_kms_key.this.arn
+  performance_insights_kms_key_id = local.kms_key_arn
+}
+
+# Keeps state of stacks created before the key became optional.
+moved {
+  from = aws_kms_key.this
+  to   = aws_kms_key.this[0]
 }

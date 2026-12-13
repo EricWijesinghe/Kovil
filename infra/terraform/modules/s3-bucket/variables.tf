@@ -19,3 +19,9 @@ variable "bucket_name" {
   default     = null
   description = "Exact bucket name override (state bucket: kovil-tfstate-<account>). Null = kovil-<env>-<name>-<account>."
 }
+
+variable "kms_key_arn" {
+  type        = string
+  default     = null
+  description = "Existing CMK to encrypt with (one shared key per stack saves $1-3/month per key). Null = create a dedicated key."
+}

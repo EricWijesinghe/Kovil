@@ -1,86 +1,118 @@
 # Deploy KOVIL to the company AWS account
 
-Target: account `088146583376`, region `ap-northeast-2`. Stack: `infra/terraform/envs/kovil-prod`. Bootstrap: `infra/terraform/bootstrap` (`create_github_oidc_provider = true`).
+Target: **KOVIL** AWS account `088146583376` (never DODA's `007303174696`, which is deleted), region `ap-northeast-2`.
+Stack: `infra/terraform/envs/kovil-prod`. Bootstrap: `infra/terraform/bootstrap` (`create_github_oidc_provider = true`).
 
-Status: code-only. Nothing is created until the owner approves the cost list below and runs the go-live steps.
+Status: code-only. Nothing is created until the owner approves the cost table below and runs the go-live steps.
+`terraform apply`, image pushes and deploys all need a manual dispatch plus the owner's approval in GitHub.
 
 ## Architecture (chosen)
 
+```
+client ──HTTPS──> Cloudflare (proxy, WAF, TLS) ──Tunnel (outbound from AWS)──> ECS Fargate task
+                                                                                ├─ api        Spring Boot: HTTP + worker
+                                                                                ├─ health     busybox, probes /actuator/health/readiness
+                                                                                └─ cloudflared tunnel connector
+                                                    task ──5432──> RDS PostgreSQL db.t4g.micro (private subnets)
+                                                    task ──443───> SQS, S3 (gateway endpoint), Secrets Manager, Toss, SOLAPI ...
+```
+
 | Piece | Choice | Why |
 |---|---|---|
-| Compute | ECS Fargate, ARM64 (Graviton) | No servers to patch; ARM is the cheaper Fargate price. Image is already built for ARM64 (`ecs-service` module). |
-| API | 0.5 vCPU / 1 GB, min 1 / max 2, CPU target 60% | Smallest size that starts the Spring Boot image with headroom. |
-| Worker | 0.25 vCPU / 0.5 GB, min 1 / max 2, scales on notify queue depth | Outbox relay and jobs need the `worker` profile; it is a separate process in this codebase. |
-| Network | Public subnets, public IPv4 per task, no NAT gateway | A single NAT gateway costs ~$33-43/mo before traffic. Task security groups allow inbound only from the ALB (API) and nothing (worker). |
-| Edge | Cloudflare proxy -> ALB, Cloudflare-only ingress + origin-secret header | Same as today; Cloudflare free plan. |
-| Load balancer | One internet-facing ALB | Needed for request-level health and CPU target tracking. |
-| DB | RDS PostgreSQL `db.t4g.micro`, single-AZ, 20 GB gp3, 7-day backups, deletion protection | Smallest RDS. Single-AZ is the main availability trade-off (see below). |
-| Cache | None (`KOVIL_SCALE_VALKEY_ENABLED=false`) | The app falls back to the DB; ElastiCache costs ~$12+/mo. |
-| Secrets | One Secrets Manager JSON secret `kovil/prod/app` + RDS managed secret | ~$0.80/mo instead of ~$6 for 17 secrets. Env var names unchanged. |
-| Queues | SQS notify + seller with DLQs | Free tier covers current volume. |
+| Compute | ONE ECS Fargate service, ARM64 (Graviton), 0.5 vCPU / 1 GB | ARM is the cheapest Fargate price. 0.5 vCPU is the smallest size that starts this Spring Boot image (40 scheduled jobs + HTTP) inside the health-check window; at 0.25 vCPU startup takes minutes and the CPU target keeps a second task running, which costs more than it saves. |
+| Scaling | CPU target tracking 60%, min 1 / max 2 | Auto scaling with the lowest floor. Second task only while busy. |
+| Worker | Runs **inside** the API task (`KOVIL_EVENTS_SQS_WORKER_ENABLED=true`) | The worker is the same image with `kovil.events.sqs.worker-enabled`. Every background job (outbox relay, payout/export/promo sweeps) claims rows with `FOR UPDATE SKIP LOCKED` plus a lease, so 1 or 2 copies are safe. Saves a second task, its public IP and its log key (~$13/mo). Split it out again (`application-worker.yml`) when queue volume needs it. |
+| Ingress | Cloudflare Tunnel, no ALB | The ALB was ~$34/mo (hour + LCU + 2 public IPv4) for one small service. The tunnel is free, needs no inbound port at all (task security group has **no** ingress rule), and Cloudflare already terminated TLS. `CF-Connecting-IP` still carries the client IP (Tomcat trusts it from localhost only). |
+| Health | `health` sidecar probes readiness every 15 s; essential | Without an ALB, ECS uses the container health check: a hung app gets its task replaced, a bad image trips the deployment circuit breaker (auto rollback). `cloudflared` starts only after `health` is HEALTHY, so a new task gets traffic only when ready and stops first on scale-in/deploy (30 s drain). |
+| Network | Public subnets, public IPv4 per task (egress only), no NAT gateway | A NAT gateway is ~$43/mo before traffic. S3 goes through the free gateway endpoint. |
+| DB | RDS PostgreSQL 17 `db.t4g.micro`, single-AZ, 20 GB gp3 (auto-grow to 50), 7-day backups, deletion protection | Smallest RDS. Single-AZ is the main availability trade-off (below). |
+| Cache | None (`KOVIL_SCALE_VALKEY_ENABLED=false`) | App falls back to the DB; ElastiCache is ~$12+/mo. |
+| Encryption | ONE customer-managed KMS key for logs, RDS, S3, SQS, secrets | $1/key/mo plus $1 per rotation for the first two rotations: 1 key instead of 7 saves $6/mo now, $18/mo from year 3. |
+| Secrets | `kovil/prod/app` (one JSON), `kovil/prod/tunnel-token`, RDS-managed master secret | $0.40 each. Env var names unchanged from `envs/prod`. Provider keys (Toss, SOLAPI, ...) move to the developer console when that lands; the JSON keeps platform keys (JWT, data key). |
+| Queues | SQS notify + seller with DLQs | Inside the free tier. |
+| Budget | Whole-account AWS Budget, $50/mo ex-VAT, alert on actual > 100% or forecast > 100% | Matches the estimate below, so an alert means something changed (scale-out stuck, traffic, new resource). |
 
-Rejected: EC2 ASG with t4g.small (no load balancer means no scale-out and an Elastic IP per host); App Runner (no scale-to-zero, similar cost); Lightsail containers (no auto scaling); Aurora Serverless v2 (0.5 ACU minimum costs more than db.t4g.micro); full `envs/prod` (multi-AZ RDS, Valkey, CloudFront, 2 NAT gateways: roughly $350+/mo).
+Rejected:
+- Keep the ALB (previous draft): +$34/mo; only adds request-count scaling and ALB 5xx alarms, which this size does not need.
+- Separate worker service: +$13/mo; no isolation benefit at this volume.
+- EC2 t4g.small + ASG: about the same price as one Fargate task, plus OS patching and an IPv4 per host.
+- App Runner: active vCPU-hour price is well above Fargate ARM, and no sidecars (the tunnel would need its own host).
+- Lightsail containers: no auto scaling.
+- Aurora Serverless v2: 0.5 ACU minimum (~$50/mo) is more than db.t4g.micro.
+- Fargate Spot for the second task: ARM Spot capacity is not guaranteed in Seoul; savings < $5/mo.
+- Full `envs/prod` (multi-AZ RDS, Valkey, CloudFront, NAT): roughly $350+/mo.
 
-Possible further savings (not done): drop the ALB and run `cloudflared` as a sidecar with Cloudflare Tunnel (~-$25/mo, loses ALB request-based scaling); Fargate Spot for the worker (~-$5/mo, interruptible).
+## Monthly cost (USD, Seoul list prices, excl. 10% Korean VAT)
 
-## Monthly cost estimate (USD, always-on baseline = 1 API task + 1 worker task)
+Unit prices from the AWS Price List files for ap-northeast-2 (the data behind aws.amazon.com/<service>/pricing), read 2026-12-13.
+730 hours per month.
 
-Estimates from approximate Seoul list prices, not a quote. Re-check each line in the AWS Pricing Calculator (region ap-northeast-2) before approval. Taxes excluded.
+| # | Line | Unit price (Seoul) | Quantity | USD/mo |
+|---|---|---|---|---|
+| 1 | Fargate ARM vCPU | $0.03725 / vCPU-h | 0.5 vCPU x 730 h | 13.60 |
+| 2 | Fargate ARM memory | $0.00409 / GB-h | 1 GB x 730 h | 2.99 |
+| 3 | Fargate ephemeral storage | $0.000127 / GB-h above 20 GB | 20 GB (included) | 0.00 |
+| 4 | Public IPv4 (task, egress) | $0.005 / h | 1 x 730 h | 3.65 |
+| 5 | RDS db.t4g.micro PostgreSQL, single-AZ | $0.025 / h | 730 h | 18.25 |
+| 6 | RDS gp3 storage | $0.131 / GB-mo | 20 GB | 2.62 |
+| 7 | RDS backups (7 days) | free up to DB size | <= 20 GB | 0.00 |
+| 8 | RDS Performance Insights (7-day) | free tier | 1 | 0.00 |
+| 9 | KMS customer key | $1 / key-mo (+$1 per rotation, first two) | 1 | 1.00 |
+| 10 | Secrets Manager | $0.40 / secret-mo | 3 | 1.20 |
+| 11 | CloudWatch Logs ingest | $0.76 / GB above 5 GB free | ~3 GB | 0.00 |
+| 12 | CloudWatch Logs storage (30 days) | $0.0314 / GB-mo | ~3 GB | 0.09 |
+| 13 | CloudWatch alarms (target tracking, 2) | $0.10 / alarm above 10 free | 2 | 0.00 |
+| 14 | S3 media (Standard) | $0.025 / GB-mo | ~10 GB + requests | 0.35 |
+| 15 | ECR image storage (30 images kept) | $0.10 / GB-mo | ~4.5 GB | 0.45 |
+| 16 | SQS (notify, seller, DLQs) | $0.40 / M requests above 1 M free | < 1 M | 0.00 |
+| 17 | Data transfer out to Cloudflare | $0.126 / GB above 100 GB free | < 100 GB | 0.00 |
+| 18 | S3 gateway endpoint, VPC, subnets, SGs | free | | 0.00 |
+| 19 | AWS Budgets | free | 1 | 0.00 |
+| 20 | Cloudflare Free plan + Tunnel | free | | 0.00 |
+| | **Always-on baseline** | | | **44.20** |
+| | Baseline incl. 10% VAT | | | 48.62 |
 
-| Line | Basis | USD/mo |
-|---|---|---|
-| Fargate API, 0.5 vCPU + 1 GB, ARM64 | 730 h | ~18 |
-| Fargate worker, 0.25 vCPU + 0.5 GB, ARM64 | 730 h | ~9 |
-| Public IPv4, 2 tasks | $0.005/h each | ~7 |
-| ALB (fixed hour + minimum LCU) | 730 h | ~25 |
-| RDS db.t4g.micro PostgreSQL, single-AZ | 730 h | ~15 |
-| RDS storage 20 GB gp3 | | ~3 |
-| RDS automated backups (7 days, within DB size) | | 0 |
-| KMS customer keys (secrets, logs, RDS, media, 2 SQS) | $1 each, 6 keys | ~6 |
-| Secrets Manager (app JSON + RDS managed) | $0.40 each | ~1 |
-| CloudWatch Logs (~3-5 GB/mo ingest, 14-day retention) | | ~4 |
-| SQS (notify, seller, DLQs) | within free tier | ~0-1 |
-| S3 media (low volume) | | ~1 |
-| ECR image storage (~5 GB) | | ~1 |
-| Data transfer out (first 100 GB free) | | ~0-3 |
-| Budgets (1 budget, first 2 free) | | 0 |
-| Cloudflare free plan | | 0 |
-| **Baseline total** | | **~90 (range 80-100)** |
+Scale-out: the second task adds lines 1+2+4 = **$0.0277/h** ($20.23/mo if it ran all month). Ceiling with 2 tasks all month: **$64.43** ex-VAT.
 
-Scale-out cost, per extra task while running: API +~22 (Fargate + IP), worker +~13. Worst case (2 API + 2 worker, sustained): ~125.
+Variable costs to watch: RDS t4g burst credits ($0.075/vCPU-h only if the DB stays above its 10% CPU baseline), logs above 5 GB/mo, egress above 100 GB/mo (media should go through Cloudflare cache), KMS rotation (+$1/mo in year 2, +$2 from year 3).
 
-Outside AWS (not in the AWS bill): Apple Developer Program $99/yr; Google Play developer account $25 one-time; Expo EAS plan if builds exceed the free tier.
+Previous draft for comparison (ALB + separate worker + 7 keys): ~$89/mo. This stack is about half.
 
-**Budget note:** the earlier $50/mo budget in memory is below this baseline. Set `monthly_budget_usd` to 120 (the default in `envs/kovil-prod/variables.tf`) or the alert fires every month. Owner must confirm the number.
+Outside the AWS bill: Apple Developer Program $99/yr; Google Play developer account $25 one-time; Expo EAS free tier (paid plan only if builds exceed it); domain renewal.
 
-## Availability trade-offs (owner should accept explicitly)
+## Availability trade-offs (owner accepts explicitly)
 
-- RDS is single-AZ: a DB host failure means restore from backup (RTO ~30-60 min). Multi-AZ adds ~$15/mo.
-- Fargate tasks run in one or two AZs of the public subnets; an AZ outage can drop the API to the surviving AZ.
-- No alarms module beyond the budget alert in this env. Add CloudWatch alarms (ALB 5xx, RDS CPU, DLQ depth) before public launch.
+- RDS single-AZ: a DB host failure means point-in-time restore (RTO ~30-60 min). Multi-AZ adds $18.25/mo.
+- One task at the floor: a task replacement (deploy, health failure) keeps serving because deploys start the new task first (min 100% / max 200%); an AZ outage stops the API until ECS places the task in the other AZ (minutes).
+- Cloudflare is the only way in. If Cloudflare is down the API is down (same as before, the ALB also admitted only Cloudflare).
+- No CloudWatch alarms beyond scaling and the budget. Add RDS CPU/storage and DLQ-depth alarms before public launch if wanted (~$0.10 each above the free 10).
 
 ## Go-live checklist
 
-### Owner / company must do (no AWS calls by the agent)
+### Company / owner must do (no AWS calls by the agent)
 
-1. Confirm the baseline cost (~$90/mo) and budget threshold, in writing.
-2. Create or confirm the company AWS account `088146583376` root/IAM admin. Enable MFA. Keep `wjf-cli` and other unrelated IAM users as they are; KOVIL resources are all `kovil-*` prefixed.
-3. Confirm the domain (`kovilstyle.com` in Cloudflare) and Cloudflare zone id. Confirm Cloudflare plan (free is enough).
-4. Apple: company Apple Developer account; transfer or re-create the app record for bundle id `com.kovilstyle.app`. Note DODA's team still holds it.
-5. Google: company Play Console account; app record for the same package.
-6. Expo: transfer or create the EAS project under the company account (currently `@ericwijesinghe/kovil`).
-7. Provide the third-party secrets (Toss, SOLAPI, Turnstile, Delivery Tracker, juso, Expo, Bedrock config) to the owner's secret entry, not to chat.
-8. Approve the cost list above in writing. Nothing is created before this.
+In every console that has an account or organization switcher (AWS, Apple, Google Play, Expo, Cloudflare), **select KOVIL, not DODA**, before creating or changing anything.
 
-### One click after approval (repo owner runs these)
+1. Approve this cost table and the $50/mo budget in writing.
+2. AWS account `088146583376` (KOVIL): root MFA, an admin IAM identity for the one-time bootstrap, billing alerts email (company mailbox).
+3. Cloudflare (KOVIL account): confirm the domain zone, give the zone id and account id, create an API token scoped to that account with **Account > Cloudflare Tunnel: Edit** and **Zone > DNS: Edit** for the zone.
+4. Provide the third-party credentials through the secret store / developer console, never in chat: Toss (needs the signed Toss Payments contract), SOLAPI, Turnstile, Delivery Tracker, juso, Expo access token.
+5. Store accounts and Expo transfer: see `docs/store/company-account-blockers.md`.
 
-1. Repo settings (GitHub variables and secrets; none of these are committed): `AWS_ACCOUNT_ID=088146583376`, `AWS_REGION=ap-northeast-2`, `TFSTATE_BUCKET=kovil-tfstate-088146583376`, `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN`, `AWS_DEPLOY_ROLE_ARN` and `AWS_BUILD_ROLE_ARN` (bootstrap outputs; build needs the last one to push to ECR instead of GHCR), `ECS_CLUSTER_KOVIL` (`ecs_cluster` output), `ECR_REPOSITORY=kovil-api`, `KOVIL_API_BASE_URL=https://api.<domain>`, `TURNSTILE_SITE_KEY`. Secret `KOVIL_PROD_LOCAL_TFVARS` holds the real `domain_name`, `cloudflare_zone_id`, `alert_emails`, `monthly_budget_usd`. Leave `AWS_APPLY_ON_PUSH` and `KOVIL_DEPLOY_ENABLED` unset until step 4 and step 6.
-2. Create the GitHub environments `infrastructure` and `production` with required reviewers (the owner).
-3. Run bootstrap once with admin credentials for the company account: `scripts/deploy-first-time.sh` (bootstrap stack: tfstate bucket `kovil-tfstate-088146583376`, GitHub OIDC provider, plan/apply/deploy roles, ECR `kovil-api`). Copy its outputs into the repo variables in step 1.
-4. Run `infra-apply` for `kovil-prod` by manual dispatch only (approval on `infrastructure`). Do not rely on the push-to-main trigger for this env. Expect ~30 resources to create, then the ECS services start only after step 5.
-5. Fill the Secrets Manager JSON `kovil/prod/app` with the keys listed in `envs/kovil-prod/secrets.tf`. Then set `app_secrets_ready = true` in the local tfvars and re-run `infra-apply`.
-6. Run `deploy-kovil-account` (added in the deploy PR; manual dispatch, approval on `production`). It pushes the image, runs DB migrations, then rolls the API and worker services.
-7. Smoke test: `https://api.<domain>/actuator/health/readiness` returns 200. Check CloudWatch logs and the budget email.
-8. Mobile: run the EAS production build and submit (see `docs/store/`). This is a separate approval.
+### One click each after approval (repo owner runs these)
 
-Rollback: `deploy-rollback.md`. DB restore: `db-restore.md`.
+1. GitHub repo variables (nothing account-specific is committed; the DODA-era ones were deleted):
+   `AWS_ACCOUNT_ID=088146583376`, `AWS_REGION=ap-northeast-2`, `TFSTATE_BUCKET=kovil-tfstate-088146583376`,
+   `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN`, `AWS_DEPLOY_ROLE_ARN`, `AWS_BUILD_ROLE_ARN` (bootstrap outputs),
+   `ECS_CLUSTER_KOVIL=kovil-prod`, `ECR_REPOSITORY=kovil-api`, `KOVIL_API_BASE_URL=https://api.<domain>`, `TURNSTILE_SITE_KEY`.
+   Secrets: `CLOUDFLARE_API_TOKEN`; `KOVIL_PROD_LOCAL_TFVARS` with `domain_name`, `cloudflare_account_id`, `cloudflare_zone_id`, `alert_emails` (and `monthly_budget_usd` only to change $50).
+   Leave `KOVIL_DEPLOY_ENABLED` unset until step 6.
+2. GitHub environments `infrastructure` and `production`, each with the owner as required reviewer.
+3. Bootstrap once with the admin identity: `scripts/deploy-first-time.sh` (tfstate bucket, GitHub OIDC provider, plan/apply/deploy/build roles, ECR `kovil-api`). Copy outputs into step 1.
+4. Actions > `infra-apply` > Run workflow (env `kovil-prod`), approve on `infrastructure`. Creates the stack. Tasks crash-loop until step 5 (fail-fast on missing keys), which costs nothing extra.
+5. Fill Secrets Manager `kovil/prod/app` (keys listed in `envs/kovil-prod/secrets.tf`), set `app_secrets_ready = true` in `KOVIL_PROD_LOCAL_TFVARS`, re-run `infra-apply`.
+6. Push to `main` builds and signs the image into ECR (`build.yml`; build only, never deploys). Set `KOVIL_DEPLOY_ENABLED=true`, then Actions > `deploy-kovil-account` > Run workflow with the image digest, approve on `production`. It verifies the cosign signature + SBOM, checks ci and codeql passed on that commit, rolls the service (circuit breaker) and smoke-tests `https://api.<domain>/actuator/health/readiness` and `/v1/categories`, rolling back on failure.
+7. Point the web apps' `KOVIL_API_BASE_URL` at `https://api.<domain>` (web-deploy) and check the budget email arrives.
+8. Mobile store builds are a separate approval (`docs/store/`).
+
+Rollback: re-run `deploy-kovil-account` with the previous digest (`deploy-rollback.md`). DB restore: `db-restore.md`.
