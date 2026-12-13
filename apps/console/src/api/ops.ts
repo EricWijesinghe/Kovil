@@ -1,6 +1,7 @@
 import { createApiClient, type ApiClient } from "./client";
 import { env } from "./instance";
 import type { Page } from "./types";
+import { stepUpHeaders } from "../auth/stepUp";
 
 // Contract: packages/api/openapi.yaml (review-reports, moderation, seller-applications). No admin returns endpoint exists yet.
 export type ReportReason = "SPAM" | "ABUSE" | "FAKE" | "PERSONAL_INFO" | "OTHER" | "NOT_OWN_PHOTO";
@@ -36,7 +37,7 @@ export interface KycDocument {
   status: string;
 }
 
-/** bizRegNoMasked shows only the last three characters. salesRegNo is null when not provided. */
+/** bizRegNoMasked keeps only the office and type codes (214-86-•••••). salesRegNo is null when not provided. */
 export interface KycSummary {
   level: KycLevel;
   bizRegNoMasked: string;
@@ -51,8 +52,15 @@ export interface KycHistoryEntry {
   updatedAt: string;
 }
 
+export interface KycDocumentLink {
+  docType: string;
+  url: string;
+  expiresAt: string;
+}
+
 export interface SellerApplication {
   id: string;
+  shopName: string;
   status: ApplicationStatus;
   reviewNote: string | null;
   submittedAt: string;
@@ -110,6 +118,9 @@ export const createOpsApi = (client: ApiClient) => ({
     client.send<void>("POST", `/v1/admin/review-reports/${reportId}/resolve`, { action }),
 
   sellerApplications: (cursor?: string) => client.get<Page<SellerApplication>>("/v1/admin/seller-applications", { cursor }),
+  /** Short-lived link to one KYC document; needs a fresh step-up token. */
+  applicationDocument: (id: string, docType: string, stepUpToken?: string) =>
+    client.get<KycDocumentLink>(`/v1/admin/seller-applications/${id}/kyc-documents/${docType}`, undefined, stepUpHeaders(stepUpToken)),
   /** Seller KYC detail by seller public id (STAFF+). */
   sellerKyc: (sellerId: string) => client.get<SellerKycDetail>(`/v1/admin/sellers/${sellerId}/kyc`),
   /** Quality metrics and warning history for the last 30 days (STAFF+). */

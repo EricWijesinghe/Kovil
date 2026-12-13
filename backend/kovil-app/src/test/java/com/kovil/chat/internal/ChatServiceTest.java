@@ -11,11 +11,14 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.audit.AuditWriter;
 import com.kovil.chat.api.ChatDtos;
 import com.kovil.chat.api.ChatDtos.ChatPhotoView;
 import com.kovil.chat.api.ChatDtos.MessageView;
 import com.kovil.media.api.MediaApi;
 import com.kovil.media.api.MediaPurpose;
+import com.kovil.shared.security.Actor;
+import com.kovil.shared.security.Role;
 import com.kovil.shared.web.ApiException;
 import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationResult;
@@ -23,6 +26,7 @@ import com.kovil.translation.api.TranslationResult.Outcome;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,7 +51,13 @@ class ChatServiceTest {
     repo = mock(ChatRepository.class);
     media = mock(MediaApi.class);
     translations = mock(TranslationApi.class);
-    service = new ChatService(repo, mock(ApplicationEventPublisher.class), media, translations);
+    service =
+        new ChatService(
+            repo,
+            mock(ApplicationEventPublisher.class),
+            media,
+            translations,
+            mock(AuditWriter.class));
     when(repo.findThread(threadId))
         .thenReturn(Optional.of(new ChatThread(threadId, BUYER, SELLER)));
     when(repo.insertMessage(any(), any(), anyLong(), any(), anyBoolean())).thenReturn(AT);
@@ -225,7 +235,10 @@ class ChatServiceTest {
   void adminReplyNeedsAnEscalatedThread() {
     when(repo.isDelayed(threadId)).thenReturn(false);
 
-    assertThatThrownBy(() -> service.adminReply(99L, threadId, "Hello from Kovil"))
+    assertThatThrownBy(
+            () ->
+                service.adminReply(
+                    new Actor(99L, Set.of(Role.ADMIN)), threadId, "Hello from Kovil"))
         .isInstanceOf(ApiException.class);
     verify(repo, never()).insertMessage(any(), any(), anyLong(), any(), anyBoolean());
   }
@@ -234,7 +247,9 @@ class ChatServiceTest {
   void adminReplyIsStoredAsAdminAndShownAsAdmin() {
     when(repo.isDelayed(threadId)).thenReturn(true);
 
-    MessageView sent = service.adminReply(99L, threadId, "  We are looking into it.  ");
+    MessageView sent =
+        service.adminReply(
+            new Actor(99L, Set.of(Role.ADMIN)), threadId, "  We are looking into it.  ");
 
     assertThat(sent.fromAdmin()).isTrue();
     assertThat(sent.body()).isEqualTo("We are looking into it.");

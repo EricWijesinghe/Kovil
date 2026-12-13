@@ -119,6 +119,18 @@ jobs:
         run: pnpm turbo run build --filter=@kovil/web --filter=@kovil/console --continue
         env: { KOVIL_WELL_KNOWN_SKIP: "1" }
 
+  logo-lock:
+    # Always runs: brand assets (icon, splash, favicon, logo vectors) must match scripts/logo-lock/manifest.json.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - run: node --test scripts/logo-lock/logo-lock.test.mjs
+      - run: node scripts/logo-lock/logo-lock.mjs
+
   terraform:
     needs: changes
     if: needs.changes.outputs.infra == 'true'
@@ -278,7 +290,7 @@ jobs:
 
   ci:
     if: always()
-    needs: [changes, backend, image-smoke, js, terraform, dockerfile, openapi-diff, migration-order, gitleaks, dependency-review]
+    needs: [changes, backend, image-smoke, js, logo-lock, terraform, dockerfile, openapi-diff, migration-order, gitleaks, dependency-review]
     runs-on: ${{ github.event_name == 'pull_request' && vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}

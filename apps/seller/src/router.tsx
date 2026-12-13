@@ -6,6 +6,7 @@ import { LoginScreen } from "./screens/Login";
 import { OrdersRoute } from "./screens/OrdersRoute";
 import { ApplyScreen } from "./onboarding/ApplyScreen";
 import { ApplyStatusScreen } from "./onboarding/ApplyStatusScreen";
+import { NoticesScreen } from "./notices/NoticesScreen";
 import { PlaceholderScreen } from "./screens/Placeholder";
 import { StaffScreen } from "./store/StaffScreen";
 import { StoreScreen } from "./store/StoreScreen";
@@ -71,6 +72,7 @@ const productsRoute = createRoute({ getParentRoute: () => shellRoute, path: "/pr
 const deletedProductsRoute = createRoute({ getParentRoute: () => shellRoute, path: "/products/deleted", component: DeletedProductsScreen });
 
 const discountRoute = createRoute({ getParentRoute: () => shellRoute, path: "/products/$productId/discount", component: DiscountScreen });
+const noticesRoute = createRoute({ getParentRoute: () => shellRoute, path: "/notices", component: NoticesScreen });
 
 /** Product registration (prototype s-reg-*). The pathless layout keeps the in-memory draft across steps. */
 const registrationRoute = createRoute({ getParentRoute: () => shellRoute, id: "registration", component: RegistrationRoute });
@@ -109,14 +111,12 @@ const routeTree = rootRoute.addChildren([
     deletedProductsRoute,
     discountRoute,
     ordersRoute,
+    noticesRoute,
     salesRoute,
     settleRoute,
     storeRoute,
     staffRoute,
     withdrawRoute,
-    productsRoute,
-    deletedProductsRoute,
-    discountRoute,
     placeholderRoute,
     chatRoute,
     chatThreadRoute,

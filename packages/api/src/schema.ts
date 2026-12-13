@@ -1422,6 +1422,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/dashboard/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own seller to-do counts (new orders, ship due, invoice missing, cancel requests, open claims, chats awaiting reply). No due-soon list: the ship deadline is not stored. */
+        get: operations["getSellerDashboardSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/returns": {
         parameters: {
             query?: never;
@@ -1450,6 +1467,23 @@ export interface paths {
         get: operations["getAdminReturn"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/returns/{id}/seller-opinion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the seller for an opinion on a claim (notifies the seller; audited) */
+        post: operations["requestSellerOpinion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2143,6 +2177,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/terms/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current seller terms version and whether I have accepted it (post-approval first login) */
+        get: operations["getSellerTermsConsent"];
+        put?: never;
+        /** Accept the current seller terms. Idempotent; repeat calls are no-ops. */
+        post: operations["acceptSellerTermsConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller/payout-account": {
         parameters: {
             query?: never;
@@ -2411,6 +2463,23 @@ export interface paths {
         };
         /** Own seller KPIs (GMV, orders, traffic, conversion) for a date range */
         get: operations["getSellerKpis"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Seller 공지 feed - upcoming fee changes (platform-wide) and the caller's own WARN sanctions with the exposure-block threshold */
+        get: operations["getSellerNotices"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5227,6 +5296,22 @@ export interface components {
             shoulderCm?: number;
             sleeveCm?: number;
         };
+        SellerTermsConsent: {
+            /**
+             * @description Current seller terms version (single source in the backend)
+             * @example 2026-12-seller-v1
+             */
+            termsVersion: string;
+            accepted: boolean;
+        };
+        SellerTermsConsentDraft: {
+            /** @description Must equal the current version, otherwise 400 VALIDATION_FAILED */
+            termsVersion: string;
+            /** @description Required items (seller terms, fee notice, personal-data entrustment) must be agreed; false gives 400 VALIDATION_FAILED */
+            requiredAccepted: boolean;
+            /** @description Optional item (seller education and promotion messages). Omitted means not agreed */
+            marketingOptIn?: boolean;
+        };
         StoreSettingsDraft: {
             introKo?: string;
             shippingFeeKrw?: components["schemas"]["Money"];
@@ -5858,6 +5943,38 @@ export interface components {
         SellerOrderPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerOrder"][];
         };
+        SellerDashboardSummary: {
+            /**
+             * Format: int64
+             * @description Paid groups not yet prepared (no tracking number)
+             */
+            newOrders: number;
+            /**
+             * Format: int64
+             * @description PAID or PREPARING groups without a tracking number
+             */
+            shipDue: number;
+            /**
+             * Format: int64
+             * @description PREPARING groups without a tracking number
+             */
+            invoiceMissing: number;
+            /**
+             * Format: int64
+             * @description Pending buyer cancel requests on own groups
+             */
+            cancelRequests: number;
+            /**
+             * Format: int64
+             * @description Open return or refund claims
+             */
+            claims: number;
+            /**
+             * Format: int64
+             * @description Chat threads whose latest buyer message has no seller reply yet
+             */
+            chatAwaitingReply: number;
+        };
         ShipmentRequest: {
             /** @description Carrier registry code (registry open item) */
             carrierCode: string;
@@ -6215,6 +6332,10 @@ export interface components {
              * @description Return shipping fee in KRW, set once APPROVED
              */
             returnFeeKrw?: number | null;
+            /** @description Claim photos. Set on the detail view only. */
+            photoCount?: number | null;
+            /** @description Buyer display name with all but the first character masked. Detail view only. */
+            buyerNameMasked?: string | null;
         };
         ReturnPickupInfo: {
             /** @description Korean text to paste into the courier collection form */
@@ -10091,6 +10212,27 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
+    getSellerDashboardSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Seller to-do counts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerDashboardSummary"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
     listAdminReturns: {
         parameters: {
             query?: {
@@ -10136,6 +10278,29 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReturnView"];
                 };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    requestSellerOpinion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Seller notified */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
@@ -11422,6 +11587,51 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
+    getSellerTermsConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current version and acceptance state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerTermsConsent"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    acceptSellerTermsConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SellerTermsConsentDraft"];
+            };
+        };
+        responses: {
+            /** @description Consent recorded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
     getPayoutAccount: {
         parameters: {
             query?: never;
@@ -11924,6 +12134,57 @@ export interface operations {
                 };
             };
             400: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+        };
+    };
+    getSellerNotices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description SellerNotices */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description fee_policy rows with effective_from in the future, soonest first (max 20) */
+                        feeChanges: {
+                            /**
+                             * Format: int64
+                             * @description null for the platform-wide default
+                             */
+                            categoryId?: number | null;
+                            rateBp: number;
+                            pgPassThroughBp: number;
+                            /** Format: date-time */
+                            effectiveFrom: string;
+                        }[];
+                        /** @description newest first (max 50) */
+                        warnings: {
+                            /** Format: uuid */
+                            id: string;
+                            reason: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "LIFTED";
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        /**
+                         * Format: int64
+                         * @description cumulative WARN sanctions
+                         */
+                        warningCount: number;
+                        /** @description warningCount at which new product exposure is restricted for 14 days */
+                        exposureBlockThreshold: number;
+                    };
+                };
+            };
             403: components["responses"]["Problem"];
         };
     };
@@ -14041,7 +14302,7 @@ export interface operations {
                     /** @enum {string} */
                     purpose: "PRODUCT" | "REVIEW" | "RETURN" | "SELLER_DOC" | "SUPPORT";
                     /** @enum {string} */
-                    contentType: "image/jpeg" | "image/png" | "image/webp";
+                    contentType: "image/jpeg" | "image/png" | "image/webp" | "application/pdf";
                     contentLength: number;
                 };
             };

@@ -1,7 +1,7 @@
 import { Icon, Press, Txt, color, space } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
-import { LoginSheet } from "../auth/LoginSheet";
+import { useLoginGate } from "../auth/LoginGate";
 import { useT } from "../i18n";
 import { getStockAlert, setStockAlert } from "./likesApi";
 
@@ -13,7 +13,7 @@ export function StockAlertButton({ productId, token }: { productId: string; toke
   const { t } = useT();
   const [subscribed, setSubscribed] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
+  const { openLoginSheet } = useLoginGate();
 
   useEffect(() => {
     if (!token) return;
@@ -30,7 +30,7 @@ export function StockAlertButton({ productId, token }: { productId: string; toke
     return (
       <>
         <Press
-          onPress={() => setLoginOpen(true)}
+          onPress={() => openLoginSheet(`/(shop)/product/${productId}`)}
           accessibilityRole="button"
           accessibilityLabel={t("likes.stockAlert.on")}
           style={styles.row}
@@ -38,7 +38,6 @@ export function StockAlertButton({ productId, token }: { productId: string; toke
           <Icon name="bell" size={18} color={color.text} />
           <Txt variant="caption">{t("likes.stockAlert.on")}</Txt>
         </Press>
-        <LoginSheet visible={loginOpen} onClose={() => setLoginOpen(false)} />
       </>
     );
   }
