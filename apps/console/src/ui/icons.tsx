@@ -33,6 +33,9 @@ export const ICON_PATHS = {
   alert: ["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M12 7.5v5.5", "M12 16.5v.5"],
   settings: ["M4 7h9", "M17 7h3", "M4 17h3", "M11 17h9", "M13 5a2 2 0 1 0 0 4a2 2 0 1 0 0-4z", "M7 15a2 2 0 1 0 0 4a2 2 0 1 0 0-4z"],
   health: ["M3 12h4l2-5 4 10 2-5h6"],
+  truck: ["M3 6h11v10H3z", "M14 9h4l3 3v4h-7", "M5.2 17.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0z", "M15.2 17.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0z"],
+  ootd: ["M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z", "M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0z"],
+  bell: ["M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z", "M10 20a2 2 0 0 0 4 0"],
   logout: ["M10 5H5v14h5", "M14 8l4 4-4 4", "M18 12H9"],
 } as const satisfies Record<string, readonly string[]>;
 

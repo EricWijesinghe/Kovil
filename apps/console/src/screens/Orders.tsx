@@ -30,7 +30,7 @@ function InvoiceMonitor() {
 
   return (
     <>
-      <PageTitle>{t("o.orders")}</PageTitle>
+      <PageTitle>{t("aNav.invoice")}</PageTitle>
       <form className="mb-4 flex flex-wrap items-end gap-3" onSubmit={submit} role="search">
         <div className="min-w-[260px] flex-1">
           <Field label={t("ao.invoice.searchLabel")} placeholder={t("ao.invoice.searchPlaceholder")} value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -38,7 +38,7 @@ function InvoiceMonitor() {
         <Button type="submit">{t("ao.search")}</Button>
       </form>
       <TabBar
-        label={t("o.orders")}
+        label={t("aNav.invoice")}
         value={tab}
         onChange={setTab}
         items={ANOMALY_TYPES.map((k) => ({ key: k, text: `${t(`ao.tab.${k}`)} ${counts.data ? counts.data[k] : DASH}` }))}

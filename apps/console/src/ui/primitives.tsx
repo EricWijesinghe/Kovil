@@ -1,4 +1,5 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
+import { useContext, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
+import { TopBarTools } from "./topBar";
 
 type Tone = "neutral" | "success" | "danger" | "saffron" | "teal" | "trust" | "urgency";
 
@@ -61,11 +62,20 @@ export function TextArea({ label, ...rest }: { label: string } & TextareaHTMLAtt
   );
 }
 
+/** Prototype .top bar: page title left; page tools then the Shell's bell (.tr0) right. */
 export function PageTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+  const tools = useContext(TopBarTools);
   return (
     <header className="-mx-4 -mt-2 mb-6 flex min-h-[60px] flex-wrap items-center justify-between gap-3 border-b border-hairline bg-white px-4 py-3 md:-mx-7 md:-mt-[22px] md:px-7">
       <h1 className="text-xl font-semibold leading-tight tracking-tight">{children}</h1>
-      {aside}
+      {tools ? (
+        <div className="flex items-center gap-3">
+          {aside}
+          {tools}
+        </div>
+      ) : (
+        aside
+      )}
     </header>
   );
 }
