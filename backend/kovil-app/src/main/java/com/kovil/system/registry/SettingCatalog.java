@@ -284,6 +284,10 @@ public final class SettingCatalog {
           // Expo push; access_token is needed once Expo enhanced push security is on.
           bool("integrations.push.enabled", true).crit(),
           secret("integrations.push.access_token").crit(),
+          // Delivery Tracker (tracker.delivery) waybill polling; client_id is not secret.
+          bool("integrations.delivery_tracker.enabled", true).crit(),
+          text("integrations.delivery_tracker.client_id", "", 128).crit(),
+          secret("integrations.delivery_tracker.client_secret").crit(),
           // PG contract rate in basis points as digits; "" = not set (fee screen shows "-").
           // Non-secret. Preferred write path: fee-policy endpoint (FEE_POLICY_MANAGE).
           text("fees.pg.tossContractRateBp", "", 4).in("integrations").pattern("^$|^[0-9]{1,4}$"),

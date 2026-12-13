@@ -3,6 +3,7 @@ package com.kovil.integration.carrier.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.kovil.integration.FakeIntegrationCredentials;
 import com.kovil.integration.carrier.api.CarrierCode;
 import com.kovil.integration.carrier.api.CarrierStatus;
 import com.kovil.integration.carrier.api.CarrierUnavailableException;
@@ -19,8 +20,9 @@ class DeliveryTrackerGatewayTest {
   private final JsonMapper json = JsonMapper.shared();
 
   private DeliveryTrackerGateway gateway(String id, String secret, int perMinute) {
-    return new DeliveryTrackerGateway(
-        new DeliveryTrackerProperties(null, id, secret, perMinute), json, clock);
+    var properties = new DeliveryTrackerProperties(null, id, secret, perMinute);
+    var keys = new DeliveryTrackerKeys(properties, new FakeIntegrationCredentials());
+    return new DeliveryTrackerGateway(properties, keys, json, clock);
   }
 
   @Test

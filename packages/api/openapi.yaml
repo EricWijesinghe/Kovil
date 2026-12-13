@@ -9288,6 +9288,7 @@ components:
       - email
       - storage
       - push
+      - delivery_tracker
     IntegrationSetupSaved:
       type: object
       required:

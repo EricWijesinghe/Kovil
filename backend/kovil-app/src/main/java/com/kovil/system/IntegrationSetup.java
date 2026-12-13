@@ -53,7 +53,13 @@ public class IntegrationSetup {
           Map.entry("integrations.email.from", "kovil.notify.email.from"),
           Map.entry("integrations.email.configuration_set", "kovil.notify.email.configuration-set"),
           Map.entry("integrations.storage.public_base_url", "kovil.media.public-base-url"),
-          Map.entry("integrations.push.access_token", "kovil.notify.push.access-token"));
+          Map.entry("integrations.push.access_token", "kovil.notify.push.access-token"),
+          Map.entry(
+              "integrations.delivery_tracker.client_id",
+              "kovil.carrier.tracking.delivery-tracker.client-id"),
+          Map.entry(
+              "integrations.delivery_tracker.client_secret",
+              "kovil.carrier.tracking.delivery-tracker.client-secret"));
 
   /** Result of a setup save. {@code last4} is set for secrets only. */
   public record Saved(String key, boolean secret, String last4) {}

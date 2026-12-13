@@ -20,7 +20,11 @@ public enum IntegrationVendor {
   TRANSLATION("translation", "Translation API", List.of("provider", "api_key")),
   EMAIL("email", "Email (AWS SES)", List.of("from")),
   STORAGE("storage", "Object storage (S3)", List.of()),
-  PUSH("push", "Push (Expo)", List.of());
+  PUSH("push", "Push (Expo)", List.of()),
+  DELIVERY_TRACKER(
+      "delivery_tracker",
+      "Delivery tracking (Delivery Tracker)",
+      List.of("client_id", "client_secret"));
 
   private static final String PREFIX = "integrations.";
 

@@ -5667,7 +5667,7 @@ export interface components {
             items: components["schemas"]["ChangeRequest"][];
         };
         /** @enum {string} */
-        IntegrationVendor: "toss" | "solapi" | "juso" | "maps" | "kakao_login" | "google_login" | "apple_login" | "turnstile" | "translation" | "email" | "storage" | "push";
+        IntegrationVendor: "toss" | "solapi" | "juso" | "maps" | "kakao_login" | "google_login" | "apple_login" | "turnstile" | "translation" | "email" | "storage" | "push" | "delivery_tracker";
         IntegrationSetupSaved: {
             key: string;
             secret: boolean;
