@@ -1,0 +1,14 @@
+{
+  "loginGate": {
+    "title": "Sign up to continue",
+    "offer": "Sign up and get 20% off your first order",
+    "haveAccount": "Already have an account?",
+    "logIn": "Log in",
+    "provider": {
+      "google": "Continue with Google",
+      "kakao": "Continue with Kakao",
+      "apple": "Continue with Apple",
+      "email": "Continue with email"
+    }
+  }
+}
