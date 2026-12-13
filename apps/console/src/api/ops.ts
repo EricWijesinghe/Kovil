@@ -60,7 +60,7 @@ export interface KycDocumentLink {
 
 /** One uploaded onboarding document with its per-document review state (openapi SellerApplicationDocument). */
 export interface ApplicationDocument {
-  docType: "BUSINESS_REG" | "SALES_REG";
+  docType: "BUSINESS_REG" | "SALES_REG" | "BANK_BOOK";
   status: "UPLOADED" | "REJECTED";
   reason: string | null;
 }

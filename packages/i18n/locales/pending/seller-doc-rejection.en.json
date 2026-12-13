@@ -4,7 +4,8 @@
     "intro": "Check the reason, upload that document again, then reapply.",
     "doc": {
       "BUSINESS_REG": "Business registration certificate",
-      "SALES_REG": "Mail-order sales registration"
+      "SALES_REG": "Mail-order sales registration",
+      "BANK_BOOK": "Bank account copy"
     },
     "state": {
       "UPLOADED": "Uploaded",

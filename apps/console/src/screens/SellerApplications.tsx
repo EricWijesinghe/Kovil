@@ -15,7 +15,7 @@ import {
 } from "../ops/opsRules";
 
 const APPLICATIONS_KEY = ["ops-seller-applications"];
-const DOC_TYPES = ["BUSINESS_REG", "SALES_REG"] as const;
+const DOC_TYPES = ["BUSINESS_REG", "SALES_REG", "BANK_BOOK"] as const;
 type DocType = (typeof DOC_TYPES)[number];
 
 /** Prototype a-sellers split pane: application list on the left, the selected application's documents and decision on the right. */

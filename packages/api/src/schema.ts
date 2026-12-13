@@ -5045,7 +5045,7 @@ export interface paths {
             header?: never;
             path: {
                 id: components["parameters"]["Id"];
-                docType: "BUSINESS_REG" | "SALES_REG";
+                docType: "BUSINESS_REG" | "SALES_REG" | "BANK_BOOK";
             };
             cookie?: never;
         };
@@ -5628,7 +5628,7 @@ export interface components {
         };
         SellerApplicationDocument: {
             /** @enum {string} */
-            docType: "BUSINESS_REG" | "SALES_REG";
+            docType: "BUSINESS_REG" | "SALES_REG" | "BANK_BOOK";
             /** @enum {string} */
             status: "UPLOADED" | "REJECTED";
             /** @description Reviewer's reason for this document; set only when REJECTED. Cleared by a re-upload. */
@@ -16937,7 +16937,7 @@ export interface operations {
             header?: never;
             path: {
                 id: components["parameters"]["Id"];
-                docType: "BUSINESS_REG" | "SALES_REG";
+                docType: "BUSINESS_REG" | "SALES_REG" | "BANK_BOOK";
             };
             cookie?: never;
         };

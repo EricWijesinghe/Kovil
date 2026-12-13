@@ -8,7 +8,7 @@ export type PayoutStatus = "PROPOSED" | "APPROVED" | "SENT" | "FAILED" | "REJECT
 
 /** One uploaded onboarding document and its review state (openapi SellerApplicationDocument, S-02). */
 export interface SellerApplicationDocument {
-  docType: "BUSINESS_REG" | "SALES_REG";
+  docType: "BUSINESS_REG" | "SALES_REG" | "BANK_BOOK";
   status: "UPLOADED" | "REJECTED";
   /** Reviewer's reason for this document; set only when REJECTED. */
   reason: string | null;

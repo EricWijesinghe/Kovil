@@ -24,6 +24,15 @@ describe("documentSlots (S-02)", () => {
     ]);
   });
 
+  it("lists the bank-book slot only once a bank-book copy was uploaded", () => {
+    const withBankBook = {
+      status: "VERIFYING" as const,
+      documents: [{ docType: "BANK_BOOK" as const, status: "REJECTED" as const, reason: "예금주가 달라요." }],
+    };
+    expect(documentSlots(withBankBook).map((s) => s.docType)).toEqual(["BUSINESS_REG", "SALES_REG", "BANK_BOOK"]);
+    expect(documentSlots(withBankBook)[2]).toEqual({ docType: "BANK_BOOK", state: "REJECTED", reason: "예금주가 달라요.", canReupload: true });
+  });
+
   it("never offers a re-upload on an approved application", () => {
     const approved = { ...rejectedApp, status: "APPROVED" as const };
     expect(documentSlots(approved).some((s) => s.canReupload)).toBe(false);

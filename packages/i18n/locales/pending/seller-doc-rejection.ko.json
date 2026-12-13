@@ -4,7 +4,8 @@
     "intro": "반려 사유를 확인하고 해당 서류를 다시 올린 뒤 재신청해 주세요.",
     "doc": {
       "BUSINESS_REG": "사업자등록증",
-      "SALES_REG": "통신판매업 신고증"
+      "SALES_REG": "통신판매업 신고증",
+      "BANK_BOOK": "통장 사본"
     },
     "state": {
       "UPLOADED": "제출됨",

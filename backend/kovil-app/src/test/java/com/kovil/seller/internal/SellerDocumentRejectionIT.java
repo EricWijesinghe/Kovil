@@ -62,8 +62,9 @@ class SellerDocumentRejectionIT extends PostgresIntegrationTest {
     SellerCrypto crypto =
         new SellerCrypto(new FieldCipher(new LocalDataKeyProvider(props)), new BlindIndex(props));
     repo = new SellerRepository(jdbc);
-    service = new SellerService(repo, crypto, event -> {}, mock(StoreSettingsRepository.class));
     AuditWriter audit = new AuditWriter(new AuditRepository(jdbc), Clock.systemUTC());
+    service =
+        new SellerService(repo, crypto, event -> {}, mock(StoreSettingsRepository.class), audit);
     review = new SellerDocumentReviewService(repo, audit, service);
   }
 

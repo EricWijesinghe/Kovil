@@ -1,7 +1,7 @@
 import { apiRequest } from "../../api/client";
 import { uploadMediaAsset, type PickedFile } from "../../api/mediaUpload";
 
-export type SellerDocType = "BUSINESS_REG" | "SALES_REG";
+export type SellerDocType = "BUSINESS_REG" | "SALES_REG" | "BANK_BOOK";
 
 /** A file the user picked on device. The picker supplies uri, name, mimeType and size. */
 export type PickedDocument = PickedFile;

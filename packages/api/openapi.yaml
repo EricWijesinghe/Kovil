@@ -7641,6 +7641,7 @@ paths:
         enum:
         - BUSINESS_REG
         - SALES_REG
+        - BANK_BOOK
     post:
       operationId: rejectSellerApplicationDocument
       summary: Reject one uploaded document with a reason shown to the applicant next to that slot (audited)
@@ -9036,6 +9037,7 @@ components:
           enum:
           - BUSINESS_REG
           - SALES_REG
+          - BANK_BOOK
         status:
           type: string
           enum:
