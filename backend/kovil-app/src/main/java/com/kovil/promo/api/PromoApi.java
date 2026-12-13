@@ -9,7 +9,11 @@ import java.util.UUID;
  */
 public interface PromoApi {
 
-  /** Seeded by V1002__style_survey.sql: the style-survey welcome coupon. */
+  /**
+   * Seeded by V1002__style_survey.sql: the style-survey welcome coupon, which is the first-purchase
+   * coupon (C-13, 관-01). Percent, cap and minimum order come from the benefits policy at apply
+   * time.
+   */
   UUID STYLE_SURVEY_COUPON_ID = UUID.fromString("0196f000-0000-7000-8000-00000000c013");
 
   /** Adds the style-survey welcome coupon to the wallet. A holder is not re-issued. */

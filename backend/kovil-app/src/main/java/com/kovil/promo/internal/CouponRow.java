@@ -30,6 +30,30 @@ record CouponRow(
     boolean needsReview,
     List<UUID> targetProductIds) {
 
+  /** Copy with the percent, cap and minimum replaced; every other field is kept. */
+  CouponRow withTerms(int newPercent, long newCapKrw, long newMinSpendKrw) {
+    return new CouponRow(
+        id,
+        name,
+        funding,
+        sellerUserId,
+        kind,
+        valueKrw,
+        newPercent,
+        newCapKrw,
+        newMinSpendKrw,
+        startsAt,
+        endsAt,
+        perUserLimit,
+        totalQuota,
+        redeemedCount,
+        status,
+        issuanceMode,
+        issuanceOpen,
+        needsReview,
+        targetProductIds);
+  }
+
   static final String COLUMNS = columns("c.ends_at");
 
   /** Column list with {@code endsAt} as the effective end (wallet extensions may push it later). */

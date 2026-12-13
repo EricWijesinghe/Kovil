@@ -9,6 +9,7 @@ import com.kovil.promo.internal.PromoRepository.ExpiredWallet;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import com.kovil.system.SettingsService;
+import com.kovil.system.api.BenefitKeys;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -54,7 +55,10 @@ public class PromoService implements PromoApi {
 
   @Transactional(readOnly = true)
   public List<WalletCoupon> wallet(long userId) {
-    return repo.walletCoupons(userId, WALLET_LIMIT).stream().map(PromoService::toWallet).toList();
+    return repo.walletCoupons(userId, WALLET_LIMIT).stream()
+        .map(this::withPolicy)
+        .map(PromoService::toWallet)
+        .toList();
   }
 
   @Override
@@ -153,6 +157,7 @@ public class PromoService implements PromoApi {
     // shortcut: one usage-count query per live coupon (wallet capped), batch it if the cap grows.
     List<CouponRow> usable =
         repo.walletCoupons(buyerId, WALLET_LIMIT).stream()
+            .map(this::withPolicy)
             .filter(c -> isLive(c, now) && !quotaExhausted(c))
             .filter(c -> repo.usageCount(c.id(), buyerId) < c.perUserLimit())
             .toList();
@@ -209,7 +214,8 @@ public class PromoService implements PromoApi {
           ErrorCode.COUPON_NOT_APPLICABLE,
           "Apply at most one platform and one seller coupon, once each");
     }
-    List<CouponRow> rows = repo.walletCouponsFor(buyerId, ids, lock);
+    List<CouponRow> rows =
+        repo.walletCouponsFor(buyerId, ids, lock).stream().map(this::withPolicy).toList();
     if (rows.size() != ids.size()) {
       throw invalid();
     }
@@ -224,6 +230,17 @@ public class PromoService implements PromoApi {
     }
     requireStacking(rows, ALLOW_DUPLICATES.equals(settings.resolveText(STACKING_SETTING)));
     return rows;
+  }
+
+  /** First-purchase terms follow the benefits policy settings, read on every apply. */
+  private CouponRow withPolicy(CouponRow coupon) {
+    if (!STYLE_SURVEY_COUPON_ID.equals(coupon.id())) {
+      return coupon;
+    }
+    return coupon.withTerms(
+        (int) settings.resolveLong(BenefitKeys.FIRST_PURCHASE_RATE),
+        settings.resolveLong(BenefitKeys.FIRST_PURCHASE_MAX),
+        settings.resolveLong(BenefitKeys.FIRST_PURCHASE_MIN));
   }
 
   /** One platform and one seller coupon per order, unless staff allowed duplicates by setting. */

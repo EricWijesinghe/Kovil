@@ -1,3 +1,4 @@
+import { TranslationCostTile } from "../benefits/TranslationCostTile";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -62,6 +63,7 @@ function Dashboard() {
         <h2 className="text-sm font-medium text-dim">{t("dash.trend.title")}</h2>
         <TrendChart trend={q.data.trend} />
       </Panel>
+      <div className="mt-4"><TranslationCostTile /></div>
       <div className="mb-3 mt-8 flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium text-dim">{t("dash.widgetsTitle")}</h2>
         {editing ? (

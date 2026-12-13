@@ -58,6 +58,18 @@ public final class SettingCatalog {
           bool("points.enabled", false).crit().dir(UP),
           bool("coupons.enabled", false).crit().dir(UP),
           bool("referral.enabled", false).crit().dir(UP),
+          // benefits policy (admin screen, 관-01, 관-07): editable by ADMIN, audited by
+          // SettingsService.
+          // Review points (관-02) are below under benefits.points.*
+          integer("benefits.coupon.firstPurchase.ratePercent", 20, 1, 100).in("benefits").dir(UP),
+          money("benefits.coupon.firstPurchase.maxDiscountKrw", 5_000, 0, 1_000_000)
+              .in("benefits")
+              .dir(UP),
+          money("benefits.coupon.firstPurchase.minOrderKrw", 30_000, 0, 10_000_000)
+              .in("benefits")
+              .dir(UP),
+          bool("benefits.coupon.firstPurchase.dedupe", false).in("benefits").dir(UP),
+          money("benefits.translation.unitPriceKrwPer1kChars", 0, 0, 1_000_000).in("benefits"),
           bool("settlement.enabled", false).crit().dir(UP),
           bool("fx.enabled", true).dir(DOWN),
           choice("fx.source", "disabled", "disabled", "ecos").crit(),

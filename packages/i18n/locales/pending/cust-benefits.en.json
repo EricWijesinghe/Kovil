@@ -1,0 +1,8 @@
+{
+  "quizDone": {
+    "value": "{percent}% off",
+    "minSpend": "On orders of {min} or more",
+    "expires": "Expires {date}",
+    "saved": "Saved to My › Coupons"
+  }
+}

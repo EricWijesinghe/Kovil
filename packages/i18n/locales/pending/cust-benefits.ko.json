@@ -1,0 +1,8 @@
+{
+  "quizDone": {
+    "value": "{percent}% 할인",
+    "minSpend": "{min} 이상 주문 시",
+    "expires": "{date}까지",
+    "saved": "마이 › 쿠폰에 저장됐어요"
+  }
+}

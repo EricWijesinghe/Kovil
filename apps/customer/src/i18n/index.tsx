@@ -13,6 +13,7 @@ import wired5En from "@kovil/i18n/locales/pending/c1-checkout-overseas-card-firs
 import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en.json";
 import cancelRefundEn from "@kovil/i18n/locales/pending/c2-orders-t6-cancel-refund-e2e.en.json";
 import sellerShellEn from "@kovil/i18n/locales/pending/seller-pc-shell.en.json";
+import custBenefitsEn from "@kovil/i18n/locales/pending/cust-benefits.en.json";
 import sellerBarcodeEn from "@kovil/i18n/locales/pending/p2-seller-mobile-barcode-soldout-quickreg.en.json";
 import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
 import categoryEn from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.en.json";
@@ -62,6 +63,7 @@ export const BUILTIN: Partial<Record<Locale, Dict>> = {
     wired4En,
     wired5En,
     sellerBarcodeEn,
+    custBenefitsEn,
   ]),
 };
 // Cart, coupon, address, checkout-payment and seller-only strings load after mount, not in the eager dictionary (web bundle budget).
@@ -88,6 +90,7 @@ const bundle = (parts: Part[]): Part => async () => ({
 // Korean is not in the eager bundle (web bundle budget): one chunk with its main file and every pending fragment.
 const KO_PARTS: Part[] = [
   () => import("@kovil/i18n/locales/ko.json"),
+  () => import("@kovil/i18n/locales/pending/cust-benefits.ko.json"),
   () => import("@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.ko.json"),
   () => import("@kovil/i18n/locales/pending/c1-browse-pdp-01-home-feed.ko.json"),
   () => import("@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json"),
