@@ -3826,7 +3826,7 @@
       "stepsLabel": "Registration steps",
       "steps": {
         "basic": "Basic info",
-        "options": "Options",
+        "options": "Options & sizes",
         "measure": "Measurements",
         "labelling": "Required labels",
         "images": "Images",
@@ -3852,8 +3852,11 @@
           "titleTooLong": "Product name must be 200 characters or fewer.",
           "descriptionTooLong": "Description must be 10,000 characters or fewer.",
           "category": "Choose a category.",
-          "brandTooLong": "Brand must be 100 characters or fewer."
-        }
+          "brandTooLong": "Brand must be 100 characters or fewer.",
+          "price": "Enter a price of 1 KRW or more, in whole won."
+        },
+        "priceLabel": "Price (KRW)",
+        "categoryLocked": "The category is fixed once the draft is saved."
       },
       "options": {
         "title": "Options (size · colour · stock)",
@@ -3890,7 +3893,145 @@
           "false": "No"
         }
       },
-      "pending": "The image step opens in the next PR."
+      "images": {
+        "title": "Product images",
+        "help": "Up to {max} photos, JPG, PNG or WebP, 20MB or less each. The first is the cover.",
+        "uploading": "Uploading",
+        "ready": "Ready",
+        "failed": "Upload failed",
+        "add": "+ Add photos",
+        "remove": "Remove",
+        "problem": {
+          "type": "Only JPG, PNG or WebP files can be uploaded.",
+          "size": "Files must be 20MB or less."
+        },
+        "original": "Original",
+        "translated": "Translation (English)",
+        "status": {
+          "done": "Done",
+          "needsCheck": "Needs check",
+          "skipped": "Not translated",
+          "pending": "Translating"
+        },
+        "retranslate": "Translate again",
+        "skip": "Don't translate",
+        "reuseNote": "An image that was translated before reuses the saved result.",
+        "saveError": "Could not save the product.",
+        "translationError": "Could not load the image translations.",
+        "actionError": "That did not go through. Please try again."
+      },
+      "exposure": {
+        "group": {
+          "style": "Style",
+          "season": "Season",
+          "gender": "Target gender",
+          "ageGroup": "Target age group",
+          "bodyType": "Body type",
+          "material": "Material"
+        },
+        "option": {
+          "style": {
+            "minimal": "Minimal",
+            "casual": "Casual",
+            "lovely": "Lovely",
+            "street": "Street",
+            "office": "Office"
+          },
+          "season": {
+            "spring": "Spring",
+            "summer": "Summer",
+            "autumn": "Autumn",
+            "winter": "Winter"
+          },
+          "gender": {
+            "female": "Women",
+            "male": "Men",
+            "unisex": "Unisex"
+          },
+          "ageGroup": {
+            "teens": "Teens",
+            "twenties": "20s",
+            "thirties": "30s",
+            "forties": "40s+"
+          },
+          "bodyType": {
+            "slim": "Slim",
+            "regular": "Average",
+            "curvy": "Curvy",
+            "tall": "Tall",
+            "petite": "Petite"
+          },
+          "material": {
+            "wool": "Wool",
+            "cotton": "Cotton",
+            "poly": "Polyester",
+            "leather": "Leather",
+            "knit": "Knit"
+          }
+        },
+        "tags": "Tags",
+        "tagsHelp": "Also matched against English searches",
+        "tagsPlaceholder": "#shortjacket #wooljacket #boxy",
+        "tagProblem": {
+          "tooMany": "Use up to 20 tags.",
+          "tooLong": "Keep each tag to 40 characters or fewer."
+        }
+      },
+      "submit": {
+        "action": "Register",
+        "busy": "Submitting...",
+        "illegal": "The product cannot be registered in its current state.",
+        "validation": "Check the entered values.",
+        "generic": "Registration failed. Please try again."
+      },
+      "translation": {
+        "resultTitle": "Translation",
+        "titleKo": "Product name (Korean)",
+        "titleAuto": "Product name (English) · machine translation",
+        "autoPending": "Translating…",
+        "titleEdited": "Product name (English) · my edit",
+        "titleEditedHelp": "Your edit is shown to buyers instead of the machine text",
+        "descriptionPreview": "Description (English) preview",
+        "previewTitle": "Buyer preview",
+        "saveError": "Could not save your edit. Please try again.",
+        "loadError": "Could not load the translation."
+      },
+      "result": {
+        "liveTitle": "Registered. It is on sale now",
+        "toList": "Product list",
+        "viewAsBuyer": "View as buyer",
+        "rejectedTitle": "This product cannot be registered",
+        "reason": {
+          "PROHIBITED_WORD": {
+            "label": "Prohibited wording",
+            "text": "\"{detail}\" is a false or exaggerated claim"
+          },
+          "MISSING_IMAGE": {
+            "label": "Main image",
+            "text": "At least one is needed"
+          },
+          "MISSING_VARIANT": {
+            "label": "Options",
+            "text": "At least one is needed"
+          },
+          "LABEL_MISSING": {
+            "label": "Required label",
+            "text": "Fill in {detail}"
+          },
+          "OTHER": {
+            "label": "Automatic check",
+            "text": "An item did not pass"
+          }
+        },
+        "fix": {
+          "1": "Fix the description",
+          "2": "Fix the options",
+          "3": "Fix the required labels",
+          "4": "Add images",
+          "5": "Fix the translation",
+          "6": "Fix the listing info"
+        }
+      }
     }
   },
   "communityMod": {

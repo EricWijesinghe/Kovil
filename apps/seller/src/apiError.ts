@@ -3,6 +3,8 @@ export class SellerApiError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
+    /** Problem `detail`; for AUTO_CHECK_FAILED it lists the failing rules. */
+    readonly detail: string = "",
   ) {
     super(code);
     this.name = "SellerApiError";
