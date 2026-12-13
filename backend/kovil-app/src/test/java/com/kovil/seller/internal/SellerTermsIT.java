@@ -35,7 +35,7 @@ class SellerTermsIT extends PostgresIntegrationTest {
   @Test
   void consentIsStoredOnceAndRepeatPostIsNoOp() {
     long user = seedUser();
-    TermsConsentDraft draft = new TermsConsentDraft(SellerTermsService.CURRENT_VERSION, true);
+    TermsConsentDraft draft = new TermsConsentDraft(SellerTermsService.CURRENT_VERSION, true, true);
     assertThat(service.get(user).accepted()).isFalse();
 
     service.accept(user, draft);
@@ -48,6 +48,12 @@ class SellerTermsIT extends PostgresIntegrationTest {
             .query(Long.class)
             .single();
     assertThat(rows).isEqualTo(1L);
+    boolean optIn =
+        jdbc.sql("SELECT marketing_opt_in FROM seller_terms_consent WHERE user_id = :u")
+            .param("u", user)
+            .query(Boolean.class)
+            .single();
+    assertThat(optIn).isTrue();
   }
 
   private static long seedUser() {

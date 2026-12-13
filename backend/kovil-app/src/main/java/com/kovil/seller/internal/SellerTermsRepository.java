@@ -23,12 +23,13 @@ class SellerTermsRepository {
         .single();
   }
 
-  void insertIfAbsent(long userId, String version) {
+  void insertIfAbsent(long userId, String version, boolean marketingOptIn) {
     jdbc.sql(
-            "INSERT INTO seller_terms_consent (user_id, terms_version) VALUES (:uid, :v)"
-                + " ON CONFLICT (user_id, terms_version) DO NOTHING")
+            "INSERT INTO seller_terms_consent (user_id, terms_version, marketing_opt_in)"
+                + " VALUES (:uid, :v, :m) ON CONFLICT (user_id, terms_version) DO NOTHING")
         .param("uid", userId)
         .param("v", version)
+        .param("m", marketingOptIn)
         .update();
   }
 }

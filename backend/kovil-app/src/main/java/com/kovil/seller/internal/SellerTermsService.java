@@ -29,6 +29,6 @@ public class SellerTermsService {
         || !draft.requiredAccepted()) {
       throw SellerErrors.invalid("Current terms version and required items must be accepted");
     }
-    terms.insertIfAbsent(userId, CURRENT_VERSION);
+    terms.insertIfAbsent(userId, CURRENT_VERSION, draft.marketingOptIn());
   }
 }

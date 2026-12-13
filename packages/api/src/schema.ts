@@ -5206,6 +5206,8 @@ export interface components {
             termsVersion: string;
             /** @description Required items (seller terms, fee notice, personal-data entrustment) must be agreed; false gives 400 VALIDATION_FAILED */
             requiredAccepted: boolean;
+            /** @description Optional item (seller education and promotion messages). Omitted means not agreed */
+            marketingOptIn?: boolean;
         };
         StoreSettingsDraft: {
             introKo?: string;

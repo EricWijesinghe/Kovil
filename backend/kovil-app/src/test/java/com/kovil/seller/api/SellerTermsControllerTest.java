@@ -1,6 +1,7 @@
 package com.kovil.seller.api;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
@@ -30,7 +31,7 @@ class SellerTermsControllerTest {
   private static final String PATH = "/v1/seller/terms/consent";
   private static final String VERSION = "2026-12-seller-v1";
   private static final String BODY =
-      "{\"termsVersion\":\"" + VERSION + "\",\"requiredAccepted\":true}";
+      "{\"termsVersion\":\"" + VERSION + "\",\"requiredAccepted\":true,\"marketingOptIn\":true}";
 
   @Autowired private MockMvc mvc;
   @MockitoBean private SellerTermsService service;
@@ -56,7 +57,14 @@ class SellerTermsControllerTest {
     mvc.perform(post(PATH).with(csrf()).contentType("application/json").content(BODY))
         .andExpect(status().isNoContent());
 
-    verify(service).accept(eq(9L), any());
+    verify(service)
+        .accept(
+            eq(9L),
+            argThat(
+                d ->
+                    VERSION.equals(d.termsVersion())
+                        && d.requiredAccepted()
+                        && d.marketingOptIn()));
   }
 
   @Test

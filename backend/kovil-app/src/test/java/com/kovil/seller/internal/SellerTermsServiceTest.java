@@ -2,6 +2,7 @@ package com.kovil.seller.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -31,19 +32,26 @@ class SellerTermsServiceTest {
 
   @Test
   void acceptCurrentVersionWithRequiredItemsStoresConsent() {
-    service.accept(42L, new TermsConsentDraft(SellerTermsService.CURRENT_VERSION, true));
+    service.accept(42L, new TermsConsentDraft(SellerTermsService.CURRENT_VERSION, true, false));
 
-    verify(repo).insertIfAbsent(42L, SellerTermsService.CURRENT_VERSION);
+    verify(repo).insertIfAbsent(42L, SellerTermsService.CURRENT_VERSION, false);
+  }
+
+  @Test
+  void optionalMarketingItemIsStoredWithConsent() {
+    service.accept(42L, new TermsConsentDraft(SellerTermsService.CURRENT_VERSION, true, true));
+
+    verify(repo).insertIfAbsent(42L, SellerTermsService.CURRENT_VERSION, true);
   }
 
   @Test
   void staleVersionIsValidationFailed() {
-    assertRejected(new TermsConsentDraft("2020-01-seller-v0", true));
+    assertRejected(new TermsConsentDraft("2020-01-seller-v0", true, true));
   }
 
   @Test
   void unagreedRequiredItemsAreValidationFailed() {
-    assertRejected(new TermsConsentDraft(SellerTermsService.CURRENT_VERSION, false));
+    assertRejected(new TermsConsentDraft(SellerTermsService.CURRENT_VERSION, false, true));
   }
 
   @Test
@@ -55,6 +63,6 @@ class SellerTermsServiceTest {
     assertThatThrownBy(() -> service.accept(42L, draft))
         .isInstanceOfSatisfying(
             ApiException.class, e -> assertThat(e.code()).isEqualTo(ErrorCode.VALIDATION_FAILED));
-    verify(repo, never()).insertIfAbsent(anyLong(), anyString());
+    verify(repo, never()).insertIfAbsent(anyLong(), anyString(), anyBoolean());
   }
 }

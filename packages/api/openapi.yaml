@@ -8090,6 +8090,9 @@ components:
         requiredAccepted:
           type: boolean
           description: Required items (seller terms, fee notice, personal-data entrustment) must be agreed; false gives 400 VALIDATION_FAILED
+        marketingOptIn:
+          type: boolean
+          description: Optional item (seller education and promotion messages). Omitted means not agreed
     StoreSettingsDraft:
       type: object
       additionalProperties: false

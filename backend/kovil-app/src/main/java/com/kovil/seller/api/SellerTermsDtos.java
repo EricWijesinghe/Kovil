@@ -8,6 +8,10 @@ public final class SellerTermsDtos {
   /** Current terms version and whether the caller has accepted it. */
   public record TermsConsentView(String termsVersion, boolean accepted) {}
 
-  /** Consent submission. Both fields are checked server-side. */
-  public record TermsConsentDraft(String termsVersion, boolean requiredAccepted) {}
+  /**
+   * Consent submission. termsVersion and requiredAccepted are checked server-side; marketingOptIn
+   * is the optional education/promotion item (absent means false).
+   */
+  public record TermsConsentDraft(
+      String termsVersion, boolean requiredAccepted, boolean marketingOptIn) {}
 }
