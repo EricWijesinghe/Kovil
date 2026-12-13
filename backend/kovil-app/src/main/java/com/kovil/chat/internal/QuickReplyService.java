@@ -1,7 +1,10 @@
 package com.kovil.chat.internal;
 
+import static com.kovil.shared.security.Permissions.SELLER_CS_WRITE;
+
 import com.kovil.chat.api.QuickReplyDtos.CreateQuickReplyRequest;
 import com.kovil.chat.api.QuickReplyDtos.QuickReplyView;
+import com.kovil.rbac.api.SellerAccessGuard;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
@@ -13,7 +16,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Saved seller replies. Each seller sees and edits only their own list. */
+/**
+ * Saved seller replies. Each seller sees and edits only their own list. The caller must be the
+ * seller or seller staff with CS rights (SellerAccessGuard); a plain customer gets 403. Staff share
+ * the seller's list.
+ */
 @Service
 public class QuickReplyService {
 
@@ -23,20 +30,23 @@ public class QuickReplyService {
   static final String LIMIT_REACHED = "QUICK_REPLY_LIMIT";
 
   private final QuickReplyRepository repo;
+  private final SellerAccessGuard access;
   private final Clock clock;
 
-  QuickReplyService(QuickReplyRepository repo, Clock clock) {
+  QuickReplyService(QuickReplyRepository repo, SellerAccessGuard access, Clock clock) {
     this.repo = repo;
+    this.access = access;
     this.clock = clock;
   }
 
   @Transactional(readOnly = true)
-  public List<QuickReplyView> list(long sellerId) {
-    return repo.list(sellerId);
+  public List<QuickReplyView> list(long actorId) {
+    return repo.list(access.requireSeller(actorId, SELLER_CS_WRITE));
   }
 
   @Transactional
-  public QuickReplyView add(long sellerId, CreateQuickReplyRequest request) {
+  public QuickReplyView add(long actorId, CreateQuickReplyRequest request) {
+    long sellerId = access.requireSeller(actorId, SELLER_CS_WRITE);
     String body = request.body().trim();
     if (body.isEmpty()) {
       throw new ApiException(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "Reply is blank");
@@ -51,7 +61,8 @@ public class QuickReplyService {
   }
 
   @Transactional
-  public void delete(long sellerId, UUID id) {
+  public void delete(long actorId, UUID id) {
+    long sellerId = access.requireSeller(actorId, SELLER_CS_WRITE);
     if (repo.delete(sellerId, id) == 0) {
       throw new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found");
     }
