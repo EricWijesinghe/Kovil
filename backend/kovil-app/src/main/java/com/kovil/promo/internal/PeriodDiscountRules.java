@@ -12,7 +12,11 @@ final class PeriodDiscountRules {
 
   static final int MIN_PERCENT = 1;
   static final int MAX_PERCENT = 90;
-  /** Discounted unit prices are floored to this step (ADR-091), so the displayed price is what is charged. */
+
+  /**
+   * Discounted unit prices are floored to this step (ADR-091), so the displayed price is what is
+   * charged.
+   */
   static final long PRICE_STEP_KRW = 10L;
   static final long MIN_PRICE_KRW = 1L;
 
