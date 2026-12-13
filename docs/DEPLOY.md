@@ -1,5 +1,9 @@
 # First production deploy (KOVIL)
 
+> **Superseded (2026-12-13).** This page describes the DODA-era `envs/prod` stack in the deleted DODA account.
+> Go-live now targets the KOVIL company account only: follow `docs/runbooks/deploy-kovil-account.md`
+> (`envs/kovil-prod`, manual `infra-apply` + `deploy-kovil-account`, owner approval each time). Kept for history.
+
 Scope: production only, one AWS account (DODA-provided, ADR-046), domain `api.kovilstyle.com` (Cloudflare, ACM). Prod deploys and prod infra applies are automatic on `main` with guards (ADR-064); the first apply is run by the owner.
 
 ## Decisions for this deploy
@@ -59,7 +63,7 @@ Then fill the secrets (next section), set `app_secrets_ready = true` in `prod.lo
 
 Smoke test: `curl -sS "$(terraform -chdir infra/terraform/envs/prod output -raw api_public_url)/actuator/health/readiness"` should return `UP` once tasks are healthy. Ops checks: [06-operations.md](06-operations.md).
 
-Release path (ADR-064): push to `main` runs ci and codeql, then build.yml builds, signs and attests the image, waits for ci and codeql on that commit, then `deploy-prod.yml` rolls it out with the circuit breaker, alarm rollback and a readiness plus catalog smoke test. Rollback to an older digest: run `deploy-prod.yml` by dispatch with that digest.
+Release path (ADR-064 superseded 2026-12-13): push to `main` runs ci and codeql, and build.yml builds, signs and attests the image. Nothing deploys automatically: `deploy-kovil-account.yml` (manual dispatch, owner approval) checks ci and codeql on that commit and rolls it out with the circuit breaker and a readiness plus catalog smoke test. Rollback to an older digest: run `deploy-kovil-account.yml` with that digest.
 
 Prod `terraform.tfvars` for CI: the repo secret `PROD_LOCAL_TFVARS` holds the content of `prod.local.tfvars`. Update it when owner values change (`gh secret set PROD_LOCAL_TFVARS < prod.local.tfvars`).
 

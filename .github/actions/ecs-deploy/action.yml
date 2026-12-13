@@ -70,7 +70,9 @@ runs:
           || { echo "::error::no CycloneDX SBOM attestation for $IMAGE_REF"; exit 1; }
         echo "signature and SBOM attestation verified"
 
-    # Snapshot the live task definition and network config: rollback target and migration network.
+    # Snapshot the live task definition (rollback target) and network config (migration network).
+    # The new revision starts from the NEWEST revision of the family, not the live one: Terraform registers
+    # config changes (env vars, sidecars, memory) without rolling the service, and this deploy ships them.
     - name: Snapshot current service
       shell: bash
       env:
@@ -83,7 +85,8 @@ runs:
         echo "PREVIOUS_TD=$prev" >> "$GITHUB_ENV"
         jq -c '.networkConfiguration' <<< "$svc" > "$RUNNER_TEMP/network.json"
         echo "NETWORK_FILE=$RUNNER_TEMP/network.json" >> "$GITHUB_ENV"
-        aws ecs describe-task-definition --task-definition "$prev" --query taskDefinition \
+        family=$(aws ecs describe-task-definition --task-definition "$prev" --query taskDefinition.family --output text)
+        aws ecs describe-task-definition --task-definition "$family" --query taskDefinition \
           | jq 'del(.taskDefinitionArn,.revision,.status,.requiresAttributes,.compatibilities,.registeredAt,.registeredBy)' \
           > "$RUNNER_TEMP/taskdef.json"
         echo "TASKDEF_FILE=$RUNNER_TEMP/taskdef.json" >> "$GITHUB_ENV"

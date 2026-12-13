@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# First production deploy into the KOVIL AWS account (docs/DEPLOY.md).
-# Order: sts check -> bootstrap plan/apply (prompt) -> GitHub vars/envs -> prod plan -> STOP.
-# Prod apply runs only with --apply, and only the plan file saved in this run.
+# One-time bootstrap of the KOVIL company AWS account (docs/runbooks/deploy-kovil-account.md).
+# Order: sts check -> bootstrap plan/apply (prompt) -> GitHub vars/environments -> STOP.
+# The kovil-prod stack itself is applied only by the infra-apply workflow (manual dispatch + owner approval).
 #
-# Usage: KOVIL_AWS_ACCOUNT_ID=<12-digit id> scripts/deploy-first-time.sh [--repo owner/name] [--apply]
+# Usage: aws login --profile kovil; scripts/deploy-first-time.sh [--repo owner/name]
+#        KOVIL_AWS_ACCOUNT_ID defaults to the KOVIL account 088146583376.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,7 +13,8 @@ REGION="ap-northeast-2"
 export AWS_PROFILE="${AWS_PROFILE:-kovil}"
 export AWS_DEFAULT_REGION="$REGION"
 REPO=""
-APPLY=0
+KOVIL_AWS_ACCOUNT_ID="${KOVIL_AWS_ACCOUNT_ID:-088146583376}"
+DODA_AWS_ACCOUNT_ID="007303174696" # deleted DODA-era account: never a target
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 info() { echo "== $*"; }
@@ -29,7 +31,6 @@ usage() {
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --apply) APPLY=1 ;;
     --repo) REPO="${2:?--repo needs owner/name}"; shift ;;
     -h|--help) usage; exit 0 ;;
     *) die "unknown argument: $1" ;;
@@ -43,7 +44,7 @@ done
 
 info "1. AWS identity (profile $AWS_PROFILE)"
 ACCOUNT="$(aws sts get-caller-identity --query Account --output text)" || die "aws login first (aws login --profile $AWS_PROFILE)"
-[[ -n "${KOVIL_AWS_ACCOUNT_ID:-}" ]] || die "set KOVIL_AWS_ACCOUNT_ID to the KOVIL account id (guards against the shared DODA account)"
+[[ "$KOVIL_AWS_ACCOUNT_ID" != "$DODA_AWS_ACCOUNT_ID" ]] || die "$DODA_AWS_ACCOUNT_ID is DODA's account; KOVIL deploys only to KOVIL's account"
 [[ "$ACCOUNT" == "$KOVIL_AWS_ACCOUNT_ID" ]] || die "profile resolves to $ACCOUNT, expected $KOVIL_AWS_ACCOUNT_ID"
 REPO="${REPO:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}"
 STATE_BUCKET="kovil-tfstate-$ACCOUNT"
@@ -68,10 +69,9 @@ gh variable set TFSTATE_BUCKET --body "$STATE_BUCKET" --repo "$REPO"
 gh variable set AWS_PLAN_ROLE_ARN --body "$(out bootstrap plan_role_arn)" --repo "$REPO"
 gh variable set AWS_APPLY_ROLE_ARN --body "$(out bootstrap apply_role_arn)" --repo "$REPO"
 gh variable set AWS_BUILD_ROLE_ARN --body "$(out bootstrap build_role_arn)" --repo "$REPO"
-gh variable set AWS_DEPLOY_ROLE_ARN_PROD --body "$(out bootstrap deploy_role_arn)" --repo "$REPO"
+gh variable set AWS_DEPLOY_ROLE_ARN --body "$(out bootstrap deploy_role_arn)" --repo "$REPO"
 gh variable set ECR_REPOSITORY --body kovil-api --repo "$REPO"
-gh variable set ECS_CLUSTER_PROD --body kovil-prod --repo "$REPO"
-gh variable set ECS_SERVICE_PROD --body kovil-prod-api --repo "$REPO"
+gh variable set ECS_CLUSTER_KOVIL --body kovil-prod --repo "$REPO"
 USER_ID="$(gh api user --jq .id)"
 for env in infrastructure production; do
   # Owner is the only reviewer (solo founder, ADR-019); the environment gates every billable apply and prod deploy.
@@ -79,42 +79,17 @@ for env in infrastructure production; do
     | gh api -X PUT "repos/$REPO/environments/$env" --input - >/dev/null
 done
 if [[ -n "${KOVIL_DOMAIN:-}" ]]; then
-  echo "Domain mode: paste the Cloudflare API token when prompted"
-  gh secret set CLOUDFLARE_API_TOKEN --repo "$REPO"
+  gh variable set KOVIL_API_BASE_URL --body "https://api.$KOVIL_DOMAIN" --repo "$REPO"
 fi
-
-info "4. Prod plan"
-PROD="$TF/envs/prod"
-LOCAL_VARS="$PROD/prod.local.tfvars"
-if [[ ! -f "$LOCAL_VARS" ]]; then
-  die "create $LOCAL_VARS (gitignored) with alert_emails, api_image (digest from build.yml), and domain_name/certificate_arn/cloudflare_zone_id only if using a domain; then re-run"
-fi
-terraform -chdir="$PROD" init -input=false -no-color -backend-config="bucket=$STATE_BUCKET" >/dev/null
-terraform -chdir="$PROD" plan -input=false -no-color \
-  -var-file=prod.tfvars -var-file=prod.local.tfvars -var "aws_account_id=$ACCOUNT" -out=prod.tfplan
-
-info "5. Plan summary (owner review; nothing applied yet)"
-terraform -chdir="$PROD" show -no-color prod.tfplan | grep -E '^Plan:|^  # ' | head -150 || true
-if terraform -chdir="$PROD" show -no-color prod.tfplan | grep -q 'will be destroyed'; then
-  echo "WARNING: plan destroys resources. Read them above before approving."
-fi
-
-if [[ "$APPLY" -ne 1 ]]; then
-  echo
-  echo "STOP. Review the plan above. To apply this exact plan: re-run with --apply"
-  exit 0
-fi
-
-info "6. Apply prod plan (explicit --apply)"
-if grep -Eq 'api_image.*0{64}' "$LOCAL_VARS" "$PROD/prod.tfvars" 2>/dev/null && ! grep -Eq 'api_image *= *"[^"]*@sha256:[0-9a-f]{64}"' "$LOCAL_VARS"; then
-  die "api_image in prod.local.tfvars is still a placeholder; set the digest from the build workflow"
-fi
-terraform -chdir="$PROD" apply -input=false -no-color prod.tfplan
-gh variable set API_URL_PROD --body "$(out envs/prod api_public_url)" --repo "$REPO"
+echo "Paste the KOVIL Cloudflare API token (Account: Cloudflare Tunnel Edit, Zone: DNS Edit) when prompted"
+gh secret set CLOUDFLARE_API_TOKEN --repo "$REPO"
+echo "Paste kovil-prod.local.tfvars (domain_name, cloudflare_account_id, cloudflare_zone_id, alert_emails), then Ctrl-D"
+gh secret set KOVIL_PROD_LOCAL_TFVARS --repo "$REPO"
 
 echo
-echo "Next (owner):"
-echo "  a. Put a value in each kovil/prod/* secret (docs/DEPLOY.md, Secrets). Then set app_secrets_ready = true in prod.local.tfvars and re-run this script (plan + --apply)."
-echo "  b. Confirm the SNS and budget email subscriptions."
-echo "  c. Activate the Project cost allocation tag in Billing (docs/DEPLOY.md)."
-echo "  d. Run the build workflow on main, then deploy-prod.yml with the digest."
+echo "STOP. Bootstrap done. Back up infra/terraform/bootstrap/terraform.tfstate (local state)."
+echo "Next (owner, in GitHub):"
+echo "  a. Actions > infra-apply > Run workflow (env kovil-prod); approve on 'infrastructure'."
+echo "  b. Fill Secrets Manager kovil/prod/app, set app_secrets_ready = true in KOVIL_PROD_LOCAL_TFVARS, re-run infra-apply."
+echo "  c. Set repo var KOVIL_DEPLOY_ENABLED=true; Actions > deploy-kovil-account with the image digest; approve on 'production'."
+

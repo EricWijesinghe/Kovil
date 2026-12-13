@@ -1,43 +1,42 @@
 name: infra-apply
 
-# Prod: applies automatically on every push to main that touches infra/terraform (owner decision: no manual gate).
-# Other envs: manual dispatch only. Every apply runs the same guard: the saved plan must not delete or change any
-# resource that is not tagged Project=KOVIL, or the run stops before apply. The account is shared with another project.
-# The prod image digest is taken from the running service, so an infra apply never rolls back the app.
+# Applies envs/kovil-prod to the KOVIL company account (088146583376). Manual dispatch only, never on push
+# (owner, 2026-12-13: nothing in AWS is created or changed without the owner present). The job runs in the
+# `infrastructure` environment (owner = required reviewer); the apply role trusts only jobs in that environment.
+# Guard: the saved plan must not delete or change any resource that is not tagged Project=KOVIL, or the run stops.
+# The running image digest is kept, so an infra apply never rolls back the app.
+# DODA-era envs (dev, stg, uat, prod) belonged to the deleted DODA account and are not offered.
 
 on:
-  push:
-    branches: [main]
-    paths: ["infra/terraform/**", ".github/workflows/infra-apply.yml"]
   workflow_dispatch:
     inputs:
       env:
         description: Environment to apply
         type: choice
         required: true
-        options: [dev, stg, uat, prod, kovil-prod]
+        options: [kovil-prod]
 
 permissions:
   contents: read
 
 concurrency:
-  group: infra-apply-${{ inputs.env || 'prod' }}
+  group: infra-apply-${{ inputs.env }}
   cancel-in-progress: false
 
 jobs:
   apply:
-    # Push-to-main apply is opt-in (AWS_APPLY_ON_PUSH) so the company account is never applied by a push.
-    if: vars.AWS_APPLY_ROLE_ARN != '' && (github.event_name == 'workflow_dispatch' || vars.AWS_APPLY_ON_PUSH == 'true')
+    if: vars.AWS_APPLY_ROLE_ARN != '' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    environment: infrastructure
     permissions:
       contents: read
       id-token: write
     env:
-      ENV_NAME: ${{ inputs.env || 'prod' }}
+      ENV_NAME: ${{ inputs.env }}
     defaults:
       run:
-        working-directory: infra/terraform/envs/${{ inputs.env || 'prod' }}
+        working-directory: infra/terraform/envs/${{ inputs.env }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -47,27 +46,18 @@ jobs:
           role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION || 'ap-northeast-2' }}
           role-session-name: kovil-apply-${{ env.ENV_NAME }}
-      - name: Owner values for prod and stg (gitignored files in CI)
-        if: env.ENV_NAME == 'prod' || env.ENV_NAME == 'stg' || env.ENV_NAME == 'kovil-prod'
+      - name: Owner values (gitignored local tfvars, from secret)
         env:
-          PROD_LOCAL_TFVARS: ${{ secrets.PROD_LOCAL_TFVARS }}
-          STG_LOCAL_TFVARS: ${{ secrets.STG_LOCAL_TFVARS }}
           KOVIL_PROD_LOCAL_TFVARS: ${{ secrets.KOVIL_PROD_LOCAL_TFVARS }}
         run: |
           set -euo pipefail
-          case "$ENV_NAME" in
-            stg) v="$STG_LOCAL_TFVARS"; n=STG_LOCAL_TFVARS ;;
-            kovil-prod) v="$KOVIL_PROD_LOCAL_TFVARS"; n=KOVIL_PROD_LOCAL_TFVARS ;;
-            *) v="$PROD_LOCAL_TFVARS"; n=PROD_LOCAL_TFVARS ;;
-          esac
-          [ -n "$v" ] || { echo "::error::secret $n is empty"; exit 1; }
-          printf '%s\n' "$v" > "${ENV_NAME}.local.tfvars"
-      - name: Current prod image (keeps the running digest)
+          [ -n "$KOVIL_PROD_LOCAL_TFVARS" ] || { echo "::error::secret KOVIL_PROD_LOCAL_TFVARS is empty"; exit 1; }
+          printf '%s\n' "$KOVIL_PROD_LOCAL_TFVARS" > "${ENV_NAME}.local.tfvars"
+      - name: Current image (keeps the running digest)
         id: image
-        if: env.ENV_NAME == 'prod' || env.ENV_NAME == 'kovil-prod'
         env:
-          CLUSTER: ${{ env.ENV_NAME == 'kovil-prod' && vars.ECS_CLUSTER_KOVIL || vars.ECS_CLUSTER_PROD }}
-          SERVICE: ${{ env.ENV_NAME == 'kovil-prod' && 'kovil-prod-api' || vars.ECS_SERVICE_PROD || 'kovil-prod-api' }}
+          CLUSTER: ${{ vars.ECS_CLUSTER_KOVIL || 'kovil-prod' }}
+          SERVICE: kovil-prod-api
         run: |
           set -euo pipefail
           td=$(aws ecs describe-services --cluster "$CLUSTER" --services "$SERVICE" \
@@ -77,7 +67,7 @@ jobs:
             img=$(aws ecs describe-task-definition --task-definition "$td" \
               --query 'taskDefinition.containerDefinitions[?name==`api`].image | [0]' --output text)
           fi
-          # Empty on the very first apply: prod.local.tfvars supplies api_image then.
+          # Empty on the very first apply: KOVIL_PROD_LOCAL_TFVARS supplies api_image then.
           echo "api_image=${img##*@}" >> "$GITHUB_OUTPUT"
           echo "running digest: ${img##*@}"
       - name: Init, plan, guard
@@ -88,7 +78,7 @@ jobs:
         run: |
           set -euo pipefail
           extra=()
-          if { [ "$ENV_NAME" = "prod" ] || [ "$ENV_NAME" = "kovil-prod" ]; } && [[ "$RUNNING_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+          if [[ "$RUNNING_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
             extra+=(-var "api_image=${RUNNING_DIGEST}")
           fi
           terraform init -input=false -no-color -backend-config="bucket=${{ vars.TFSTATE_BUCKET }}"

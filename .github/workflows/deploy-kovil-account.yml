@@ -1,20 +1,22 @@
 name: deploy-kovil-account
 
-# Manual deploy of the API and worker to the KOVIL company account (envs/kovil-prod). DISABLED until the owner
-# approves the cost list and runs the go-live steps in docs/runbooks/deploy-kovil-account.md.
+# The ONLY workflow that rolls the API out to AWS: the KOVIL company account (envs/kovil-prod), nothing else.
+# DISABLED until the owner approves the cost table and runs the go-live steps in docs/runbooks/deploy-kovil-account.md.
 #
-# - Trigger: workflow_dispatch only. No push, no schedule, no workflow_call from build.yml.
-# - Gate: the `production` GitHub environment (required reviewers = owner). Job does not start without approval.
-# - Skip: runs only when repo var KOVIL_DEPLOY_ENABLED is 'true'. Unset = no-op, so merging this file deploys nothing.
-# - Config: AWS role and names come from repo vars, nothing account-specific is hardcoded here.
-#   AWS_DEPLOY_ROLE_ARN (deploy role from bootstrap output), AWS_REGION, ECR_REPOSITORY, ECS_CLUSTER_KOVIL,
-#   KOVIL_API_BASE_URL (https://api.<domain>).
+# - Trigger: workflow_dispatch only. No push, no schedule, no workflow_call (build.yml only builds and signs).
+# - Gate 1: repo var KOVIL_DEPLOY_ENABLED must be 'true'. Unset = the job is skipped, so merging deploys nothing.
+# - Gate 2: the `production` GitHub environment (owner = required reviewer). The deploy role trusts only jobs in it.
+# - Gate 3: the digest must be signed by build.yml with an SBOM attestation, and ci + codeql must have passed on
+#   the commit it was built from (ECR tag sha-<commit>).
+# - Rollout: .github/actions/ecs-deploy (circuit breaker, readiness + catalog smoke test, rollback on failure).
+#   Flyway migrates on app startup, so there is no separate migrate task. No ALB, so no ALB alarms.
+# Repo vars: AWS_DEPLOY_ROLE_ARN, AWS_REGION, ECR_REPOSITORY, ECS_CLUSTER_KOVIL, KOVIL_API_BASE_URL.
 
 on:
   workflow_dispatch:
     inputs:
       image_digest:
-        description: "ECR image digest to deploy (sha256:<64 hex>), built and signed by build.yml"
+        description: "ECR image digest (sha256:<64 hex>) from a build.yml run on main"
         type: string
         required: true
 
@@ -27,61 +29,59 @@ concurrency:
 
 jobs:
   deploy:
-    if: vars.KOVIL_DEPLOY_ENABLED == 'true' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    if: vars.KOVIL_DEPLOY_ENABLED == 'true' && vars.AWS_DEPLOY_ROLE_ARN != '' && vars.ECS_CLUSTER_KOVIL != '' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     environment: production
     permissions:
       contents: read
       id-token: write
+      actions: read # ci/codeql run lookup
     env:
-      CLUSTER: ${{ vars.ECS_CLUSTER_KOVIL }}
+      REGION: ${{ vars.AWS_REGION || 'ap-northeast-2' }}
       REPO: ${{ vars.ECR_REPOSITORY || 'kovil-api' }}
       DIGEST: ${{ inputs.image_digest }}
-      REGION: ${{ vars.AWS_REGION || 'ap-northeast-2' }}
     steps:
       - name: Validate digest format
         run: |
           set -euo pipefail
           [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]] || { echo "::error::image_digest must be sha256:<64 hex>"; exit 1; }
+          [[ "$BASE_URL" =~ ^https://[a-z0-9.-]+$ ]] || { echo "::error::repo var KOVIL_API_BASE_URL must be https://api.<domain> (smoke test target)"; exit 1; }
+        env:
+          BASE_URL: ${{ vars.KOVIL_API_BASE_URL }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
       - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.REGION }}
-          role-session-name: kovil-deploy
-      - name: Confirm image exists in ECR
-        run: |
-          set -euo pipefail
-          aws ecr describe-images --repository-name "$REPO" --image-ids imageDigest="$DIGEST" \
-            --query 'imageDetails[0].imageDigest' --output text
-      - name: Register task definitions with the new digest and roll services
-        run: |
-          set -euo pipefail
-          image_base="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.${REGION}.amazonaws.com/${REPO}"
-          for svc in kovil-prod-api kovil-prod-worker; do
-            td=$(aws ecs describe-services --cluster "$CLUSTER" --services "$svc" \
-              --query 'services[0].taskDefinition' --output text)
-            aws ecs describe-task-definition --task-definition "$td" --query taskDefinition > "$RUNNER_TEMP/td.json"
-            jq --arg img "${image_base}@${DIGEST}" \
-              '{family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions: (.containerDefinitions | map(.image = $img)),
-                volumes, requiresCompatibilities, cpu, memory, runtimePlatform}' "$RUNNER_TEMP/td.json" > "$RUNNER_TEMP/new.json"
-            new_td=$(aws ecs register-task-definition --cli-input-json "file://$RUNNER_TEMP/new.json" \
-              --query 'taskDefinition.taskDefinitionArn' --output text)
-            # API first: it applies Flyway migrations on startup before the worker is rolled.
-            aws ecs update-service --cluster "$CLUSTER" --service "$svc" --task-definition "$new_td" >/dev/null
-            aws ecs wait services-stable --cluster "$CLUSTER" --services "$svc"
-            echo "rolled $svc -> $new_td"
-          done
-      - name: Smoke test readiness
+          role-session-name: kovil-deploy-gate
+      - name: ci and codeql passed on the image's commit
         env:
-          BASE_URL: ${{ vars.KOVIL_API_BASE_URL }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          [ -n "$BASE_URL" ] || { echo "::error::KOVIL_API_BASE_URL is not set"; exit 1; }
-          for _ in $(seq 1 20); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/actuator/health/readiness" || true)
-            [ "$code" = "200" ] && { echo "readiness 200"; exit 0; }
-            sleep 15
+          tag=$(aws ecr describe-images --repository-name "$REPO" --image-ids imageDigest="$DIGEST" \
+            --query 'imageDetails[0].imageTags[?starts_with(@, `sha-`)] | [0]' --output text)
+          sha=${tag#sha-}
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::digest has no sha-<commit> tag in $REPO"; exit 1; }
+          for wf in ci.yml codeql.yml; do
+            result=$(gh run list --workflow "$wf" --commit "$sha" --branch main --json status,conclusion \
+              --jq '[.[] | select(.status=="completed")] | .[0].conclusion // empty')
+            [ "$result" = "success" ] || { echo "::error::$wf is '${result:-not finished}' on $sha; deploy blocked"; exit 1; }
+            echo "$wf: success on $sha"
           done
-          echo "::error::readiness did not return 200 (last: $code). Roll back: docs/runbooks/deploy-rollback.md"
-          exit 1
+      - uses: ./.github/actions/ecs-deploy
+        with:
+          environment-name: kovil-prod
+          role-arn: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          region: ${{ env.REGION }}
+          cluster: ${{ vars.ECS_CLUSTER_KOVIL }}
+          service: kovil-prod-api
+          container: api
+          ecr-repository: ${{ env.REPO }}
+          image-digest: ${{ inputs.image_digest }}
+          run-migrations: "false"
+          health-url: ${{ vars.KOVIL_API_BASE_URL }}
+          deployment-alarms: ""
