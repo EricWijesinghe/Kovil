@@ -52,9 +52,12 @@ final class DiscountCalculator {
     return sum;
   }
 
-  /** A seller coupon covers its own seller's lines, narrowed to its targets when it has any. */
+  /**
+   * A coupon tied to a seller (seller-funded, or KOVIL-funded with the SELLER audience) covers that
+   * seller's lines only, narrowed to its targets when it has any.
+   */
   private static boolean covers(CouponRow coupon, Line line) {
-    if (!coupon.platformFunded() && line.sellerUserId() != coupon.sellerUserId()) {
+    if (coupon.sellerUserId() != null && line.sellerUserId() != coupon.sellerUserId()) {
       return false;
     }
     return coupon.targetProductIds().isEmpty()

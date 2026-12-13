@@ -1,10 +1,11 @@
-import type { CouponFunding, CouponKind, CouponView, CreateCouponRequest } from "../api/promo";
+import type { CouponAudience, CouponKind, CouponView, CreateCouponRequest } from "../api/promo";
 
 /** Raw form state: every field is a string as typed, parsed by {@link toCreateRequest}. */
 export interface CouponForm {
   name: string;
   code: string;
-  funding: CouponFunding;
+  /** 대상. Admin coupons are always KOVIL-funded; SELLER scopes them to one seller's products. */
+  audience: CouponAudience;
   sellerUserId: string;
   kind: CouponKind;
   value: string;
@@ -25,7 +26,7 @@ export function validateCouponForm(f: CouponForm): string[] {
   const errors: string[] = [];
   if (f.name.trim() === "" || f.name.trim().length > 120) errors.push("name");
   if (f.code.trim() !== "" && !CODE_PATTERN.test(f.code.trim().toUpperCase())) errors.push("code");
-  if (f.funding === "SELLER" && !isPositiveInt(f.sellerUserId)) errors.push("sellerUserId");
+  if (f.audience === "SELLER" && !isPositiveInt(f.sellerUserId)) errors.push("sellerUserId");
   if (f.kind === "FIXED" && !isPositiveInt(f.value)) errors.push("value");
   if (f.kind === "PERCENT" && !(isPositiveInt(f.percent) && Number(f.percent) <= MAX_PERCENT)) errors.push("percent");
   if (f.kind === "PERCENT" && !isPositiveInt(f.cap)) errors.push("cap");
@@ -51,13 +52,14 @@ export function endsAtFromStart(startsAt: string, days: number): string {
 export function toCreateRequest(f: CouponForm): CreateCouponRequest {
   const body: CreateCouponRequest = {
     name: f.name.trim(),
-    funding: f.funding,
+    funding: "PLATFORM",
+    audience: f.audience,
     kind: f.kind,
     startsAt: new Date(f.startsAt).toISOString(),
     endsAt: new Date(f.endsAt).toISOString(),
   };
   if (f.code.trim() !== "") body.code = f.code.trim().toUpperCase();
-  if (f.funding === "SELLER") body.sellerUserId = Number(f.sellerUserId);
+  if (f.audience === "SELLER") body.sellerUserId = Number(f.sellerUserId);
   if (f.kind === "FIXED") body.valueKrw = Number(f.value);
   if (f.kind === "PERCENT") body.percent = Number(f.percent);
   if (f.kind === "PERCENT") body.capKrw = Number(f.cap);
@@ -65,6 +67,12 @@ export function toCreateRequest(f: CouponForm): CreateCouponRequest {
   if (f.perUserLimit.trim() !== "") body.perUserLimit = Number(f.perUserLimit);
   if (f.totalQuota.trim() !== "") body.totalQuota = Number(f.totalQuota);
   return body;
+}
+
+/** Prototype 발급·사용 현황 사용 cell: "1,477 (18%)"; the share is omitted when nothing was issued. */
+export function usageLine(used: number, issued: number): string {
+  const count = used.toLocaleString("en-US");
+  return issued > 0 ? `${count} (${Math.round((used / issued) * 100)}%)` : count;
 }
 
 /** Parses "1, 2,3" into user ids. Returns null when any token is not a positive integer. */

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { type CouponForm, canStopCoupon, endsAtFromStart, HIGH_DISCOUNT_PERCENT, isHighDiscount, parseUserIds, toCreateRequest, validateCouponForm } from "./couponRules";
+import { type CouponForm, canStopCoupon, endsAtFromStart, HIGH_DISCOUNT_PERCENT, isHighDiscount, parseUserIds, toCreateRequest, usageLine, validateCouponForm } from "./couponRules";
 
 const valid: CouponForm = {
-  name: "Spring", code: "", funding: "PLATFORM", sellerUserId: "", kind: "FIXED", value: "3000",
+  name: "Spring", code: "", audience: "ALL", sellerUserId: "", kind: "FIXED", value: "3000",
   percent: "", cap: "", minSpend: "", startsAt: "2026-12-01T00:00", endsAt: "2026-12-31T00:00",
   perUserLimit: "", totalQuota: "",
 };
@@ -12,13 +12,30 @@ describe("validateCouponForm", () => {
     expect(validateCouponForm(valid)).toEqual([]);
   });
 
-  it("requires a seller id for seller funding and a percent in 1..100", () => {
-    expect(validateCouponForm({ ...valid, funding: "SELLER" })).toContain("sellerUserId");
+  it("requires a seller id for the seller audience and a percent in 1..100", () => {
+    expect(validateCouponForm({ ...valid, audience: "SELLER" })).toContain("sellerUserId");
+    expect(validateCouponForm({ ...valid, audience: "SELLER", sellerUserId: "7" })).toEqual([]);
     expect(validateCouponForm({ ...valid, kind: "PERCENT", value: "", percent: "101" })).toContain("percent");
   });
 
   it("rejects an end before the start", () => {
     expect(validateCouponForm({ ...valid, endsAt: "2026-11-01T00:00" })).toContain("dates");
+  });
+});
+
+describe("toCreateRequest audience", () => {
+  it("is always KOVIL-funded and sends the seller only for the seller audience", () => {
+    expect(toCreateRequest(valid)).toMatchObject({ funding: "PLATFORM", audience: "ALL" });
+    expect(toCreateRequest(valid)).not.toHaveProperty("sellerUserId");
+    expect(toCreateRequest({ ...valid, audience: "SELLER", sellerUserId: "7" })).toMatchObject({ audience: "SELLER", sellerUserId: 7 });
+    expect(toCreateRequest({ ...valid, audience: "SURVEY_COMPLETE", sellerUserId: "7" })).not.toHaveProperty("sellerUserId");
+  });
+});
+
+describe("usageLine", () => {
+  it("shows used count with its share of issued, like 1,477 (18%)", () => {
+    expect(usageLine(1477, 8214)).toBe("1,477 (18%)");
+    expect(usageLine(0, 0)).toBe("0");
   });
 });
 

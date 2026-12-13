@@ -36,6 +36,8 @@ public class PromoService implements PromoApi {
   /** Expired wallets notified per sweep; the rest wait for the next tick. */
   static final int EXPIRY_BATCH = 500;
 
+  static final String SURVEY_AUDIENCE = "SURVEY_COMPLETE";
+
   private final PromoRepository repo;
   private final ApplicationEventPublisher events;
   private final Clock clock;
@@ -63,6 +65,10 @@ public class PromoService implements PromoApi {
     if (repo.insertWallet(STYLE_SURVEY_COUPON_ID, userId)) {
       events.publishEvent(new CouponIssued(STYLE_SURVEY_COUPON_ID, userId));
     }
+    // 대상 = 설문 완료 회원: every live, open coupon for that audience lands in the wallet now.
+    repo.liveForAudience(SURVEY_AUDIENCE, clock.instant()).stream()
+        .filter(CouponRow::issuanceOpen)
+        .forEach(c -> grant(c, userId));
   }
 
   @Transactional
@@ -129,9 +135,15 @@ public class PromoService implements PromoApi {
     return toWallet(coupon);
   }
 
-  /** A CLAIM-mode coupon that is open for new issuance and inside its window. */
+  /**
+   * A CLAIM-mode coupon that is open for new issuance and inside its window. Survey-audience
+   * coupons are issued on survey completion only, never by code.
+   */
   private static boolean claimable(CouponRow coupon, Instant now) {
-    return "CLAIM".equals(coupon.issuanceMode()) && coupon.issuanceOpen() && isLive(coupon, now);
+    return "CLAIM".equals(coupon.issuanceMode())
+        && !SURVEY_AUDIENCE.equals(coupon.audience())
+        && coupon.issuanceOpen()
+        && isLive(coupon, now);
   }
 
   @Override

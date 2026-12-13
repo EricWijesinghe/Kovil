@@ -1642,7 +1642,7 @@
     },
     "admin": {
       "title": "쿠폰",
-      "create": "쿠폰 만들기",
+      "create": "발급 시작",
       "name": "이름",
       "code": "코드 (비우면 자동 생성)",
       "funding": "부담 주체",
@@ -1650,7 +1650,7 @@
       "value": "할인 금액 (원)",
       "percent": "할인율",
       "cap": "최대 할인 (원)",
-      "minSpend": "최소 구매 금액 (원)",
+      "minSpend": "최소 주문금액 (원)",
       "startsAt": "시작",
       "endsAt": "종료",
       "perUserLimit": "1인당 사용 한도",
@@ -1688,6 +1688,21 @@
         "dates": "종료일은 시작일 이후여야 해요",
         "perUserLimit": "인당 한도는 0보다 커야 해요",
         "totalQuota": "총 수량은 0보다 커야 해요"
+      },
+      "newTitle": "새 쿠폰",
+      "statusTitle": "발급·사용 현황",
+      "audience": "대상",
+      "audienceLabel": {
+        "ALL": "전체 회원",
+        "SURVEY_COMPLETE": "설문 완료 회원",
+        "SELLER": "판매자 상품"
+      },
+      "audienceSurveyHint": "설문을 마친 회원에게 자동으로 지급돼요. 코드로는 받을 수 없어요.",
+      "col": {
+        "coupon": "쿠폰",
+        "issued": "발급",
+        "used": "사용",
+        "cost": "비용"
       }
     },
     "review": {
