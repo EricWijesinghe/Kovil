@@ -4,7 +4,10 @@ import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import org.springframework.http.HttpStatus;
 
-/** Password rule for sign-up and reset (service plan c-email-signup): 8+ characters, letters and numbers. */
+/**
+ * Password rule for sign-up and reset (service plan c-email-signup): 8+ characters, letters and
+ * numbers.
+ */
 final class PasswordPolicy {
 
   static final int MIN_LENGTH = 8;
