@@ -32,8 +32,11 @@ server step-up yet, so it stays behind the console session), settings, feature f
 
 Email, Turnstile (the shared web bridge page in a WebView, as in `apps/customer`), then TOTP (`/v1/admin/auth/*`).
 Passkey-only accounts are told to enroll an authenticator on the PC console. The access token lives in memory only.
-The refresh token is the server's HttpOnly `kovil_staff_rt` cookie, kept by the OS HTTP stack in the app sandbox (app
-code never reads it); app start renews through `POST /v1/admin/auth/refresh`. Actions the server guards with step-up
+Every request carries `X-Kovil-Client: native`, so the server returns the staff refresh token in the body instead of
+the browser cookie (the header is not in the CORS allowlist). The app keeps it in `expo-secure-store` with
+`WHEN_UNLOCKED_THIS_DEVICE_ONLY`: Keychain on iOS (never in iCloud or computer backups), Keystore on Android (app backup
+off). App start and 401s renew by sending it to `POST /v1/admin/auth/refresh`, and each rotation replaces the stored
+token. No cookies are sent. Actions the server guards with step-up
 answer `412 STEP_UP_REQUIRED`; the app asks for a TOTP code and retries once (`src/auth/stepUp.ts`, same contract as
 the console).
 

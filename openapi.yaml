@@ -812,6 +812,18 @@ paths:
       tags:
       - admin-auth
       security: []
+      parameters:
+      - name: X-Kovil-Client
+        in: header
+        required: false
+        description: >-
+          "native" from the KOVIL Manager app only: the refresh token comes back in the body and no
+          cookie is set; /v1/admin/auth/refresh then takes it in the body ({"refreshToken"}). Not in
+          the CORS allowlist, so browsers cannot send it.
+        schema:
+          type: string
+          enum:
+          - native
       requestBody:
         required: true
         content:

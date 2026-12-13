@@ -70,6 +70,7 @@ public class PasskeyController {
       HttpServletResponse response) {
     return cookies.issue(
         staff.completePasskey(body.challengeId(), body.credential(), ClientInfo.from(request)),
+        request,
         response);
   }
 }

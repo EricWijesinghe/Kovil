@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -40,6 +41,7 @@ class StaffAuthCookieFlowTest {
     mvc =
         MockMvcBuilders.standaloneSetup(
                 new StaffAuthController(staff, sessions, new StaffSessionCookies(props)))
+            .setControllerAdvice(new com.kovil.shared.web.ApiExceptionHandler())
             .build();
   }
 
@@ -81,6 +83,80 @@ class StaffAuthCookieFlowTest {
                     "Set-Cookie",
                     org.hamcrest.Matchers.containsString("kovil_staff_rt=refresh-2")));
     verify(sessions).refreshStaff(eq("refresh-1"), any(ClientInfo.class));
+  }
+
+  @Test
+  void nativeAppGetsTheRefreshTokenInTheBodyAndNoCookie() throws Exception {
+    when(staff.completeTotp(eq("challenge-1"), eq("123456"), any(ClientInfo.class)))
+        .thenReturn(new AuthDtos.Session("access-1", "refresh-1", null));
+
+    mvc.perform(
+            post("/v1/admin/auth/totp")
+                .header(StaffSessionCookies.CLIENT_HEADER, StaffSessionCookies.NATIVE)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"challengeId\":\"challenge-1\",\"code\":\"123456\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.accessToken").value("access-1"))
+        .andExpect(jsonPath("$.refreshToken").value("refresh-1"))
+        .andExpect(header().doesNotExist("Set-Cookie"));
+  }
+
+  @Test
+  void aBrowserSendingTheNativeHeaderStillOnlyGetsTheCookie() throws Exception {
+    when(staff.completeTotp(eq("challenge-1"), eq("123456"), any(ClientInfo.class)))
+        .thenReturn(new AuthDtos.Session("access-1", "refresh-1", null));
+
+    for (String[] browserHeader :
+        new String[][] {{"Origin", "https://console.kovilstyle.com"}, {"Sec-Fetch-Mode", "cors"}}) {
+      mvc.perform(
+              post("/v1/admin/auth/totp")
+                  .header(StaffSessionCookies.CLIENT_HEADER, StaffSessionCookies.NATIVE)
+                  .header(browserHeader[0], browserHeader[1])
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content("{\"challengeId\":\"challenge-1\",\"code\":\"123456\"}"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.refreshToken").doesNotExist())
+          .andExpect(
+              header()
+                  .string(
+                      "Set-Cookie",
+                      org.hamcrest.Matchers.containsString("kovil_staff_rt=refresh-1")));
+    }
+  }
+
+  @Test
+  void nativeRefreshReadsTheBodyAndRotatesInTheBody() throws Exception {
+    when(sessions.refreshStaff(eq("refresh-1"), any(ClientInfo.class)))
+        .thenReturn(new AuthDtos.Session("access-2", "refresh-2", null));
+
+    mvc.perform(
+            post("/v1/admin/auth/refresh")
+                .header(StaffSessionCookies.CLIENT_HEADER, StaffSessionCookies.NATIVE)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"refreshToken\":\"refresh-1\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.refreshToken").value("refresh-2"))
+        .andExpect(header().doesNotExist("Set-Cookie"));
+  }
+
+  @Test
+  void nativeRefreshNeverTurnsTheBrowserCookieIntoABodyToken() throws Exception {
+    mvc.perform(
+            post("/v1/admin/auth/refresh")
+                .header(StaffSessionCookies.CLIENT_HEADER, StaffSessionCookies.NATIVE)
+                .cookie(new Cookie(StaffSessionCookies.NAME, "refresh-1")))
+        .andExpect(status().isUnauthorized());
+    verify(sessions, never()).refreshStaff(any(), any());
+  }
+
+  @Test
+  void browserRefreshIgnoresABodyToken() throws Exception {
+    mvc.perform(
+            post("/v1/admin/auth/refresh")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"refreshToken\":\"refresh-1\"}"))
+        .andExpect(status().isUnauthorized());
+    verify(sessions, never()).refreshStaff(any(), any());
   }
 
   @Test

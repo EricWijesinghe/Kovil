@@ -23,7 +23,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Staff sign-in: challenge, then TOTP. Refresh rides in the HttpOnly cookie set by {@link
- * StaffSessionCookies}. Public routes are listed in SecurityConfig.PUBLIC_ROUTES.
+ * StaffSessionCookies} (browsers) or in the body for the native Manager app. Public routes are
+ * listed in SecurityConfig.PUBLIC_ROUTES.
  */
 @RestController
 @RequestMapping("/v1/admin/auth")
@@ -54,21 +55,35 @@ public class StaffAuthController {
       HttpServletRequest request,
       HttpServletResponse response) {
     return cookies.issue(
-        staff.completeTotp(body.challengeId(), body.code(), ClientInfo.from(request)), response);
+        staff.completeTotp(body.challengeId(), body.code(), ClientInfo.from(request)),
+        request,
+        response);
   }
 
-  /** Rotates the refresh cookie and returns a new access token in the body. */
+  /**
+   * Rotates the refresh token and returns a new access token in the body. Browsers send the cookie;
+   * the native app sends {@code {"refreshToken"}} with {@link StaffSessionCookies#CLIENT_HEADER}
+   * and its cookie, if any, is ignored.
+   */
   @PostMapping("/refresh")
   @PreAuthorize("permitAll()")
   public AuthDtos.Session refresh(
-      @CookieValue(name = StaffSessionCookies.NAME, required = false) String refreshToken,
+      @CookieValue(name = StaffSessionCookies.NAME, required = false) String cookieToken,
+      @Valid @RequestBody(required = false) AuthDtos.RefreshRequest body,
       HttpServletRequest request,
       HttpServletResponse response) {
+    String refreshToken;
+    if (StaffSessionCookies.nativeClient(request)) {
+      refreshToken = body == null ? null : body.refreshToken();
+    } else {
+      refreshToken = cookieToken;
+    }
     if (refreshToken == null || refreshToken.isBlank()) {
       throw new ApiException(
           HttpStatus.UNAUTHORIZED, ErrorCode.REFRESH_INVALID, "Invalid refresh token");
     }
-    return cookies.issue(sessions.refreshStaff(refreshToken, ClientInfo.from(request)), response);
+    return cookies.issue(
+        sessions.refreshStaff(refreshToken, ClientInfo.from(request)), request, response);
   }
 
   @PostMapping("/logout")
