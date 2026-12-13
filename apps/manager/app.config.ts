@@ -19,15 +19,22 @@ for (const key of ["EXPO_PUBLIC_API_URL", "EXPO_PUBLIC_WEB_ORIGIN"] as const) {
     throw new Error(`${key} must be https in release builds`);
 }
 
+// KOVIL-org Expo project and owner per environment (docs/store/eas-apps.md; mobile-release passes the Manager's
+// project id as KOVIL_EAS_PROJECT_ID). Unset = no EAS project, OTA and push off, eas build refuses.
+const EAS_PROJECT_ID = process.env.KOVIL_EAS_PROJECT_ID || undefined;
+const EXPO_OWNER = process.env.KOVIL_EXPO_OWNER || undefined;
+
 // Default brand assets come from apps/customer, the single logo-locked copy (never duplicated or redrawn here).
 const BRAND = "../customer/assets";
 
 const config: ExpoConfig = {
   name: "KOVIL Manager",
   slug: "kovil-manager",
+  ...(EXPO_OWNER ? { owner: EXPO_OWNER } : {}),
   scheme: "kovil-manager",
   version: "0.1.0",
   runtimeVersion: { policy: "fingerprint" },
+  ...(EAS_PROJECT_ID ? { updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` } } : {}),
   orientation: "portrait",
   userInterfaceStyle: "light",
   backgroundColor: "#FFFFFF",
@@ -53,13 +60,7 @@ const config: ExpoConfig = {
     ["expo-splash-screen", { image: `${BRAND}/splash.png`, imageWidth: 220, backgroundColor: "#111111" }],
   ],
   experiments: { typedRoutes: false },
-  // EAS project id is set by `eas init` under the company Expo account (owner step); unset keeps push and OTA off.
-  extra: {
-    router: {},
-    ...(process.env.KOVIL_MANAGER_EAS_PROJECT_ID
-      ? { eas: { projectId: process.env.KOVIL_MANAGER_EAS_PROJECT_ID } }
-      : {}),
-  },
+  extra: { router: {}, ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}) },
 };
 
 export default config;

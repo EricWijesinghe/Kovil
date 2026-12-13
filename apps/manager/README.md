@@ -52,7 +52,9 @@ foreground. Android backup is off; release builds require https for both origins
 
 - `EXPO_PUBLIC_API_URL`: staff API origin (release builds fail at config load without it).
 - `EXPO_PUBLIC_WEB_ORIGIN`: web origin serving `/en/turnstile`.
-- `EXPO_PUBLIC_MANAGER_EAS_PROJECT_ID`, `KOVIL_MANAGER_EAS_PROJECT_ID`: set after `eas init` under the company Expo account.
+- `KOVIL_EAS_PROJECT_ID`, `KOVIL_EXPO_OWNER`: the Manager's KOVIL-org Expo project and owner (`mobile-release` passes
+  repo var `KOVIL_MANAGER_EAS_PROJECT_ID` as `KOVIL_EAS_PROJECT_ID`; see `docs/store/eas-apps.md`).
+- `EXPO_PUBLIC_EAS_PROJECT_ID`: the same id as an EAS environment variable of the Manager project, for push tokens.
 
 ## Store identifiers (placeholder)
 
