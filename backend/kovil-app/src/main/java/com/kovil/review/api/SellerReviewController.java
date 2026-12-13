@@ -1,9 +1,12 @@
 package com.kovil.review.api;
 
+import static com.kovil.shared.security.Permissions.SELLER_CS_WRITE;
+
+import com.kovil.rbac.api.SellerAccessGuard;
+import com.kovil.rbac.api.SellerStaffGuards;
 import com.kovil.review.api.ReviewDtos.ReviewView;
 import com.kovil.review.api.ReviewDtos.SellerReplyRequest;
 import com.kovil.review.internal.ReviewReplyService;
-import com.kovil.shared.security.Actor;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -20,12 +23,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class SellerReviewController {
 
   private static final String REPLY_AUTHORITY =
-      "hasAuthority('" + ReviewPermissions.SELLER_REPLY + "')";
+      "hasAuthority('" + ReviewPermissions.SELLER_REPLY + "') or " + SellerStaffGuards.CS;
 
   private final ReviewReplyService service;
+  private final SellerAccessGuard guard;
 
-  public SellerReviewController(ReviewReplyService service) {
+  public SellerReviewController(ReviewReplyService service, SellerAccessGuard guard) {
     this.service = service;
+    this.guard = guard;
   }
 
   @PutMapping("/{reviewId}/reply")
@@ -34,6 +39,7 @@ public class SellerReviewController {
       Authentication authentication,
       @PathVariable("reviewId") UUID reviewId,
       @Valid @RequestBody SellerReplyRequest request) {
-    return service.reply(Actor.from(authentication).userId(), reviewId, request.body());
+    return service.reply(
+        guard.actingSeller(authentication, SELLER_CS_WRITE), reviewId, request.body());
   }
 }

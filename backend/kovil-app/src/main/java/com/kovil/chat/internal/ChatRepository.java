@@ -91,6 +91,18 @@ class ChatRepository {
         .list();
   }
 
+  /** Threads where the caller's store is the seller (seller inbox), newest first. */
+  List<ThreadView> listSellerThreads(long sellerId, int limit) {
+    return jdbc.sql(
+            THREADS_SQL
+                + " AND t.seller_id = :userId"
+                + " ORDER BY t.last_message_at DESC NULLS LAST, t.created_at DESC LIMIT :limit")
+        .param("userId", sellerId)
+        .param("limit", limit)
+        .query((rs, row) -> threadView(rs))
+        .list();
+  }
+
   Optional<ThreadView> findView(UUID threadId, long userId) {
     return jdbc.sql(THREADS_SQL + " AND t.id = :threadId")
         .param("userId", userId)

@@ -1,10 +1,13 @@
 package com.kovil.qna.api;
 
+import static com.kovil.shared.security.Permissions.SELLER_CS_WRITE;
+
 import com.kovil.qna.api.QnaDtos.AnswerRequest;
 import com.kovil.qna.api.QnaDtos.QuestionView;
 import com.kovil.qna.internal.QnaQueryService;
 import com.kovil.qna.internal.QnaWriteService;
-import com.kovil.shared.security.Actor;
+import com.kovil.rbac.api.SellerAccessGuard;
+import com.kovil.rbac.api.SellerStaffGuards;
 import com.kovil.shared.web.CursorPage;
 import jakarta.validation.Valid;
 import java.util.UUID;
@@ -24,14 +27,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class SellerQnaController {
 
   private static final String ANSWER_AUTHORITY =
-      "hasAuthority('" + QnaPermissions.SELLER_ANSWER + "')";
+      "hasAuthority('" + QnaPermissions.SELLER_ANSWER + "') or " + SellerStaffGuards.CS;
 
   private final QnaQueryService queries;
   private final QnaWriteService writes;
+  private final SellerAccessGuard guard;
 
-  public SellerQnaController(QnaQueryService queries, QnaWriteService writes) {
+  public SellerQnaController(
+      QnaQueryService queries, QnaWriteService writes, SellerAccessGuard guard) {
     this.queries = queries;
     this.writes = writes;
+    this.guard = guard;
   }
 
   @GetMapping
@@ -41,7 +47,8 @@ public class SellerQnaController {
       @RequestParam(defaultValue = "false") boolean unansweredOnly,
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit) {
-    return queries.sellerInbox(Actor.from(authentication).userId(), unansweredOnly, cursor, limit);
+    return queries.sellerInbox(
+        guard.actingSeller(authentication, SELLER_CS_WRITE), unansweredOnly, cursor, limit);
   }
 
   @PutMapping("/{questionId}/answer")
@@ -50,6 +57,7 @@ public class SellerQnaController {
       Authentication authentication,
       @PathVariable("questionId") UUID questionId,
       @Valid @RequestBody AnswerRequest request) {
-    return writes.answer(Actor.from(authentication).userId(), questionId, request.body());
+    return writes.answer(
+        guard.actingSeller(authentication, SELLER_CS_WRITE), questionId, request.body());
   }
 }

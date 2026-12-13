@@ -1,10 +1,13 @@
 package com.kovil.catalog.api;
 
+import static com.kovil.shared.security.Permissions.SELLER_PRODUCTS_WRITE;
+
 import com.kovil.catalog.api.CatalogDtos.ImageTranslation;
 import com.kovil.catalog.api.CatalogDtos.TranslationPatch;
 import com.kovil.catalog.api.CatalogDtos.TranslationView;
 import com.kovil.catalog.internal.ProductTranslationSellerService;
-import com.kovil.shared.security.Actor;
+import com.kovil.rbac.api.SellerAccessGuard;
+import com.kovil.rbac.api.SellerStaffGuards;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,19 +25,23 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/v1/seller/products/{id}")
 public class SellerTranslationController {
 
-  private static final String WRITE = "hasAuthority('" + CatalogPermissions.PRODUCT_WRITE + "')";
+  private static final String WRITE =
+      "hasAuthority('" + CatalogPermissions.PRODUCT_WRITE + "') or " + SellerStaffGuards.PRODUCTS;
 
   private final ProductTranslationSellerService service;
+  private final SellerAccessGuard guard;
 
-  public SellerTranslationController(ProductTranslationSellerService service) {
+  public SellerTranslationController(
+      ProductTranslationSellerService service, SellerAccessGuard guard) {
     this.service = service;
+    this.guard = guard;
   }
 
   @GetMapping("/translations/{lang}")
   @PreAuthorize(WRITE)
   public TranslationView view(
       Authentication authentication, @PathVariable UUID id, @PathVariable String lang) {
-    return service.view(Actor.from(authentication).userId(), id, lang);
+    return service.view(guard.actingSeller(authentication, SELLER_PRODUCTS_WRITE), id, lang);
   }
 
   /** Seller edit of the English title and description; blank reverts to the machine text. */
@@ -45,14 +52,14 @@ public class SellerTranslationController {
       @PathVariable UUID id,
       @PathVariable String lang,
       @RequestBody TranslationPatch patch) {
-    return service.edit(Actor.from(authentication).userId(), id, lang, patch);
+    return service.edit(guard.actingSeller(authentication, SELLER_PRODUCTS_WRITE), id, lang, patch);
   }
 
   @GetMapping("/image-translations/{lang}")
   @PreAuthorize(WRITE)
   public List<ImageTranslation> images(
       Authentication authentication, @PathVariable UUID id, @PathVariable String lang) {
-    return service.images(Actor.from(authentication).userId(), id, lang);
+    return service.images(guard.actingSeller(authentication, SELLER_PRODUCTS_WRITE), id, lang);
   }
 
   @PostMapping("/image-translations/{lang}/{imageId}/retranslate")
@@ -62,7 +69,8 @@ public class SellerTranslationController {
       @PathVariable UUID id,
       @PathVariable String lang,
       @PathVariable long imageId) {
-    return service.retranslate(Actor.from(authentication).userId(), id, imageId, lang);
+    return service.retranslate(
+        guard.actingSeller(authentication, SELLER_PRODUCTS_WRITE), id, imageId, lang);
   }
 
   /** Keeps the original image for this language ("do not translate"). */
@@ -73,6 +81,7 @@ public class SellerTranslationController {
       @PathVariable UUID id,
       @PathVariable String lang,
       @PathVariable long imageId) {
-    return service.skip(Actor.from(authentication).userId(), id, imageId, lang);
+    return service.skip(
+        guard.actingSeller(authentication, SELLER_PRODUCTS_WRITE), id, imageId, lang);
   }
 }

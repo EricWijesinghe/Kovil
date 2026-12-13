@@ -2,9 +2,11 @@ package com.kovil.seller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.kovil.rbac.SellerStaffRole;
 import com.kovil.seller.SellerRoutes.Route;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -64,12 +66,76 @@ class SellerRouteAuthorizationTest {
     assertThat(anonymous).isEmpty();
   }
 
+  /**
+   * S-04: the staff permission each staff-admitting controller must name. Payout-account routes are
+   * listed in OWNER_ONLY instead and must admit no staff at all.
+   */
+  private static final Map<String, String> STAFF_PERMISSION =
+      Map.of(
+          "SellerOrderController", "seller:orders:write",
+          "SellerReturnsController", "seller:orders:write",
+          "SellerProductController", "seller:products:write",
+          "SellerTranslationController", "seller:products:write",
+          "SellerChatController", "seller:cs:write",
+          "SellerQnaController", "seller:cs:write",
+          "SellerReviewController", "seller:cs:write",
+          "SellerSettlementController", "seller:settlement:read",
+          "SellerPayoutController", "seller:settlement:read");
+
+  private static final Set<String> OWNER_ONLY = Set.of("/v1/seller/payout-account");
+
+  @Test
+  void staffRoutesNameTheirAreasStaffPermission() {
+    List<String> wrong =
+        SellerRoutes.all().stream()
+            .filter(route -> STAFF_PERMISSION.containsKey(route.controller().getSimpleName()))
+            .filter(route -> !OWNER_ONLY.contains(route.path()))
+            .filter(
+                route ->
+                    !route
+                        .staffPermissions()
+                        .equals(Set.of(STAFF_PERMISSION.get(route.controller().getSimpleName()))))
+            .map(route -> route.describe() + " -> " + route.staffPermissions())
+            .toList();
+    assertThat(wrong).isEmpty();
+  }
+
+  @Test
+  void payoutAccountAdmitsNoStaff() {
+    List<Route> account =
+        SellerRoutes.all().stream().filter(route -> OWNER_ONLY.contains(route.path())).toList();
+    assertThat(account).hasSize(2);
+    assertThat(account).allSatisfy(route -> assertThat(route.staffPermissions()).isEmpty());
+  }
+
+  @Test
+  void staffGuardsNameOnlyGrantableStaffPermissions() {
+    Set<String> grantable = SellerStaffRole.REPRESENTATIVE.permissions();
+    List<String> unknown =
+        SellerRoutes.all().stream()
+            .flatMap(route -> route.staffPermissions().stream())
+            .filter(permission -> !grantable.contains(permission))
+            .toList();
+    assertThat(unknown).isEmpty();
+  }
+
+  @Test
+  void noStaffGuardIsOredWithAnOpenCheck() {
+    List<String> open =
+        SellerRoutes.all().stream()
+            .filter(route -> !route.staffPermissions().isEmpty())
+            .filter(route -> route.expression().contains("isAuthenticated"))
+            .map(Route::describe)
+            .toList();
+    assertThat(open).isEmpty();
+  }
+
   private static boolean guarded(Route route) {
     String expression = route.expression();
     if (expression == null) {
       return false;
     }
-    if (!route.authorities().isEmpty()) {
+    if (!route.authorities().isEmpty() || !route.staffPermissions().isEmpty()) {
       return true;
     }
     return AUTHENTICATED.equals(expression.trim())

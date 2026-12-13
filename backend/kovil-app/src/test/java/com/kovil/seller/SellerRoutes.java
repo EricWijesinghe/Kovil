@@ -19,25 +19,28 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Every handler method mapped under {@code /v1/seller/**}, read from the controller annotations on
- * the classpath. Shared by the static guard test and the role-grant integration test.
+ * the classpath. Shared by the static guard test, the role-grant and staff-access integration
+ * tests.
  */
-final class SellerRoutes {
+public final class SellerRoutes {
 
   static final String BASE = "/v1/seller";
   static final String PREFIX = BASE + "/";
 
   private static final Pattern AUTHORITY = Pattern.compile("has(?:Any)?Authority\\(([^)]*)\\)");
   private static final Pattern QUOTED = Pattern.compile("'([^']+)'");
+  private static final Pattern STAFF_GUARD =
+      Pattern.compile("@sellerAccessGuard\\.allows\\(authentication,\\s*'([^']+)'\\)");
 
   /** One mapped seller route: its handler, full path and the @PreAuthorize expression (or null). */
-  record Route(Class<?> controller, Method method, String path, String expression) {
+  public record Route(Class<?> controller, Method method, String path, String expression) {
 
-    String describe() {
+    public String describe() {
       return controller.getSimpleName() + "#" + method.getName() + " " + path;
     }
 
     /** Authority codes named by hasAuthority / hasAnyAuthority in the expression. */
-    Set<String> authorities() {
+    public Set<String> authorities() {
       Set<String> out = new LinkedHashSet<>();
       if (expression == null) {
         return out;
@@ -51,11 +54,24 @@ final class SellerRoutes {
       }
       return out;
     }
+
+    /** Seller staff permissions admitted through {@code @sellerAccessGuard.allows} (S-04). */
+    public Set<String> staffPermissions() {
+      Set<String> out = new LinkedHashSet<>();
+      if (expression == null) {
+        return out;
+      }
+      Matcher call = STAFF_GUARD.matcher(expression);
+      while (call.find()) {
+        out.add(call.group(1));
+      }
+      return out;
+    }
   }
 
   private SellerRoutes() {}
 
-  static List<Route> all() {
+  public static List<Route> all() {
     ClassPathScanningCandidateComponentProvider scanner =
         new ClassPathScanningCandidateComponentProvider(false);
     scanner.addIncludeFilter(new AnnotationTypeFilter(RestController.class));

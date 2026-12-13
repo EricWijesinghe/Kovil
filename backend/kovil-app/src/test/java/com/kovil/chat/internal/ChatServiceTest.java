@@ -270,4 +270,37 @@ class ChatServiceTest {
     assertThat(shown.originalBody()).isNull();
     verify(translations, never()).translate(any(), any());
   }
+
+  @Test
+  void sellerInboxRepliesAsTheStoreWithTheCallersPhotos() {
+    long staff = 77L;
+    UUID photo = UUID.randomUUID();
+
+    MessageView sent = service.sendAsSeller(SELLER, staff, threadId, "hi", List.of(photo));
+
+    assertThat(sent.senderId()).isEqualTo(SELLER);
+    verify(media).requireReadyOwned(staff, MediaPurpose.CHAT, List.of(photo));
+    verify(repo).insertMessage(any(), eq(threadId), eq(SELLER), eq("hi"), eq(false));
+  }
+
+  @Test
+  void sellerInboxNeverOpensAThreadWhereTheStoreIsTheBuyer() {
+    // The store owner's own purchases: BUYER here plays the store, so staff must get 404.
+    assertThatThrownBy(() -> service.listSellerMessages(BUYER, threadId, "en"))
+        .isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> service.sendAsSeller(BUYER, 77L, threadId, "hi", List.of()))
+        .isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> service.markSellerRead(BUYER, threadId))
+        .isInstanceOf(ApiException.class);
+    verify(repo, never()).insertMessage(any(), any(), anyLong(), any(), anyBoolean());
+    verify(repo, never()).markRead(any(), anyLong());
+  }
+
+  @Test
+  void sellerInboxListsOnlyTheStoresSellerThreads() {
+    service.listSellerThreads(SELLER, "en");
+
+    verify(repo).listSellerThreads(SELLER, ChatService.THREAD_LIMIT);
+    verify(repo, never()).listThreads(anyLong(), org.mockito.ArgumentMatchers.anyInt());
+  }
 }

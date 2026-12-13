@@ -1,12 +1,15 @@
 package com.kovil.returns.api;
 
+import static com.kovil.shared.security.Permissions.SELLER_ORDERS_WRITE;
+
+import com.kovil.rbac.api.SellerAccessGuard;
+import com.kovil.rbac.api.SellerStaffGuards;
 import com.kovil.returns.api.ReturnDtos.InspectionRequest;
 import com.kovil.returns.api.ReturnDtos.PickupInfoView;
 import com.kovil.returns.api.ReturnDtos.PickupRequest;
 import com.kovil.returns.api.ReturnDtos.RejectRequest;
 import com.kovil.returns.api.ReturnDtos.ReturnView;
 import com.kovil.returns.internal.SellerReturnService;
-import com.kovil.shared.security.Actor;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
@@ -25,13 +28,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/v1/seller/returns")
 public class SellerReturnsController {
 
-  private static final String READ = "hasAuthority('" + ReturnPermissions.SELLER_READ + "')";
-  private static final String WRITE = "hasAuthority('" + ReturnPermissions.SELLER_WRITE + "')";
+  private static final String READ =
+      "hasAuthority('" + ReturnPermissions.SELLER_READ + "') or " + SellerStaffGuards.ORDERS;
+  private static final String WRITE =
+      "hasAuthority('" + ReturnPermissions.SELLER_WRITE + "') or " + SellerStaffGuards.ORDERS;
 
   private final SellerReturnService service;
+  private final SellerAccessGuard guard;
 
-  public SellerReturnsController(SellerReturnService service) {
+  public SellerReturnsController(SellerReturnService service, SellerAccessGuard guard) {
     this.service = service;
+    this.guard = guard;
   }
 
   @GetMapping
@@ -39,19 +46,19 @@ public class SellerReturnsController {
   public List<ReturnView> list(
       Authentication authentication,
       @RequestParam(name = "status", required = false) ReturnStatus status) {
-    return service.list(Actor.from(authentication).userId(), status);
+    return service.list(guard.actingSeller(authentication, SELLER_ORDERS_WRITE), status);
   }
 
   @GetMapping("/{id}/pickup-info")
   @PreAuthorize(READ)
   public PickupInfoView pickupInfo(Authentication authentication, @PathVariable("id") UUID id) {
-    return service.pickupInfo(Actor.from(authentication).userId(), id);
+    return service.pickupInfo(guard.actingSeller(authentication, SELLER_ORDERS_WRITE), id);
   }
 
   @PostMapping("/{id}/approve")
   @PreAuthorize(WRITE)
   public ReturnView approve(Authentication authentication, @PathVariable("id") UUID id) {
-    return service.approve(Actor.from(authentication).userId(), id);
+    return service.approve(guard.actingSeller(authentication, SELLER_ORDERS_WRITE), id);
   }
 
   @PostMapping("/{id}/reject")
@@ -60,7 +67,8 @@ public class SellerReturnsController {
       Authentication authentication,
       @PathVariable("id") UUID id,
       @Valid @RequestBody RejectRequest request) {
-    return service.reject(Actor.from(authentication).userId(), id, request.reason());
+    return service.reject(
+        guard.actingSeller(authentication, SELLER_ORDERS_WRITE), id, request.reason());
   }
 
   @PostMapping("/{id}/pickup")
@@ -70,13 +78,16 @@ public class SellerReturnsController {
       @PathVariable("id") UUID id,
       @Valid @RequestBody PickupRequest request) {
     return service.schedulePickup(
-        Actor.from(authentication).userId(), id, request.carrier(), request.trackingNo());
+        guard.actingSeller(authentication, SELLER_ORDERS_WRITE),
+        id,
+        request.carrier(),
+        request.trackingNo());
   }
 
   @PostMapping("/{id}/receive")
   @PreAuthorize(WRITE)
   public ReturnView receive(Authentication authentication, @PathVariable("id") UUID id) {
-    return service.receive(Actor.from(authentication).userId(), id);
+    return service.receive(guard.actingSeller(authentication, SELLER_ORDERS_WRITE), id);
   }
 
   @PostMapping("/{id}/inspection")
@@ -85,6 +96,6 @@ public class SellerReturnsController {
       Authentication authentication,
       @PathVariable("id") UUID id,
       @Valid @RequestBody InspectionRequest request) {
-    return service.inspect(Actor.from(authentication).userId(), id, request);
+    return service.inspect(guard.actingSeller(authentication, SELLER_ORDERS_WRITE), id, request);
   }
 }

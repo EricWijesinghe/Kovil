@@ -1,12 +1,14 @@
 package com.kovil.settlement.api;
 
 import static com.kovil.settlement.api.SettlementPermissions.BALANCE_READ;
+import static com.kovil.shared.security.Permissions.SELLER_SETTLEMENT_READ;
 
+import com.kovil.rbac.api.SellerAccessGuard;
+import com.kovil.rbac.api.SellerStaffGuards;
 import com.kovil.settlement.api.SettlementDtos.FeeNoticeView;
 import com.kovil.settlement.api.SettlementDtos.SettlementStatementView;
 import com.kovil.settlement.internal.StatementCsv;
 import com.kovil.settlement.internal.StatementPeriod;
-import com.kovil.shared.security.Actor;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -30,36 +32,44 @@ public class SellerSettlementController {
 
   static final int LINE_LIMIT = 200;
 
+  private static final String READ =
+      "hasAuthority('" + BALANCE_READ + "') or " + SellerStaffGuards.SETTLEMENT;
+
   private final SellerSettlementQuery query;
   private final Clock clock;
+  private final SellerAccessGuard guard;
 
-  SellerSettlementController(SellerSettlementQuery query, Clock clock) {
+  SellerSettlementController(SellerSettlementQuery query, Clock clock, SellerAccessGuard guard) {
     this.query = query;
     this.clock = clock;
+    this.guard = guard;
   }
 
   @GetMapping
-  @PreAuthorize("hasAuthority('" + BALANCE_READ + "')")
+  @PreAuthorize(READ)
   public SettlementStatementView statement(
       Authentication authentication,
       @RequestParam(required = false) LocalDate from,
       @RequestParam(required = false) LocalDate to) {
     StatementPeriod period = StatementPeriod.resolve(from, to, clock);
     return query.statement(
-        Actor.from(authentication).userId(), period.from(), period.to(), LINE_LIMIT);
+        guard.actingSeller(authentication, SELLER_SETTLEMENT_READ),
+        period.from(),
+        period.to(),
+        LINE_LIMIT);
   }
 
   /**
    * Upcoming and recent commission or payment fee changes, for the seller notices screen (S-34).
    */
   @GetMapping("/fee-notices")
-  @PreAuthorize("hasAuthority('" + BALANCE_READ + "')")
+  @PreAuthorize(READ)
   public List<FeeNoticeView> feeNotices() {
     return query.feeNotices(clock.instant());
   }
 
   @GetMapping("/statement.csv")
-  @PreAuthorize("hasAuthority('" + BALANCE_READ + "')")
+  @PreAuthorize(READ)
   public ResponseEntity<String> statementCsv(
       Authentication authentication,
       @RequestParam(required = false) LocalDate from,
@@ -67,7 +77,10 @@ public class SellerSettlementController {
     StatementPeriod period = StatementPeriod.resolve(from, to, clock);
     SettlementStatementView view =
         query.statement(
-            Actor.from(authentication).userId(), period.from(), period.to(), Integer.MAX_VALUE);
+            guard.actingSeller(authentication, SELLER_SETTLEMENT_READ),
+            period.from(),
+            period.to(),
+            Integer.MAX_VALUE);
     return ResponseEntity.ok()
         .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
         // Fixed filename: the period comes from request params and must not reach a header.

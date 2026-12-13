@@ -1,12 +1,15 @@
 package com.kovil.catalog.api;
 
+import static com.kovil.shared.security.Permissions.SELLER_PRODUCTS_WRITE;
+
 import com.kovil.catalog.api.CatalogDtos.PricePatch;
 import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
 import com.kovil.catalog.api.CatalogDtos.SellerProduct;
 import com.kovil.catalog.api.CatalogDtos.StockPatch;
 import com.kovil.catalog.internal.ProductSellerService;
-import com.kovil.shared.security.Actor;
+import com.kovil.rbac.api.SellerAccessGuard;
+import com.kovil.rbac.api.SellerStaffGuards;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.Limit;
 import java.util.Map;
@@ -32,12 +35,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/v1/seller/products")
 public class SellerProductController {
 
-  private static final String WRITE = "hasAuthority('" + CatalogPermissions.PRODUCT_WRITE + "')";
+  private static final String WRITE =
+      "hasAuthority('" + CatalogPermissions.PRODUCT_WRITE + "') or " + SellerStaffGuards.PRODUCTS;
 
   private final ProductSellerService service;
+  private final SellerAccessGuard guard;
 
-  public SellerProductController(ProductSellerService service) {
+  public SellerProductController(ProductSellerService service, SellerAccessGuard guard) {
     this.service = service;
+    this.guard = guard;
   }
 
   @GetMapping
@@ -47,28 +53,33 @@ public class SellerProductController {
       @RequestParam(required = false) String status,
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit) {
-    return service.list(Actor.from(authentication).userId(), status, cursor, Limit.clamp(limit));
+    return service.list(
+        guard.actingSeller(authentication, SELLER_PRODUCTS_WRITE),
+        status,
+        cursor,
+        Limit.clamp(limit));
   }
 
   /** Product count per status for the seller's list tabs. */
   @GetMapping("/status-counts")
   @PreAuthorize(WRITE)
   public Map<String, Long> statusCounts(Authentication authentication) {
-    return service.statusCounts(Actor.from(authentication).userId());
+    return service.statusCounts(guard.actingSeller(authentication, SELLER_PRODUCTS_WRITE));
   }
 
   @PostMapping
   @PreAuthorize(WRITE)
   public ResponseEntity<SellerProduct> create(
       Authentication authentication, @RequestBody ProductDraft draft) {
-    SellerProduct created = service.create(Actor.from(authentication).userId(), draft);
+    SellerProduct created =
+        service.create(guard.actingSeller(authentication, SELLER_PRODUCTS_WRITE), draft);
     return ResponseEntity.status(HttpStatus.CREATED).body(created);
   }
 
   @GetMapping("/{id}")
   @PreAuthorize(WRITE)
   public SellerProduct get(Authentication authentication, @PathVariable UUID id) {
-    return service.get(Actor.from(authentication).userId(), id);
+    return service.get(guard.actingSeller(authentication, SELLER_PRODUCTS_WRITE), id);
   }
 
   /** Only DRAFT or REJECTED may be edited; LIVE edits go through review. */
@@ -76,14 +87,14 @@ public class SellerProductController {
   @PreAuthorize(WRITE)
   public SellerProduct update(
       Authentication authentication, @PathVariable UUID id, @RequestBody ProductPatch patch) {
-    return service.update(Actor.from(authentication).userId(), id, patch);
+    return service.update(guard.actingSeller(authentication, SELLER_PRODUCTS_WRITE), id, patch);
   }
 
   /** Only DRAFT may be deleted. */
   @DeleteMapping("/{id}")
   @PreAuthorize(WRITE)
   public ResponseEntity<Void> delete(Authentication authentication, @PathVariable UUID id) {
-    service.delete(Actor.from(authentication).userId(), id);
+    service.delete(guard.actingSeller(authentication, SELLER_PRODUCTS_WRITE), id);
     return ResponseEntity.noContent().build();
   }
 
@@ -92,7 +103,8 @@ public class SellerProductController {
   @PreAuthorize(WRITE)
   public SellerProduct updatePrice(
       Authentication authentication, @PathVariable UUID id, @RequestBody PricePatch patch) {
-    return service.updatePrice(Actor.from(authentication).userId(), id, patch);
+    return service.updatePrice(
+        guard.actingSeller(authentication, SELLER_PRODUCTS_WRITE), id, patch);
   }
 
   /** Per-option stock on DRAFT, REJECTED, LIVE or PAUSED products. */
@@ -100,27 +112,28 @@ public class SellerProductController {
   @PreAuthorize(WRITE)
   public SellerProduct updateStock(
       Authentication authentication, @PathVariable UUID id, @RequestBody StockPatch patch) {
-    return service.updateStock(Actor.from(authentication).userId(), id, patch);
+    return service.updateStock(
+        guard.actingSeller(authentication, SELLER_PRODUCTS_WRITE), id, patch);
   }
 
   /** LIVE to PAUSED: hides the product from buyers without touching stock. */
   @PostMapping("/{id}/stop-sale")
   @PreAuthorize(WRITE)
   public SellerProduct stopSale(Authentication authentication, @PathVariable UUID id) {
-    return service.stopSale(Actor.from(authentication).userId(), id);
+    return service.stopSale(guard.actingSeller(authentication, SELLER_PRODUCTS_WRITE), id);
   }
 
   /** PAUSED to LIVE. */
   @PostMapping("/{id}/resume-sale")
   @PreAuthorize(WRITE)
   public SellerProduct resumeSale(Authentication authentication, @PathVariable UUID id) {
-    return service.resumeSale(Actor.from(authentication).userId(), id);
+    return service.resumeSale(guard.actingSeller(authentication, SELLER_PRODUCTS_WRITE), id);
   }
 
   /** DRAFT or REJECTED to PENDING_REVIEW. */
   @PostMapping("/{id}/submit")
   @PreAuthorize(WRITE)
   public SellerProduct submit(Authentication authentication, @PathVariable UUID id) {
-    return service.submit(Actor.from(authentication).userId(), id);
+    return service.submit(guard.actingSeller(authentication, SELLER_PRODUCTS_WRITE), id);
   }
 }
