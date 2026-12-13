@@ -1,5 +1,6 @@
 package com.kovil.seller.internal;
 
+import com.kovil.seller.api.SellerDtos.ApplicationDocument;
 import com.kovil.seller.api.SellerDtos.SellerCounts;
 import com.kovil.seller.api.SellerDtos.SellerStatus;
 import java.sql.Timestamp;
@@ -83,19 +84,66 @@ class SellerRepository {
         .optional();
   }
 
-  /** Replaces the document of this type. One media id per type per applicant. */
+  /**
+   * Replaces the document of this type. One media id per type per applicant. A new upload clears
+   * any earlier rejection of that type.
+   */
   void upsertDocument(long userId, String docType, UUID mediaId) {
     jdbc.sql(
             """
             INSERT INTO seller_application_document (user_id, doc_type, media_id)
             VALUES (:uid, :type, :media)
             ON CONFLICT (user_id, doc_type)
-              DO UPDATE SET media_id = EXCLUDED.media_id, updated_at = now()
+              DO UPDATE SET media_id = EXCLUDED.media_id, updated_at = now(), status = 'UPLOADED',
+                reject_reason = NULL, rejected_by = NULL, rejected_at = NULL
             """)
         .param("uid", userId)
         .param("type", docType)
         .param("media", mediaId)
         .update();
+  }
+
+  /** The applicant's uploaded documents with their review state, in a stable order. */
+  List<ApplicationDocument> documentsOf(long userId) {
+    return jdbc.sql(
+            """
+            SELECT doc_type, status, reject_reason FROM seller_application_document
+             WHERE user_id = :uid ORDER BY doc_type
+            """)
+        .param("uid", userId)
+        .query(
+            (rs, n) ->
+                new ApplicationDocument(
+                    rs.getString("doc_type"),
+                    rs.getString("status"),
+                    rs.getString("reject_reason")))
+        .list();
+  }
+
+  /** Marks one uploaded document REJECTED. Returns false when no document of that type exists. */
+  boolean rejectDocument(long userId, String docType, String reason, long reviewerId) {
+    return jdbc.sql(
+                """
+                UPDATE seller_application_document
+                   SET status = 'REJECTED', reject_reason = :reason, rejected_by = :reviewer,
+                       rejected_at = now()
+                 WHERE user_id = :uid AND doc_type = :type
+                """)
+            .param("reason", reason)
+            .param("reviewer", reviewerId)
+            .param("uid", userId)
+            .param("type", docType)
+            .update()
+        == 1;
+  }
+
+  boolean hasRejectedDocument(long userId) {
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM seller_application_document"
+                + " WHERE user_id = :uid AND status = 'REJECTED')")
+        .param("uid", userId)
+        .query(Boolean.class)
+        .single();
   }
 
   Optional<ApplicationRow> findLatestByUser(long userId) {

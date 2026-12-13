@@ -6,12 +6,21 @@ export type SellerTier = "L0" | "L1" | "L2";
 export type ApplicationStatus = "REQUESTED" | "VERIFYING" | "APPROVED" | "REJECTED";
 export type PayoutStatus = "PROPOSED" | "APPROVED" | "SENT" | "FAILED" | "REJECTED";
 
+/** One uploaded onboarding document and its review state (openapi SellerApplicationDocument, S-02). */
+export interface SellerApplicationDocument {
+  docType: "BUSINESS_REG" | "SALES_REG";
+  status: "UPLOADED" | "REJECTED";
+  /** Reviewer's reason for this document; set only when REJECTED. */
+  reason: string | null;
+}
+
 export interface SellerApplication {
   id: string;
   status: ApplicationStatus;
   reviewNote: string | null;
   submittedAt: string;
   updatedAt: string;
+  documents?: SellerApplicationDocument[];
 }
 
 export interface SellerProfile {

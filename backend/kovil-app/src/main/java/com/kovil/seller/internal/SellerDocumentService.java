@@ -10,7 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Records which media upload answers each onboarding document. The bytes live in the media module;
- * this only checks ownership and readiness through MediaApi, then points the document type at it.
+ * this only checks ownership and readiness through MediaApi, then points the document type at it. A
+ * re-upload clears that document's rejection, so a rejected applicant can fix it and reapply.
  */
 @Service
 public class SellerDocumentService {
@@ -33,7 +34,7 @@ public class SellerDocumentService {
     if (mediaId == null) {
       throw SellerErrors.invalid("mediaId");
     }
-    if (repo.findOpenByUser(userId).isEmpty()) {
+    if (!DocumentUploadGate.accepts(repo, userId)) {
       throw SellerErrors.conflict(SellerErrors.NO_OPEN_APPLICATION, "No open application");
     }
     media.requireReadyOwned(userId, MediaPurpose.SELLER_DOC, List.of(mediaId));

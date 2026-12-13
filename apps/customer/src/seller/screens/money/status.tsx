@@ -1,4 +1,5 @@
 import { Failed, Loading, Screen, Txt } from "@kovil/ui";
+import { router } from "expo-router";
 import { ApiError } from "../../../api/client";
 import { getMySellerApplication, getMySellerProfile } from "../../../api/sellerMoney";
 import { useT } from "../../../i18n";
@@ -26,7 +27,14 @@ export default function SellerStatusScreen() {
       <Txt variant="title">{t("sellerMoney.status.title")}</Txt>
       {state.status === "loading" ? <Loading /> : null}
       {state.status === "error" ? <Failed text={t("sellerMoney.loadFailed")} retryLabel={t("sellerMoney.retry")} onRetry={reload} /> : null}
-      {state.status === "ready" ? <ApplicationStatusCard application={state.data.application} profile={state.data.profile} /> : null}
+      {state.status === "ready" ? (
+        <ApplicationStatusCard
+          application={state.data.application}
+          profile={state.data.profile}
+          onDocumentsChanged={reload}
+          onReapply={() => router.push("/(seller)/onboarding/status")}
+        />
+      ) : null}
     </Screen>
   );
 }

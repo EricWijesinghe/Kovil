@@ -7,6 +7,9 @@ package com.kovil.media.api;
 @FunctionalInterface
 public interface OpenSellerApplicationQuery {
 
-  /** True when the user has a seller application in REQUESTED or VERIFYING. */
+  /**
+   * True when the user has a seller application in REQUESTED or VERIFYING, or the latest one was
+   * REJECTED (the applicant re-uploads the rejected document before reapplying).
+   */
   boolean hasOpenApplication(long userId);
 }

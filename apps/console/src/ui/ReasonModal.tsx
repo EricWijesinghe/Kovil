@@ -29,6 +29,8 @@ export interface ReasonModalProps {
   presets?: readonly ReasonPreset[];
   /** Destructive actions stay red; a neutral confirm (e.g. PII view) is black like the prototype `k` button. */
   confirmVariant?: "danger" | "primary";
+  /** Server-side cap on the reason; the textarea stops accepting input past it. */
+  maxLength?: number;
   onConfirm: (reason: string) => void;
   onCancel: () => void;
 }
@@ -37,7 +39,7 @@ export interface ReasonModalProps {
  * Shared confirm dialog for dangerous admin actions. Confirm stays disabled until a reason is typed.
  * Focus is trapped inside the dialog, Escape cancels, and focus returns to the opener on close.
  */
-export function ReasonModal({ title, body, details, confirmLabel, presets = [], confirmVariant = "danger", onConfirm, onCancel }: ReasonModalProps) {
+export function ReasonModal({ title, body, details, confirmLabel, presets = [], confirmVariant = "danger", maxLength, onConfirm, onCancel }: ReasonModalProps) {
   const [reason, setReason] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const dialogRef = useRef<HTMLFormElement>(null);
@@ -106,6 +108,7 @@ export function ReasonModal({ title, body, details, confirmLabel, presets = [], 
             required
             aria-required="true"
             rows={3}
+            maxLength={maxLength}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
           />

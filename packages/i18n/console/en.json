@@ -322,5 +322,19 @@
   "claim.q.buyer": "Buyer",
   "claim.q.inquiry": "Inquiry time",
   "claim.judge.askSent": "The seller has been asked for an opinion.",
-  "claim.judge.askFailed": "Could not send the opinion request. Try again."
+  "claim.judge.askFailed": "Could not send the opinion request. Try again.",
+  "ops": {
+    "apps": {
+      "docReview": {
+        "reject": "Reject this document",
+        "title": "Reject document",
+        "body": "The seller sees this reason as one red line next to this document, re-uploads it and reapplies.",
+        "status": {
+          "UPLOADED": "Uploaded",
+          "REJECTED": "Rejected",
+          "MISSING": "Not uploaded"
+        }
+      }
+    }
+  }
 }

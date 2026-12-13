@@ -3,15 +3,20 @@ import { StyleSheet, View } from "react-native";
 import type { KycStatus, SellerApplication, SellerProfile } from "../../api/sellerMoney";
 import { useT } from "../../i18n";
 import { isoDate } from "./logic";
+import { DocumentSlots } from "../onboarding/DocumentSlots";
+import { showsDocumentSlots } from "../onboarding/slotModel";
 
 // Local, not in logic.ts: logic.ts is shared by several lazy routes and must stay free of seller UI keys.
 function kycKey(kyc: KycStatus): string {
   return `sellerMoney.kyc.${kyc}`;
 }
 
-/** Onboarding status: application state, masked registration identifiers, KYC level and tier. */
-export function ApplicationStatusCard({ application, profile }: {
+/** Onboarding status: application state, per-document rejections (S-02), masked registration identifiers, KYC level and tier. */
+export function ApplicationStatusCard({ application, profile, onDocumentsChanged, onReapply }: {
   application: SellerApplication | null; profile: SellerProfile | null;
+  /** Reloads the application after a per-slot re-upload (S-02). */
+  onDocumentsChanged?: () => void;
+  onReapply?: () => void;
 }) {
   const { t } = useT();
   return (
@@ -28,6 +33,9 @@ export function ApplicationStatusCard({ application, profile }: {
           <Txt dim>{t("sellerMoney.status.none")}</Txt>
         )}
       </GlassCard>
+      {application && onDocumentsChanged && showsDocumentSlots(application) ? (
+        <DocumentSlots application={application} onChanged={onDocumentsChanged} onReapply={onReapply} />
+      ) : null}
       {profile ? (
         <GlassCard>
           <Row label={t("sellerMoney.status.businessNo")} value={profile.businessNoMasked} />

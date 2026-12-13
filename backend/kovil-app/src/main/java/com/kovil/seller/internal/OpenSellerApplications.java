@@ -15,6 +15,6 @@ class OpenSellerApplications implements OpenSellerApplicationQuery {
 
   @Override
   public boolean hasOpenApplication(long userId) {
-    return repo.findOpenByUser(userId).isPresent();
+    return DocumentUploadGate.accepts(repo, userId);
   }
 }

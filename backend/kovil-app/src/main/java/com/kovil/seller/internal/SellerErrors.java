@@ -13,6 +13,7 @@ final class SellerErrors {
   static final String SELLER_EXISTS = "SELLER_EXISTS";
   static final String NO_OPEN_APPLICATION = "NO_OPEN_APPLICATION";
   static final String DELISTING_OPEN = "DELISTING_OPEN";
+  static final String DOCUMENT_REJECTED = "DOCUMENT_REJECTED";
 
   private SellerErrors() {}
 
