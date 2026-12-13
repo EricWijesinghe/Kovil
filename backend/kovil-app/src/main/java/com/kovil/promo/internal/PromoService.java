@@ -40,21 +40,32 @@ public class PromoService implements PromoApi {
   private final ApplicationEventPublisher events;
   private final Clock clock;
   private final SettingsService settings;
+  private final SellerCouponsFlag sellerCoupons;
 
   PromoService(
       PromoRepository repo,
       ApplicationEventPublisher events,
       Clock clock,
-      SettingsService settings) {
+      SettingsService settings,
+      SellerCouponsFlag sellerCoupons) {
     this.repo = repo;
     this.events = events;
     this.clock = clock;
     this.settings = settings;
+    this.sellerCoupons = sellerCoupons;
+  }
+
+  /** Seller-funded coupons are usable only while the phase-2 flag is on. */
+  private boolean usable(CouponRow coupon) {
+    return coupon.platformFunded() || sellerCoupons.enabled();
   }
 
   @Transactional(readOnly = true)
   public List<WalletCoupon> wallet(long userId) {
-    return repo.walletCoupons(userId, WALLET_LIMIT).stream().map(PromoService::toWallet).toList();
+    return repo.walletCoupons(userId, WALLET_LIMIT).stream()
+        .filter(this::usable)
+        .map(PromoService::toWallet)
+        .toList();
   }
 
   @Override
@@ -73,7 +84,7 @@ public class PromoService implements PromoApi {
     }
     CouponRow coupon =
         repo.findByCodeHash(CouponCodes.hash(code)).orElseThrow(PromoService::invalid);
-    if (!claimable(coupon, clock.instant())) {
+    if (!usable(coupon) || !claimable(coupon, clock.instant())) {
       throw invalid();
     }
     return grant(coupon, userId);
@@ -86,7 +97,7 @@ public class PromoService implements PromoApi {
   @Transactional
   public WalletCoupon claimById(long userId, UUID couponId) {
     CouponRow coupon = repo.findById(couponId).orElseThrow(PromoService::invalid);
-    if (!claimable(coupon, clock.instant())) {
+    if (!usable(coupon) || !claimable(coupon, clock.instant())) {
       throw invalid();
     }
     return grant(coupon, userId);
@@ -96,6 +107,9 @@ public class PromoService implements PromoApi {
   @Override
   @Transactional
   public void issueFollowCoupons(long userId, long sellerUserId) {
+    if (!sellerCoupons.enabled()) {
+      return;
+    }
     Instant now = clock.instant();
     repo.liveForSeller(sellerUserId, now).stream()
         .filter(c -> "FOLLOW".equals(c.issuanceMode()) && c.issuanceOpen())
@@ -105,6 +119,9 @@ public class PromoService implements PromoApi {
   /** Store page: seller coupons a buyer can still claim or receive by following. */
   @Transactional(readOnly = true)
   public List<StoreCoupon> storeCoupons(long sellerUserId) {
+    if (!sellerCoupons.enabled()) {
+      return List.of();
+    }
     return repo.liveForSeller(sellerUserId, clock.instant()).stream()
         .filter(c -> c.issuanceOpen() && !"DISTRIBUTION".equals(c.issuanceMode()))
         .map(PromoService::toStore)
@@ -153,7 +170,7 @@ public class PromoService implements PromoApi {
     // shortcut: one usage-count query per live coupon (wallet capped), batch it if the cap grows.
     List<CouponRow> usable =
         repo.walletCoupons(buyerId, WALLET_LIMIT).stream()
-            .filter(c -> isLive(c, now) && !quotaExhausted(c))
+            .filter(c -> usable(c) && isLive(c, now) && !quotaExhausted(c))
             .filter(c -> repo.usageCount(c.id(), buyerId) < c.perUserLimit())
             .toList();
     return CouponPicker.best(usable, lines);
@@ -215,7 +232,7 @@ public class PromoService implements PromoApi {
     }
     Instant now = clock.instant();
     for (CouponRow coupon : rows) {
-      if (!isLive(coupon, now) || quotaExhausted(coupon)) {
+      if (!usable(coupon) || !isLive(coupon, now) || quotaExhausted(coupon)) {
         throw invalid();
       }
       if (repo.usageCount(coupon.id(), buyerId) >= coupon.perUserLimit()) {

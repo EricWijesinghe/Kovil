@@ -39,7 +39,8 @@ class PromoStackingTest {
             repo,
             mock(ApplicationEventPublisher.class),
             Clock.fixed(NOW, ZoneOffset.UTC),
-            settings);
+            settings,
+            new SellerCouponsFlag(() -> true));
   }
 
   @Test

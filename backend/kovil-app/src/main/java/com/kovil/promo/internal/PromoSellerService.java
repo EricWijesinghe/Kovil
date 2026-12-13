@@ -27,16 +27,20 @@ public class PromoSellerService {
   private final PromoAdminService admin;
   private final PromoRepository repo;
   private final AuditWriter audit;
+  private final SellerCouponsFlag flag;
 
-  PromoSellerService(PromoAdminService admin, PromoRepository repo, AuditWriter audit) {
+  PromoSellerService(
+      PromoAdminService admin, PromoRepository repo, AuditWriter audit, SellerCouponsFlag flag) {
     this.admin = admin;
     this.repo = repo;
     this.audit = audit;
+    this.flag = flag;
   }
 
   /** Seller coupon: funded by the seller, always code-generated, and a percent needs a cap. */
   @Transactional
   public CreatedCoupon create(Actor actor, CreateCouponRequest request) {
+    flag.requireEnabled();
     if ("PERCENT".equals(request.kind()) && request.capKrw() == null) {
       throw new ApiException(
           HttpStatus.UNPROCESSABLE_CONTENT,
@@ -65,6 +69,7 @@ public class PromoSellerService {
 
   @Transactional(readOnly = true)
   public List<CouponView> list(long sellerUserId) {
+    flag.requireEnabled();
     return repo.listBySeller(sellerUserId, PromoAdminService.LIST_LIMIT).stream()
         .map(PromoAdminService::toView)
         .toList();
@@ -73,6 +78,7 @@ public class PromoSellerService {
   /** Closes new issuance on one of the seller's coupons. Held coupons stay usable to expiry. */
   @Transactional
   public CouponView stop(Actor actor, UUID couponId) {
+    flag.requireEnabled();
     owned(actor.userId(), couponId);
     repo.setIssuanceOpen(couponId, false);
     audit.append(
@@ -91,6 +97,7 @@ public class PromoSellerService {
   /** Sends a DISTRIBUTION-mode coupon to the given users while its issuance is open. */
   @Transactional
   public IssueResult distribute(Actor actor, UUID couponId, List<Long> userIds) {
+    flag.requireEnabled();
     CouponRow coupon = owned(actor.userId(), couponId);
     if (!DISTRIBUTION.equals(coupon.issuanceMode()) || !coupon.issuanceOpen()) {
       throw new ApiException(

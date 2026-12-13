@@ -3,6 +3,7 @@ package com.kovil.promo.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
@@ -32,7 +33,43 @@ class PromoServiceTest {
   private final PromoRepository repo = mock(PromoRepository.class);
   private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
   private final PromoService service =
-      new PromoService(repo, events, Clock.fixed(NOW, ZoneOffset.UTC), mock(SettingsService.class));
+      new PromoService(
+          repo,
+          events,
+          Clock.fixed(NOW, ZoneOffset.UTC),
+          mock(SettingsService.class),
+          new SellerCouponsFlag(() -> true));
+  private final PromoService mvp =
+      new PromoService(
+          repo,
+          events,
+          Clock.fixed(NOW, ZoneOffset.UTC),
+          mock(SettingsService.class),
+          new SellerCouponsFlag(() -> false));
+
+  @Test
+  void mvpRefusesSellerCouponsAtCheckout() {
+    CouponRow held = sellerCoupon(true);
+    when(repo.walletCouponsFor(eq(BUYER), anyList(), eq(false))).thenReturn(List.of(held));
+
+    assertThatThrownBy(
+            () -> mvp.preview(BUYER, List.of(held.id()), List.of(new Line(SELLER, 20_000L))))
+        .isInstanceOf(ApiException.class);
+  }
+
+  @Test
+  void mvpHidesSellerCouponsFromStoreWalletAndClaims() {
+    CouponRow open = sellerCoupon(true);
+    when(repo.findById(open.id())).thenReturn(Optional.of(open));
+    when(repo.walletCoupons(eq(BUYER), anyInt())).thenReturn(List.of(open));
+
+    assertThat(mvp.storeCoupons(SELLER)).isEmpty();
+    assertThat(mvp.wallet(BUYER)).isEmpty();
+    assertThatThrownBy(() -> mvp.claimById(BUYER, open.id())).isInstanceOf(ApiException.class);
+    mvp.issueFollowCoupons(BUYER, SELLER);
+    verify(repo, never()).insertWallet(any(), anyLong());
+    verify(repo, never()).liveForSeller(anyLong(), any());
+  }
 
   @Test
   void stoppingIssuanceDoesNotRevokeHeldCoupon() {
