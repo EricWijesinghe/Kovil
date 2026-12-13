@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.kovil.order.api.OrderDtos.TrackingAnomalyItem;
 import com.kovil.order.api.TrackingAnomalyType;
 import java.time.Clock;
 import java.time.Instant;
@@ -61,5 +62,33 @@ class TrackingAnomalyServiceTest {
                 TrackingAnomalyType.NOT_COLLECTED_48H, 1L,
                 TrackingAnomalyType.DELIVERED_NO_COLLECTION, 0L,
                 TrackingAnomalyType.DUPLICATE_TRACKING, 1L));
+  }
+
+  @Test
+  void rowsCarryShopNameAndCarrier() {
+    TrackingAnomalyRepository repo = mock(TrackingAnomalyRepository.class);
+    TrackingFacts duplicate =
+        new TrackingFacts(
+            UUID.randomUUID(),
+            "KV-3",
+            9L,
+            OrderState.SHIPPED,
+            Instant.parse("2026-12-01T00:00:00Z"),
+            Instant.parse("2026-12-02T00:00:00Z"),
+            "512003318842",
+            "IN_TRANSIT",
+            false,
+            2,
+            null,
+            "하루뷰티",
+            "HANJIN");
+    when(repo.facts()).thenReturn(List.of(duplicate));
+    TrackingAnomalyService service =
+        new TrackingAnomalyService(repo, Clock.fixed(NOW, ZoneOffset.UTC));
+
+    TrackingAnomalyItem row = service.list(TrackingAnomalyType.DUPLICATE_TRACKING).getFirst();
+
+    assertThat(row.shopName()).isEqualTo("하루뷰티");
+    assertThat(row.carrierCode()).isEqualTo("HANJIN");
   }
 }

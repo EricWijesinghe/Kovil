@@ -377,9 +377,23 @@ class ProductRepository {
   }
 
   List<ProductRow> pageReview(
-      CatalogCursor cursor, int limit, Instant from, Instant to, boolean edited) {
+      CatalogCursor cursor,
+      int limit,
+      Instant from,
+      Instant to,
+      boolean edited,
+      ReviewFilter filter) {
     String status = windowStatus(from, edited);
     String where = cursor == null ? "" : " AND (p.submitted_at, p.id) > (:ts, :id)";
+    if (filter.sellerUserId() != null) {
+      where += " AND p.seller_id = :sellerFilter";
+    }
+    if (filter.categorySlug() != null) {
+      where +=
+          " AND p.category_id IN (WITH RECURSIVE sub AS (SELECT id FROM categories WHERE slug ="
+              + " :categoryFilter UNION ALL SELECT c.id FROM categories c JOIN sub ON c.parent_id ="
+              + " sub.id) SELECT id FROM sub)";
+    }
     var spec =
         jdbc.sql(
                 "SELECT "
@@ -397,7 +411,24 @@ class ProductRepository {
           spec.param("ts", Timestamp.from(Instant.parse(cursor.sortKey())))
               .param("id", cursor.id());
     }
+    if (filter.sellerUserId() != null) {
+      spec = spec.param("sellerFilter", filter.sellerUserId());
+    }
+    if (filter.categorySlug() != null) {
+      spec = spec.param("categoryFilter", filter.categorySlug());
+    }
     return spec.query((rs, n) -> mapRow(rs)).list();
+  }
+
+  /** Effective translated title (seller edit, else machine text) for one language, if any. */
+  Optional<String> translatedTitle(long productId, String lang) {
+    return jdbc.sql(
+            "SELECT p.translations #>> ARRAY[:lang, 'title'] FROM products p WHERE p.id = :id")
+        .param("lang", lang)
+        .param("id", productId)
+        .query(String.class)
+        .optional()
+        .filter(t -> !t.isBlank());
   }
 
   /** Maps a row from ROW_COLUMNS. */

@@ -259,7 +259,9 @@ public final class CatalogDtos {
       String thumbnailUrl,
       String categoryName,
       String sourceLocale,
-      List<SizeReference> sizeConversions) {}
+      List<SizeReference> sizeConversions,
+      /** Translated title paired with the original (a-today card); null until translated. */
+      String translatedTitle) {}
 
   public record ReviewDetail(
       UUID id,

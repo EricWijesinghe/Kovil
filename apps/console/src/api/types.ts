@@ -34,6 +34,8 @@ export interface ReviewItem {
   /** Seller's language code; the title is shown in the admin's language. */
   sourceLocale: string;
   sizeConversions: SizeReference[];
+  /** Translation paired with the original title on the a-today card; null until translated. */
+  translatedTitle?: string | null;
 }
 
 export interface CategorySuggestion {
@@ -102,6 +104,10 @@ export interface TrackingAnomalyItem {
   trackingNo: string | null;
   type: TrackingAnomalyType;
   since: string | null;
+  /** Seller shop name for the 판매자 column; null when the profile is gone. */
+  shopName?: string | null;
+  /** Carrier code shown before the waybill (e.g. HANJIN → 한진). */
+  carrierCode?: string | null;
 }
 
 /** Staff order detail (A-17): totals, seller groups and payment receipts. Buyer is a public id. */

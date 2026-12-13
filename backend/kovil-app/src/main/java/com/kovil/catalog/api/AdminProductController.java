@@ -54,8 +54,10 @@ public class AdminProductController {
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit,
       @RequestParam(required = false) LocalDate day,
-      @RequestParam(defaultValue = "false") boolean edited) {
-    return service.queue(cursor, Limit.clamp(limit), day, edited);
+      @RequestParam(defaultValue = "false") boolean edited,
+      @RequestParam(required = false) String category,
+      @RequestParam(required = false) UUID seller) {
+    return service.queue(cursor, Limit.clamp(limit), day, edited, category, seller);
   }
 
   /** Products registered on a Seoul day (default today). Any review state except drafts. */

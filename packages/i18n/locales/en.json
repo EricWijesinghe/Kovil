@@ -2897,6 +2897,11 @@
   "today.title": "Products registered today",
   "today.dateLabel": "Date",
   "today.jumpToday": "Today",
+  "today.filter.category": "Category",
+  "today.filter.seller": "Seller",
+  "today.filter.allCategories": "All categories",
+  "today.filter.allSellers": "All sellers",
+  "today.autoCheckNote": "These went live right after passing the automatic checks",
   "today.empty": "No products registered on this day.",
   "today.sizeLine": "KR {kr} → US {us} · EU {eu} · UK {uk} · JP {jp} (reference)",
   "dash.productsToday": "Products registered today",
@@ -3154,6 +3159,17 @@
       "noHistory": "No status changes yet.",
       "payments": "Payments and refunds",
       "noPayments": "No payments for this order."
+    },
+    "searchBox": "Order no. · member · seller · waybill",
+    "carrier": {
+      "CJ_LOGISTICS": "CJ",
+      "HANJIN": "Hanjin",
+      "LOTTE": "Lotte",
+      "EPOST": "ePost",
+      "LOGEN": "Logen",
+      "KDEXP": "Kyungdong",
+      "DAESIN": "Daesin",
+      "ILYANG": "Ilyang"
     }
   },
   "pts": {

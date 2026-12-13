@@ -138,7 +138,8 @@ class ProductReviewServiceTest {
             21,
             Instant.parse("2026-12-08T15:00:00Z"),
             Instant.parse("2026-12-09T15:00:00Z"),
-            false);
+            false,
+            ReviewFilter.NONE);
   }
 
   @Test
@@ -151,14 +152,15 @@ class ProductReviewServiceTest {
             21,
             Instant.parse("2026-12-08T15:00:00Z"),
             Instant.parse("2026-12-09T15:00:00Z"),
-            true);
+            true,
+            ReviewFilter.NONE);
   }
 
   @Test
   void queueWithoutDayStaysPendingOnly() {
     service.queue(null, 20, null, false);
 
-    verify(products).pageReview(null, 21, null, null, false);
+    verify(products).pageReview(null, 21, null, null, false, ReviewFilter.NONE);
   }
 
   @Test
@@ -196,5 +198,25 @@ class ProductReviewServiceTest {
             null);
     when(products.findByPublicId(PID, true)).thenReturn(Optional.of(row));
     when(products.findByPublicId(PID, false)).thenReturn(Optional.of(row));
+  }
+
+  @Test
+  void dayQueuePassesCategoryAndSellerFilters() {
+    UUID seller = UUID.randomUUID();
+    when(views.sellerUserIdOf(seller)).thenReturn(java.util.Optional.of(55L));
+
+    service.queue(null, 20, null, false, " outer ", seller);
+
+    verify(products).pageReview(null, 21, null, null, false, new ReviewFilter("outer", 55L));
+  }
+
+  @Test
+  void unknownSellerFilterMatchesNothing() {
+    UUID seller = UUID.randomUUID();
+    when(views.sellerUserIdOf(seller)).thenReturn(java.util.Optional.empty());
+
+    service.queue(null, 20, null, false, null, seller);
+
+    verify(products).pageReview(null, 21, null, null, false, new ReviewFilter(null, -1L));
   }
 }
