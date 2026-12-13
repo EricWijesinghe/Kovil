@@ -9,6 +9,7 @@ import com.kovil.system.api.IntegrationProbe;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpHeaders;
@@ -37,17 +38,30 @@ class ExpoPushGateway implements DeliveryGateway, IntegrationProbe {
 
   private final RestClient http;
   private final IntegrationCredentials credentials;
+  private final String envAccessToken;
 
+  @Autowired
   ExpoPushGateway(
       RestClient.Builder builder,
       @Value("${kovil.notify.push.base-url:https://exp.host}") String baseUrl,
-      IntegrationCredentials credentials) {
+      IntegrationCredentials credentials,
+      @Value("${kovil.notify.push.access-token:}") String envAccessToken) {
     this.http = builder.baseUrl(baseUrl).build();
     this.credentials = credentials;
+    this.envAccessToken =
+        envAccessToken == null || envAccessToken.isBlank() ? null : envAccessToken;
   }
 
+  ExpoPushGateway(RestClient.Builder builder, String baseUrl, IntegrationCredentials credentials) {
+    this(builder, baseUrl, credentials, null);
+  }
+
+  /** Console token first, env second; none means plain Expo push (no enhanced security). */
   private void authorize(HttpHeaders headers) {
-    credentials.secret(ACCESS_TOKEN).ifPresent(headers::setBearerAuth);
+    credentials
+        .secret(ACCESS_TOKEN)
+        .or(() -> java.util.Optional.ofNullable(envAccessToken))
+        .ifPresent(headers::setBearerAuth);
   }
 
   @Override
@@ -76,9 +90,8 @@ class ExpoPushGateway implements DeliveryGateway, IntegrationProbe {
           .toBodilessEntity();
       return ProbeResult.passed();
     } catch (RestClientResponseException e) {
-      return e.getStatusCode().is4xxClientError()
-          ? ProbeResult.rejected()
-          : ProbeResult.unreachable();
+      int status = e.getStatusCode().value();
+      return status == 401 || status == 403 ? ProbeResult.rejected() : ProbeResult.unreachable();
     } catch (RestClientException e) {
       return ProbeResult.unreachable();
     }

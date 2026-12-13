@@ -6,11 +6,9 @@ import com.kovil.translation.api.TranslationProvider;
 import com.kovil.translation.api.TranslationProviderException;
 import java.io.IOException;
 import java.net.URI;
-import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +38,8 @@ final class ConsoleTranslationProvider implements TranslationProvider {
   private static final int HTTP_FORBIDDEN = 403;
   private static final Pattern TOKEN = Pattern.compile("\\[\\[P\\d+]]");
   private static final String DEEPL_FREE_SUFFIX = ":fx";
+  // Header, not query string: keeps the key out of proxy and access logs.
+  private static final String GOOGLE_KEY_HEADER = "X-Goog-Api-Key";
 
   /** DeepL target codes for the app locales it supports; the rest fall back to the original. */
   private static final Map<String, String> DEEPL_TARGETS =
@@ -102,9 +102,8 @@ final class ConsoleTranslationProvider implements TranslationProvider {
                 .timeout(TIMEOUT)
                 .GET()
                 .build()
-            : HttpRequest.newBuilder(
-                    URI.create(
-                        googleBase + "/language/translate/v2/languages?key=" + enc(key.get())))
+            : HttpRequest.newBuilder(URI.create(googleBase + "/language/translate/v2/languages"))
+                .header(GOOGLE_KEY_HEADER, key.get())
                 .timeout(TIMEOUT)
                 .GET()
                 .build();
@@ -160,7 +159,8 @@ final class ConsoleTranslationProvider implements TranslationProvider {
     String marked = wrapTokens(xmlEscape(text), "<span translate=\"no\">", "</span>");
     Map<String, Object> body = Map.of("q", List.of(marked), "target", target, "format", "html");
     HttpRequest request =
-        HttpRequest.newBuilder(URI.create(googleBase + "/language/translate/v2?key=" + enc(key)))
+        HttpRequest.newBuilder(URI.create(googleBase + "/language/translate/v2"))
+            .header(GOOGLE_KEY_HEADER, key)
             .header("Content-Type", "application/json")
             .timeout(TIMEOUT)
             .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body)))
@@ -226,10 +226,6 @@ final class ConsoleTranslationProvider implements TranslationProvider {
         .replace("&#39;", "'")
         .replace("&#x27;", "'")
         .replace("&amp;", "&");
-  }
-
-  private static String enc(String v) {
-    return URLEncoder.encode(v, StandardCharsets.UTF_8);
   }
 
   private static String blankToNull(String v) {

@@ -24,10 +24,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Cloudflare Turnstile Siteverify. The secret comes from the developer console store first, env
- * second, read per call so a key entered after deploy takes effect without a restart. Fails closed:
- * no secret, or any transport, status or parse failure, rejects the token. The secret and token are
- * never logged. Also the Test-connection probe for the {@code turnstile} vendor.
+ * Cloudflare Turnstile Siteverify. The env secret is required at startup outside local: staff
+ * sign-in (the only way into the developer console) needs a working bot check, so a fresh deploy
+ * must not lock the developer out. A console secret overrides it per call, so rotation needs no
+ * restart. Fails closed on any transport, status or parse failure. The secret and token are never
+ * logged. Also the Test-connection probe for the {@code turnstile} vendor.
  */
 @Component
 @Profile("!local")
@@ -58,13 +59,12 @@ class CloudflareTurnstileVerifier implements TurnstileVerifier, IntegrationProbe
       ObjectMapper json,
       IntegrationCredentials credentials) {
     if (secret == null || secret.isBlank()) {
-      // Not fatal: the developer enters the key in the console. Sign-in fails closed until then.
-      LOG.warn("kovil.turnstile.secret-key is blank: sign-in fails until the console key is set");
+      throw new IllegalStateException("kovil.turnstile.secret-key is required outside local");
     }
     if (siteKey == null || siteKey.isBlank()) {
       LOG.warn("kovil.turnstile.site-key is blank: clients need the console site key");
     }
-    this.envSecret = secret == null || secret.isBlank() ? null : secret;
+    this.envSecret = secret;
     this.siteverify = URI.create(siteverify);
     this.http = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
     this.json = json;

@@ -29,7 +29,9 @@ public final class SettingCatalog {
   private static final String CIDR = "^\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}/\\d{1,2}$";
   private static final String HEX = "^#[0-9A-Fa-f]{6}$";
   private static final String EMAIL_OR_EMPTY = "^$|^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$";
-  private static final String HTTPS_OR_EMPTY = "^$|^https://[^\\s]+$";
+  // https, a DNS host with a letter TLD (no userinfo, IP literal or localhost), optional port/path.
+  private static final String HTTPS_OR_EMPTY =
+      "^$|^https://([A-Za-z0-9-]+\\.)+[A-Za-z]{2,63}(:[0-9]{2,5})?(/[A-Za-z0-9._~%!$&'()*+,;=:@/-]*)?$";
   private static final String PHONE_OR_EMPTY = "^$|^[0-9+()\\- ]{1,20}$";
   private static final String WEEKDAY = "^(mon|tue|wed|thu|fri|sat|sun)$";
   private static final String LOCALE = "^[a-z]{2}(-[A-Za-z]{2,4})?$";

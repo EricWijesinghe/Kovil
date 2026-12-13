@@ -46,6 +46,7 @@ class IntegrationSetupTest {
   private final SettingWriter writer = mock(SettingWriter.class);
   private final AuditWriter audit = mock(AuditWriter.class);
   private final StepUpVerifier stepUp = mock(StepUpVerifier.class);
+  private final MockEnvironment env = new MockEnvironment();
   private final IntegrationSetup setup =
       new IntegrationSetup(
           new SettingRegistry(new MockEnvironment()),
@@ -54,7 +55,8 @@ class IntegrationSetupTest {
           changes,
           writer,
           audit,
-          stepUp);
+          stepUp,
+          env);
 
   @BeforeEach
   void stepUpPasses() {
@@ -84,6 +86,30 @@ class IntegrationSetupTest {
             e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
     verifyNoInteractions(writer, audit);
     verify(secrets, never()).apply(any(), any(), any(), any());
+  }
+
+  @Test
+  void adminGetsForbiddenEvenForAnUnknownVendor() {
+    assertThatThrownBy(() -> setup.save(ADMIN, "nope", "x", value("v"), TOKEN))
+        .isInstanceOfSatisfying(
+            ProblemException.class,
+            e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
+  }
+
+  @Test
+  void envSuppliedValueIsReplacedOnlyThroughAChangeRequest() {
+    env.setProperty("kovil.turnstile.secret-key", "0xENV");
+    when(secrets.isSecret("integrations.turnstile.secret_key")).thenReturn(true);
+
+    assertConflict(() -> setup.save(DEV, "turnstile", "secret_key", value("0x4AAA-1234"), TOKEN));
+    verify(secrets, never()).apply(any(), any(), any(), any());
+  }
+
+  @Test
+  void refusedSaveDoesNotSpendTheStepUpToken() {
+    assertConflict(() -> setup.save(DEV, "toss", "mode", value("live"), TOKEN));
+
+    verify(stepUp, never()).consume(any(), any());
   }
 
   @Test

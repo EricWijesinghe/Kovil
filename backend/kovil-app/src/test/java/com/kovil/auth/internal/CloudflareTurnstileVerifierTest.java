@@ -87,13 +87,8 @@ class CloudflareTurnstileVerifierTest {
   }
 
   @Test
-  void startsWithoutAnySecretButRejectsUntilOneIsEntered() {
-    CloudflareTurnstileVerifier verifier = verifier("");
-
-    assertRejected(() -> verifier.verify("tok", null));
-    assertThat(forms).isEmpty();
-    assertThat(verifier.configured()).isFalse();
-    assertThat(verifier.probe().ok()).isFalse();
+  void refusesToStartWithoutTheEnvSecret() {
+    assertThatThrownBy(() -> verifier("")).isInstanceOf(IllegalStateException.class);
   }
 
   @Test

@@ -92,6 +92,9 @@ kovil:
     # Key-encryption key for the integration secret store (base64, 32 bytes). Blank derives one
     # from the data key; a KMS adapter can replace LocalKeyEncryptionKeyProvider later.
     secrets-kek: ${KOVIL_SECRETS_KEK:}
+    # Old KEKs (comma separated base64) kept readable after a rotation; the startup re-seal moves
+    # every stored secret to the current KEK.
+    secrets-kek-previous: ${KOVIL_SECRETS_KEK_PREVIOUS:}
   auth:
     # Local: JWK JSON (or JWK Set) from env. Other profiles: set jwt-jwk-secret-id (Secrets Manager).
     jwt-jwk: ${KOVIL_JWT_JWK:}
@@ -119,6 +122,11 @@ kovil:
     read-timeout: 5s
     max-attempts: 3
     backoff: 200ms
+  notify:
+    push:
+      # Expo enhanced push security token (secret store name expo-access-token). The developer
+      # console value wins when set.
+      access-token: ${EXPO_ACCESS_TOKEN:}
   ai:
     # ADR-037: off by default (noop). Monthly token cap per env; 0 blocks all AI calls (fail closed).
     enabled: ${KOVIL_AI_ENABLED:false}

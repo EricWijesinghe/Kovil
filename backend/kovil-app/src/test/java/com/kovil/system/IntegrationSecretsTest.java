@@ -44,7 +44,8 @@ class IntegrationSecretsTest {
   private final FieldCipher cipher = new FieldCipher(() -> new SecretKeySpec(new byte[32], "AES"));
   private final SecretSealer sealer =
       new SecretSealer(
-          new LocalKeyEncryptionKeyProvider(Base64.getEncoder().encodeToString(new byte[32]), null),
+          new LocalKeyEncryptionKeyProvider(
+              Base64.getEncoder().encodeToString(new byte[32]), "", null),
           cipher);
   private final IntegrationSecretRepository rows = mock(IntegrationSecretRepository.class);
   private final SettingsRepository settings = mock(SettingsRepository.class);
@@ -151,6 +152,44 @@ class IntegrationSecretsTest {
     hub.publish(new Epoch(2L, JUSO));
 
     assertThat(cached.secret(JUSO)).contains("new-WXYZ9876");
+  }
+
+  @Test
+  void unreadableEnvelopeReadsAsEmptyInsteadOfThrowing() {
+    when(rows.find(JUSO)).thenReturn(Optional.of(row(new byte[] {2, 1, 9}, "1234")));
+
+    assertThat(secrets.secret(JUSO)).isEmpty();
+  }
+
+  @Test
+  void resealMovesLegacyEnvelopesToTheCurrentFormat() {
+    byte[] legacy = cipher.encrypt("old-ABCD1234");
+    byte[] current = sealer.seal(JUSO, "cur-ABCD1234");
+    when(rows.listSet()).thenReturn(java.util.List.of(row(legacy, "1234"), row(current, "1234")));
+    when(rows.rewrap(eq(JUSO), any(), eq(legacy))).thenReturn(true);
+
+    assertThat(secrets.resealStale()).isEqualTo(1);
+
+    ArgumentCaptor<byte[]> next = ArgumentCaptor.forClass(byte[].class);
+    verify(rows).rewrap(eq(JUSO), next.capture(), eq(legacy));
+    assertThat(sealer.isCurrent(next.getValue())).isTrue();
+    assertThat(sealer.open(JUSO, next.getValue())).isEqualTo("old-ABCD1234");
+  }
+
+  @Test
+  void cloudflareTestSecretsAreRefused() {
+    assertThatThrownBy(
+            () ->
+                secrets.prepare(
+                    IntegrationSecrets.TURNSTILE_SECRET_KEY,
+                    SettingJson.of("1x0000000000000000000000000000000AA")))
+        .isInstanceOf(ProblemException.class);
+  }
+
+  @Test
+  void shortSecretsShowNoLastFour() {
+    assertThat(IntegrationSecrets.last4("abcde")).isEmpty();
+    assertThat(IntegrationSecrets.last4("abcdefgh1234")).isEqualTo("1234");
   }
 
   private static IntegrationSecretRepository.Row row(byte[] envelope, String last4) {

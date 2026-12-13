@@ -18,7 +18,7 @@ class SecretSealerTest {
 
   private final FieldCipher legacy = new FieldCipher(() -> new SecretKeySpec(DATA_KEY, "AES"));
   private final LocalKeyEncryptionKeyProvider kek =
-      new LocalKeyEncryptionKeyProvider(KEK_B64, null);
+      new LocalKeyEncryptionKeyProvider(KEK_B64, "", null);
   private final SecretSealer sealer = new SecretSealer(kek, legacy);
 
   @Test
@@ -56,7 +56,8 @@ class SecretSealerTest {
     byte[] sealed = sealer.seal(KEY, "devkey-ABCD1234");
     SecretSealer other =
         new SecretSealer(
-            new LocalKeyEncryptionKeyProvider(Base64.getEncoder().encodeToString(filled(9)), null),
+            new LocalKeyEncryptionKeyProvider(
+                Base64.getEncoder().encodeToString(filled(9)), "", null),
             legacy);
 
     assertThatThrownBy(() -> other.open(KEY, sealed)).isInstanceOf(IllegalStateException.class);
@@ -74,7 +75,7 @@ class SecretSealerTest {
   @Test
   void localKekDerivesFromTheDataKeyWhenUnset() {
     LocalKeyEncryptionKeyProvider derived =
-        new LocalKeyEncryptionKeyProvider("", Base64.getEncoder().encodeToString(DATA_KEY));
+        new LocalKeyEncryptionKeyProvider("", "", Base64.getEncoder().encodeToString(DATA_KEY));
     SecretSealer s = new SecretSealer(derived, legacy);
 
     assertThat(s.open(KEY, s.seal(KEY, "v"))).isEqualTo("v");
@@ -83,8 +84,32 @@ class SecretSealerTest {
 
   @Test
   void localKekRejectsAShortKey() {
-    assertThatThrownBy(() -> new LocalKeyEncryptionKeyProvider("AAAA", null))
+    assertThatThrownBy(() -> new LocalKeyEncryptionKeyProvider("AAAA", "", null))
         .isInstanceOf(IllegalStateException.class);
+  }
+
+  @Test
+  void previousKeysStillOpenAfterRotation() {
+    byte[] sealed = sealer.seal(KEY, "devkey-ABCD1234");
+    String newKek = Base64.getEncoder().encodeToString(filled(11));
+    SecretSealer rotated =
+        new SecretSealer(new LocalKeyEncryptionKeyProvider(newKek, KEK_B64, null), legacy);
+
+    assertThat(rotated.open(KEY, sealed)).isEqualTo("devkey-ABCD1234");
+    assertThat(rotated.isCurrent(sealed)).isFalse();
+    assertThat(rotated.isCurrent(rotated.seal(KEY, "x"))).isTrue();
+  }
+
+  @Test
+  void explicitKekStillOpensEnvelopesSealedUnderTheDerivedKey() {
+    String dataKey = Base64.getEncoder().encodeToString(DATA_KEY);
+    SecretSealer derived =
+        new SecretSealer(new LocalKeyEncryptionKeyProvider("", "", dataKey), legacy);
+    byte[] sealed = derived.seal(KEY, "v");
+    SecretSealer explicit =
+        new SecretSealer(new LocalKeyEncryptionKeyProvider(KEK_B64, "", dataKey), legacy);
+
+    assertThat(explicit.open(KEY, sealed)).isEqualTo("v");
   }
 
   private static byte[] filled(int b) {

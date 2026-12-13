@@ -36,12 +36,15 @@ class ConsoleTranslationProviderTest {
         "/",
         exchange -> {
           String auth = exchange.getRequestHeaders().getFirst("Authorization");
+          String goog = exchange.getRequestHeaders().getFirst("X-Goog-Api-Key");
           requests.add(
               exchange.getRequestMethod()
                   + " "
                   + exchange.getRequestURI()
                   + " auth="
                   + auth
+                  + " goog="
+                  + goog
                   + " body="
                   + new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
           byte[] body = reply.getBytes(StandardCharsets.UTF_8);
@@ -98,7 +101,8 @@ class ConsoleTranslationProviderTest {
 
     assertThat(out).isEqualTo("오늘 [[P0]] '발송'");
     assertThat(requests.get(0))
-        .contains("POST /language/translate/v2?key=g-key", "\"target\":\"zh-CN\"");
+        .contains("POST /language/translate/v2 ", "goog=g-key", "\"target\":\"zh-CN\"")
+        .doesNotContain("key=g-key");
   }
 
   @Test

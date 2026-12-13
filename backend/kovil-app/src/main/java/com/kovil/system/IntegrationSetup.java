@@ -12,16 +12,18 @@ import com.kovil.system.registry.SettingValidator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Setup-card first save (developer console). A secret that was never set, or a blank text field,
- * can be filled once without the 24 h change-request cooldown, so keys can be entered after deploy.
- * DEVELOPER only, with a fresh step-up, audited. Replacing a stored value, clearing it, toggling a
- * vendor or switching mode always goes through a change request. Payout keys never use this path.
+ * Setup-card first save (developer console). A field whose effective value is empty (no stored
+ * value and no env fallback) can be filled once without the 24 h change-request cooldown, so keys
+ * can be entered after deploy. DEVELOPER only, with a fresh step-up spent only when the write is
+ * allowed, audited. Replacing a stored or env-supplied value, clearing it, toggling a vendor or
+ * switching mode always goes through a change request. Payout keys never use this path.
  */
 @Service
 public class IntegrationSetup {
@@ -36,6 +38,23 @@ public class IntegrationSetup {
           "integrations.toss.payout_security_key",
           "integrations.toss.mode");
 
+  /** Env properties adapters fall back to. A set env value means the field is live already. */
+  static final Map<String, String> ENV_FALLBACK =
+      Map.ofEntries(
+          Map.entry("integrations.toss.secret_key", "kovil.toss.secret-key"),
+          Map.entry("integrations.toss.webhook_secret", "kovil.toss.webhook-secret"),
+          Map.entry("integrations.juso.confm_key", "kovil.juso.confm-key"),
+          Map.entry("integrations.solapi.api_key", "kovil.integration.solapi.api-key"),
+          Map.entry("integrations.solapi.api_secret", "kovil.integration.solapi.api-secret"),
+          Map.entry("integrations.solapi.sender", "kovil.integration.solapi.from"),
+          Map.entry("integrations.solapi.pf_id", "kovil.integration.solapi.alimtalk.pf-id"),
+          Map.entry("integrations.turnstile.secret_key", "kovil.turnstile.secret-key"),
+          Map.entry("integrations.turnstile.site_key", "kovil.turnstile.site-key"),
+          Map.entry("integrations.email.from", "kovil.notify.email.from"),
+          Map.entry("integrations.email.configuration_set", "kovil.notify.email.configuration-set"),
+          Map.entry("integrations.storage.public_base_url", "kovil.media.public-base-url"),
+          Map.entry("integrations.push.access_token", "kovil.notify.push.access-token"));
+
   /** Result of a setup save. {@code last4} is set for secrets only. */
   public record Saved(String key, boolean secret, String last4) {}
 
@@ -46,6 +65,7 @@ public class IntegrationSetup {
   private final SettingWriter writer;
   private final AuditWriter audit;
   private final StepUpVerifier stepUp;
+  private final Environment env;
 
   IntegrationSetup(
       SettingRegistry registry,
@@ -54,7 +74,9 @@ public class IntegrationSetup {
       ChangeRequestService changes,
       SettingWriter writer,
       AuditWriter audit,
-      StepUpVerifier stepUp) {
+      StepUpVerifier stepUp,
+      Environment env) {
+    this.env = env;
     this.registry = registry;
     this.settings = settings;
     this.secrets = secrets;
@@ -67,13 +89,18 @@ public class IntegrationSetup {
   @Transactional
   public Saved save(
       Actor actor, String vendorId, String field, JsonNode value, String stepUpToken) {
+    // Role first: ADMIN learns nothing about which vendors or fields exist.
+    IntegrationService.requireDeveloper(actor);
     SettingSpec spec = resolve(vendorId, field);
-    CriticalGuard.require(actor, stepUp, stepUpToken);
     String key = spec.key();
     if (EXCLUDED.contains(key)
         || spec.type() == SettingSpec.Type.BOOL
         || spec.type() == SettingSpec.Type.ENUM) {
       throw locked("this field changes only through a change request");
+    }
+    String envProperty = ENV_FALLBACK.get(key);
+    if (envProperty != null && !env.getProperty(envProperty, "").isBlank()) {
+      throw locked("the environment supplies this value; replace it with a change request");
     }
     // Serialises concurrent first saves on the same key.
     Setting current = settings.lockForUpdate(List.of(key)).get(key);
@@ -85,11 +112,11 @@ public class IntegrationSetup {
           ProblemException.ILLEGAL_TRANSITION, "a change request is pending for this field");
     }
     return secrets.isSecret(key)
-        ? saveSecret(actor, key, value)
-        : saveText(actor, spec, current, value);
+        ? saveSecret(actor, key, value, stepUpToken)
+        : saveText(actor, spec, current, value, stepUpToken);
   }
 
-  private Saved saveSecret(Actor actor, String key, JsonNode value) {
+  private Saved saveSecret(Actor actor, String key, JsonNode value, String stepUpToken) {
     if (secrets.row(key).map(IntegrationSecretRepository.Row::set).orElse(false)) {
       throw locked("a value is stored; replace it with a change request");
     }
@@ -98,13 +125,15 @@ public class IntegrationSetup {
       throw new ProblemException(
           HttpStatus.BAD_REQUEST, SettingsService.VALIDATION, "secret value is required");
     }
+    CriticalGuard.requireStepUp(actor, stepUp, stepUpToken);
     secrets.apply(actor, key, prepared, null);
     String last4 = prepared.path(IntegrationSecrets.LAST4).asString();
     audit.append(event(actor, key, IntegrationSecrets.REDACTED));
     return new Saved(key, true, last4);
   }
 
-  private Saved saveText(Actor actor, SettingSpec spec, Setting current, JsonNode value) {
+  private Saved saveText(
+      Actor actor, SettingSpec spec, Setting current, JsonNode value, String stepUpToken) {
     if (spec.type() != SettingSpec.Type.TEXT) {
       throw locked("this field changes only through a change request");
     }
@@ -117,6 +146,7 @@ public class IntegrationSetup {
     }
     JsonNode next = SettingJson.of(value.asString().strip());
     SettingValidator.validate(spec, next);
+    CriticalGuard.requireStepUp(actor, stepUp, stepUpToken);
     writer.write(
         actor.userId(),
         actor.highestRole().orElse(null),

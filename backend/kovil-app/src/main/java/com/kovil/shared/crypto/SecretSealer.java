@@ -16,7 +16,8 @@ import org.springframework.stereotype.Component;
  * key) as AAD, so an envelope copied onto another row does not open.
  *
  * <p>Layout v2: {@code [2][kidLen:1][kid][wrapLen:2][wrapped DEK][iv:12][ciphertext+tag]}. Version
- * 1 envelopes (plain {@link FieldCipher}) still open, read-only, until rewritten.
+ * 1 envelopes (plain {@link FieldCipher}) still open until the startup re-seal rewrites them; they
+ * carry no owner binding, so {@link #isCurrent} reports them as stale.
  */
 @Component
 public final class SecretSealer {
@@ -54,7 +55,7 @@ public final class SecretSealer {
       Cipher cipher = Cipher.getInstance(GCM);
       cipher.init(
           Cipher.ENCRYPT_MODE, new SecretKeySpec(dek, "AES"), new GCMParameterSpec(TAG_BITS, iv));
-      cipher.updateAAD(aad);
+      cipher.updateAAD(dataAad(aad, kid));
       byte[] sealed = cipher.doFinal(plaintext.getBytes(StandardCharsets.UTF_8));
       return ByteBuffer.allocate(1 + 1 + kid.length + 2 + wrapped.length + IV_BYTES + sealed.length)
           .put(VERSION)
@@ -103,7 +104,7 @@ public final class SecretSealer {
       Cipher cipher = Cipher.getInstance(GCM);
       cipher.init(
           Cipher.DECRYPT_MODE, new SecretKeySpec(dek, "AES"), new GCMParameterSpec(TAG_BITS, iv));
-      cipher.updateAAD(aad);
+      cipher.updateAAD(dataAad(aad, kid));
       return new String(cipher.doFinal(sealed), StandardCharsets.UTF_8);
     } catch (java.nio.BufferUnderflowException | NegativeArraySizeException e) {
       throw new IllegalArgumentException("truncated secret envelope", e);
@@ -126,6 +127,16 @@ public final class SecretSealer {
       return false;
     }
     return kek.keyId().equals(new String(envelope, 2, len, StandardCharsets.UTF_8));
+  }
+
+  /** Data layer AAD: version, key id and owner, so the header is authenticated too. */
+  private static byte[] dataAad(byte[] ownerAad, byte[] kid) {
+    return ByteBuffer.allocate(2 + kid.length + ownerAad.length)
+        .put(VERSION)
+        .put((byte) kid.length)
+        .put(kid)
+        .put(ownerAad)
+        .array();
   }
 
   private static byte[] aad(String owner) {
