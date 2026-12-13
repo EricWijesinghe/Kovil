@@ -33,7 +33,8 @@ class SellerQualityControllerTest {
       authorities = {"ROLE_SELLER", SellerPermissions.PROFILE_READ})
   void sellerReadsOwnSoldOutRate() throws Exception {
     when(service.qualityMetricsForUser(42L))
-        .thenReturn(new SellerQualityMetrics(3.1, 10.0, 1, 32, 0.0, 0, 0, 3, null, List.of()));
+        .thenReturn(
+            new SellerQualityMetrics(3.1, 10.0, 1, 32, 0.0, 0, null, 0, 0, 0, 3, null, List.of()));
 
     mvc.perform(get(PATH))
         .andExpect(status().isOk())
