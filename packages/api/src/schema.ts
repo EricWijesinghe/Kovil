@@ -1422,6 +1422,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/dashboard/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own seller to-do counts (new orders, ship due, invoice missing, cancel requests, open claims, chats awaiting reply). No due-soon list: the ship deadline is not stored. */
+        get: operations["getSellerDashboardSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/returns": {
         parameters: {
             query?: never;
@@ -5854,6 +5871,38 @@ export interface components {
         SellerOrderPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerOrder"][];
         };
+        SellerDashboardSummary: {
+            /**
+             * Format: int64
+             * @description Paid groups not yet prepared (no tracking number)
+             */
+            newOrders: number;
+            /**
+             * Format: int64
+             * @description PAID or PREPARING groups without a tracking number
+             */
+            shipDue: number;
+            /**
+             * Format: int64
+             * @description PREPARING groups without a tracking number
+             */
+            invoiceMissing: number;
+            /**
+             * Format: int64
+             * @description Pending buyer cancel requests on own groups
+             */
+            cancelRequests: number;
+            /**
+             * Format: int64
+             * @description Open return or refund claims
+             */
+            claims: number;
+            /**
+             * Format: int64
+             * @description Chat threads whose latest buyer message has no seller reply yet
+             */
+            chatAwaitingReply: number;
+        };
         ShipmentRequest: {
             /** @description Carrier registry code (registry open item) */
             carrierCode: string;
@@ -10080,6 +10129,27 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSellerDashboardSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Seller to-do counts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerDashboardSummary"];
                 };
             };
             default: components["responses"]["Problem"];
