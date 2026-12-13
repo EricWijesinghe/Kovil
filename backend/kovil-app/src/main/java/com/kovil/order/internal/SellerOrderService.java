@@ -39,6 +39,7 @@ public class SellerOrderService {
   private final OrderService orders;
   private final CourierAddressPort addresses;
   private final SellerSoldOutRecorder soldOutRecorder;
+  private final ShipmentEntry entry;
 
   SellerOrderService(
       OrderRepository repo,
@@ -46,13 +47,15 @@ public class SellerOrderService {
       ApplicationEventPublisher events,
       OrderService orders,
       CourierAddressPort addresses,
-      SellerSoldOutRecorder soldOutRecorder) {
+      SellerSoldOutRecorder soldOutRecorder,
+      ShipmentEntry entry) {
     this.repo = repo;
     this.views = views;
     this.events = events;
     this.orders = orders;
     this.addresses = addresses;
     this.soldOutRecorder = soldOutRecorder;
+    this.entry = entry;
   }
 
   @Transactional(readOnly = true)
@@ -143,9 +146,10 @@ public class SellerOrderService {
     events.publishEvent(new OrderShipped(group.orderId(), group.id(), carrier, tracking, buyerId));
   }
 
-  private static String carrierOf(ShipmentRequest request) {
-    return requireText(request == null ? null : request.carrierCode(), "carrierCode")
-        .toUpperCase(java.util.Locale.ROOT);
+  /** Supported carrier's enum name, the value stored on the waybill and sent in OrderShipped. */
+  private String carrierOf(ShipmentRequest request) {
+    String raw = requireText(request == null ? null : request.carrierCode(), "carrierCode");
+    return entry.carrier(raw);
   }
 
   private static String trackingOf(ShipmentRequest request) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SellerOrder } from "./api";
-import { canConfirm, canShip, canSoldOut, isOrderListTab, shipmentFieldError, shortId, statusForTab, toggleSelection, toShipmentInput, totalQty } from "./orderRules";
+import { canConfirm, canShip, canSoldOut, carrierLabel, isOrderListTab, rejectionReasonKey, shipmentFieldError, shortId, statusForTab, toggleSelection, toShipmentInput, totalQty } from "./orderRules";
 
 const order = (status: string, qty = 1): SellerOrder => ({
   id: `o-${status}`,
@@ -51,18 +51,43 @@ describe("selection and totals", () => {
   });
 });
 
+const CARRIERS = new Set(["cj_logistics", "hanjin"]);
+
 describe("shipment input", () => {
-  it("accepts a lowercase carrier and a plain waybill", () => {
-    expect(shipmentFieldError({ carrier: "cj", tracking: "689312045521" })).toBeNull();
+  it("accepts a listed carrier and a plain waybill", () => {
+    expect(shipmentFieldError({ carrier: "cj_logistics", tracking: "689312045521" }, CARRIERS)).toBeNull();
   });
 
-  it("flags carrier and tracking separately", () => {
-    expect(shipmentFieldError({ carrier: "c", tracking: "1234" })).toBe("carrier");
-    expect(shipmentFieldError({ carrier: "cj", tracking: "12 34" })).toBe("tracking");
+  it("flags an unpicked or unlisted carrier before the tracking number", () => {
+    expect(shipmentFieldError({ carrier: "", tracking: "1234" }, CARRIERS)).toBe("carrier");
+    expect(shipmentFieldError({ carrier: "cj", tracking: "1234" }, CARRIERS)).toBe("carrier");
+    expect(shipmentFieldError({ carrier: "hanjin", tracking: "12 34" }, CARRIERS)).toBe("tracking");
   });
 
-  it("lowercases and trims the carrier before sending", () => {
-    expect(toShipmentInput({ carrier: " CJ ", tracking: " 689312045521 " })).toEqual({ carrierCode: "cj", trackingNo: "689312045521" });
+  it("sends the picked code as is and trims the waybill", () => {
+    expect(toShipmentInput({ carrier: "cj_logistics", tracking: " 689312045521 " })).toEqual({ carrierCode: "cj_logistics", trackingNo: "689312045521" });
+  });
+});
+
+describe("carrier label", () => {
+  const cj = { code: "cj_logistics", labelKo: "CJ대한통운", labelEn: "CJ Logistics" };
+
+  it("follows the seller center language", () => {
+    expect(carrierLabel(cj, "ko")).toBe("CJ대한통운");
+    expect(carrierLabel(cj, "en")).toBe("CJ Logistics");
+  });
+});
+
+describe("rejection reason", () => {
+  it("maps known server codes to a reason sentence key", () => {
+    expect(rejectionReasonKey("CARRIER_UNSUPPORTED")).toBe("invoice.reason.CARRIER_UNSUPPORTED");
+    expect(rejectionReasonKey("TRACKING_NO_IN_USE")).toBe("invoice.reason.TRACKING_NO_IN_USE");
+    expect(rejectionReasonKey("NETWORK_ERROR")).toBe("invoice.reason.NETWORK_ERROR");
+  });
+
+  it("never surfaces an unknown raw code", () => {
+    expect(rejectionReasonKey("SOMETHING_NEW")).toBe("invoice.reason.unknown");
+    expect(rejectionReasonKey(undefined)).toBe("invoice.reason.unknown");
   });
 });
 

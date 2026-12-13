@@ -3682,14 +3682,25 @@
     "invoice": {
       "save": "Save tracking ({count})",
       "empty": "No orders in preparation.",
-      "colCarrier": "Carrier code",
+      "colCarrier": "Carrier",
       "colTracking": "Tracking no.",
       "colResult": "Result",
       "invalid": {
-        "carrier": "Carrier code: lowercase letters, digits or _, 2-32 characters",
+        "carrier": "Select a carrier",
         "tracking": "Tracking no.: letters, digits or hyphens, 4-40 characters"
       },
-      "rejected": "Not saved · {code}"
+      "rejected": "Not saved · {reason}",
+      "carrierPlaceholder": "Select carrier",
+      "carriersError": "Could not load the carrier list.",
+      "reason": {
+        "CARRIER_UNSUPPORTED": "This carrier is not supported. Pick one from the list",
+        "TRACKING_NO_IN_USE": "This tracking number is already used on another order",
+        "ORDER_STATE_CONFLICT": "The order changed and can no longer take this. Refresh the list",
+        "VALIDATION_FAILED": "Check the carrier and tracking number",
+        "NOT_FOUND": "Order not found",
+        "NETWORK_ERROR": "Connection lost before saving. Try again",
+        "unknown": "Could not save. Try again shortly"
+      }
     },
     "cancels": {
       "loadError": "Could not load cancel requests.",

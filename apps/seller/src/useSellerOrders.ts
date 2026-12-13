@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { listSellerCancelRequests, listSellerOrders, type SellerOrder, type SellerOrderStatus } from "./api";
+import { listSellerCancelRequests, listSellerCarriers, listSellerOrders, type SellerOrder, type SellerOrderStatus } from "./api";
 import { useAuth } from "./auth";
 
 /** Cursor-paged order list for one status filter. Flattens loaded pages into one array. */
@@ -22,6 +22,17 @@ export function useSellerCancelRequests() {
     queryKey: ["seller", "cancel-requests", session?.me.id],
     queryFn: () => listSellerCancelRequests(session!),
     enabled: session !== null,
+  });
+}
+
+/** Supported carriers for waybill entry. The list changes only with a deploy, so it is fetched once per session. */
+export function useSellerCarriers() {
+  const { session } = useAuth();
+  return useQuery({
+    queryKey: ["seller", "carriers", session?.me.id],
+    queryFn: () => listSellerCarriers(session!),
+    enabled: session !== null,
+    staleTime: Infinity,
   });
 }
 

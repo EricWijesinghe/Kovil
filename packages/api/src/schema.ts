@@ -1422,6 +1422,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/carriers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Supported carriers for waybill entry, in display order
+         * @description Ship calls accept only these codes (aliases such as `cj` are normalised); anything else is 422 CARRIER_UNSUPPORTED.
+         */
+        get: operations["listSellerCarriers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller/dashboard/summary": {
         parameters: {
             query?: never;
@@ -5904,9 +5924,20 @@ export interface components {
             chatAwaitingReply: number;
         };
         ShipmentRequest: {
-            /** @description Carrier registry code (registry open item) */
+            /** @description Canonical carrier code from GET /v1/seller/carriers (e.g. cj_logistics); clients send this form. The server also tolerates case and known aliases (cj, CJ대한통운) for older clients. Responses carry the stored upper-case name (CJ_LOGISTICS). */
             carrierCode: string;
             trackingNo: string;
+        };
+        CarrierOption: {
+            /**
+             * @description Value to send as ShipmentRequest.carrierCode
+             * @example cj_logistics
+             */
+            code: string;
+            /** @example CJ대한통운 */
+            labelKo: string;
+            /** @example CJ Logistics */
+            labelEn: string;
         };
         SoldOutRequest: {
             /** @enum {string} */
@@ -10084,8 +10115,17 @@ export interface operations {
                 };
             };
             404: components["responses"]["Problem"];
-            /** @description Invalid transition (SELLER_ORDER_INVALID_TRANSITION) */
+            /** @description Invalid transition (ORDER_STATE_CONFLICT) or tracking number already used for another buyer or address (TRACKING_NO_IN_USE) */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); carrierCode or trackingNo missing (VALIDATION_FAILED) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10122,13 +10162,43 @@ export interface operations {
                 };
             };
             404: components["responses"]["Problem"];
-            /** @description Invalid transition (ORDER_STATE_CONFLICT) */
+            /** @description Invalid transition (ORDER_STATE_CONFLICT) or tracking number already used for another buyer or address (TRACKING_NO_IN_USE) */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); carrierCode or trackingNo missing (VALIDATION_FAILED) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listSellerCarriers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Carrier list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarrierOption"][];
                 };
             };
             default: components["responses"]["Problem"];

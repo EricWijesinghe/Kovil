@@ -50,6 +50,17 @@ export interface ShipmentInput {
   readonly trackingNo: string;
 }
 
+/** GET /v1/seller/carriers item: `code` is what ShipmentInput.carrierCode sends. */
+export interface CarrierOption {
+  readonly code: string;
+  readonly labelKo: string;
+  readonly labelEn: string;
+}
+
+export function listSellerCarriers(session: SellerSession): Promise<readonly CarrierOption[]> {
+  return sellerRequest<readonly CarrierOption[]>(session, "/v1/seller/carriers");
+}
+
 export async function signIn(email: string, password: string): Promise<SellerSession> {
   return request<SellerSession>("/v1/auth/password/sign-in", { method: "POST", body: { email, password } });
 }
