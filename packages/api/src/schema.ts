@@ -4757,6 +4757,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/public/app-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public runtime app config (app name, logo override, colors, social, store and legal links, support contacts, client flags, Turnstile site key, app versions). Clients read it at startup, cache it and fall back to bundled defaults. Null values mean keep the bundled default */
+        get: operations["getAppConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/config/stream": {
         parameters: {
             query?: never;
@@ -5668,6 +5685,58 @@ export interface components {
         };
         /** @enum {string} */
         IntegrationVendor: "toss" | "solapi" | "juso" | "maps" | "kakao_login" | "google_login" | "apple_login" | "turnstile" | "translation" | "email" | "storage" | "push" | "delivery_tracker";
+        AppConfigDoc: {
+            /** Format: int64 */
+            version: number;
+            appName: string;
+            logo: {
+                /** @description Custom logo URL; null means show the locked bundled logo */
+                url?: string | null;
+                custom: boolean;
+            };
+            colors: {
+                primary: string | null;
+                action: string | null;
+            };
+            /** @description Only set links, keyed instagram, youtube, tiktok, x, facebook, kakao_channel, blog */
+            social: {
+                [key: string]: string;
+            };
+            stores: {
+                ios: string | null;
+                android: string | null;
+            };
+            support: {
+                email: string | null;
+                phone: string | null;
+                hours: string | null;
+                kakaoUrl: string | null;
+            };
+            legal: {
+                termsUrl: string | null;
+                privacyUrl: string | null;
+                sellerTermsUrl: string | null;
+                companyName: string | null;
+                ceoName: string | null;
+                businessRegNo: string | null;
+                mailOrderNo: string | null;
+                address: string | null;
+            };
+            /** @description client.* feature flags, true only when fully on for everyone */
+            features: {
+                [key: string]: boolean;
+            };
+            turnstileSiteKey?: string | null;
+            versions: {
+                min: {
+                    [key: string]: string | null;
+                };
+                latest: {
+                    [key: string]: string | null;
+                };
+                forceUpdateMode?: string | null;
+            };
+        };
         IntegrationSetupSaved: {
             key: string;
             secret: boolean;
@@ -14121,7 +14190,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    purpose: "PRODUCT" | "REVIEW" | "RETURN" | "SELLER_DOC" | "SUPPORT";
+                    purpose: "PRODUCT" | "REVIEW" | "RETURN" | "SELLER_DOC" | "SUPPORT" | "CHAT" | "COMMUNITY" | "BRAND";
                     /** @enum {string} */
                     contentType: "image/jpeg" | "image/png" | "image/webp" | "application/pdf";
                     contentLength: number;
@@ -14143,7 +14212,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Seller role required for PRODUCT or SELLER_DOC (AUTH_FORBIDDEN) */
+            /** @description Seller role required for PRODUCT or SELLER_DOC; ADMIN or DEVELOPER for BRAND (AUTH_FORBIDDEN) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -14228,7 +14297,7 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         /** @enum {string} */
-                        purpose: "PRODUCT" | "REVIEW" | "RETURN" | "SELLER_DOC" | "SUPPORT";
+                        purpose: "PRODUCT" | "REVIEW" | "RETURN" | "SELLER_DOC" | "SUPPORT" | "CHAT" | "COMMUNITY" | "BRAND";
                         /** @enum {string} */
                         status: "PENDING_UPLOAD" | "UPLOADED" | "PROCESSING" | "READY" | "REJECTED" | "FAILED";
                         /** @enum {string} */
@@ -16137,6 +16206,38 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+        };
+    };
+    getAppConfig: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-None-Match"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description App config document */
+            200: {
+                headers: {
+                    ETag?: string;
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppConfigDoc"];
+                };
+            };
+            /** @description Not modified since If-None-Match */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
         };
     };
     streamConfigEvents: {

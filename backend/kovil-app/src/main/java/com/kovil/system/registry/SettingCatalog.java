@@ -71,21 +71,44 @@ public final class SettingCatalog {
           text("store.name", "KOVIL", 60).in("store").applies(CACHE_TTL),
           text("store.support_email", "", 254).in("store").pattern(EMAIL_OR_EMPTY),
           text("store.support_phone", "", 20).in("store").pattern(PHONE_OR_EMPTY),
-          text("brand.primary_color", "#5B3FD6", 7)
+          // Company brand (logo/colour guide): black primary, KOVIL pink action. No glass preset.
+          text("brand.primary_color", "#111111", 7)
               .in("store")
               .pattern(HEX)
               .widget(Widget.COLOR)
               .applies(CACHE_TTL),
-          text("brand.action_color", "#FFB547", 7)
+          text("brand.action_color", "#FF3E8A", 7)
               .in("store")
               .pattern(HEX)
               .widget(Widget.COLOR)
               .applies(CACHE_TTL),
           bool("brand.contrast_check", true).in("store").crit(),
           text("brand.logo_asset_id", "", 64).in("store").applies(CACHE_TTL),
-          choice("brand.theme_preset", "kovil-glass", "kovil-glass", "plain")
+          choice("brand.theme_preset", "plain", "plain").in("store").applies(CACHE_TTL),
+          // App customization served by GET /v1/public/app-config (developer console branding).
+          // The default logo is the locked bundled asset; brand.logo_asset_id overrides it.
+          link("brand.social.instagram"),
+          link("brand.social.youtube"),
+          link("brand.social.tiktok"),
+          link("brand.social.x"),
+          link("brand.social.facebook"),
+          link("brand.social.kakao_channel"),
+          link("brand.social.blog"),
+          link("app.store.ios_url"),
+          link("app.store.android_url"),
+          text("store.support_hours", "", 80).in("store").applies(CACHE_TTL),
+          link("store.support_kakao_url"),
+          link("legal.terms_url"),
+          link("legal.privacy_url"),
+          link("legal.seller_terms_url"),
+          text("legal.company_name", "", 80).in("store").applies(CACHE_TTL),
+          text("legal.ceo_name", "", 40).in("store").applies(CACHE_TTL),
+          text("legal.business_reg_no", "", 20)
               .in("store")
+              .pattern("^$|^[0-9]{3}-[0-9]{2}-[0-9]{5}$")
               .applies(CACHE_TTL),
+          text("legal.mail_order_no", "", 40).in("store").applies(CACHE_TTL),
+          text("legal.address", "", 200).in("store").applies(CACHE_TTL),
 
           // 2.2 catalog
           integer("catalog.max_images_per_listing", 10, 1, 20),
@@ -506,6 +529,11 @@ public final class SettingCatalog {
     d.min = BigDecimal.valueOf(min);
     d.max = BigDecimal.valueOf(max);
     return d;
+  }
+
+  /** Public https link in the store group (branding, store and legal URLs). */
+  private static Def link(String key) {
+    return text(key, "", 255).in("store").pattern(HTTPS_OR_EMPTY).applies(CACHE_TTL);
   }
 
   private static Def text(String key, String def, int maxChars) {

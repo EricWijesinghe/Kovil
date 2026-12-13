@@ -26,7 +26,7 @@ Not built (open):
 - `notify.quiet_start/_end` are kept as legacy TEXT (`21:00`, read by `LiveAudience`); spec says INT 0-23.
 - Legacy keys without spec rows are kept because live code reads them: `payments.enabled`, `sms.enabled`, `shipping.feeKrw`, `shipping.freeOverKrw` (duplicates of `shipping.base_fee_krw` / `free_threshold_krw`).
 - AI gateway enforces `ai.enabled`, `ai.features.<feature>.enabled`, the pinned model, KRW prices per model, and the monthly caps (`ai.monthly_budget_krw` for the environment, `ai.features.<feature>.budget_krw` per feature). Anything off, unpriced or over budget returns empty so callers use their rule or template path. Cost is rounded up per call; `ai.hard_stop_on_budget=false` drops the caps but keeps recording spend.
-- Brand colour gate: the default primary is `#5B3FD6` (ADR-030 rev.3). A save that puts primary-on-white, white-on-primary or ink-on-action below 4.5:1 is rejected (`BrandContrast`, run from `SettingRules`).
+- Brand colour gate: the defaults are the company brand: primary `#111111` (black), action `#FF3E8A` (KOVIL pink). A save that puts primary-on-white, white-on-primary or ink-on-action below 4.5:1 is rejected (`BrandContrast`, run from `SettingRules`).
 - `dev.*` actions are endpoints, not registry rows. Integration status and Test connection: section 2.18.
 - Health: measured now are db, outbox lag and queue depth, payment and SMS/email last-success age, heap/disk, AI budget burn in KRW (FAILED at 100% of the environment cap), one row per `@HeartbeatJob` (every `@Scheduled` method must carry it, enforced by `ScheduledJobsAnnotatedTest`), and per-queue SQS depth with DLQ depth when SQS is enabled on the worker. Alerts at `ai.budget_warn_pct` and 100% are logged by the gateway. UNMEASURED: valkey (disabled here), app version distribution (no telemetry), backup record, integration status.
 - Locale keys `cc.key.*`/`cc.help.*` for the ~120 new settings are not yet written; labels fall back to the raw key.
@@ -115,11 +115,11 @@ Bounds are `min-max`; defaults in brackets. "Crit" = critical (DEVELOPER + chang
 | `store.name` | TEXT | ≤60 [KOVIL] | ADMIN | no | none | CACHE_TTL | GLOBAL |
 | `store.support_email` | TEXT email | [] | ADMIN | no | none | INSTANT | GLOBAL |
 | `store.support_phone` | TEXT | ≤20 [] | ADMIN | no | none | INSTANT | GLOBAL |
-| `brand.primary_color` | TEXT hex | #RRGGBB [#8B70FF] | ADMIN | no | none | CACHE_TTL | GLOBAL |
-| `brand.action_color` | TEXT hex | [#FFB547] | ADMIN | no | none | CACHE_TTL | GLOBAL |
+| `brand.primary_color` | TEXT hex | #RRGGBB [#111111] | ADMIN | no | none | CACHE_TTL | GLOBAL |
+| `brand.action_color` | TEXT hex | [#FF3E8A] | ADMIN | no | none | CACHE_TTL | GLOBAL |
 | `brand.contrast_check` | BOOL | [true] | DEVELOPER | yes | none | INSTANT | GLOBAL |
 | `brand.logo_asset_id` | REF | [] | ADMIN | no | none | CACHE_TTL | GLOBAL |
-| `brand.theme_preset` | ENUM | kovil-glass / plain [kovil-glass] | ADMIN | no | none | CACHE_TTL | GLOBAL |
+| `brand.theme_preset` | ENUM | plain [plain] (no glass: company design guide) | ADMIN | no | none | CACHE_TTL | GLOBAL |
 
 Theme live preview: colour edits render in a sandboxed preview pane before save. Save refused if any text/background pair fails WCAG 2.2 AA (4.5:1 text, 3:1 UI), mirroring the contrast test in ADR-030.
 
