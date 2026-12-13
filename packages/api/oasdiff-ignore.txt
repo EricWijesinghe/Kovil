@@ -54,3 +54,44 @@ POST /v1/seller/returns/{id}/receive added the new `ARRIVED_LATE` enum value to 
 POST /v1/seller/returns/{id}/reject added the new `ARRIVED_LATE` enum value to the `reasonCode` response property for the response status `200`
 # C-27 cosmetics labelling: additive LONG_TEXT enum value on the attribute-schema response. Customer app renders unknown value types as plain text, so older builds show full ingredients without breaking (accepted risk).
 GET /v1/categories/{slug}/attribute-schema added the new `LONG_TEXT` enum value to the `attributes/items/valueType` response property for the response status `200`
+
+# CarrierCode spec catch-up (S-29, #867): KDEXP, DAESIN, ILYANG were already in the backend enum (integration/carrier/api/CarrierCode.java); the spec lagged. Truthful contract: the server could already return these values.
+GET /v1/admin/returns added the new `DAESIN` enum value to the `items/pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+GET /v1/admin/returns added the new `ILYANG` enum value to the `items/pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+GET /v1/admin/returns added the new `KDEXP` enum value to the `items/pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+GET /v1/admin/returns/{id} added the new `DAESIN` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+GET /v1/admin/returns/{id} added the new `ILYANG` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+GET /v1/admin/returns/{id} added the new `KDEXP` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+GET /v1/orders/{orderId}/returns added the new `DAESIN` enum value to the `items/pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+GET /v1/orders/{orderId}/returns added the new `ILYANG` enum value to the `items/pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+GET /v1/orders/{orderId}/returns added the new `KDEXP` enum value to the `items/pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/orders/{orderId}/returns added the new `DAESIN` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `201`
+POST /v1/orders/{orderId}/returns added the new `ILYANG` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `201`
+POST /v1/orders/{orderId}/returns added the new `KDEXP` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `201`
+GET /v1/orders/{orderId}/shipments added the new `DAESIN` enum value to the `items/carrier` response property for the response status `200`
+GET /v1/orders/{orderId}/shipments added the new `ILYANG` enum value to the `items/carrier` response property for the response status `200`
+GET /v1/orders/{orderId}/shipments added the new `KDEXP` enum value to the `items/carrier` response property for the response status `200`
+GET /v1/returns/{id} added the new `DAESIN` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+GET /v1/returns/{id} added the new `ILYANG` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+GET /v1/returns/{id} added the new `KDEXP` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/returns/{id}/help added the new `DAESIN` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/returns/{id}/help added the new `ILYANG` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/returns/{id}/help added the new `KDEXP` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+GET /v1/seller/returns added the new `DAESIN` enum value to the `items/pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+GET /v1/seller/returns added the new `ILYANG` enum value to the `items/pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+GET /v1/seller/returns added the new `KDEXP` enum value to the `items/pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/seller/returns/{id}/approve added the new `DAESIN` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/seller/returns/{id}/approve added the new `ILYANG` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/seller/returns/{id}/approve added the new `KDEXP` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/seller/returns/{id}/inspection added the new `DAESIN` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/seller/returns/{id}/inspection added the new `ILYANG` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/seller/returns/{id}/inspection added the new `KDEXP` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/seller/returns/{id}/pickup added the new `DAESIN` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/seller/returns/{id}/pickup added the new `ILYANG` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/seller/returns/{id}/pickup added the new `KDEXP` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/seller/returns/{id}/receive added the new `DAESIN` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/seller/returns/{id}/receive added the new `ILYANG` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/seller/returns/{id}/receive added the new `KDEXP` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/seller/returns/{id}/reject added the new `DAESIN` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/seller/returns/{id}/reject added the new `ILYANG` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`
+POST /v1/seller/returns/{id}/reject added the new `KDEXP` enum value to the `pickupCarrier/oneOf[#/components/schemas/CarrierCode]` response property for the response status `200`

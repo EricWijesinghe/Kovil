@@ -77,10 +77,10 @@ class ExchangeShipmentIT extends PostgresIntegrationTest {
     jdbc.sql(
             """
             INSERT INTO order_lines (id, order_id, seller_order_id, sku_id, sku_public_id,
-              product_title, size, color, qty, unit_price_krw, line_total_krw, carrier_code,
-              tracking_no)
+              product_title, size, color, qty, unit_price_krw, line_total_krw, status,
+              carrier_code, tracking_no, shipped_at)
             VALUES (:id, :order, :so, :sku, gen_random_uuid(), 'Denim', '26', 'Light blue', 1,
-              30000, 30000, 'CJ_LOGISTICS', :tracking)
+              30000, 30000, 'SHIPPED', 'CJ_LOGISTICS', :tracking, now())
             """)
         .param("id", lineId)
         .param("order", orderId)
