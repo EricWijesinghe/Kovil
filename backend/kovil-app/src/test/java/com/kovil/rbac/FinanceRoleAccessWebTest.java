@@ -1,10 +1,10 @@
 package com.kovil.rbac;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -12,15 +12,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.kovil.payment.api.AdminRefundController;
-import com.kovil.payment.internal.PaymentRefundAdminService;
 import com.kovil.returns.api.AdminDiscretionaryRefundController;
 import com.kovil.returns.internal.DiscretionaryRefundService;
 import com.kovil.settlement.api.AdminFeePolicyController;
 import com.kovil.settlement.api.AdminSettlementController;
+import com.kovil.settlement.api.SettlementDtos.WeeklyStatement;
 import com.kovil.settlement.internal.FeePolicyAdminService;
 import com.kovil.settlement.internal.ReconciliationService;
 import com.kovil.settlement.internal.WeeklyStatementService;
+import com.kovil.settlement.internal.WeeklyStatementService.Created;
 import com.kovil.shared.security.Role;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -40,13 +40,13 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 /**
  * TG-B5 / SP 2.8: the 재무 (FINANCE) role processes refunds, payouts and payment fees. Each request
  * carries exactly the grants the migrations give the role, so this pins seed and annotation
- * together. Category commission and the PG contract rate stay ADMIN; STAFF gains nothing.
+ * together (refund lookup/resend: AdminRefundControllerFinanceRoleTest). Category commission and
+ * the PG contract rate stay ADMIN; STAFF gains nothing.
  */
 @WebMvcTest({
   AdminFeePolicyController.class,
   AdminSettlementController.class,
-  AdminDiscretionaryRefundController.class,
-  AdminRefundController.class
+  AdminDiscretionaryRefundController.class
 })
 @Import(MethodSecurityConfig.class)
 class FinanceRoleAccessWebTest {
@@ -61,16 +61,12 @@ class FinanceRoleAccessWebTest {
   @MockitoBean private ReconciliationService reconciliation;
   @MockitoBean private WeeklyStatementService weekly;
   @MockitoBean private DiscretionaryRefundService discretionary;
-  @MockitoBean private PaymentRefundAdminService refunds;
   @MockitoBean private Clock clock;
 
   private static RequestPostProcessor as(Role role) {
     List<String> authorities = new ArrayList<>(MigrationSeeds.grants().get(role));
     authorities.add("ROLE_" + role.name());
-    return user("7").authorities(
-        authorities.stream()
-            .map(SimpleGrantedAuthority::new)
-            .toList());
+    return user("7").authorities(authorities.stream().map(SimpleGrantedAuthority::new).toList());
   }
 
   @Test
@@ -116,6 +112,9 @@ class FinanceRoleAccessWebTest {
 
   @Test
   void financeSavesWeeklyStatementAndProposesItsPayout() throws Exception {
+    WeeklyStatement saved =
+        new WeeklyStatement(WEEK, WEEK.plusDays(7), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, null, true);
+    when(weekly.create(any(), eq(WEEK))).thenReturn(new Created(saved, true));
     mvc.perform(
             post("/v1/admin/settlement/weekly")
                 .param("date", WEEK.toString())
@@ -142,21 +141,6 @@ class FinanceRoleAccessWebTest {
                 .with(csrf()))
         .andExpect(status().isOk());
     verify(discretionary).approve(eq(7L), eq(id), any());
-  }
-
-  @Test
-  void financeLooksUpRefundsAndResendsCertificate() throws Exception {
-    UUID orderId = UUID.randomUUID();
-    UUID paymentId = UUID.randomUUID();
-    mvc.perform(get("/v1/admin/refunds").param("orderId", orderId.toString()).with(as(Role.FINANCE)))
-        .andExpect(status().isOk());
-    verify(refunds).lookup(eq(orderId), anyBoolean());
-    mvc.perform(
-            post("/v1/admin/refunds/" + paymentId + "/resend-certificate")
-                .with(as(Role.FINANCE))
-                .with(csrf()))
-        .andExpect(status().isAccepted());
-    verify(refunds).resendCertificate(any(), eq(paymentId));
   }
 
   @Test
