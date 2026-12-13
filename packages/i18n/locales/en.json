@@ -3638,8 +3638,14 @@
         "tooLong": "Too long.",
         "feeRange": "Enter an amount from 0 to 100,000 KRW.",
         "thresholdRange": "Enter an amount from 1 to 10,000,000 KRW.",
-        "phone": "Not a valid mobile number."
-      }
+        "phone": "Not a valid mobile number.",
+        "dispatchRange": "Choose 2 to 7 business days"
+      },
+      "tabPayout": "Payout account",
+      "dispatchDays": "Dispatch deadline",
+      "dispatchHint": "You can extend it per product when registering",
+      "dispatchDefault": "{days} business days after payment (default)",
+      "dispatchOption": "{days} business days after payment"
     },
     "staff": {
       "title": "Staff & roles",
@@ -4101,6 +4107,24 @@
           "6": "Fix the listing info"
         }
       }
+    },
+    "payoutAccount": {
+      "loadError": "Could not load the payout account.",
+      "currentTitle": "Registered payout account",
+      "none": "No payout account yet. Register one to receive settlements.",
+      "setAt": "Registered {at}",
+      "holdUntil": "For security, payouts are held until {at}.",
+      "registerTitle": "Register payout account",
+      "changeTitle": "Change payout account",
+      "bank": "Bank",
+      "bankPlaceholder": "Select a bank",
+      "accountNo": "Account number",
+      "accountHint": "Digits only, business account",
+      "errBank": "Select a bank",
+      "errAccount": "Account number is 6 to 20 digits",
+      "holdNotice": "Payouts are held for 24 hours after you register or change the account (security policy). Only the representative can see it.",
+      "saveError": "Could not save. Try again shortly.",
+      "save": "Save account"
     }
   },
   "communityMod": {

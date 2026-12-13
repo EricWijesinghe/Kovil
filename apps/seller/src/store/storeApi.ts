@@ -9,6 +9,8 @@ export interface StoreSettingsDraft {
   readonly returnAddress: string;
   readonly returnFeeKrw: number;
   readonly alimtalkPhone: string;
+  /** 결제완료 후 N영업일, 2 (default) to 7. Omitting it would reset the store to the default. */
+  readonly dispatchDeadlineDays: number;
 }
 
 /** Mirrors StoreSettingsView. introEn is empty when translation is dormant; the UI then shows Korean. */
@@ -46,6 +48,21 @@ export const getStore = (session: SellerSession): Promise<StoreSettingsView> =>
 
 export const putStore = (session: SellerSession, draft: StoreSettingsDraft): Promise<StoreSettingsView> =>
   sellerRequest<StoreSettingsView>(session, "/v1/seller/store", { method: "PUT", body: draft });
+
+/** Mirrors settlement SettlementDtos.AccountView. holdEndsAt: payouts wait until then (24 h after a change). */
+export interface PayoutAccountView {
+  readonly bankCode: string;
+  readonly maskedAccount: string;
+  readonly setAt: string;
+  readonly holdEndsAt: string;
+}
+
+/** GET answers an empty body while no account is registered. Owner only (seller:payout-account:manage). */
+export const getPayoutAccount = async (session: SellerSession): Promise<PayoutAccountView | null> =>
+  (await sellerRequest<PayoutAccountView | undefined>(session, "/v1/seller/payout-account")) ?? null;
+
+export const putPayoutAccount = (session: SellerSession, bankCode: string, accountNo: string): Promise<PayoutAccountView> =>
+  sellerRequest<PayoutAccountView>(session, "/v1/seller/payout-account", { method: "PUT", body: { bankCode, accountNo } });
 
 export const getWithdrawal = (session: SellerSession): Promise<WithdrawalView> =>
   sellerRequest<WithdrawalView>(session, "/v1/seller/withdrawal");
