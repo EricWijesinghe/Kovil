@@ -15,7 +15,12 @@ public enum IntegrationVendor {
       "google_login",
       "Google Login (OIDC)",
       List.of("client_id", "ios_client_id", "android_client_id")),
-  APPLE_LOGIN("apple_login", "Sign in with Apple (OIDC)", List.of("client_id"));
+  APPLE_LOGIN("apple_login", "Sign in with Apple (OIDC)", List.of("client_id")),
+  TURNSTILE("turnstile", "Cloudflare Turnstile", List.of("site_key", "secret_key")),
+  TRANSLATION("translation", "Translation API", List.of("provider", "api_key")),
+  EMAIL("email", "Email (AWS SES)", List.of("from")),
+  STORAGE("storage", "Object storage (S3)", List.of()),
+  PUSH("push", "Push (Expo)", List.of());
 
   private static final String PREFIX = "integrations.";
 

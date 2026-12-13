@@ -1,6 +1,6 @@
 package com.kovil.system;
 
-import com.kovil.shared.crypto.FieldCipher;
+import com.kovil.shared.crypto.SecretSealer;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.system.live.ConfigEpoch;
@@ -21,8 +21,9 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Encrypted store for integration secrets (spec 2.18). A secret is written only from an applied
- * change request, as a FieldCipher envelope; plaintext exists in memory for one request and is
+ * Encrypted store for integration secrets (spec 2.18). A secret is written from an applied change
+ * request or a first-time setup save, as a {@link SecretSealer} envelope (per-secret data key
+ * wrapped by the KEK, bound to the setting key); plaintext exists in memory for one request and is
  * never stored, audited or returned. Reads go through a short cache.
  */
 @Component
@@ -45,7 +46,7 @@ public class IntegrationSecrets {
   private static final int MAX_LENGTH = 512;
   private static final int MASK_CHARS = 4;
 
-  private final FieldCipher cipher;
+  private final SecretSealer sealer;
   private final IntegrationSecretRepository rows;
   private final ConfigEpoch epoch;
   private final SettingRegistry registry;
@@ -56,14 +57,14 @@ public class IntegrationSecrets {
   private record Cached(Optional<String> value, Instant expires) {}
 
   IntegrationSecrets(
-      FieldCipher cipher,
+      SecretSealer sealer,
       IntegrationSecretRepository rows,
       ConfigEpoch epoch,
       SettingRegistry registry,
       SettingsRepository settings,
       Clock clock,
       ConfigStreamHub hub) {
-    this.cipher = cipher;
+    this.sealer = sealer;
     this.rows = rows;
     this.epoch = epoch;
     this.registry = registry;
@@ -89,7 +90,7 @@ public class IntegrationSecrets {
       return SettingJson.of(Map.of(CLEARED, true));
     }
     checkShape(key, raw);
-    byte[] envelope = cipher.encrypt(raw);
+    byte[] envelope = sealer.seal(key, raw);
     return SettingJson.of(
         Map.of(
             ENVELOPE, Base64.getEncoder().encodeToString(envelope),
@@ -118,7 +119,7 @@ public class IntegrationSecrets {
     Optional<String> value =
         rows.find(key)
             .map(IntegrationSecretRepository.Row::envelope)
-            .map(envelope -> cipher.decrypt(envelope));
+            .map(envelope -> sealer.open(key, envelope));
     cache.put(key, new Cached(value, now.plus(CACHE_TTL)));
     return value;
   }

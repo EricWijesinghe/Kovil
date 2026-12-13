@@ -1011,7 +1011,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Third-party integrations (Toss, SOLAPI, juso, Kakao maps) with status and field metadata. Secret values are never returned */
+        /** Third-party integrations (developer setup cards) with status and field metadata. Secret values are never returned; secrets show only set and last4 */
         get: operations["listIntegrations"];
         put?: never;
         post?: never;
@@ -1034,6 +1034,28 @@ export interface paths {
         put?: never;
         /** Run a live connection test for one vendor and record the result. No body */
         post: operations["testIntegration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/integrations/{vendor}/fields/{field}": {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Step-Up-Token"?: string;
+            };
+            path: {
+                vendor: components["schemas"]["IntegrationVendor"];
+                field: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Setup-card first save. Fills a secret that was never set (or is cleared) or a blank text field at once, without the 24 h cooldown. Replacing a stored value, toggles, mode and payout keys answer 409 ALREADY_CONFIGURED and go through change requests */
+        put: operations["setupIntegrationField"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5645,7 +5667,12 @@ export interface components {
             items: components["schemas"]["ChangeRequest"][];
         };
         /** @enum {string} */
-        IntegrationVendor: "toss" | "solapi" | "juso" | "maps";
+        IntegrationVendor: "toss" | "solapi" | "juso" | "maps" | "kakao_login" | "google_login" | "apple_login" | "turnstile" | "translation" | "email" | "storage" | "push";
+        IntegrationSetupSaved: {
+            key: string;
+            secret: boolean;
+            last4?: string | null;
+        };
         /**
          * @description DORMANT = not configured or disabled; ERROR = last connection test failed
          * @enum {string}
@@ -9370,8 +9397,68 @@ export interface operations {
                     "application/json": components["schemas"]["IntegrationTestResult"];
                 };
             };
-            /** @description Not ADMIN or DEVELOPER (code AUTH_FORBIDDEN) */
+            /** @description Not DEVELOPER (code AUTH_FORBIDDEN) */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    setupIntegrationField: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Step-Up-Token"?: string;
+            };
+            path: {
+                vendor: components["schemas"]["IntegrationVendor"];
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Plaintext secret or text value. Sealed before storage; never echoed */
+                    value: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationSetupSaved"];
+                };
+            };
+            /** @description Not DEVELOPER (code AUTH_FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A value is stored or a change is pending (ALREADY_CONFIGURED, ILLEGAL_TRANSITION) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Step-up required (STEP_UP_REQUIRED) */
+            412: {
                 headers: {
                     [name: string]: unknown;
                 };

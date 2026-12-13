@@ -7,6 +7,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+import com.kovil.integration.FakeIntegrationCredentials;
 import com.kovil.notify.api.DeliveryException;
 import com.kovil.notify.api.NotifyChannel;
 import com.kovil.notify.api.Outbound;
@@ -32,7 +33,7 @@ class ExpoPushGatewayTest {
         .andRespond(
             withSuccess(
                 "{\"data\":{\"status\":\"ok\",\"id\":\"ticket-1\"}}", MediaType.APPLICATION_JSON));
-    ExpoPushGateway gateway = new ExpoPushGateway(builder, BASE);
+    ExpoPushGateway gateway = new ExpoPushGateway(builder, BASE, new FakeIntegrationCredentials());
 
     String id = gateway.send(Outbound.plain(NotifyChannel.PUSH, TOKEN, "t", "b"));
 
@@ -50,7 +51,7 @@ class ExpoPushGatewayTest {
             withSuccess(
                 "{\"data\":{\"status\":\"error\",\"message\":\"bad token\"}}",
                 MediaType.APPLICATION_JSON));
-    ExpoPushGateway gateway = new ExpoPushGateway(builder, BASE);
+    ExpoPushGateway gateway = new ExpoPushGateway(builder, BASE, new FakeIntegrationCredentials());
 
     assertThatThrownBy(() -> gateway.send(Outbound.plain(NotifyChannel.PUSH, TOKEN, "t", "b")))
         .isInstanceOf(DeliveryException.class)
@@ -71,7 +72,7 @@ class ExpoPushGatewayTest {
                        "details":{"error":"DeviceNotRegistered"}}}}
                 """,
                 MediaType.APPLICATION_JSON));
-    ExpoPushGateway gateway = new ExpoPushGateway(builder, BASE);
+    ExpoPushGateway gateway = new ExpoPushGateway(builder, BASE, new FakeIntegrationCredentials());
 
     Map<String, ExpoPushGateway.Receipt> receipts = gateway.receipts(List.of("t1", "t2"));
 
@@ -84,8 +85,44 @@ class ExpoPushGatewayTest {
     RestClient.Builder builder = RestClient.builder();
     MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
     server.expect(requestTo(BASE + "/--/api/v2/push/getReceipts")).andRespond(withServerError());
-    ExpoPushGateway gateway = new ExpoPushGateway(builder, BASE);
+    ExpoPushGateway gateway = new ExpoPushGateway(builder, BASE, new FakeIntegrationCredentials());
 
     assertThatThrownBy(() -> gateway.receipts(List.of("t1"))).isInstanceOf(DeliveryException.class);
+  }
+
+  @Test
+  void consoleAccessTokenIsSentAsBearer() {
+    RestClient.Builder builder = RestClient.builder();
+    MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+    server
+        .expect(requestTo(BASE + "/--/api/v2/push/send"))
+        .andExpect(
+            org.springframework.test.web.client.match.MockRestRequestMatchers.header(
+                "Authorization", "Bearer expo-token"))
+        .andRespond(
+            withSuccess("{\"data\":{\"status\":\"ok\",\"id\":\"t\"}}", MediaType.APPLICATION_JSON));
+    ExpoPushGateway gateway =
+        new ExpoPushGateway(
+            builder,
+            BASE,
+            new FakeIntegrationCredentials().secret(ExpoPushGateway.ACCESS_TOKEN, "expo-token"));
+
+    gateway.send(Outbound.plain(NotifyChannel.PUSH, TOKEN, "t", "b"));
+
+    server.verify();
+  }
+
+  @Test
+  void probeMapsUnauthorizedToRejected() {
+    RestClient.Builder builder = RestClient.builder();
+    MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+    server
+        .expect(requestTo(BASE + "/--/api/v2/push/getReceipts"))
+        .andRespond(
+            org.springframework.test.web.client.response.MockRestResponseCreators.withStatus(
+                org.springframework.http.HttpStatus.UNAUTHORIZED));
+    ExpoPushGateway gateway = new ExpoPushGateway(builder, BASE, new FakeIntegrationCredentials());
+
+    assertThat(gateway.probe().message()).isEqualTo("credentials rejected");
   }
 }

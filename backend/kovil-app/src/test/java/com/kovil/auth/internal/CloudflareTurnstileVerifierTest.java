@@ -3,6 +3,7 @@ package com.kovil.auth.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.kovil.integration.FakeIntegrationCredentials;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import com.sun.net.httpserver.HttpServer;
@@ -86,13 +87,47 @@ class CloudflareTurnstileVerifierTest {
   }
 
   @Test
-  void refusesToStartWithoutSecret() {
-    assertThatThrownBy(() -> verifier("")).isInstanceOf(IllegalStateException.class);
+  void startsWithoutAnySecretButRejectsUntilOneIsEntered() {
+    CloudflareTurnstileVerifier verifier = verifier("");
+
+    assertRejected(() -> verifier.verify("tok", null));
+    assertThat(forms).isEmpty();
+    assertThat(verifier.configured()).isFalse();
+    assertThat(verifier.probe().ok()).isFalse();
   }
+
+  @Test
+  void consoleSecretWinsOverEnvAndAppliesWithoutRestart() {
+    CloudflareTurnstileVerifier verifier = verifier("env-secret");
+    credentials.secret(CloudflareTurnstileVerifier.SECRET_KEY, "console-secret");
+
+    verifier.verify("tok", null);
+
+    assertThat(forms)
+        .singleElement()
+        .satisfies(f -> assertThat(f).contains("secret=console-secret"));
+  }
+
+  @Test
+  void probePassesWhenOnlyTheDummyResponseIsRejected() {
+    reply = "{\"success\":false,\"error-codes\":[\"invalid-input-response\"]}";
+
+    assertThat(verifier("s3cret").probe().ok()).isTrue();
+  }
+
+  @Test
+  void probeFailsOnABadSecret() {
+    reply = "{\"success\":false,\"error-codes\":[\"invalid-input-secret\"]}";
+
+    assertThat(verifier("s3cret").probe().message()).isEqualTo("credentials rejected");
+  }
+
+  private final FakeIntegrationCredentials credentials = new FakeIntegrationCredentials();
 
   private CloudflareTurnstileVerifier verifier(String secret) {
     String url = "http://127.0.0.1:" + server.getAddress().getPort() + "/siteverify";
-    return new CloudflareTurnstileVerifier(secret, url, "site-key", new ObjectMapper());
+    return new CloudflareTurnstileVerifier(
+        secret, url, "site-key", new ObjectMapper(), credentials);
   }
 
   private static void assertRejected(Runnable call) {

@@ -11,6 +11,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.kovil.shared.crypto.FieldCipher;
+import com.kovil.shared.crypto.LocalKeyEncryptionKeyProvider;
+import com.kovil.shared.crypto.SecretSealer;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
@@ -40,11 +42,15 @@ class IntegrationSecretsTest {
       Clock.fixed(Instant.parse("2026-12-08T00:00:00Z"), ZoneOffset.UTC);
 
   private final FieldCipher cipher = new FieldCipher(() -> new SecretKeySpec(new byte[32], "AES"));
+  private final SecretSealer sealer =
+      new SecretSealer(
+          new LocalKeyEncryptionKeyProvider(Base64.getEncoder().encodeToString(new byte[32]), null),
+          cipher);
   private final IntegrationSecretRepository rows = mock(IntegrationSecretRepository.class);
   private final SettingsRepository settings = mock(SettingsRepository.class);
   private final IntegrationSecrets secrets =
       new IntegrationSecrets(
-          cipher,
+          sealer,
           rows,
           mock(ConfigEpoch.class),
           new SettingRegistry(new MockEnvironment()),
@@ -59,7 +65,8 @@ class IntegrationSecretsTest {
     assertThat(proposed.path("last4").asString()).isEqualTo("1234");
     assertThat(proposed.toString()).doesNotContain("devkey");
     byte[] envelope = Base64.getDecoder().decode(proposed.path("envelope").asString());
-    assertThat(cipher.decrypt(envelope)).isEqualTo("devkey-ABCD1234");
+    assertThat(sealer.open(JUSO, envelope)).isEqualTo("devkey-ABCD1234");
+    assertThatThrownBy(() -> sealer.open(TOSS, envelope)).isInstanceOf(IllegalStateException.class);
   }
 
   @Test
@@ -130,7 +137,7 @@ class IntegrationSecretsTest {
     ConfigStreamHub hub = new ConfigStreamHub();
     IntegrationSecrets cached =
         new IntegrationSecrets(
-            cipher,
+            sealer,
             rows,
             mock(ConfigEpoch.class),
             new SettingRegistry(new MockEnvironment()),

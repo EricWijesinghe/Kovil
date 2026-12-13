@@ -10,6 +10,7 @@ import { CategoryScreen } from "../settings/screens/CategoryScreen";
 import { SettingsPalette, useCtrlK } from "../settings/framework";
 import { helpKey, labelKey } from "../settings/schema/types";
 import { categoriesOf } from "../settings/schema/categories";
+import { useSession } from "../auth/useSession";
 
 const registryKey = ["settings", "registry"] as const;
 const capsKey = ["settings", "caps"] as const;
@@ -27,6 +28,7 @@ export function SettingsCategoryScreen() {
 
 function SettingsIndex() {
   const navigate = useNavigate();
+  const me = useSession();
   const focusKey = (useSearch({ strict: false }) as { key?: string }).key;
   const registry = useQuery({ queryKey: registryKey, queryFn: () => settingsApi.registry() });
   const caps = useQuery({ queryKey: capsKey, queryFn: () => settingsApi.capabilities() });
@@ -62,13 +64,15 @@ function SettingsIndex() {
             <span className="text-sm tabular-nums text-dim">{g.count}</span>
           </button>
         ))}
-        <button
-          type="button"
-          onClick={() => void navigate({ to: "/settings/integrations" })}
-          className="flex items-center justify-between rounded-2xl bg-white p-5 text-start  hover:brightness-[.99]"
-        >
-          <span className="text-[15px] font-semibold text-ink">{t("cc.group.integrations")}</span>
-        </button>
+        {me?.role === "DEVELOPER" ? (
+          <button
+            type="button"
+            onClick={() => void navigate({ to: "/settings/integrations" })}
+            className="flex items-center justify-between rounded-2xl bg-white p-5 text-start  hover:brightness-[.99]"
+          >
+            <span className="text-[15px] font-semibold text-ink">{t("cc.group.integrations")}</span>
+          </button>
+        ) : null}
       </nav>
       <SettingsPalette
         open={paletteOpen}

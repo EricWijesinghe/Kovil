@@ -19,10 +19,12 @@ class PublicConfigServiceTest {
 
   private final SettingsService settings = mock(SettingsService.class);
   private final FeatureFlagService flags = mock(FeatureFlagService.class);
+  private final com.kovil.integration.FakeIntegrationCredentials credentials =
+      new com.kovil.integration.FakeIntegrationCredentials();
   private final InMemoryEpochStore store = new InMemoryEpochStore();
   private final Clock clock = Clock.fixed(Instant.parse("2026-12-08T00:00:00Z"), ZoneOffset.UTC);
   private final PublicConfigService service =
-      new PublicConfigService(settings, flags, store, clock, "0x4AAA-site-key");
+      new PublicConfigService(settings, flags, store, clock, "0x4AAA-site-key", credentials);
 
   @Test
   void unchangedEpochReusesCachedSnapshot() {
@@ -74,9 +76,19 @@ class PublicConfigServiceTest {
   @Test
   void blankTurnstileSiteKeyIsNull() {
     when(settings.list()).thenReturn(List.of());
-    PublicConfigService blank = new PublicConfigService(settings, flags, store, clock, " ");
+    PublicConfigService blank =
+        new PublicConfigService(settings, flags, store, clock, " ", credentials);
 
     assertThat(blank.snapshot(LiveAudience.CUSTOMER).doc().turnstileSiteKey()).isNull();
+  }
+
+  @Test
+  void consoleSiteKeyWinsOverEnv() {
+    when(settings.list()).thenReturn(List.of());
+    credentials.text(PublicConfigService.TURNSTILE_SITE_KEY, "0x4CONSOLE");
+
+    assertThat(service.snapshot(LiveAudience.CUSTOMER).doc().turnstileSiteKey())
+        .isEqualTo("0x4CONSOLE");
   }
 
   @Test

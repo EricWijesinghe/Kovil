@@ -89,6 +89,9 @@ kovil:
   crypto:
     data-key: ${KOVIL_DATA_KEY}
     blind-index-key: ${KOVIL_BLIND_INDEX_KEY}
+    # Key-encryption key for the integration secret store (base64, 32 bytes). Blank derives one
+    # from the data key; a KMS adapter can replace LocalKeyEncryptionKeyProvider later.
+    secrets-kek: ${KOVIL_SECRETS_KEK:}
   auth:
     # Local: JWK JSON (or JWK Set) from env. Other profiles: set jwt-jwk-secret-id (Secrets Manager).
     jwt-jwk: ${KOVIL_JWT_JWK:}

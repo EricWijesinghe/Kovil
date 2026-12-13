@@ -4,34 +4,84 @@ import com.kovil.notify.api.DeliveryException;
 import com.kovil.notify.api.DeliveryGateway;
 import com.kovil.notify.api.NotifyChannel;
 import com.kovil.notify.api.Outbound;
+import com.kovil.system.api.IntegrationCredentials;
+import com.kovil.system.api.IntegrationProbe;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
 /**
  * Expo Push send and receipts API. {@code to} is one Expo push token. Ticket and receipt errors
- * become DeliveryException; receipts drive token pruning in {@link PushReceiptChecker}.
+ * become DeliveryException; receipts drive token pruning in {@link PushReceiptChecker}. When the
+ * developer console holds an Expo access token (enhanced push security) it is sent as a bearer
+ * token, read per call. Also the {@code push} Test-connection probe.
  */
 @Component
 @ConditionalOnProperty(name = "kovil.notify.push.provider", havingValue = "expo")
-class ExpoPushGateway implements DeliveryGateway {
+class ExpoPushGateway implements DeliveryGateway, IntegrationProbe {
+
+  static final String VENDOR = "push";
+  static final String ACCESS_TOKEN = "integrations.push.access_token";
 
   private static final String SEND_PATH = "/--/api/v2/push/send";
   private static final String RECEIPTS_PATH = "/--/api/v2/push/getReceipts";
   private static final String OK = "ok";
 
   private final RestClient http;
+  private final IntegrationCredentials credentials;
 
   ExpoPushGateway(
       RestClient.Builder builder,
-      @Value("${kovil.notify.push.base-url:https://exp.host}") String baseUrl) {
+      @Value("${kovil.notify.push.base-url:https://exp.host}") String baseUrl,
+      IntegrationCredentials credentials) {
     this.http = builder.baseUrl(baseUrl).build();
+    this.credentials = credentials;
+  }
+
+  private void authorize(HttpHeaders headers) {
+    credentials.secret(ACCESS_TOKEN).ifPresent(headers::setBearerAuth);
+  }
+
+  @Override
+  public String vendor() {
+    return VENDOR;
+  }
+
+  @Override
+  public boolean configured() {
+    return credentials.enabled(VENDOR);
+  }
+
+  /** An empty receipts query: 200 proves reachability and, with a token, that Expo accepts it. */
+  @Override
+  public ProbeResult probe() {
+    if (!configured()) {
+      return ProbeResult.notConfigured();
+    }
+    try {
+      http.post()
+          .uri(RECEIPTS_PATH)
+          .headers(this::authorize)
+          .contentType(MediaType.APPLICATION_JSON)
+          .body(Map.of("ids", List.of()))
+          .retrieve()
+          .toBodilessEntity();
+      return ProbeResult.passed();
+    } catch (RestClientResponseException e) {
+      return e.getStatusCode().is4xxClientError()
+          ? ProbeResult.rejected()
+          : ProbeResult.unreachable();
+    } catch (RestClientException e) {
+      return ProbeResult.unreachable();
+    }
   }
 
   record Ticket(String status, String id, String message) {}
@@ -59,6 +109,7 @@ class ExpoPushGateway implements DeliveryGateway {
       Ticket ticket =
           http.post()
               .uri(SEND_PATH)
+              .headers(this::authorize)
               .contentType(MediaType.APPLICATION_JSON)
               .body(body)
               .retrieve()
@@ -79,6 +130,7 @@ class ExpoPushGateway implements DeliveryGateway {
       ReceiptsEnvelope envelope =
           http.post()
               .uri(RECEIPTS_PATH)
+              .headers(this::authorize)
               .contentType(MediaType.APPLICATION_JSON)
               .body(Map.of("ids", List.copyOf(ticketIds)))
               .retrieve()
