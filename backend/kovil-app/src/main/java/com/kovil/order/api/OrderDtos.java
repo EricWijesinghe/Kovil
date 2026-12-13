@@ -67,7 +67,8 @@ public final class OrderDtos {
       long shippingKrw,
       long totalKrw,
       long pointsKrw,
-      List<UUID> couponIds) {}
+      List<UUID> couponIds,
+      boolean hasCosmetics) {}
 
   /** toss is the Toss SDK requestPayment params; the client pays with them, the server confirms. */
   public record CheckoutOrder(
@@ -78,8 +79,17 @@ public final class OrderDtos {
       Instant expiresAt,
       TossCheckoutParams toss) {}
 
-  /** An unpaid order the buyer can pay now; expiresAt is when its stock hold lapses. */
-  public record ResumableCheckout(UUID orderId, long totalKrw, Instant expiresAt) {}
+  /**
+   * An unpaid order the buyer can pay now; expiresAt is when its stock hold lapses. couponApplied
+   * drives the "coupon still applied" banner copy. toss is the Toss SDK params, set on a successful
+   * resume only (null in the resume banner list).
+   */
+  public record ResumableCheckout(
+      UUID orderId,
+      long totalKrw,
+      Instant expiresAt,
+      boolean couponApplied,
+      TossCheckoutParams toss) {}
 
   public record OrderItem(
       UUID id,

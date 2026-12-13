@@ -1,9 +1,18 @@
 import { Button, Glass, Screen, Txt, color, formatKrw, radius, space } from "@kovil/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
+import { Platform } from "react-native";
 import { resumeCheckout } from "../../../src/api/commerce";
 import { ApiError } from "../../../src/api/client";
-import type { ResumableCheckout } from "../../../src/api/commerceTypes";
+import { listPaymentMethods } from "../../../src/api/paymentMethods";
+import type { ResumableCheckout, TossClientParams } from "../../../src/api/commerceTypes";
+import { KoreanPayGuide } from "../../../src/checkout/KoreanPayGuide";
+import { needsKrGuide } from "../../../src/checkout/krGuide";
+import { checkoutErrorKey } from "../../../src/payment/checkoutError";
+import { mvpPreselect, toSelection, type PayMethodCode } from "../../../src/payment/methods";
+import { withPgOverlay } from "../../../src/payment/pgOverlay";
+import { pgOverlayFor } from "../../../src/payment/pgOverlaySpec";
+import { requestTossPayment } from "../../../src/payment/toss";
 import { recheckOutcome, type RecheckOutcome } from "../../../src/checkout/checkoutMath";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
@@ -16,6 +25,9 @@ export default function CheckoutResumeScreen() {
   const { token } = useSession();
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
   const [check, setCheck] = useState<Check>({ phase: "checking" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [guide, setGuide] = useState<{ toss: TossClientParams; code: PayMethodCode } | null>(null);
 
   useEffect(() => {
     if (!token || !orderId) return;
@@ -27,6 +39,48 @@ export default function CheckoutResumeScreen() {
         setCheck({ phase: "done", outcome: recheckOutcome(e instanceof ApiError ? e.code : "UNKNOWN") }),
       );
   }, [token, orderId]);
+
+  // Relaunches the PG for the re-checked order with the method the buyer last chose (c-checkout-resume, C-44).
+  const openPg = async (toss: TossClientParams, code: PayMethodCode) => {
+    const run = () => requestTossPayment(toss, Platform.OS, toSelection(code));
+    const overlay = pgOverlayFor(code, formatKrw(toss.amount), t);
+    await (overlay ? withPgOverlay(overlay, run) : run());
+  };
+
+  const guarded = async (work: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await work();
+    } catch (e) {
+      setError(t(checkoutErrorKey(e)));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const continuePayment = (toss: TossClientParams) =>
+    guarded(async () => {
+      if (!token) return;
+      const list = await listPaymentMethods(token);
+      const code = mvpPreselect(list.methods, list.lastUsed) ?? "OVERSEAS_CARD";
+      if (needsKrGuide(code)) {
+        setGuide({ toss, code });
+        return;
+      }
+      await openPg(toss, code);
+    });
+
+  if (guide) {
+    return (
+      <Screen>
+        <KoreanPayGuide busy={busy} onContinue={() => void guarded(() => openPg(guide.toss, guide.code))} />
+        {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
+      </Screen>
+    );
+  }
+
+  const toss = check.phase === "done" ? check.checkout?.toss : undefined;
 
   return (
     <Screen>
@@ -44,6 +98,10 @@ export default function CheckoutResumeScreen() {
       ) : (
         <Txt tone={color.danger} accessibilityRole="alert">{t(`resume.outcome.${check.outcome}`)}</Txt>
       )}
+      {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
+      {toss ? (
+        <Button label={t("resume.pay")} kind="pay" busy={busy} disabled={busy} onPress={() => void continuePayment(toss)} />
+      ) : null}
       {check.phase === "done" && check.outcome !== "READY" ? (
         <Button label={t("resume.backToCart")} kind="glass" onPress={() => router.replace("/(shop)/(tabs)/cart")} />
       ) : null}

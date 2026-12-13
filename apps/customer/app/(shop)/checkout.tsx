@@ -4,6 +4,7 @@ import { Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
 import { createCheckout, newIdempotencyKey } from "../../src/api/commerce";
+import type { TossClientParams } from "../../src/api/commerceTypes";
 import { listMyCoupons, previewCheckout, type CheckoutPreview, type WalletCoupon } from "../../src/api/coupons";
 import { getPointsBalance, type PointsBalance } from "../../src/api/points";
 import { useCart } from "../../src/cart/CartProvider";
@@ -17,6 +18,11 @@ import { PaymentMethodPicker } from "../../src/components/PaymentMethodPicker";
 import { PaymentNotice } from "../../src/components/PaymentNotice";
 import { BankPicker } from "../../src/components/BankPicker";
 import { isTransferBank } from "../../src/payment/banks";
+import { KoreanPayGuide } from "../../src/checkout/KoreanPayGuide";
+import { needsKrGuide } from "../../src/checkout/krGuide";
+import { withPgOverlay } from "../../src/payment/pgOverlay";
+import { pgOverlayFor } from "../../src/payment/pgOverlaySpec";
+import { reviewRewardMax } from "../../src/points/reviewReward";
 import { listPaymentMethods, rememberPaymentMethod, type CheckoutMethodList } from "../../src/api/paymentMethods";
 import { checkoutDiscountRows, type SummaryDiscountKey, checkoutShipping, payableBeforePoints, summaryTotal } from "../../src/checkout/checkoutMath";
 import { SellerCheckoutBlock } from "../../src/checkout/SellerCheckoutBlock";
@@ -35,7 +41,7 @@ export default function CheckoutScreen() {
   const insets = useSafeAreaInsets();
   const { token } = useSession();
   const { lines, sellers, total: cartTotal } = useCart();
-  const params = useLocalSearchParams<{ buyNowSku?: string; buyNowQty?: string }>();
+  const params = useLocalSearchParams<{ buyNowSku?: string; buyNowQty?: string; method?: string }>();
   // Buy now checks out only the PDP item; the cart is neither read nor changed (server side too).
   const buyNowItems = parseBuyNow(params.buyNowSku, params.buyNowQty);
   const buyNow = buyNowItems !== null;
@@ -56,6 +62,8 @@ export default function CheckoutScreen() {
   const [balance, setBalance] = useState<PointsBalance | null>(null);
   const [points, setPoints] = useState(0);
   const [bank, setBank] = useState<string | null>(null);
+  // Korean card / bank transfer: the English guide (c-kr-guide) shows before the PG window opens.
+  const [guide, setGuide] = useState<TossClientParams | null>(null);
   // One key per checkout attempt: a double tap or retry reuses it. Changing coupons starts a new attempt.
   const idemKey = useRef(newIdempotencyKey());
   // Server preview is what gets charged; the cart's per-seller quotes cover the moment before it loads.
@@ -79,10 +87,12 @@ export default function CheckoutScreen() {
       void listPaymentMethods(token)
         .then((list) => {
           setMethodList(list);
-          setSelection(mvpPreselect(list.methods, list.preselected));
+          // The failed-payment screen asks for a method (c-pay-fail alternatives); otherwise the server preselection.
+          const asked = list.methods.find((m) => m.method === params.method)?.method ?? null;
+          setSelection(mvpPreselect(list.methods, asked ?? list.preselected));
         })
         .catch(() => setMethodList(null));
-  }, [token]);
+  }, [token, params.method]);
 
   // Coupons in effect are the ones the server quoted, so what the buyer sees is what gets charged.
   const couponIds = manualIds ?? preview?.couponIds ?? [];
@@ -113,6 +123,13 @@ export default function CheckoutScreen() {
     setPoints(next);
   };
 
+  // Opens the PG with KOVIL guidance floating above it (c-pay-3ds, c-kr-pg).
+  const openPg = async (toss: TossClientParams, code: PayMethodCode) => {
+    const run = () => requestTossPayment(toss, Platform.OS, toSelection(code, bank));
+    const overlay = pgOverlayFor(code, formatKrw(toss.amount), t);
+    await (overlay ? withPgOverlay(overlay, run) : run());
+  };
+
   const pay = async () => {
     if (!token || !addressId || !hasItems || !selection || bankMissing || detailHasLetters) return;
     setBusy(true);
@@ -120,13 +137,39 @@ export default function CheckoutScreen() {
     try {
       const checkout = await createCheckout(token, addressId, idemKey.current, couponIds, validPoints, toDeliveryNote(memo.codes, memo.entrance), buyNowItems ?? []);
       await rememberPaymentMethod(token, selection);
-      await requestTossPayment(checkout.toss, Platform.OS, toSelection(selection, bank));
+      if (needsKrGuide(selection)) {
+        setGuide(checkout.toss);
+        return;
+      }
+      await openPg(checkout.toss, selection);
     } catch (e) {
       setError(t(checkoutErrorKey(e)));
     } finally {
       setBusy(false);
     }
   };
+
+  const continueGuide = async () => {
+    if (!guide || !selection) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await openPg(guide, selection);
+    } catch (e) {
+      setError(t(checkoutErrorKey(e)));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (guide) {
+    return (
+      <Screen>
+        <KoreanPayGuide busy={busy} onContinue={() => void continueGuide()} />
+        {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
+      </Screen>
+    );
+  }
 
   return (
     <View style={styles.root}>
@@ -178,12 +221,18 @@ export default function CheckoutScreen() {
       ) : null}
       {selection === "BANK_TRANSFER" ? <BankPicker value={bank} onChange={setBank} /> : null}
       {notice ? <PaymentNotice kind={notice} /> : null}
+      {preview?.hasCosmetics ? <Txt variant="caption" tone={color.danger}>{t("order.cosmeticNoReturn")}</Txt> : null}
       {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
       <Txt variant="caption" dim>{t("order.mailOrderIntermediary")}</Txt>
       <Txt variant="caption" dim>{t("order.bankAppNotice")}</Txt>
     </Screen>
     {/* Prototype v1.3 payBar: pink Pay on a white dock, always reachable above the safe area. */}
     <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
+      {finalTotal > 0 ? (
+        <Txt variant="caption" dim style={{ textAlign: "center", marginBottom: space.xs }}>
+          {t("order.earnUpTo", { points: reviewRewardMax(finalTotal).toLocaleString("en-US") })}
+        </Txt>
+      ) : null}
       <Button
         label={busy ? t("order.paying") : t("order.payAmount", { amount: formatKrw(finalTotal) })}
         kind="pay"
@@ -214,7 +263,7 @@ function Row({ label, value, strong, tone }: { label: string; value: string; str
 }
 
 // Room for the pay dock: its button plus padding and safe area, so the last row is never hidden.
-const PAY_BAR_CLEARANCE = 96;
+const PAY_BAR_CLEARANCE = 120;
 
 const styles = StyleSheet.create({
   root: { flex: 1 },

@@ -15,6 +15,12 @@ public interface PaymentApi {
    */
   TossCheckoutParams openIntent(UUID orderId, long buyerId, long amountKrw, String orderName);
 
+  /**
+   * Toss SDK params for a resumed order. Reuses the intent openIntent wrote, so nothing is
+   * inserted. Throws 503 PAYMENTS_NOT_CONFIGURED while Toss is dormant.
+   */
+  TossCheckoutParams resumeParams(UUID orderId, long buyerId, long amountKrw, String orderName);
+
   /** True while the order's intent is still CREATED and unexpired, so the buyer can pay it. */
   boolean resumable(UUID orderId);
 

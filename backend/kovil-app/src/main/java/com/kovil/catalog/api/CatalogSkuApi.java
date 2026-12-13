@@ -13,4 +13,7 @@ public interface CatalogSkuApi {
   Optional<SkuSnapshot> findByPublicId(UUID skuPublicId);
 
   List<SkuSnapshot> findByIds(Collection<Long> skuIds);
+
+  /** True when any of the SKUs belongs to the beauty (cosmetics) category tree (IR 고-15). */
+  boolean anyCosmetics(Collection<Long> skuIds);
 }

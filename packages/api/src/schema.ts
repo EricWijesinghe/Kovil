@@ -5942,6 +5942,10 @@ export interface components {
              * @description Stock reservation expiry (15 min from the last re-check)
              */
             expiresAt: string;
+            /** @description A coupon is still reserved for this order (resume banner says "coupon still applied") */
+            couponApplied?: boolean;
+            /** @description Toss SDK params to relaunch payment; set on a successful resume, null in the list */
+            toss?: components["schemas"]["TossClientParams"] | null;
         };
         CheckoutOrder: {
             orderId: components["schemas"]["Id"];
@@ -6817,6 +6821,8 @@ export interface components {
             /** Format: int64 */
             pointsKrw?: number;
             couponIds?: string[];
+            /** @description An item is cosmetics; checkout shows the opened-cosmetics no-return notice */
+            hasCosmetics?: boolean;
         };
         CouponView: {
             /** Format: uuid */
