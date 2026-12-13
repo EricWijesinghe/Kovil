@@ -1,5 +1,7 @@
 // Logo lock: pins sha256 of brand assets (app icon, adaptive icon, favicon, splash, web icons, logo vectors).
+// Pins are the DEFAULT assets generated from the company logo board (브랜드/로고_시안.html, logo C) by scripts/brand-assets.
 // Any change fails CI (`ci` -> `logo-lock` job). Text files are hashed after CRLF->LF so Windows checkouts match CI.
+// Runtime branding (developer console logo/app name override) is config served at runtime and is not affected.
 // Updating the pins is an owner decision: run with --print, review the diff, commit it with the owner's approval.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
