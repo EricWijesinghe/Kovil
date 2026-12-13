@@ -1,3 +1,4 @@
+import { TranslationCostTile } from "../benefits/TranslationCostTile";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -56,6 +57,7 @@ function Dashboard() {
       <div className="mt-4">
         <CommerceCharts commerce={q.data.commerce} />
       </div>
+      <div className="mt-4"><TranslationCostTile /></div>
       <div className="mb-3 mt-8 flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium text-dim">{t("dash.widgetsTitle")}</h2>
         {editing ? (
