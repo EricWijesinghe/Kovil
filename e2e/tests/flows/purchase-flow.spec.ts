@@ -43,6 +43,9 @@ test("browse, product, cart, checkout and Toss handoff", async ({ page }) => {
   await expect(pay).toBeEnabled();
   await pay.click();
 
+  // Korean card is preselected, so the English identity-verification guide comes before the PG window (c-kr-guide).
+  await page.getByRole("button", { name: "Got it, continue" }).click();
+
   // Handoff: the SDK receives the server amount and order id, never a client-computed figure.
   await page.waitForFunction(() => (window as unknown as { __tossRequest?: unknown }).__tossRequest !== undefined);
   const request = await page.evaluate(() => (window as unknown as { __tossRequest: Record<string, unknown> }).__tossRequest);

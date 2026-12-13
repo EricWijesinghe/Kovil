@@ -3,6 +3,7 @@
  * The PG page itself belongs to Toss; this only floats text over it while requestPayment is open.
  * Mobile web redirects to the PG, so the overlay goes with the page; the checkout notice and guide screen cover that case.
  */
+import { color } from "@kovil/ui";
 export interface PgOverlaySpec {
   readonly placement: "top" | "bottom";
   readonly title: string;
@@ -24,9 +25,9 @@ export function showPgOverlay(spec: PgOverlaySpec): () => void {
     right: "12px",
     [spec.placement]: "12px",
     zIndex: MAX_Z,
-    background: "#ffffff",
-    color: "#111111",
-    border: "1px solid #e5e5e5",
+    background: color.light.paper,
+    color: color.text,
+    border: `1px solid ${color.line}`,
     borderRadius: "12px",
     padding: "10px 14px",
     font: "13px/1.45 -apple-system, system-ui, sans-serif",
