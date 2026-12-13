@@ -20,6 +20,8 @@ export interface ChatMessage {
   originalBody: string | null;
   photos: { mediaId: string; url: string | null }[];
   createdAt: string;
+  /** True for a KOVIL 고객센터 reply; the staff identity is not shown. */
+  fromAdmin: boolean;
 }
 
 /** Admin escalation queue and read-only chat history. The server enforces chat:escalation:read on every call. */
@@ -28,6 +30,9 @@ export const createChatEscalationApi = (client: ApiClient) => ({
   threadMessages: (threadId: string, lang: string) =>
     client.get<ChatMessage[]>(`/v1/admin/chat/escalations/${threadId}/messages`, { lang }),
   orderMessages: (orderId: string, lang: string) => client.get<ChatMessage[]>(`/v1/admin/chat/orders/${orderId}/messages`, { lang }),
+  /** A-16 staff reply as KOVIL 고객센터. Admin reply endpoint; the server enforces chat:admin:write and audits it. */
+  replyAsStaff: (threadId: string, body: string) =>
+    client.send<ChatMessage>("POST", `/v1/admin/chat/escalations/${threadId}/messages`, { body }),
 });
 
 export type ChatEscalationApi = ReturnType<typeof createChatEscalationApi>;

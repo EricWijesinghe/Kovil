@@ -110,6 +110,10 @@ Totals: 98 gaps; MVP 76, 2nd phase 12, 3rd phase 10.
 | A2-20 | M | Share rewards: referral exists but spec rules differ and UI parts missing | #327 | spec-en-4 4.5.2, A3-06..A3-08, C3-01..C3-08; design-p3 2.4, Invite screen |
 | A2-21 | XL | Live shopping: nothing built (no module, no stream, no captions, no live chat, no admin approval) | #328 | spec-en-4 4.1-4.5.3, steps 9; design-p3 2.1-2.3, 3, 6 |
 | A2-22 | S | CPC ads inside feed for community-adjacent surfaces (Ad label, Why this ad) | #329 | spec-en-4 4.2 Ads; design-p3 1.2 |
+| A2-23 | M | A-15 overdue list lacks buyer masked name and country, first message translation, and inquiry time; shown as dash (table has only ids and delayedAt) | — | spec-en-2 A-15; design-mvp 5.10 |
+| A2-24 | M | Admin reply inside claim/order chat has no endpoint (compose bar rendered disabled) | — | spec-en-2 A-16; spec-en-3 2.10 Inquiry vs claim |
+| A2-25 | M | 판매자 의견 요청 (ask seller opinion) action has no endpoint; rendered disabled | — | spec-en-2 A-16 |
+| A2-26 | M | A-16 refund modal needs refund method (card brand, masked last 4) and claim photo count; no field in return view; shown as dash | — | spec-en-2 A-16; design-mvp 5.10 claim flow |
 | SC-25 | M | Seller ad balance, top-up, tax invoice, bid guardrails | #354 | spec-en-4 S3-01..S3-04; design-p3 ad balance |
 | SC-26 | XL | Seller live shopping application and scheduling | #355 | spec-en-4 3.x live shopping; design-p3 live |
 | ADM-19 | M-L (1 wk) | Ads admin: min bid per category, feed cap 1-in-10, search slots, suspension with reason, revenue, invalid-click filter | #374 | spec-en-4 4.3-4.5.1 A3-01..A3-05; design-p3 5 |
