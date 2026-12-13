@@ -27,6 +27,8 @@ export interface ReasonModalProps {
   details?: ReactNode;
   confirmLabel: string;
   presets?: readonly ReasonPreset[];
+  /** Destructive actions stay red; a neutral confirm (e.g. PII view) is black like the prototype `k` button. */
+  confirmVariant?: "danger" | "primary";
   onConfirm: (reason: string) => void;
   onCancel: () => void;
 }
@@ -35,7 +37,7 @@ export interface ReasonModalProps {
  * Shared confirm dialog for dangerous admin actions. Confirm stays disabled until a reason is typed.
  * Focus is trapped inside the dialog, Escape cancels, and focus returns to the opener on close.
  */
-export function ReasonModal({ title, body, details, confirmLabel, presets = [], onConfirm, onCancel }: ReasonModalProps) {
+export function ReasonModal({ title, body, details, confirmLabel, presets = [], confirmVariant = "danger", onConfirm, onCancel }: ReasonModalProps) {
   const [reason, setReason] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const dialogRef = useRef<HTMLFormElement>(null);
@@ -110,7 +112,7 @@ export function ReasonModal({ title, body, details, confirmLabel, presets = [], 
           {reason.length > 0 && !ready ? <p role="alert" className="text-sm text-danger">{t("rm.reasonRequired")}</p> : null}
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={onCancel}>{t("rm.cancel")}</Button>
-            <Button variant="danger" type="submit" disabled={!ready}>{confirmLabel}</Button>
+            <Button variant={confirmVariant} type="submit" disabled={!ready}>{confirmLabel}</Button>
           </div>
         </Panel>
       </form>

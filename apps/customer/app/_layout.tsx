@@ -35,7 +35,7 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.light.bg }, animation: stackAnimation("push", reduced) }}>
             <Stack.Screen name="(shop)" />
             <Stack.Screen name="(auth)" options={{ presentation: "modal", animation: stackAnimation("modal", reduced) }} />
-            <Stack.Screen name="(seller)" />
+            <Stack.Screen name="seller" />
           </Stack>
           </LoginGateProvider>
         </CartProvider>

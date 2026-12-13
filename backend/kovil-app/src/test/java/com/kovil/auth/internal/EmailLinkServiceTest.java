@@ -159,7 +159,7 @@ class EmailLinkServiceTest {
             Optional.of(
                 new IdentityRepository.PasswordIdentity(7L, encoder.encode(PASSWORD), 5, NOW)));
 
-    service.resetPassword("token", "brand-new-passphrase");
+    service.resetPassword("token", "brand-new-passphrase-7");
 
     verify(identities).replacePassword(eq(7L), anyString());
     verify(refreshTokens).revokeAllForUser(USER.id());

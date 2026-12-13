@@ -220,7 +220,7 @@ public final class SettingCatalog {
               .widget(Widget.CIDR_LIST),
           integer("security.rate_limit.auth_per_min", 20, 5, 200).crit().dir(UP).applies(RESTART),
           integer("security.rate_limit.api_per_min", 300, 30, 2000).crit().dir(UP).applies(RESTART),
-          integer("security.password_min_len", 10, 8, 64).crit().dir(UP),
+          integer("security.password_min_len", 8, 8, 64).crit().dir(UP),
 
           // 2.16 maintenance and kill switches
           bool("ops.maintenance_on", false).crit(),

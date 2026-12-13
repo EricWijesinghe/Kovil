@@ -1,7 +1,8 @@
 {
   "auth": {
     "rules": {
-      "minLength": "At least 10 characters"
+      "minLength": "8+ characters",
+      "lettersAndNumbers": "Letters and numbers"
     },
     "forgot": {
       "link": "Forgot password?",
@@ -38,7 +39,8 @@
     },
     "error": {
       "TURNSTILE_FAILED": "Security check failed. Try again.",
-      "PASSWORD_TOO_SHORT": "Passwords need at least 10 characters.",
+      "PASSWORD_TOO_SHORT": "Use 8 or more characters with letters and numbers.",
+      "PASSWORD_WEAK": "Use 8 or more characters with letters and numbers.",
       "EMAIL_TAKEN": "This email is already registered. Sign in instead."
     }
   }

@@ -15,7 +15,7 @@ final class CombinedPacking {
     if (!otherGroups.stream().allMatch(group::equals)) {
       throw new ApiException(
           HttpStatus.CONFLICT,
-          ErrorCode.ORDER_STATE_CONFLICT,
+          ErrorCode.TRACKING_NO_IN_USE,
           "This tracking number is already used for another buyer or address");
     }
   }

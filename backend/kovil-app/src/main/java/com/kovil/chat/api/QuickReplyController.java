@@ -19,10 +19,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Seller's saved chat replies (S-26). Scoped to the caller. */
+/**
+ * Seller's saved chat replies (S-26). Seller membership is checked in QuickReplyService through
+ * SellerAccessGuard: chat:read/chat:write are customer grants, so they cannot guard a seller route.
+ */
 @RestController
 @RequestMapping("/v1/seller/quick-replies")
 public class QuickReplyController {
+
+  private static final String SELLER_CHECKED_IN_SERVICE = "isAuthenticated()";
 
   private final QuickReplyService service;
 
@@ -31,14 +36,14 @@ public class QuickReplyController {
   }
 
   @GetMapping
-  @PreAuthorize("hasAuthority('" + ChatPermissions.READ + "')")
+  @PreAuthorize(SELLER_CHECKED_IN_SERVICE)
   public List<QuickReplyView> list(Authentication authentication) {
     return service.list(Actor.from(authentication).userId());
   }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  @PreAuthorize("hasAuthority('" + ChatPermissions.WRITE + "')")
+  @PreAuthorize(SELLER_CHECKED_IN_SERVICE)
   public QuickReplyView add(
       Authentication authentication, @Valid @RequestBody CreateQuickReplyRequest request) {
     return service.add(Actor.from(authentication).userId(), request);
@@ -46,7 +51,7 @@ public class QuickReplyController {
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  @PreAuthorize("hasAuthority('" + ChatPermissions.WRITE + "')")
+  @PreAuthorize(SELLER_CHECKED_IN_SERVICE)
   public void delete(Authentication authentication, @PathVariable("id") UUID id) {
     service.delete(Actor.from(authentication).userId(), id);
   }

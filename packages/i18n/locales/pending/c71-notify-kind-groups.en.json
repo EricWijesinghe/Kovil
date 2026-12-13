@@ -1,0 +1,13 @@
+{
+  "notify": {
+    "kind": {
+      "title": "What we notify you about",
+      "explain": "Turn a type off to stop new notifications of that type. Ones you already have stay in your inbox.",
+      "orders": { "title": "Orders and shipping", "explain": "Payment, shipping, delivery, refunds" },
+      "chat": { "title": "Chat", "explain": "Seller and Kovil replies" },
+      "community": { "title": "Community", "explain": "Comments, likes, answers" },
+      "points": { "title": "Points", "explain": "Points earned and points about to expire" },
+      "deals": { "title": "Deals", "explain": "Wishlist price drops, coupons (needs consent)" }
+    }
+  }
+}

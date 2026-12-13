@@ -29,14 +29,16 @@ describe("settings gate", () => {
 });
 
 describe("role grants", () => {
-  it("ADMIN cannot grant ADMIN or DEVELOPER", () => {
-    expect(mayAssignRole("ADMIN", "STAFF", "ADMIN")).toBe(false);
+  it("ADMIN (총괄) can add admins but never grants DEVELOPER", () => {
+    expect(mayAssignRole("ADMIN", "STAFF", "ADMIN")).toBe(true);
+    expect(mayAssignRole("ADMIN", "CUSTOMER", "ADMIN")).toBe(true);
     expect(mayAssignRole("ADMIN", "STAFF", "DEVELOPER")).toBe(false);
   });
 
   it("ADMIN can grant STAFF and cannot touch a peer ADMIN", () => {
     expect(mayAssignRole("ADMIN", "CUSTOMER", "STAFF")).toBe(true);
     expect(mayAssignRole("ADMIN", "ADMIN", "STAFF")).toBe(false);
+    expect(mayAssignRole("ADMIN", "DEVELOPER", "STAFF")).toBe(false);
   });
 
   it("DEVELOPER can grant any role", () => {

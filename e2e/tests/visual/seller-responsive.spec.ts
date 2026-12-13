@@ -17,9 +17,9 @@ const VIEWPORTS = {
 } as const;
 
 const SELLER_SCREENS = [
-  { slug: "s-today", path: "/dashboard" },
-  { slug: "s-orders", path: "/orders" },
-  { slug: "s-products", path: "/products" },
+  { slug: "s-today", path: "/seller/dashboard" },
+  { slug: "s-orders", path: "/seller/orders" },
+  { slug: "s-products", path: "/seller/products" },
 ] as const;
 
 mkdirSync(OUT_DIR, { recursive: true });

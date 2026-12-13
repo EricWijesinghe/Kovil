@@ -75,7 +75,7 @@ function DeletedDetail({ product, wide }: { product: SellerProductListItem; wide
         <Txt variant="caption" dim>{t("sellerDeleted.ordersNote")}</Txt>
         <Button
           label={t("sellerDeleted.reregister")}
-          onPress={() => router.push(`/(seller)/products/wizard?id=${encodeURIComponent(product.id)}`)}
+          onPress={() => router.push(`/seller/products/wizard?id=${encodeURIComponent(product.id)}`)}
         />
       </GlassCard>
     </View>

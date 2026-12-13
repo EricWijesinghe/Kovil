@@ -40,7 +40,7 @@ export default function ProfileScreen() {
             <Txt variant="bodyLg">{me.name}</Txt>
           </View>
           {hasRole("SELLER") ? (
-            <MenuRow icon="storefront-outline" label={t("shop.sellerMode")} onPress={() => router.push("/(seller)/dashboard")} />
+            <MenuRow icon="storefront-outline" label={t("shop.sellerMode")} onPress={() => router.push("/seller/dashboard")} />
           ) : null}
           <MenuRow icon="person-outline" label={t("mypage.profile.account")} onPress={() => router.push("/(shop)/account")} />
           <MenuRow icon="location-outline" label={t("mypage.profile.addresses")} onPress={() => router.push("/(shop)/account/addresses")} />

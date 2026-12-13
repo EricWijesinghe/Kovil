@@ -2,8 +2,10 @@ package com.kovil.order.internal;
 
 import static com.kovil.order.internal.OrderState.PREPARING;
 import static com.kovil.order.internal.OrderState.SHIPPED;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -13,17 +15,22 @@ import static org.mockito.Mockito.when;
 import com.kovil.address.api.CourierAddressPort;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
 import com.kovil.order.api.OrderEvents.OrderShipped;
+import com.kovil.order.api.WaybillCheck.TrackingLookup;
 import com.kovil.order.internal.OrderRows.LineStatus;
 import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.order.internal.OrderRows.PackingKey;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
 import com.kovil.shared.web.ApiException;
+import com.kovil.shared.web.ErrorCode;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Item ship and the item-to-group rollup: the group turns SHIPPED only when its last line ships.
@@ -42,6 +49,8 @@ class SellerOrderItemShipTest {
   private final OrderRepository repo = mock(OrderRepository.class);
   private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
   private final OrderService orders = mock(OrderService.class);
+  private final FakeWaybillCheck waybills = new FakeWaybillCheck();
+  private final PlatformTransactionManager txManager = mock(PlatformTransactionManager.class);
   private final SellerOrderService service =
       new SellerOrderService(
           repo,
@@ -49,13 +58,16 @@ class SellerOrderItemShipTest {
           events,
           orders,
           mock(CourierAddressPort.class),
-          mock(com.kovil.seller.api.SellerSoldOutRecorder.class));
+          mock(com.kovil.seller.api.SellerSoldOutRecorder.class),
+          new ShipmentEntry(waybills),
+          new TransactionTemplate(txManager));
 
   private void givenGroup(OrderState status) {
     when(repo.lockSellerOrder(GROUP, SELLER))
         .thenReturn(
             Optional.of(
-                new SellerOrderRow(GROUP, ORDER, SELLER, status, 100L, null, null, null, null)));
+                new SellerOrderRow(
+                    GROUP, ORDER, SELLER, status, 100L, null, null, null, null, null)));
     when(repo.packingKey(GROUP)).thenReturn(Optional.of(new PackingKey(BUYER, ADDRESS)));
     when(repo.trackingOwners(any(), any(), any())).thenReturn(List.of());
     when(repo.findOrder(ORDER))
@@ -81,7 +93,7 @@ class SellerOrderItemShipTest {
 
     service.markItemShipped(SELLER, GROUP, LINE_1, REQUEST);
 
-    verify(repo).setItemShipment(LINE_1, "CJ", "1234-5678");
+    verify(repo).setItemShipment(LINE_1, "CJ_LOGISTICS", "1234-5678");
     verify(repo, never()).updateSellerOrderStatus(any(), any());
     verify(events).publishEvent(any(OrderShipped.class));
   }
@@ -93,7 +105,7 @@ class SellerOrderItemShipTest {
 
     service.markItemShipped(SELLER, GROUP, LINE_2, REQUEST);
 
-    verify(repo).setItemShipment(LINE_2, "CJ", "1234-5678");
+    verify(repo).setItemShipment(LINE_2, "CJ_LOGISTICS", "1234-5678");
     verify(repo).updateSellerOrderStatus(GROUP, SHIPPED);
   }
 
@@ -118,12 +130,94 @@ class SellerOrderItemShipTest {
   }
 
   @Test
+  void unsupportedCarrierIsRejectedWith422BeforeAnyWrite() {
+    givenGroup(PREPARING);
+    givenItems(List.of(PREPARING, PREPARING), List.of(SHIPPED, PREPARING));
+
+    assertThatThrownBy(
+            () ->
+                service.markItemShipped(
+                    SELLER, GROUP, LINE_1, new ShipmentRequest("fedex", "1234-5678")))
+        .isInstanceOfSatisfying(
+            ApiException.class,
+            e -> {
+              assertThat(e.status()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+              assertThat(e.code()).isEqualTo(ErrorCode.CARRIER_UNSUPPORTED);
+            });
+    verify(repo, never()).lockSellerOrder(any(), anyLong());
+    verify(repo, never()).setItemShipment(any(), any(), any());
+  }
+
+  @Test
+  void groupShipNormalisesCarrierAliasToItsCode() {
+    givenGroup(PREPARING);
+
+    service.markShipped(SELLER, GROUP, new ShipmentRequest("CJ대한통운", "1234-5678"));
+
+    verify(repo).setShipment(GROUP, "CJ_LOGISTICS", "1234-5678");
+    verify(events).publishEvent(new OrderShipped(ORDER, GROUP, "CJ_LOGISTICS", "1234-5678", BUYER));
+  }
+
+  @Test
+  void groupShipRejectsUnsupportedCarrier() {
+    assertThatThrownBy(
+            () -> service.markShipped(SELLER, GROUP, new ShipmentRequest("cjj", "1234-5678")))
+        .isInstanceOfSatisfying(
+            ApiException.class, e -> assertThat(e.code()).isEqualTo(ErrorCode.CARRIER_UNSUPPORTED));
+    verify(repo, never()).setShipment(any(), any(), any());
+  }
+
+  @Test
+  void waybillTheCarrierCannotFindIsRejectedBeforeShipping() {
+    givenGroup(PREPARING);
+    waybills.answer(TrackingLookup.NOT_FOUND);
+
+    assertThatThrownBy(() -> service.markShipped(SELLER, GROUP, REQUEST))
+        .isInstanceOfSatisfying(
+            ApiException.class,
+            e -> {
+              assertThat(e.status()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+              assertThat(e.code()).isEqualTo(ErrorCode.TRACKING_NOT_FOUND);
+            });
+    verify(repo, never()).setShipment(any(), any(), any());
+    verify(events, never()).publishEvent(any(Object.class));
+    verify(txManager, never()).getTransaction(any());
+  }
+
+  @Test
+  void itemWaybillTheCarrierCannotFindIsRejected() {
+    givenGroup(PREPARING);
+    givenItems(List.of(PREPARING, PREPARING), List.of(SHIPPED, PREPARING));
+    waybills.answer(TrackingLookup.NOT_FOUND);
+
+    assertThatThrownBy(() -> service.markItemShipped(SELLER, GROUP, LINE_1, REQUEST))
+        .isInstanceOfSatisfying(
+            ApiException.class, e -> assertThat(e.code()).isEqualTo(ErrorCode.TRACKING_NOT_FOUND));
+    verify(repo, never()).setItemShipment(any(), any(), any());
+  }
+
+  @Test
+  void carrierLookupOutageIsRetryableAndShipsNothing() {
+    givenGroup(PREPARING);
+    waybills.answer(TrackingLookup.UNAVAILABLE);
+
+    assertThatThrownBy(() -> service.markShipped(SELLER, GROUP, REQUEST))
+        .isInstanceOfSatisfying(
+            ApiException.class,
+            e -> {
+              assertThat(e.status()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+              assertThat(e.code()).isEqualTo(ErrorCode.TRACKING_LOOKUP_UNAVAILABLE);
+            });
+    verify(repo, never()).setShipment(any(), any(), any());
+  }
+
+  @Test
   void undoIsRefusedForItemOnlyGroups() {
     when(repo.lockSellerOrder(GROUP, SELLER))
         .thenReturn(
             Optional.of(
                 new SellerOrderRow(
-                    GROUP, ORDER, SELLER, SHIPPED, 100L, null, null, Instant.now(), null)));
+                    GROUP, ORDER, SELLER, SHIPPED, 100L, null, null, Instant.now(), null, null)));
 
     assertThatThrownBy(() -> service.undoShipment(SELLER, GROUP, Instant.now()))
         .isInstanceOf(ApiException.class);

@@ -115,7 +115,8 @@ public class ChangeRequestService {
     ChangeRequest cr =
         changes.find(id).orElseThrow(() -> ProblemException.notFound("change request not found"));
     String needed = SettingCatalog.FEE_MANAGED.get(cr.settingKey());
-    if (needed != null && !rolePermissions.permissionsFor(actor.roles()).contains(needed)) {
+    if (needed != null
+        && !rolePermissions.permissionsFor(actor.roles(), actor.userId()).contains(needed)) {
       audit.append(event(actor, FEE_REFUSED, id, null, null));
       throw new FeeAuthorityRefused(cr.settingKey());
     }

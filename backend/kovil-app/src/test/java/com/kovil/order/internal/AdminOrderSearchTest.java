@@ -118,9 +118,10 @@ class AdminOrderSearchTest {
     when(repo.sellerOrders(id))
         .thenReturn(
             List.of(
-                new SellerOrderRow(rated, id, 3L, OrderState.PAID, 10_000L, null, null, null, null),
                 new SellerOrderRow(
-                    unrated, id, 4L, OrderState.PAID, 10_000L, null, null, null, null)));
+                    rated, id, 3L, OrderState.PAID, 10_000L, null, null, null, null, null),
+                new SellerOrderRow(
+                    unrated, id, 4L, OrderState.PAID, 10_000L, null, null, null, null, null)));
     when(repo.settlementRates(id))
         .thenReturn(Map.of(rated, new OrderRepository.FeeRates(300, 340)));
 

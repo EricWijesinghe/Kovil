@@ -17,12 +17,17 @@ import com.kovil.returns.api.ReturnReason;
 import com.kovil.returns.api.ReturnRefundRequested;
 import com.kovil.returns.api.ReturnStatus;
 import com.kovil.shared.crypto.FieldCipher;
+import com.kovil.shared.error.ProblemException;
+import com.kovil.shared.security.Actor;
+import com.kovil.shared.security.Role;
+import com.kovil.shared.security.StepUpVerifier;
 import com.kovil.shared.web.ApiException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -42,8 +47,13 @@ class DiscretionaryRefundServiceTest {
   private final DiscretionaryRefundRepository repo = mock(DiscretionaryRefundRepository.class);
   private final ReturnRepository returns = mock(ReturnRepository.class);
   private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
+  private final StepUpVerifier stepUp = mock(StepUpVerifier.class);
   private final DiscretionaryRefundService service =
-      new DiscretionaryRefundService(repo, returns, events, mock(FieldCipher.class), CLOCK);
+      new DiscretionaryRefundService(repo, returns, events, mock(FieldCipher.class), stepUp, CLOCK);
+
+  private static Actor actor(long id) {
+    return new Actor(id, Set.of(Role.FINANCE));
+  }
 
   private ReturnRow row(ReturnStatus status, Instant helpRequestedAt) {
     return new ReturnRow(
@@ -112,7 +122,9 @@ class DiscretionaryRefundServiceTest {
         .thenReturn(Optional.of(view("APPROVED", STAFF)));
     when(returns.findById(returnId)).thenReturn(Optional.of(row(ReturnStatus.REJECTED, NOW)));
 
-    DiscretionaryRefundView out = service.approve(FINANCE, requestId, "ok");
+    when(stepUp.consume(actor(FINANCE), "fresh")).thenReturn(true);
+
+    DiscretionaryRefundView out = service.approve(actor(FINANCE), requestId, "ok", "fresh");
 
     assertThat(out.status()).isEqualTo("APPROVED");
     verify(repo).decide(requestId, "APPROVED", FINANCE, "ok", NOW);
@@ -129,8 +141,25 @@ class DiscretionaryRefundServiceTest {
   void requesterCannotApproveOwnRequest() {
     when(repo.findForUpdate(requestId)).thenReturn(Optional.of(view("PENDING", STAFF)));
 
-    assertThatThrownBy(() -> service.approve(STAFF, requestId, null))
+    when(stepUp.consume(actor(STAFF), "fresh")).thenReturn(true);
+
+    assertThatThrownBy(() -> service.approve(actor(STAFF), requestId, null, "fresh"))
         .isInstanceOf(ApiException.class);
+    verify(repo, never()).decide(any(), anyString(), anyLong(), any(), any());
+    verify(events, never()).publishEvent(any());
+  }
+
+  @Test
+  void approveWithoutFreshStepUpMovesNoMoney() {
+    when(stepUp.consume(actor(FINANCE), null)).thenReturn(false);
+    when(stepUp.consume(actor(FINANCE), "spent")).thenReturn(false);
+
+    for (String token : new String[] {null, "spent"}) {
+      assertThatThrownBy(() -> service.approve(actor(FINANCE), requestId, "ok", token))
+          .isInstanceOf(ProblemException.class)
+          .hasMessageContaining("step-up");
+    }
+    verify(repo, never()).findForUpdate(any());
     verify(repo, never()).decide(any(), anyString(), anyLong(), any(), any());
     verify(events, never()).publishEvent(any());
   }

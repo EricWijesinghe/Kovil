@@ -117,10 +117,10 @@ describe("todayTiles", () => {
 
   it("routes each tile to the list that resolves it", () => {
     expect(todayTiles([], 0, 0).map((x) => x.route)).toEqual([
-      "/(seller)/orders",
-      "/(seller)/orders",
-      "/(seller)/qna",
-      "/(seller)/products",
+      "/seller/orders",
+      "/seller/orders",
+      "/seller/qna",
+      "/seller/products",
     ]);
   });
 });

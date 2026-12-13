@@ -31,6 +31,8 @@ import signupEn from "@kovil/i18n/locales/pending/c1-signup-terms-verify.en.json
 import optionsShareChatEn from "@kovil/i18n/locales/pending/c29-31-options-share-chat.en.json";
 import signupConsentEn from "@kovil/i18n/locales/pending/c1-signup-consent-resume.en.json";
 import loginGateEn from "@kovil/i18n/locales/pending/cust-hw-login-gate.en.json";
+import cancelRequestEn from "@kovil/i18n/locales/pending/c2-cancel-request-flow.en.json";
+import notifyKindEn from "@kovil/i18n/locales/pending/c71-notify-kind-groups.en.json";
 
 /** Deep-merges locale files so a pending file can add keys under a shared namespace (e.g. `auth`). */
 function flattenAll(parts: Record<string, unknown>[]): Dict {
@@ -66,6 +68,8 @@ export const BUILTIN: Partial<Record<Locale, Dict>> = {
     wired5En,
     sellerBarcodeEn,
     custReviewWriteEn,
+    cancelRequestEn,
+    notifyKindEn,
   ]),
 };
 // Cart, coupon, address, checkout-payment and seller-only strings load after mount, not in the eager dictionary (web bundle budget).
@@ -78,6 +82,11 @@ const DEFERRED: Record<"en", (() => Promise<LocaleModule>)[]> = {
     () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.en.json"),
     () => import("@kovil/i18n/locales/pending/seller-sales-notices.en.json"),
     () => import("@kovil/i18n/locales/pending/seller-store.en.json"),
+    () => import("@kovil/i18n/locales/pending/p2-seller-coupons.en.json"),
+    () => import("@kovil/i18n/locales/pending/seller-dashboard-sales-kpi.en.json"),
+    () => import("@kovil/i18n/locales/pending/settlement-statements.en.json"),
+    () => import("@kovil/i18n/locales/pending/seller-return-pickup-copy.en.json"),
+    () => import("@kovil/i18n/locales/pending/seller-states-motion-b.en.json"),
   ],
 };
 const loadDeferred = (locale: "en") =>
@@ -123,6 +132,13 @@ const KO_PARTS: Part[] = [
   () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json"),
   () => import("@kovil/i18n/locales/pending/seller-sales-notices.ko.json"),
   () => import("@kovil/i18n/locales/pending/seller-store.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c2-cancel-request-flow.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c71-notify-kind-groups.ko.json"),
+  () => import("@kovil/i18n/locales/pending/p2-seller-coupons.ko.json"),
+  () => import("@kovil/i18n/locales/pending/seller-dashboard-sales-kpi.ko.json"),
+  () => import("@kovil/i18n/locales/pending/settlement-statements.ko.json"),
+  () => import("@kovil/i18n/locales/pending/seller-return-pickup-copy.ko.json"),
+  () => import("@kovil/i18n/locales/pending/seller-states-motion-b.ko.json"),
 ];
 
 // Other locales load on demand; each dynamic import becomes its own chunk.
