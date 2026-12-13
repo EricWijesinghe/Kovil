@@ -9,6 +9,8 @@ export interface SellerNavItem {
   readonly path: string;
   /** i18n key for the item label. */
   readonly labelKey: string;
+  /** Company plan phase-2 feature (seller coupons, solution integration): shown only when the flag is on. */
+  readonly phase2?: true;
 }
 
 export interface SellerNavGroup {
@@ -29,7 +31,7 @@ export const SELLER_NAV: readonly SellerNavGroup[] = [
     items: [
       { path: "store", labelKey: "sellerStore.title" },
       { path: "staff", labelKey: "sellerStaff.title" },
-      { path: "integration", labelKey: "sellerIntegration.title" },
+      { path: "integration", labelKey: "sellerIntegration.title", phase2: true },
       { path: "money/payout-account", labelKey: "sellerMoney.openAccount" },
       { path: "withdraw", labelKey: "sellerWithdraw.title" },
     ],
@@ -39,7 +41,7 @@ export const SELLER_NAV: readonly SellerNavGroup[] = [
     items: [
       { path: "products", labelKey: "seller.products" },
       { path: "products/new", labelKey: "seller.newProduct" },
-      { path: "coupons", labelKey: "sellerCoupons.title" },
+      { path: "coupons", labelKey: "sellerCoupons.title", phase2: true },
     ],
   },
   {
@@ -83,4 +85,14 @@ export function activeSellerNavPath(segments: readonly string[], nav: readonly S
     }
   }
   return best;
+}
+
+/** Public feature flag (GET /v1/config/public) that turns on the phase-2 seller sections. Off when absent. */
+export const SELLER_PHASE2_FLAG = "seller.phase2";
+
+/** The nav without phase-2 items unless the flag is on; groups left empty are dropped. Returns new arrays. */
+export function visibleSellerNav(phase2: boolean, nav: readonly SellerNavGroup[] = SELLER_NAV): readonly SellerNavGroup[] {
+  return nav
+    .map((group) => ({ ...group, items: group.items.filter((item) => phase2 || !item.phase2) }))
+    .filter((group) => group.items.length > 0);
 }

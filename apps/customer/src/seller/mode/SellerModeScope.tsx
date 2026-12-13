@@ -24,9 +24,12 @@ export function SellerModeScope({ children }: { readonly children: ReactNode }) 
     void Promise.all([
       import("@kovil/i18n/locales/pending/seller-mode-switch.en.json"),
       import("@kovil/i18n/locales/pending/seller-mode-switch.ko.json"),
+      // Dashboard sales chart strings: shipped as a pending batch but never loaded, so the title showed a raw key.
+      import("@kovil/i18n/locales/pending/seller-dashboard-sales-kpi.en.json"),
+      import("@kovil/i18n/locales/pending/seller-dashboard-sales-kpi.ko.json"),
     ])
-      .then(([en, ko]) => {
-        if (live) addMessages([en.default], [ko.default]);
+      .then(([en, ko, salesEn, salesKo]) => {
+        if (live) addMessages([en.default, salesEn.default], [ko.default, salesKo.default]);
       })
       // A failed chunk must not blank seller mode (and its way back to shopping): render with the fallback text.
       .catch(() => undefined)

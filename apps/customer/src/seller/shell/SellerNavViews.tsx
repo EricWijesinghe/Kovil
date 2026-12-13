@@ -2,7 +2,8 @@ import { color, GlassCard, Press, space, Txt } from "@kovil/ui";
 import { router, type Href } from "expo-router";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useT } from "../../i18n";
-import { activeSellerNavPath, SELLER_NAV } from "./nav";
+import { useSellerPhase2 } from "../mode/useSellerPhase2";
+import { activeSellerNavPath, visibleSellerNav } from "./nav";
 
 /**
  * The views that render the seller nav model (labels include seller money keys). Kept in one module that is only
@@ -13,10 +14,11 @@ import { activeSellerNavPath, SELLER_NAV } from "./nav";
 /** Left navigation for the seller center on wide screens. Groups follow the prototype (1 setup to 5 revenue). */
 export function SellerSidebar({ segments }: { readonly segments: readonly string[] }) {
   const { t } = useT();
-  const active = activeSellerNavPath(segments);
+  const nav = visibleSellerNav(useSellerPhase2());
+  const active = activeSellerNavPath(segments, nav);
   return (
     <ScrollView style={styles.side} contentContainerStyle={styles.content} accessibilityRole="menu">
-      {SELLER_NAV.map((group) => (
+      {nav.map((group) => (
         <View key={group.titleKey} style={styles.group}>
           <Txt variant="caption" dim>{t(group.titleKey)}</Txt>
           {group.items.map((item) => {
@@ -42,10 +44,11 @@ export function SellerSidebar({ segments }: { readonly segments: readonly string
 /** Every seller section, grouped like the PC sidebar, so narrow screens reach all of it (FR-SEL-008/009). */
 export function SellerMenu() {
   const { t } = useT();
+  const nav = visibleSellerNav(useSellerPhase2());
   return (
     <>
       <Txt variant="bodyLg">{t("sellerMode.today.menu")}</Txt>
-      {SELLER_NAV.map((group) => (
+      {nav.map((group) => (
         <GlassCard key={group.titleKey}>
           <Txt variant="caption" dim>{t(group.titleKey)}</Txt>
           {group.items
