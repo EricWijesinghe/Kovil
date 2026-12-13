@@ -16,7 +16,7 @@ const SPLASH_MS = 800;
 export default function Index() {
   const router = useRouter();
   const { hasRole } = useSession();
-  const shop = startMode(readAppMode(), hasRole("SELLER")) === "seller" ? "/seller" : "/(shop)/(tabs)";
+  const shop = startMode(readAppMode(), hasRole("SELLER")) === "seller" ? "/seller" : "/(shop)/(tabs)/home";
   const next = readStoredLocale() ? shop : "/(onboarding)/language";
   useEffect(() => {
     const id = setTimeout(() => router.replace(next), SPLASH_MS);

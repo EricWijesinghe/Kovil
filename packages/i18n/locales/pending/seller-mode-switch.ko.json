@@ -17,7 +17,8 @@
         "invoiceMissing": "송장 미입력",
         "chatAwaitingReply": "답장 대기",
         "claims": "클레임",
-        "cancelRequests": "취소 요청"
+        "cancelRequests": "취소 요청",
+        "deletedProducts": "삭제된 상품"
       },
       "loadFailed": "오늘 할 일을 불러오지 못했어요.",
       "retry": "다시 시도",

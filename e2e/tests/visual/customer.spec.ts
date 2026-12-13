@@ -23,7 +23,7 @@ const SELLER = sessionAs(["CUSTOMER", "SELLER"]);
 
 /** Route paths use the expo-router URL form (route groups are not part of the URL). `auth` signs in first. */
 const SCREENS: readonly { slug: string; path: string; action?: "sizeChart"; auth?: "buyer" | "seller" }[] = [
-  { slug: "home", path: "/" },
+  { slug: "home", path: "/home" },
   { slug: "browse", path: "/browse" },
   { slug: "search", path: "/search" },
   { slug: "product", path: PRODUCT_PATH },

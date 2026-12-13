@@ -3,13 +3,13 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ApiError } from "../../../api/client";
 import { getMySellerApplication, type SellerApplication } from "../../../api/sellerMoney";
-import { PICK_PHOTOS } from "../../../chat/photoPicker";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
 import { applyView, type ApplyView } from "../../../sellerMode/applyView";
 import { useAsyncData } from "../../money/useAsyncData";
 import { OnboardingWizard, type PickDocument } from "../../wizard/OnboardingWizard";
 import { ONBOARDING_STEPS, type OnboardingStep } from "../../wizard/onboarding";
+import { PICK_DOCUMENT } from "../../wizard/documentPicker";
 
 /** 404 means nothing was submitted yet. */
 const loadApplication = (token: string): Promise<SellerApplication | null> =>
@@ -19,7 +19,7 @@ const loadApplication = (token: string): Promise<SellerApplication | null> =>
   });
 
 /** Registration certificates are photographed or picked from the library (JPG); one file per document. */
-const pickDocument: PickDocument = async () => (await PICK_PHOTOS(1))[0] ?? null;
+const pickDocument: PickDocument = () => PICK_DOCUMENT();
 
 /**
  * "Become a seller" (prototype s-apply → s-apply-done / s-apply-rejected → s-approved). Lives under the

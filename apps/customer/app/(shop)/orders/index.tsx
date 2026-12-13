@@ -65,7 +65,7 @@ export default function OrdersScreen() {
         <View style={{ alignItems: "center", gap: space.md, paddingVertical: space.xxl }}>
           <Txt variant="bodyLg">{t("order.empty")}</Txt>
           <Txt dim>{t("order.emptyHint")}</Txt>
-          <Button label={t("order.startShopping")} onPress={() => router.replace("/(shop)/(tabs)")} />
+          <Button label={t("order.startShopping")} onPress={() => router.replace("/(shop)/(tabs)/home")} />
         </View>
       ) : null}
       {state.status === "ready" ? state.items.map((o) => <OrderRow key={o.id} order={o} />) : null}

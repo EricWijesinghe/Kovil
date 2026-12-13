@@ -27,7 +27,7 @@ export default function StyleQuizStyleScreen() {
         updateStyleQuizDraft({ styles });
         router.push("/(shop)/style-quiz/category");
       }}
-      onSkip={() => router.replace("/(shop)/(tabs)")}
+      onSkip={() => router.replace("/(shop)/(tabs)/home")}
     >
       <View style={styles2.grid}>
         {STYLES.map((code) => {

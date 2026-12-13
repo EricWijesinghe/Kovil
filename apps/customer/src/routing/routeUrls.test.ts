@@ -34,10 +34,7 @@ describe("collidingUrls", () => {
     });
   });
 
-  it("seller mode never shadows a customer URL", () => {
-    const sellerCollisions = Object.entries(collidingUrls(routeFiles(APP_DIR))).filter(([, files]) =>
-      files.some((f) => f.replace(/\\/g, "/").startsWith("seller/")),
-    );
-    expect(sellerCollisions).toEqual([]);
+  it("no two route files answer the same URL", () => {
+    expect(collidingUrls(routeFiles(APP_DIR))).toEqual({});
   });
 });

@@ -25,7 +25,7 @@ export default function StyleQuizDoneScreen() {
           <Txt variant="caption" dim>{t("onboarding.quiz.couponTerms", { cap: formatKrw(WELCOME_CAP_KRW) })}</Txt>
         </View>
       ) : null}
-      <Button label={t("onboarding.quiz.startShopping")} onPress={() => router.replace("/(shop)/(tabs)")} />
+      <Button label={t("onboarding.quiz.startShopping")} onPress={() => router.replace("/(shop)/(tabs)/home")} />
     </View>
   );
 }

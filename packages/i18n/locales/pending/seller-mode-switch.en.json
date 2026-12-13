@@ -17,7 +17,8 @@
         "invoiceMissing": "Tracking number missing",
         "chatAwaitingReply": "Awaiting reply",
         "claims": "Claims",
-        "cancelRequests": "Cancel requests"
+        "cancelRequests": "Cancel requests",
+        "deletedProducts": "Deleted products"
       },
       "loadFailed": "We could not load today's tasks.",
       "retry": "Try again",

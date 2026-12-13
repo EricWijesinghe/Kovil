@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initialLocale, isRtl, pickLocale, translate, type Dict } from "./resolve";
+import { initialLocale, isRtl, layoutDirection, pickLocale, translate, type Dict } from "./resolve";
 
 const dicts: Partial<Record<"en" | "ko" | "ja", Dict>> = {
   en: { "shop.count": "{count} items", "shop.only_en": "English" },
@@ -52,5 +52,14 @@ describe("pickLocale and isRtl", () => {
     expect(isRtl("ar")).toBe(true);
     expect(isRtl("ur")).toBe(true);
     expect(isRtl("ko")).toBe(false);
+  });
+});
+
+describe("layoutDirection", () => {
+  it("lays seller mode (ko, en) out left to right even when the app locale is RTL", () => {
+    expect(layoutDirection("ko")).toBe("ltr");
+    expect(layoutDirection("en")).toBe("ltr");
+    expect(layoutDirection("ar")).toBe("rtl");
+    expect(layoutDirection("ur")).toBe("rtl");
   });
 });

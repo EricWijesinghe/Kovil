@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SellerProductListItem } from "../../../api/catalog";
-import { categoriesOf, filterProducts, pNumber, productStatusView, type ProductTab } from "./listView";
+import { categoriesOf, filterProducts, pNumber, productStatusView, type ProductTab, parseProductTab } from "./listView";
 
 describe("productStatusView", () => {
   it("shows the status label for a live product without a note", () => {
@@ -71,5 +71,14 @@ describe("list tabs and filter", () => {
 
   it("builds the P-number from the first eight id digits", () => {
     expect(pNumber("3f2a9c1e-0000-4000-8000-000000000000")).toBe("P-3F2A9C1E");
+  });
+});
+
+describe("parseProductTab", () => {
+  it("opens the tab named in the link and falls back to ALL", () => {
+    expect(parseProductTab("DELETED")).toBe("DELETED");
+    expect(parseProductTab(["SOLD_OUT"])).toBe("SOLD_OUT");
+    expect(parseProductTab("deleted")).toBe("ALL");
+    expect(parseProductTab(undefined)).toBe("ALL");
   });
 });
