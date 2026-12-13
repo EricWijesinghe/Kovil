@@ -109,18 +109,13 @@ class SettlementCollectionHoldIT extends PostgresIntegrationTest {
           .param("at", Timestamp.from(deliveredAt.minus(Duration.ofDays(1))))
           .update();
     }
-    jdbc.sql(
-            """
-            INSERT INTO seller_settlement (seller_order_id, order_id, seller_id, fee_policy_id,
-                gross_krw, commission_krw, pg_fee_krw, payable_krw, release_at)
-            VALUES (:so, :o, :seller, :fee, 1000, 60, 40, 900, :release)
-            """)
-        .param("so", sellerOrderId)
-        .param("o", orderId)
-        .param("seller", seller)
-        .param("fee", FEE_POLICY_ID)
-        .param("release", Timestamp.from(deliveredAt.plus(Duration.ofDays(7))))
-        .update();
+    repository.insertPending(
+        sellerOrderId,
+        orderId,
+        seller,
+        new FeePolicy(FEE_POLICY_ID, 400, 150),
+        new FeeSplit(1000L, 60L, 40L, 900L));
+    repository.scheduleRelease(sellerOrderId, deliveredAt.plus(Duration.ofDays(7)));
     return sellerOrderId;
   }
 
