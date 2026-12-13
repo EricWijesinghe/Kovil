@@ -166,7 +166,7 @@ In every console that has an account or organization switcher (AWS, Apple, Googl
 1. **Cost approval in chat.** The agent posts the filled-in template below, and the owner replies "approved" to that exact list. Nothing else counts as approval. A changed list needs a new approval.
 2. **Unfreeze:** `aws iam detach-user-policy --user-name eric --policy-arn arn:aws:iam::088146583376:policy/kovil-cost-hard-stop`
    (profile `kovil`). The guardrail stays attached and bounds every role.
-3. **Bootstrap** as `eric`: `scripts/deploy-first-time.sh --apply`. It creates:
+3. **Bootstrap** as `eric`: `scripts/deploy-first-time.sh` (review the plan and answer `y`; it also sets the role repo vars). It creates:
    - the tfstate bucket;
    - the plan, apply, deploy and build roles, all with the guardrail boundary, and the apply role with the freeze policy;
    - the ECR repository `kovil-api`.
