@@ -2,6 +2,8 @@ package com.kovil.review.internal;
 
 import static com.kovil.review.api.ReviewDtos.ReviewStatus.PUBLISHED;
 
+import com.kovil.media.api.MediaApi;
+import com.kovil.media.api.MediaPurpose;
 import com.kovil.review.api.ReviewDtos.ReviewRequest;
 import com.kovil.review.api.ReviewDtos.ReviewView;
 import com.kovil.review.api.ReviewEvents;
@@ -34,6 +36,7 @@ public class ReviewService {
   private final ReviewPurchasePort purchases;
   private final RateLimiter rateLimiter;
   private final ApplicationEventPublisher events;
+  private final MediaApi media;
 
   ReviewService(
       ReviewRepository reviews,
@@ -41,19 +44,22 @@ public class ReviewService {
       ReviewProductRepository products,
       ReviewPurchasePort purchases,
       RateLimiter rateLimiter,
-      ApplicationEventPublisher events) {
+      ApplicationEventPublisher events,
+      MediaApi media) {
     this.reviews = reviews;
     this.stats = stats;
     this.products = products;
     this.purchases = purchases;
     this.rateLimiter = rateLimiter;
     this.events = events;
+    this.media = media;
   }
 
   /** Only a verified buyer of a delivered order may review; one review per user per product. */
   @Transactional
   public ReviewView create(long userId, UUID productPublicId, ReviewRequest request) {
     ReviewValidator.check(request, userId);
+    media.requireReadyOwned(userId, MediaPurpose.REVIEW, request.mediaIds());
     rateLimiter.consume(String.valueOf(userId), WRITE_RULE);
     ProductRef product =
         products.findByPublicId(productPublicId).orElseThrow(ReviewErrors::productNotFound);
@@ -65,7 +71,7 @@ public class ReviewService {
         reviews
             .insert(Ids.newUuidV7(), product.id(), userId, purchase.orderId(), request)
             .orElseThrow(ReviewErrors::alreadyReviewed);
-    reviews.replaceMedia(reviewId, request.mediaKeys());
+    reviews.replaceMedia(reviewId, ReviewMedia.stored(request));
     stats.move(
         product.id(),
         ReviewStats.NONE,
@@ -75,7 +81,7 @@ public class ReviewService {
             userId,
             purchase.orderId(),
             product.id(),
-            !request.mediaKeys().isEmpty(),
+            request.hasPhoto(),
             request.body() == null ? 0 : request.body().strip().length(),
             purchase.paidKrw()));
     return reviews.view(reviews.findById(reviewId).orElseThrow());
@@ -84,10 +90,11 @@ public class ReviewService {
   @Transactional
   public ReviewView update(long userId, UUID reviewPublicId, ReviewRequest request) {
     ReviewValidator.check(request, userId);
+    media.requireReadyOwned(userId, MediaPurpose.REVIEW, request.mediaIds());
     ReviewRow before =
         reviews.lockOwned(reviewPublicId, userId).orElseThrow(ReviewErrors::notFound);
     reviews.updateContent(before.id(), request);
-    reviews.replaceMedia(before.id(), request.mediaKeys());
+    reviews.replaceMedia(before.id(), ReviewMedia.stored(request));
     ReviewRow after = reviews.findById(before.id()).orElseThrow();
     stats.move(before.productId(), ReviewStats.of(before), ReviewStats.of(after));
     return reviews.view(after);

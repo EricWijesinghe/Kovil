@@ -13,12 +13,13 @@ import { ootdBlocker } from "./ootdRules";
 import { MAX_POST_CHARS, validateBody } from "./postDraft";
 
 /** Write an OOTD post or a question. Questions take a topic chip. Requires a signed-in token; the caller guards the route. */
-export function WritePost({ kind, token }: { kind: PostKind; token: string }) {
+/** initialTags: products pre-tagged on an OOTD, e.g. the item just reviewed (c-review-done). */
+export function WritePost({ kind, token, initialTags = [] }: { kind: PostKind; token: string; initialTags?: string[] }) {
   const { t, locale } = useT();
   const router = useRouter();
   const [body, setBody] = useState("");
   const [topic, setTopic] = useState<QuestionTopic | null>(null);
-  const [tags, setTags] = useState<string[]>([]);
+  const [tags, setTags] = useState<string[]>(initialTags);
   const [showTags, setShowTags] = useState(false);
   const [photoMediaId, setPhotoMediaId] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);

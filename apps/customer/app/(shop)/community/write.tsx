@@ -1,5 +1,5 @@
 import { LargeTitle, Screen, useScrollOffset } from "@kovil/ui";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect } from "react";
 import { WritePost } from "../../../src/community/WritePost";
 import { useT } from "../../../src/i18n";
@@ -11,6 +11,7 @@ export default function WriteRoute() {
   const { t } = useT();
   const router = useRouter();
   const { token } = useSession();
+  const { productId } = useLocalSearchParams<{ productId?: string }>();
   const { scrollY, onScroll } = useScrollOffset();
   useEffect(() => {
     if (!token) router.replace(signInHref("/(shop)/community/write"));
@@ -18,7 +19,7 @@ export default function WriteRoute() {
   return (
     <Screen onScroll={onScroll}>
       <LargeTitle scrollY={scrollY}>{t("community.tab")}</LargeTitle>
-      {token ? <WritePost kind="OOTD" token={token} /> : null}
+      {token ? <WritePost kind="OOTD" token={token} initialTags={productId ? [productId] : []} /> : null}
     </Screen>
   );
 }

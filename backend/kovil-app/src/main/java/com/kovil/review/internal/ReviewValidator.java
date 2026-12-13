@@ -15,6 +15,9 @@ final class ReviewValidator {
   private ReviewValidator() {}
 
   static void check(ReviewRequest request, long userId) {
+    if (request.mediaKeys().size() + request.mediaIds().size() > MAX_MEDIA) {
+      throw ReviewErrors.invalid("At most " + MAX_MEDIA + " photos per review");
+    }
     boolean hasMetrics = request.heightCm() != null || request.weightKg() != null;
     if (hasMetrics && !request.bodyOptIn()) {
       throw ReviewErrors.invalid("Height and weight need bodyOptIn");

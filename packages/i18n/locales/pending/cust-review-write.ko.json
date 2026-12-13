@@ -1,0 +1,37 @@
+{
+  "reviewWrite": {
+    "title": "리뷰 쓰기",
+    "rating": "별점",
+    "aboutYou": "내 정보",
+    "heightPlaceholder": "키 (cm)",
+    "usualSizePlaceholder": "평소 사이즈 (예: US 4)",
+    "aboutYouNote": "선택 사항이에요. 다른 분이 사이즈를 고를 때 도움이 되도록 리뷰와 함께 보여요.",
+    "bodyPlaceholder": "핏, 소재, 색감은 어땠나요?",
+    "counter": "{count}자 · {min}자 이상 필요",
+    "counterOk": "{count}자",
+    "photoCount": "{count} / {max}",
+    "addPhoto": "사진 추가",
+    "removePhoto": "사진 삭제",
+    "photoFailed": "사진을 올리지 못했어요. 다시 시도해 주세요.",
+    "points": "리뷰 포인트",
+    "pointsValue": "+{points}P",
+    "photoNeeded": "이 상품은 사진을 올리면 포인트를 받을 수 있어요.",
+    "post": "리뷰 등록 · +{points}P",
+    "postPlain": "리뷰 등록",
+    "save": "수정 저장",
+    "err": { "minChars": "{min}자 이상 써 주세요." }
+  },
+  "reviewDone": {
+    "title": "+{points}P 적립",
+    "titlePlain": "리뷰를 등록했어요",
+    "thanksPhoto": "사진 리뷰 고마워요.",
+    "thanks": "리뷰 고마워요.",
+    "ootdTitle": "이 상품으로 OOTD 올리기",
+    "ootdSub": "포인트를 더 받을 수 있어요",
+    "done": "완료"
+  },
+  "pointsRule": {
+    "review": "리뷰를 쓰면 결제 금액의 {rate}%, 최대 {max}P를 드려요",
+    "reviewShort": "결제 금액의 {rate}%, 최대 {max}P"
+  }
+}

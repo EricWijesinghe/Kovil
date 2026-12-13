@@ -57,12 +57,34 @@ public final class ReviewDtos {
       @Size(max = 2000) String body,
       @Size(max = 5) List<@NotBlank @Size(max = 300) String> mediaKeys,
       /** Reviewer's usual size for the product's category, snapshot from the fit profile. */
-      @Size(max = 20) String usualSize) {
+      @Size(max = 20) String usualSize,
+      /** READY REVIEW-purpose uploads of the caller (POST /v1/media/uploads), in display order. */
+      @Size(max = 5) List<@NotNull UUID> mediaIds) {
 
     public ReviewRequest {
       mediaKeys = mediaKeys == null ? List.of() : List.copyOf(mediaKeys);
+      mediaIds = mediaIds == null ? List.of() : List.copyOf(mediaIds);
       // Usual size is body info like height and weight: kept only with the opt-in.
       usualSize = bodyOptIn && usualSize != null && !usualSize.isBlank() ? usualSize.strip() : null;
+    }
+
+    /** Request without media-module photos (legacy keys only). */
+    public ReviewRequest(
+        Integer rating,
+        FitFeedback fit,
+        Integer heightCm,
+        Integer weightKg,
+        boolean bodyOptIn,
+        String title,
+        String body,
+        List<String> mediaKeys,
+        String usualSize) {
+      this(rating, fit, heightCm, weightKg, bodyOptIn, title, body, mediaKeys, usualSize, null);
+    }
+
+    /** True when the review carries at least one photo, legacy key or media upload. */
+    public boolean hasPhoto() {
+      return !mediaKeys.isEmpty() || !mediaIds.isEmpty();
     }
   }
 
@@ -83,7 +105,11 @@ public final class ReviewDtos {
       Instant createdAt,
       Instant updatedAt,
       String usualSize,
-      boolean pointsRewarded) {}
+      boolean pointsRewarded,
+      /** Photos uploaded through the media module, CDN URLs. Legacy photos stay in mediaKeys. */
+      List<ReviewPhoto> photos) {}
+
+  public record ReviewPhoto(UUID id, String thumbnailUrl, String mediumUrl, String largeUrl) {}
 
   public record FitDistribution(long small, long trueToSize, long large) {}
 

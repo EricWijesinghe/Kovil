@@ -6221,8 +6221,12 @@ export interface components {
             mediaKeys?: string[];
             /** @description Reviewer's usual size for the category. Kept only with bodyOptIn. */
             usualSize?: string | null;
+            /** @description READY REVIEW-purpose uploads of the caller (POST /v1/media/uploads), in display order. At most 5 photos in total with mediaKeys. */
+            mediaIds?: string[];
         };
         ReviewView: {
+            /** @description Photos uploaded through the media module (CDN URLs). Legacy photos stay in mediaKeys. */
+            photos?: components["schemas"]["ReviewPhoto"][];
             /** Format: uuid */
             id?: string;
             /** Format: uuid */
@@ -6248,6 +6252,13 @@ export interface components {
             usualSize?: string | null;
             /** @description True when loyalty granted points for this review. */
             pointsRewarded?: boolean;
+        };
+        ReviewPhoto: {
+            /** Format: uuid */
+            id: string;
+            thumbnailUrl?: string;
+            mediumUrl?: string;
+            largeUrl?: string;
         };
         ReviewSummary: {
             /** @description One decimal place */

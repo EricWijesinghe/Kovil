@@ -15,7 +15,11 @@ export interface ReviewDraft {
   weightKg: string;
   usualSize: string;
   bodyOptIn: boolean;
+  /** READY REVIEW uploads, in display order. */
+  mediaIds?: string[] | undefined;
 }
+
+export const MAX_PHOTOS = 5;
 
 export type DraftResult = { ok: true; value: ReviewRequest } | { ok: false; errorKey: string };
 
@@ -28,16 +32,18 @@ function parseOptional(raw: string, [min, max]: readonly [number, number]): numb
 }
 
 /** Client-side check mirroring the contract bounds; the server stays the authority. */
-export function toReviewRequest(d: ReviewDraft): DraftResult {
+export function toReviewRequest(d: ReviewDraft, minChars = 0): DraftResult {
   if (!Number.isInteger(d.rating) || d.rating < 1 || d.rating > 5) return { ok: false, errorKey: "reviews.err.rating" };
   if (d.title.trim().length > TITLE_MAX) return { ok: false, errorKey: "reviews.err.title" };
   if (d.body.trim().length > BODY_MAX) return { ok: false, errorKey: "reviews.err.body" };
+  if (d.body.trim().length < minChars) return { ok: false, errorKey: "reviewWrite.err.minChars" };
   const base: ReviewRequest = {
     rating: d.rating,
     fit: d.fit,
     title: d.title.trim() || undefined,
     body: d.body.trim() || undefined,
     bodyOptIn: d.bodyOptIn,
+    ...(d.mediaIds && d.mediaIds.length > 0 ? { mediaIds: d.mediaIds.slice(0, MAX_PHOTOS) } : {}),
   };
   if (!d.bodyOptIn) return { ok: true, value: base };
   const heightCm = parseOptional(d.heightCm, HEIGHT_RANGE);

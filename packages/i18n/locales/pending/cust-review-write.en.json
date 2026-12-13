@@ -1,0 +1,37 @@
+{
+  "reviewWrite": {
+    "title": "Write a review",
+    "rating": "Rating",
+    "aboutYou": "About you",
+    "heightPlaceholder": "Height (cm)",
+    "usualSizePlaceholder": "Usually (e.g. US 4)",
+    "aboutYouNote": "Optional. Shown with your review to help others pick a size.",
+    "bodyPlaceholder": "How were the fit, fabric and colour?",
+    "counter": "{count} characters · {min}+ needed",
+    "counterOk": "{count} characters",
+    "photoCount": "{count} / {max}",
+    "addPhoto": "Add photo",
+    "removePhoto": "Remove photo",
+    "photoFailed": "Could not upload the photo. Try again.",
+    "points": "Review points",
+    "pointsValue": "+{points}P",
+    "photoNeeded": "Add a photo to earn points on this item.",
+    "post": "Post review · +{points}P",
+    "postPlain": "Post review",
+    "save": "Save changes",
+    "err": { "minChars": "Write at least {min} characters." }
+  },
+  "reviewDone": {
+    "title": "+{points}P added",
+    "titlePlain": "Review posted",
+    "thanksPhoto": "Thanks for the photo review.",
+    "thanks": "Thanks for your review.",
+    "ootdTitle": "Post an OOTD with this item",
+    "ootdSub": "Earn more points",
+    "done": "Done"
+  },
+  "pointsRule": {
+    "review": "Reviews earn {rate}% of what you paid, up to {max}P",
+    "reviewShort": "{rate}% of the paid amount, up to {max}P"
+  }
+}

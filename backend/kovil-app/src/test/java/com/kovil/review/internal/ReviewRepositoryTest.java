@@ -41,7 +41,9 @@ class ReviewRepositoryTest extends PostgresIntegrationTest {
             new DriverManagerDataSource(
                 POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()));
     metrics = new BodyMetricCipher(new FieldCipher(() -> new SecretKeySpec(new byte[32], "AES")));
-    reviews = new ReviewRepository(jdbc, metrics);
+    reviews =
+        new ReviewRepository(
+            jdbc, metrics, org.mockito.Mockito.mock(com.kovil.media.api.MediaApi.class));
     stats = new ReviewStatsRepository(jdbc);
     engagement = new ReviewEngagementRepository(jdbc);
   }

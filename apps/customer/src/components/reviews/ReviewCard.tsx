@@ -23,6 +23,13 @@ export function ReviewCard({ review, helpful, onHelpful, onReport }: {
       {review.mediaKeys.map((key) => (
         <Image key={key} source={key} style={{ width: 96, height: 96, borderRadius: 12 }} contentFit="cover" accessibilityLabel={t("reviews.photo")} />
       ))}
+      {(review.photos ?? []).length > 0 ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+          {(review.photos ?? []).map((p) => (
+            <Image key={p.id} source={p.mediumUrl ?? p.thumbnailUrl ?? null} style={{ width: 96, height: 96, borderRadius: 12 }} contentFit="cover" accessibilityLabel={t("reviews.photo")} />
+          ))}
+        </View>
+      ) : null}
       {review.sellerReply ? (
         <GlassCard>
           <Txt variant="caption" dim>{t("reviews.sellerReply")}</Txt>

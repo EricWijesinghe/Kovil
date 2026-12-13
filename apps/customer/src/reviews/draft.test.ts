@@ -50,3 +50,15 @@ describe("initialDraft", () => {
     });
   });
 });
+
+describe("toReviewRequest with the 20-character minimum and photos", () => {
+  it("refuses a body under the minimum", () => {
+    expect(toReviewRequest({ ...draft, body: "Too short" }, 20)).toEqual({ ok: false, errorKey: "reviewWrite.err.minChars" });
+  });
+
+  it("sends uploaded photo ids, at most five", () => {
+    const body = "Great stretch, the long length is perfect.";
+    const r = toReviewRequest({ ...draft, body, mediaIds: ["a", "b", "c", "d", "e", "f"] }, 20);
+    expect(r.ok && r.value.mediaIds).toEqual(["a", "b", "c", "d", "e"]);
+  });
+});

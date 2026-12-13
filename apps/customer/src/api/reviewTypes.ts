@@ -22,7 +22,11 @@ export interface ReviewView {
   usualSize: string | null;
   /** True when loyalty granted points for this review (Point-rewarded review label). */
   pointsRewarded: boolean;
+  /** Photos uploaded through the media module; legacy photos stay in mediaKeys. */
+  photos?: ReviewPhoto[] | undefined;
 }
+
+export interface ReviewPhoto { id: string; thumbnailUrl?: string; mediumUrl?: string; largeUrl?: string }
 
 export interface ReviewRequest {
   rating: number;
@@ -33,6 +37,8 @@ export interface ReviewRequest {
   title?: string | undefined;
   body?: string | undefined;
   mediaKeys?: string[] | undefined;
+  /** READY REVIEW-purpose media uploads (POST /v1/media/uploads). */
+  mediaIds?: string[] | undefined;
   usualSize?: string | undefined;
 }
 

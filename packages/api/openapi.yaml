@@ -10586,9 +10586,21 @@ components:
           - string
           - 'null'
           maxLength: 20
+        mediaIds:
+          description: READY REVIEW-purpose uploads of the caller (POST /v1/media/uploads), in display order. At most 5 photos in total with mediaKeys.
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            format: uuid
     ReviewView:
       type: object
       properties:
+        photos:
+          description: Photos uploaded through the media module (CDN URLs). Legacy photos stay in mediaKeys.
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewPhoto'
         id:
           type: string
           format: uuid
@@ -10653,6 +10665,20 @@ components:
         pointsRewarded:
           description: True when loyalty granted points for this review.
           type: boolean
+    ReviewPhoto:
+      type: object
+      required:
+      - id
+      properties:
+        id:
+          type: string
+          format: uuid
+        thumbnailUrl:
+          type: string
+        mediumUrl:
+          type: string
+        largeUrl:
+          type: string
     ReviewSummary:
       type: object
       properties:

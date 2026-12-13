@@ -9,8 +9,11 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.media.api.MediaApi;
+import com.kovil.media.api.MediaPurpose;
 import com.kovil.review.api.ReviewDtos.FitFeedback;
 import com.kovil.review.api.ReviewDtos.ReviewRequest;
+import com.kovil.review.api.ReviewEvents;
 import com.kovil.review.api.ReviewPurchasePort;
 import com.kovil.review.api.ReviewPurchasePort.DeliveredPurchase;
 import com.kovil.review.internal.ReviewProductRepository.ProductRef;
@@ -21,6 +24,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 
 class ReviewServiceTest {
@@ -33,6 +37,8 @@ class ReviewServiceTest {
   private ReviewProductRepository products;
   private ReviewPurchasePort purchases;
   private ReviewService service;
+  private MediaApi media;
+  private ApplicationEventPublisher events;
 
   @BeforeEach
   void setUp() {
@@ -40,14 +46,11 @@ class ReviewServiceTest {
     stats = mock(ReviewStatsRepository.class);
     products = mock(ReviewProductRepository.class);
     purchases = mock(ReviewPurchasePort.class);
+    media = mock(MediaApi.class);
+    events = mock(ApplicationEventPublisher.class);
     service =
         new ReviewService(
-            reviews,
-            stats,
-            products,
-            purchases,
-            mock(RateLimiter.class),
-            mock(org.springframework.context.ApplicationEventPublisher.class));
+            reviews, stats, products, purchases, mock(RateLimiter.class), events, media);
     when(products.findByPublicId(PRODUCT)).thenReturn(Optional.of(new ProductRef(7L, PRODUCT, 9L)));
   }
 
@@ -94,6 +97,35 @@ class ReviewServiceTest {
     assertThatThrownBy(() -> service.create(USER, PRODUCT, foreign))
         .isInstanceOf(ApiException.class);
     verify(purchases, never()).findDeliveredPurchase(anyLong(), any());
+  }
+
+  @Test
+  void mediaPhotosAreCheckedStoredAndCountAsAPhotoReview() {
+    UUID photo = UUID.fromString("0190a000-0000-7000-8000-0000000000aa");
+    UUID order = UUID.randomUUID();
+    when(purchases.findDeliveredPurchase(USER, PRODUCT))
+        .thenReturn(Optional.of(new DeliveredPurchase(order, UUID.randomUUID(), 30_000L)));
+    when(reviews.insert(any(), eq(7L), eq(USER), any(), any())).thenReturn(Optional.of(5L));
+    when(reviews.findById(5L)).thenReturn(Optional.of(mock(ReviewRow.class)));
+    ReviewRequest withPhoto =
+        new ReviewRequest(
+            5,
+            null,
+            null,
+            null,
+            false,
+            null,
+            "Great stretch and the long length is perfect.",
+            List.of(),
+            null,
+            List.of(photo));
+
+    service.create(USER, PRODUCT, withPhoto);
+
+    verify(media).requireReadyOwned(USER, MediaPurpose.REVIEW, List.of(photo));
+    verify(reviews).replaceMedia(5L, List.of(photo.toString()));
+    verify(events)
+        .publishEvent(new ReviewEvents.ReviewPublished(USER, order, 7L, true, 45, 30_000L));
   }
 
   private static ReviewRequest request() {

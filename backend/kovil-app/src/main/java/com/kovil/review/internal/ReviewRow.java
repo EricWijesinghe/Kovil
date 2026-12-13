@@ -1,5 +1,6 @@
 package com.kovil.review.internal;
 
+import com.kovil.review.api.ReviewDtos;
 import com.kovil.review.api.ReviewDtos.FitFeedback;
 import com.kovil.review.api.ReviewDtos.ReviewStatus;
 import com.kovil.review.api.ReviewDtos.ReviewView;
@@ -69,7 +70,7 @@ record ReviewRow(
         instant(rs, "hold_until"));
   }
 
-  ReviewView toView(List<String> mediaKeys) {
+  ReviewView toView(List<String> mediaKeys, List<ReviewDtos.ReviewPhoto> photos) {
     return new ReviewView(
         publicId,
         productPublicId,
@@ -87,7 +88,8 @@ record ReviewRow(
         createdAt,
         updatedAt,
         usualSize,
-        pointsRewarded);
+        pointsRewarded,
+        photos);
   }
 
   private static Instant instant(ResultSet rs, String column) throws SQLException {

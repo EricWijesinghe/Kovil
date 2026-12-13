@@ -1,5 +1,7 @@
 package com.kovil.review.internal;
 
+import com.kovil.media.api.MediaApi;
+import com.kovil.media.api.MediaView;
 import com.kovil.review.api.ReviewDtos.ReviewRequest;
 import com.kovil.review.api.ReviewDtos.ReviewStatus;
 import com.kovil.review.api.ReviewDtos.ReviewView;
@@ -22,10 +24,12 @@ class ReviewRepository {
   private final JdbcClient jdbc;
   private final BodyMetricCipher metrics;
   private final RowMapper<ReviewRow> mapper;
+  private final MediaApi media;
 
-  ReviewRepository(JdbcClient jdbc, BodyMetricCipher metrics) {
+  ReviewRepository(JdbcClient jdbc, BodyMetricCipher metrics, MediaApi media) {
     this.jdbc = jdbc;
     this.metrics = metrics;
+    this.media = media;
     this.mapper = (rs, rowNum) -> ReviewRow.map(rs, rowNum, metrics);
   }
 
@@ -242,8 +246,27 @@ class ReviewRepository {
   }
 
   List<ReviewView> views(List<ReviewRow> rows) {
-    Map<Long, List<String>> media = mediaFor(rows.stream().map(ReviewRow::id).toList());
-    return rows.stream().map(r -> r.toView(media.getOrDefault(r.id(), List.of()))).toList();
+    Map<Long, List<String>> stored = mediaFor(rows.stream().map(ReviewRow::id).toList());
+    List<UUID> ids =
+        stored.values().stream()
+            .flatMap(List::stream)
+            .map(ReviewMedia::mediaId)
+            .flatMap(Optional::stream)
+            .toList();
+    Map<UUID, MediaView> views =
+        ids.isEmpty()
+            ? Map.of()
+            : media.publicViews(ids).stream()
+                .collect(Collectors.toMap(MediaView::id, v -> v, (a, b) -> a));
+    return rows.stream()
+        .map(
+            r -> {
+              List<String> mine = stored.getOrDefault(r.id(), List.of());
+              return r.toView(
+                  mine.stream().filter(ReviewMedia::isLegacyKey).toList(),
+                  ReviewMedia.photos(mine, views));
+            })
+        .toList();
   }
 
   ReviewView view(ReviewRow row) {
