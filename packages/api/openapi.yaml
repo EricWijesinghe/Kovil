@@ -7703,7 +7703,7 @@ paths:
         '404':
           $ref: '#/components/responses/Problem'
         '409':
-          description: NO_OPEN_APPLICATION when no REQUESTED or VERIFYING application exists and the latest is not REJECTED
+          description: NO_OPEN_APPLICATION when no REQUESTED or VERIFYING application exists and the latest is not REJECTED with a rejected document
           content:
             application/problem+json:
               schema:

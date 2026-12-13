@@ -2,7 +2,8 @@ package com.kovil.seller.internal;
 
 /**
  * Who may upload onboarding documents: an applicant with an open application, or one whose latest
- * application was rejected (S-02: fix the rejected document, then reapply).
+ * application was rejected and who still has a rejected document to replace (S-02: fix it, then
+ * reapply). A whole-application rejection alone does not reopen uploads.
  */
 final class DocumentUploadGate {
 
@@ -12,8 +13,10 @@ final class DocumentUploadGate {
     if (repo.findOpenByUser(userId).isPresent()) {
       return true;
     }
-    return repo.findLatestByUser(userId)
-        .map(latest -> latest.status() == SellerApplicationStatus.REJECTED)
-        .orElse(false);
+    boolean latestRejected =
+        repo.findLatestByUser(userId)
+            .map(latest -> latest.status() == SellerApplicationStatus.REJECTED)
+            .orElse(false);
+    return latestRejected && repo.hasRejectedDocument(userId);
   }
 }

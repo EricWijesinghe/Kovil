@@ -106,6 +106,8 @@ class SellerDocumentRejectionIT extends PostgresIntegrationTest {
         .containsExactly(
             new ApplicationDocument("BUSINESS_REG", "UPLOADED", null),
             new ApplicationDocument("SALES_REG", "UPLOADED", null));
+    // Nothing left to fix: uploads close again until the applicant reapplies.
+    assertThat(DocumentUploadGate.accepts(repo, user)).isFalse();
 
     ApplicationView second = service.apply(user, draft(regNo));
     assertThat(second.status()).isEqualTo("REQUESTED");

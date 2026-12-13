@@ -9,7 +9,7 @@ public interface OpenSellerApplicationQuery {
 
   /**
    * True when the user has a seller application in REQUESTED or VERIFYING, or the latest one was
-   * REJECTED (the applicant re-uploads the rejected document before reapplying).
+   * REJECTED with a document still rejected (the applicant re-uploads it before reapplying).
    */
   boolean hasOpenApplication(long userId);
 }

@@ -17000,7 +17000,7 @@ export interface operations {
             };
             400: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
-            /** @description NO_OPEN_APPLICATION when no REQUESTED or VERIFYING application exists and the latest is not REJECTED */
+            /** @description NO_OPEN_APPLICATION when no REQUESTED or VERIFYING application exists and the latest is not REJECTED with a rejected document */
             409: {
                 headers: {
                     [name: string]: unknown;
