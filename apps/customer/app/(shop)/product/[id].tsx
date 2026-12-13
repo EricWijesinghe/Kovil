@@ -44,6 +44,7 @@ import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
 import { signInHref } from "../../../src/auth/signInHref";
 import { ProductBadges } from "../../../src/product/ProductBadges";
 import { ProductDetails } from "../../../src/product/ProductDetails";
+import { FxPriceLines } from "../../../src/fx/FxPriceLines";
 import { ShareSheet } from "../../../src/share/ShareSheet";
 import { WEB_ORIGIN, buildShareUrl } from "../../../src/share/shareUrl";
 
@@ -180,6 +181,7 @@ export default function ProductScreen() {
           <View style={styles.priceRow}>
             <View style={styles.priceText}>
               <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
+              <FxPriceLines krw={p.priceKrw} detail />
               <Txt variant="caption" dim>{t("payment.notice.productKrw")}</Txt>
             </View>
             <Press onPress={() => setCouponsOpen(true)} accessibilityRole="button" accessibilityLabel={t("coupon.product.button")} style={styles.coupon}>
@@ -187,6 +189,7 @@ export default function ProductScreen() {
               <Txt variant="caption" tone={color.text}>{t("coupon.product.button")}</Txt>
             </Press>
           </View>
+          {p.cosmetic ? <Txt variant="caption" tone={color.danger}>{t("pdp.cosmeticNoReturn")}</Txt> : null}
           <SellerBlock seller={p.seller} storeId={storeId} token={token ?? null} />
           <FitSummary productId={p.id} locale={locale} />
           <SizeRecommendationBadge productId={p.id} locale={locale} />

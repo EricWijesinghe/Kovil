@@ -17,6 +17,7 @@ import Animated, { useReducedMotion } from "react-native-reanimated";
 import type { ProductSummary } from "../api/types";
 import type { FeedSource } from "../home/feedApi";
 import { useT } from "../i18n";
+import { FxPriceLines } from "../fx/FxPriceLines";
 import { tileBadge } from "./tileBadge";
 
 /** Shared-element tag: the card's image and the detail's first image morph into each other (zoom). */
@@ -95,6 +96,7 @@ export function ProductTile({
             {p.title}
           </Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} />
+          <FxPriceLines krw={p.priceKrw} />
         </View>
       </Glass>
     </Press>

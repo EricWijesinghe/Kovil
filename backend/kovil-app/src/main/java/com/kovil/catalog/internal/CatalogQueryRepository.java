@@ -288,6 +288,7 @@ class CatalogQueryRepository {
         rs.getString("origin_country"),
         rs.getTimestamp("created_at").toInstant(),
         rs.getBoolean("is_best"),
+        rs.getBoolean("is_cosmetics"),
         cosmetics(rs),
         sizeKind(rs));
   }
@@ -365,6 +366,7 @@ class CatalogQueryRepository {
       String originCountry,
       Instant createdAt,
       boolean best,
+      boolean cosmetic,
       CatalogDtos.Cosmetics cosmetics,
       SizeConversion.SizeKind sizeKind) {}
 }
