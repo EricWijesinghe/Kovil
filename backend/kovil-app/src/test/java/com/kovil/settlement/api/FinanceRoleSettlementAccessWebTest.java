@@ -1,4 +1,4 @@
-package com.kovil.rbac;
+package com.kovil.settlement.api;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -12,10 +12,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.kovil.returns.api.AdminDiscretionaryRefundController;
-import com.kovil.returns.internal.DiscretionaryRefundService;
-import com.kovil.settlement.api.AdminFeePolicyController;
-import com.kovil.settlement.api.AdminSettlementController;
+import com.kovil.rbac.MethodSecurityConfig;
+import com.kovil.rbac.MigrationSeeds;
 import com.kovil.settlement.api.SettlementDtos.WeeklyStatement;
 import com.kovil.settlement.internal.FeePolicyAdminService;
 import com.kovil.settlement.internal.ReconciliationService;
@@ -26,7 +24,6 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -40,16 +37,13 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 /**
  * TG-B5 / SP 2.8: the 재무 (FINANCE) role processes refunds, payouts and payment fees. Each request
  * carries exactly the grants the migrations give the role, so this pins seed and annotation
- * together (refund lookup/resend: AdminRefundControllerFinanceRoleTest). Category commission and
- * the PG contract rate stay ADMIN; STAFF gains nothing.
+ * together (refunds: AdminRefundControllerFinanceRoleTest, approvals:
+ * AdminDiscretionaryRefundFinanceRoleTest). Category commission and the PG contract rate stay
+ * ADMIN; STAFF gains nothing.
  */
-@WebMvcTest({
-  AdminFeePolicyController.class,
-  AdminSettlementController.class,
-  AdminDiscretionaryRefundController.class
-})
+@WebMvcTest({AdminFeePolicyController.class, AdminSettlementController.class})
 @Import(MethodSecurityConfig.class)
-class FinanceRoleAccessWebTest {
+class FinanceRoleSettlementAccessWebTest {
 
   private static final String PAYMENT_FEE = "{\"method\":\"DOMESTIC_CARD\",\"rateBp\":200}";
   private static final String COMMISSION = "{\"categoryId\":null,\"rateBp\":300}";
@@ -60,7 +54,6 @@ class FinanceRoleAccessWebTest {
   @MockitoBean private FeePolicyAdminService fees;
   @MockitoBean private ReconciliationService reconciliation;
   @MockitoBean private WeeklyStatementService weekly;
-  @MockitoBean private DiscretionaryRefundService discretionary;
   @MockitoBean private Clock clock;
 
   private static RequestPostProcessor as(Role role) {
@@ -131,19 +124,6 @@ class FinanceRoleAccessWebTest {
   }
 
   @Test
-  void financeApprovesDiscretionaryRefunds() throws Exception {
-    UUID id = UUID.randomUUID();
-    mvc.perform(get("/v1/admin/discretionary-refunds").with(as(Role.FINANCE)))
-        .andExpect(status().isOk());
-    mvc.perform(
-            post("/v1/admin/discretionary-refunds/" + id + "/approve")
-                .with(as(Role.FINANCE))
-                .with(csrf()))
-        .andExpect(status().isOk());
-    verify(discretionary).approve(eq(7L), eq(id), any());
-  }
-
-  @Test
   void staffGetsNoFinanceWrites() throws Exception {
     mvc.perform(
             post("/v1/admin/fee-policies/payment-methods")
@@ -157,12 +137,7 @@ class FinanceRoleAccessWebTest {
                 .with(as(Role.STAFF))
                 .with(csrf()))
         .andExpect(status().isForbidden());
-    mvc.perform(
-            post("/v1/admin/discretionary-refunds/" + UUID.randomUUID() + "/approve")
-                .with(as(Role.STAFF))
-                .with(csrf()))
-        .andExpect(status().isForbidden());
-    verifyNoInteractions(fees, weekly, discretionary);
+    verifyNoInteractions(fees, weekly);
   }
 
   @Test
