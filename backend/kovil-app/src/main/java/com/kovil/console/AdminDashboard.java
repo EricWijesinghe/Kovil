@@ -26,7 +26,9 @@ public record AdminDashboard(Kpis kpis, List<DailyPoint> trend, Commerce commerc
       /** Invoice-monitor items by category (items, not distinct orders). */
       long trackingMissingEntry,
       long trackingNotCollected,
-      long trackingOther) {}
+      long trackingOther,
+      /** Seller-rejected claims the buyer escalated (도움 요청), still awaiting KOVIL. */
+      long rejectionAppeals) {}
 
   public record DailyPoint(
       LocalDate date,

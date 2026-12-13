@@ -53,6 +53,7 @@
   "dash.kpi.productsToday": "Products registered today",
   "dash.kpi.productsTodaySub": "Incl. edits {touched} · reviewed {pct}%",
   "dash.kpi.chatsOverdueSub": "Over 24 business hours",
+  "dash.kpi.rejectionAppealsSub": "{count} seller-rejection appeals",
   "dash.kpi.trackingSub": "Missing entry {missing} · not collected {notCollected} · other {other}",
   "dash.kpi.reportedPosts": "Reported posts",
   "dash.kpi.autoHiddenSub": "Auto-hidden {count}",
