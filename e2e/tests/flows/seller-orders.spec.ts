@@ -1,11 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { fixture, mockApi } from "../fixtures/api";
-import { FLOW_USE, openSignedIn, sessionAs } from "./flow-helpers";
+import { FLOW_USE, openSignedIn, sellerLanguage, sessionAs } from "./flow-helpers";
 
 // Seller order handling: mark preparing, then ship with tracking. fixtures/api/v1/seller/orders holds one
 // PREPARING and one PAID order; the screen reloads the list after each action, so each step swaps in the next list.
 
 test.use(FLOW_USE);
+
+// Seller copy below is English; seller mode is Korean by default.
+test.beforeEach(({ page }) => sellerLanguage(page, "en"));
 
 const SELLER = sessionAs(["CUSTOMER", "SELLER"]);
 type SellerOrder = { status: string; shipment: unknown };

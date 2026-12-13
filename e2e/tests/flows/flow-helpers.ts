@@ -55,6 +55,14 @@ export async function openApp(page: Page, path: string, overrides?: ApiOverrides
   expect(response?.status(), `${path} must not 5xx`).toBeLessThan(500);
 }
 
+/** Seller mode keeps its own language (apps/customer/src/sellerMode/modeStore.ts), Korean unless chosen. */
+export const SELLER_LOCALE_KEY = "kovil.sellerLocale.v1";
+
+/** Seeds the seller-mode language before the app loads, for specs that assert seller copy in one language. */
+export async function sellerLanguage(page: Page, code: "ko" | "en"): Promise<void> {
+  await page.addInitScript(([key, value]) => window.localStorage.setItem(key, value), [SELLER_LOCALE_KEY, code] as const);
+}
+
 /** Session answer for a role (fixtures/api/v1/auth/password/sign-in/POST.json is the CUSTOMER one). */
 export const sessionAs = (roles: string[]): ApiOverrides => ({
   "POST /v1/auth/password/sign-in": {

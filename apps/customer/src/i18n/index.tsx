@@ -183,6 +183,10 @@ type Ctx = {
 };
 const I18nCtx = createContext<Ctx | null>(null);
 
+/** Provider internals a nested I18nScope needs: the shared dictionaries and a way to load another locale. */
+type Internals = { dicts: Partial<Record<Locale, Dict>>; ensure: (l: Locale) => void };
+const InternalsCtx = createContext<Internals | null>(null);
+
 /** Ordered device preferences (navigator.languages first), so the first supported entry wins. */
 function deviceLocales(): string[] {
   const prefs = typeof navigator !== "undefined" && Array.isArray(navigator.languages) ? [...navigator.languages] : [];
@@ -207,14 +211,15 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
 
   // Tracks requested loads, not loaded dicts: addMessages can create a locale entry before its chunk arrives.
   const requested = useRef(new Set<Locale>());
-  useEffect(() => {
-    const loader = LOADERS[locale];
-    if (!loader || requested.current.has(locale)) return;
-    requested.current.add(locale);
+  const ensure = useCallback((l: Locale) => {
+    const loader = LOADERS[l];
+    if (!loader || requested.current.has(l)) return;
+    requested.current.add(l);
     loader()
-      .then((m) => setDicts((d) => ({ ...d, [locale]: { ...flatten(m.default), ...d[locale] } })))
-      .catch(() => requested.current.delete(locale));
-  }, [locale]);
+      .then((m) => setDicts((d) => ({ ...d, [l]: { ...flatten(m.default), ...d[l] } })))
+      .catch(() => requested.current.delete(l));
+  }, []);
+  useEffect(() => ensure(locale), [ensure, locale]);
 
   useEffect(() => {
     const rtl = isRtl(locale);
@@ -239,6 +244,28 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
   const value = useMemo<Ctx>(
     () => ({ locale, setLocale, t: (key, args) => translate(dicts, locale, key, args), addMessages }),
     [locale, dicts, setLocale, addMessages],
+  );
+  const internals = useMemo<Internals>(() => ({ dicts, ensure }), [dicts, ensure]);
+  return (
+    <InternalsCtx.Provider value={internals}>
+      <I18nCtx.Provider value={value}>{children}</I18nCtx.Provider>
+    </InternalsCtx.Provider>
+  );
+}
+
+/**
+ * Overrides the display locale for a subtree (seller mode is Korean by default while the customer app keeps
+ * its own choice). The scope owns its locale and setter; dictionaries and addMessages stay shared.
+ */
+export function I18nScope({ locale, setLocale, children }: { locale: Locale; setLocale: (l: Locale) => void; children: ReactNode }) {
+  const parent = useT();
+  const internals = useContext(InternalsCtx);
+  if (!internals) throw new Error("I18nScope must be used inside I18nProvider");
+  const { dicts, ensure } = internals;
+  useEffect(() => ensure(locale), [ensure, locale]);
+  const value = useMemo<Ctx>(
+    () => ({ locale, setLocale, t: (key, args) => translate(dicts, locale, key, args), addMessages: parent.addMessages }),
+    [locale, setLocale, dicts, parent.addMessages],
   );
   return <I18nCtx.Provider value={value}>{children}</I18nCtx.Provider>;
 }

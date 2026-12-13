@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { FLOW_USE, fixme, openSignedIn, sessionAs } from "./flow-helpers";
+import { FLOW_USE, fixme, openSignedIn, sellerLanguage, sessionAs } from "./flow-helpers";
 
 // Seller story chain: apply (S-01) → approved → product registration (s-reg-1..6, s-reg-done) → order confirm
 // → invoice entry (s-invoice) → settlement (s-settle). Signed in as a seller; API answered from fixtures/api.
@@ -9,6 +9,9 @@ import { FLOW_USE, fixme, openSignedIn, sessionAs } from "./flow-helpers";
 // those steps stay fixme until both merge.
 
 test.use(FLOW_USE);
+
+// Seller copy below is English; seller mode is Korean by default.
+test.beforeEach(({ page }) => sellerLanguage(page, "en"));
 
 const SELLER = sessionAs(["CUSTOMER", "SELLER"]);
 const SELLER_APPLY_NO_SCREEN = "seller application form (s-apply) has no route; onboarding/status only shows status";

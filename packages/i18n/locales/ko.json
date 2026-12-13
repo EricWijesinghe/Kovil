@@ -421,6 +421,7 @@
     "signInPrompt": "로그인하면 주문과 찜 목록을 저장할 수 있습니다.",
     "language": "언어",
     "sellerMode": "판매자 모드",
+    "becomeSeller": "판매자 입점 신청",
     "soldBy": "판매자 {name}",
     "sellerIdentity": "판매자 정보",
     "representative": "대표자",

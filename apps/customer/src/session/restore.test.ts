@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Session } from "../api/types";
-import { restoreSession, type RefreshStore } from "./restore";
+import { refreshNow, restoreSession, type RefreshStore } from "./restore";
 
 const session = (refreshToken: string | null): Session => ({
   accessToken: "access",
@@ -49,5 +49,29 @@ describe("restoreSession", () => {
     const refresh = async () => { throw new TypeError("Network request failed"); };
     expect(await restoreSession(store, refresh, isUnauthorized)).toBeNull();
     expect(store.value()).toBe("kept");
+  });
+});
+
+describe("refreshNow", () => {
+  it("re-issues with the stored token, saves the rotated one and returns the new roles", async () => {
+    const store = memoryStore("old");
+    const approved: Session = { ...session("new"), me: { ...session("new").me, roles: ["CUSTOMER", "SELLER"] } };
+    const refresh = vi.fn(async () => approved);
+    const next = await refreshNow(store, refresh);
+    expect(refresh).toHaveBeenCalledWith("old");
+    expect(next.me.roles).toContain("SELLER");
+    expect(store.value()).toBe("new");
+  });
+
+  it("asks without a token when none is stored (cookie session) and keeps the store empty", async () => {
+    const store = memoryStore(null);
+    const refresh = vi.fn(async () => session(null));
+    await refreshNow(store, refresh);
+    expect(refresh).toHaveBeenCalledWith(undefined);
+    expect(store.value()).toBeNull();
+  });
+
+  it("propagates a failed refresh", async () => {
+    await expect(refreshNow(memoryStore("old"), async () => { throw new Unauthorized(); })).rejects.toBeInstanceOf(Unauthorized);
   });
 });

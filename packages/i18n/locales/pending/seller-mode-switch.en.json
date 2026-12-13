@@ -1,0 +1,57 @@
+{
+  "sellerMode": {
+    "chip": "Seller",
+    "toShop": "Shop as a customer",
+    "switchLanguage": "Switch language to {language}",
+    "languageName": {
+      "ko": "한국어",
+      "en": "English"
+    },
+    "today": {
+      "title": "Today's to-dos",
+      "count": "{count} tasks",
+      "cardsAria": "Today's tasks",
+      "kpi": {
+        "newOrders": "New orders",
+        "shipDue": "Ship deadline soon",
+        "invoiceMissing": "Tracking number missing",
+        "chatAwaitingReply": "Awaiting reply",
+        "claims": "Claims",
+        "cancelRequests": "Cancel requests"
+      },
+      "loadFailed": "We could not load today's tasks.",
+      "retry": "Try again",
+      "menu": "All menus"
+    },
+    "apply": {
+      "title": "Apply to sell on KOVIL",
+      "reviewTitle": "Your application is under review",
+      "reviewBody": "We usually send the result by KakaoTalk and email within 2 business days.",
+      "submittedAt": "Submitted",
+      "rejectedTitle": "Your application was returned",
+      "rejectedReason": "Reason",
+      "reapply": "Fix and reapply",
+      "approvedTitle": "Your store is approved",
+      "refreshing": "Turning on seller mode…",
+      "refreshFailed": "We could not turn on seller mode. Sign in again or try once more.",
+      "retry": "Try again",
+      "loadFailed": "We could not load your application.",
+      "documents": "Upload documents"
+    },
+    "terms": {
+      "title": "Your store is approved",
+      "subtitle": "Agree to the terms to start listing products right away.",
+      "rows": {
+        "sellerTerms": "[Required] Seller terms of use",
+        "feeNotice": "[Required] Fee notice: sales commission 3% per category; payment fees at actual PG cost per payment method (overseas cards 3.4% · domestic cards 2.2% · bank transfer 1.5%)",
+        "personalData": "[Required] Consent to entrust personal data processing",
+        "marketing": "[Optional] Receive seller education and promotion messages"
+      },
+      "requiredHint": "Agree to all required items to continue.",
+      "start": "Agree and start",
+      "saveFailed": "We could not save your consent. Please try again.",
+      "loadFailed": "We could not load your terms status.",
+      "retry": "Try again"
+    }
+  }
+}

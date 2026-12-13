@@ -421,6 +421,7 @@
     "signInPrompt": "Sign in to save orders and your wishlist.",
     "language": "Language",
     "sellerMode": "Seller mode",
+    "becomeSeller": "Become a seller",
     "soldBy": "Sold by {name}",
     "sellerIdentity": "Seller information",
     "representative": "Representative",

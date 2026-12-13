@@ -1,10 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fixture, mockApi } from "../fixtures/api";
-import { FLOW_USE, openSignedIn, sessionAs } from "../flows/flow-helpers";
+import { FLOW_USE, openSignedIn, sellerLanguage, sessionAs } from "../flows/flow-helpers";
 
 // Seller claim review (S-27, S-28) on the customer web export, signed in as a seller; the claim comes from
 // fixtures/api/v1/seller/returns. Seller screens live in apps/customer, so this runs in the visual project (VISUAL_QA=1).
 test.use(FLOW_USE);
+
+// Seller copy below is English; seller mode is Korean by default.
+test.beforeEach(({ page }) => sellerLanguage(page, "en"));
 
 const SELLER = sessionAs(["CUSTOMER", "SELLER"]);
 

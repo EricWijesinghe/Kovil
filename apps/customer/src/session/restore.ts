@@ -27,3 +27,14 @@ export async function restoreSession(
     return null;
   }
 }
+
+/**
+ * Re-issues the session now so role changes reach the client (an approved seller application adds SELLER).
+ * Uses the stored token when there is one; otherwise the server falls back to its refresh cookie. Throws on failure.
+ */
+export async function refreshNow(store: RefreshStore, refresh: (token?: string) => Promise<Session>): Promise<Session> {
+  const stored = await store.load();
+  const next = await refresh(stored ?? undefined);
+  if (next.refreshToken) await store.save(next.refreshToken);
+  return next;
+}
