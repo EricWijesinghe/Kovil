@@ -117,6 +117,11 @@ class SettlementPosting {
     if (itemsGrossKrw <= 0 || itemsGrossKrw > row.remainingGrossKrw()) {
       throw new IllegalArgumentException("cancel exceeds unrefunded amount for " + sellerOrderId);
     }
+    if (row.remainingGrossKrw() - itemsGrossKrw > repository.shippingKrw(sellerOrderId)) {
+      // Only the shipping may sit outside the priced items; anything more means the returns math
+      // and this line disagree, and reversing it would pay the buyer back what was never refunded.
+      throw new IllegalStateException("cancel leaves more than shipping on " + sellerOrderId);
+    }
     return reverse(
         sellerOrderId, sellerOrderId, row.remainingGrossKrw(), recoveryKrw, sellerRecoveryKrw);
   }

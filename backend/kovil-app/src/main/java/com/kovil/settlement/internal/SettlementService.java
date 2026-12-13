@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
@@ -92,11 +93,17 @@ public class SettlementService {
 
   /** The payment method's rate; the default policy's rate when the method has none. */
   private int pgFeeBp(UUID paymentId, Instant at) {
-    return repository
-        .paidWith(paymentId)
-        .flatMap(p -> PgFeeMethod.classify(p.method(), p.cardBrand(), p.domesticCard()))
-        .flatMap(method -> policies.paymentMethodBp(method, at))
-        .orElseGet(() -> policies.current(null, at).pgPassThroughBp());
+    Optional<Integer> methodBp =
+        repository
+            .paidWith(paymentId)
+            .flatMap(p -> PgFeeMethod.classify(p.method(), p.cardBrand(), p.domesticCard()))
+            .flatMap(method -> policies.paymentMethodBp(method, at));
+    if (methodBp.isPresent()) {
+      return methodBp.get();
+    }
+    int fallback = policies.current(null, at).pgPassThroughBp();
+    LOG.warn("payment fee falls back to default rate paymentId={} bp={}", paymentId, fallback);
+    return fallback;
   }
 
   /** 구매확정: the buyer confirmed, so the payable releases now. */

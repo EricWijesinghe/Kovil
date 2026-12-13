@@ -33,6 +33,7 @@ class SettlementPostingReverseTest {
           repository, poster, Clock.fixed(Instant.parse("2026-12-08T00:00:00Z"), ZoneOffset.UTC));
 
   private void line(String status, long refundedPayable, long refundedFee) {
+    when(repository.shippingKrw(sellerOrderId)).thenReturn(100L);
     SettlementRow row =
         new SettlementRow(sellerOrderId, SELLER, status, SPLIT, refundedPayable, refundedFee);
     when(repository.lockRow(sellerOrderId)).thenReturn(Optional.of(row));
@@ -94,6 +95,16 @@ class SettlementPostingReverseTest {
             sellerOrderId,
             LedgerJournals.releaseReversed(SELLER, 600L, 540L, 60L));
     verify(repository).applyRefund(sellerOrderId, 540L, 60L, "REVERSED");
+  }
+
+  @Test
+  void cancelWhoseItemsLeaveMoreThanTheShippingUnreversedIsRejected() {
+    // Arrange: remaining 1000 but only 800 of items priced: 200 left exceeds 100 shipping
+    line("PENDING", 0, 0);
+
+    // Act and assert: ledger and cash refund would diverge, so fail loudly
+    assertThatThrownBy(() -> posting.cancel(sellerOrderId, 800L, 0L, 0L))
+        .isInstanceOf(IllegalStateException.class);
   }
 
   @Test

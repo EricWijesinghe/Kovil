@@ -28,9 +28,11 @@ final class PgFeeMethod {
    */
   static Optional<String> classify(String method, String cardBrand, Boolean domesticCard) {
     if ("CARD".equals(method)) {
+      // A stored domestic flag is authoritative; the issuer label is the fallback.
       boolean overseas =
-          Boolean.FALSE.equals(domesticCard)
-              || (cardBrand != null && OVERSEAS_CARD_BRANDS.contains(cardBrand));
+          domesticCard != null
+              ? !domesticCard
+              : cardBrand != null && OVERSEAS_CARD_BRANDS.contains(cardBrand);
       return Optional.of(overseas ? OVERSEAS_CARD : DOMESTIC_CARD);
     }
     if ("VBANK".equals(method) || "TRANSFER".equals(method)) {

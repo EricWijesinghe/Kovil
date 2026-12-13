@@ -72,6 +72,15 @@ class SettlementRepository {
         .list();
   }
 
+  /** Buyer shipping charged on one seller order; 0 when the row is missing. */
+  long shippingKrw(UUID sellerOrderId) {
+    return jdbc.sql("SELECT shipping_krw FROM seller_orders WHERE id = :id")
+        .param("id", sellerOrderId)
+        .query(Long.class)
+        .optional()
+        .orElse(0L);
+  }
+
   /** Line totals of the order grouped by seller order and the product's category. */
   List<CategoryAmount> itemsByCategory(UUID orderId) {
     return jdbc.sql(

@@ -28,6 +28,11 @@ class PgFeeMethodTest {
   }
 
   @Test
+  void storedDomesticFlagWinsOverTheBrandLabel() {
+    assertThat(PgFeeMethod.classify("CARD", "VISA", Boolean.TRUE)).contains("DOMESTIC_CARD");
+  }
+
+  @Test
   void accountPaymentsUseTheBankTransferRate() {
     assertThat(PgFeeMethod.classify("VBANK", null, null)).contains("BANK_TRANSFER");
     assertThat(PgFeeMethod.classify("TRANSFER", null, null)).contains("BANK_TRANSFER");
