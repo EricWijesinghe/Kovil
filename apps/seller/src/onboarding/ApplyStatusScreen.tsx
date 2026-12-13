@@ -8,6 +8,7 @@ import { Logo } from "../ui/Logo";
 import { Panel } from "../ui/Panel";
 import { getMyApplication } from "./applicationApi";
 import { applicantView } from "./applicationRules";
+import { DocumentUploadPanel } from "./DocumentUploadPanel";
 
 /** 신청 완료 · 심사 중 / 반려 / 승인, driven only by the server's application status. */
 export function ApplyStatusScreen() {
@@ -74,6 +75,7 @@ export function ApplyStatusScreen() {
           <dd className="tabular-nums">{data.id.slice(0, 8)}</dd>
         </dl>
       </Panel>
+      <DocumentUploadPanel session={session} />
     </Shell>
   );
 }
