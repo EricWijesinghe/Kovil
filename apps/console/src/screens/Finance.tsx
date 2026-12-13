@@ -6,6 +6,7 @@ import type { PaymentRefunds, PgCancelCheck, WeeklyStatement } from "../api/type
 import { formatDateTime, formatKrw } from "../i18n/format";
 import { t } from "../i18n/useT";
 import { reportDateParam } from "../payouts/payoutRules";
+import { SCREEN_MIN_ROLE } from "../auth/policy";
 import { Gate } from "../ui/Gate";
 import { Badge, Button, EmptyState, Failed, Field, Loading, PageTitle, Panel } from "../ui/primitives";
 import { ExceptionQueuePanel, VirtualAccountPanel } from "./FinancePayments";
@@ -15,7 +16,7 @@ import { createClaimApi } from "../claims/claimApi";
 import { createApiClient } from "../api/client";
 
 export function FinanceScreen() {
-  return <Gate min="ADMIN">{() => <FinanceView />}</Gate>;
+  return <Gate min={SCREEN_MIN_ROLE.finance}>{() => <FinanceView />}</Gate>;
 }
 
 function FinanceView() {

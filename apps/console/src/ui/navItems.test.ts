@@ -41,4 +41,13 @@ describe("admin sidebar nav", () => {
     expect(visibleNav("STAFF").some((n) => n.key === "adminAccounts")).toBe(false);
     expect(visibleNav("ADMIN").some((n) => n.key === "adminAccounts")).toBe(true);
   });
+
+  it("shows FINANCE its finance menus, and STAFF none of the new ones", () => {
+    const finance = visibleNav("FINANCE").map((n) => n.key);
+    expect(finance).toEqual(expect.arrayContaining(["finance", "payouts", "fees"]));
+    expect(finance).not.toContain("adminAccounts");
+    const staff = visibleNav("STAFF").map((n) => n.key);
+    expect(staff).not.toContain("finance");
+    expect(staff).not.toContain("fees");
+  });
 });

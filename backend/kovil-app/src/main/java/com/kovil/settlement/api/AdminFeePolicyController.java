@@ -2,6 +2,7 @@ package com.kovil.settlement.api;
 
 import static com.kovil.settlement.api.SettlementPermissions.FEE_POLICY_MANAGE;
 import static com.kovil.settlement.api.SettlementPermissions.FINANCE_SETTLEMENT_READ;
+import static com.kovil.settlement.api.SettlementPermissions.PAYMENT_FEE_MANAGE;
 
 import com.kovil.settlement.api.FeePolicyDtos.CommissionChangeRequest;
 import com.kovil.settlement.api.FeePolicyDtos.FeeChangeResult;
@@ -27,13 +28,18 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Fee rate screens: reads need finance read, changes are ADMIN-only and versioned. */
+/**
+ * Fee rate screens: reads need finance read; changes are versioned. Category commission and the PG
+ * contract rate are ADMIN-only; payment fee rates are also open to FINANCE (SP 2.8 결제수수료).
+ */
 @RestController
 @RequestMapping("/v1/admin/fee-policies")
 public class AdminFeePolicyController {
 
   private static final String READ = "hasAuthority('" + FINANCE_SETTLEMENT_READ + "')";
   private static final String MANAGE = "hasAuthority('" + FEE_POLICY_MANAGE + "')";
+  private static final String MANAGE_PAYMENT_FEE =
+      "hasAnyAuthority('" + FEE_POLICY_MANAGE + "', '" + PAYMENT_FEE_MANAGE + "')";
 
   private final FeePolicyAdminService fees;
 
@@ -65,7 +71,7 @@ public class AdminFeePolicyController {
 
   @PostMapping("/payment-methods")
   @ResponseStatus(HttpStatus.CREATED)
-  @PreAuthorize(MANAGE)
+  @PreAuthorize(MANAGE_PAYMENT_FEE)
   public FeeChangeResult changePaymentMethod(
       Authentication authentication,
       @RequestHeader(value = StepUpVerifier.HEADER, required = false) String stepUpToken,

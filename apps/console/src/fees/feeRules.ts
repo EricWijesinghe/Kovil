@@ -1,4 +1,6 @@
 // Pure fee-rate rules for the admin fee screens. Rates travel as basis points (100 bp = 1 %).
+import { canEditCommission, canEditPaymentFee, type Role } from "../auth/policy";
+
 export const NOTICE_DAYS = 30;
 const DAY_MS = 86_400_000;
 const KST_OFFSET = "+09:00";
@@ -45,4 +47,12 @@ export const effectiveFromParam = (date: string): string => `${date}T00:00:00${K
 export const dateIsValid = (currentBp: number, nextBp: number, date: string, now: Date): boolean => {
   if (!isIncrease(currentBp, nextBp)) return true;
   return date !== "" && date >= earliestIncreaseDate(now);
+};
+
+export type FeeTab = "commission" | "payment" | "history";
+
+/** Tabs a role sees: commission for ADMIN+, payment fee (결제수수료) and history for FINANCE+ (SP 2.8). */
+export const feeTabsFor = (role: Role): FeeTab[] => {
+  if (!canEditPaymentFee(role)) return [];
+  return canEditCommission(role) ? ["commission", "payment", "history"] : ["payment", "history"];
 };

@@ -1,4 +1,4 @@
-import { atLeast, canManageSellerCoupons, canSeeSetting, isConsoleRole, mayAssignRole, mayEditUserRole } from "./policy";
+import { atLeast, canEditCommission, canEditPaymentFee, canManageSellerCoupons, canSeeSetting, isConsoleRole, mayAssignRole, mayEditUserRole, SCREEN_MIN_ROLE } from "./policy";
 
 describe("role hierarchy", () => {
   it("orders DEVELOPER > ADMIN > STAFF", () => {
@@ -57,5 +57,35 @@ describe("seller coupon review gate", () => {
     expect(canManageSellerCoupons("ADMIN")).toBe(true);
     expect(canManageSellerCoupons("DEVELOPER")).toBe(true);
     expect(canManageSellerCoupons("STAFF")).toBe(false);
+  });
+});
+
+describe("재무 (FINANCE) screens (SP 2.8, TG-B5)", () => {
+  it("opens finance, payouts and fees for FINANCE, ADMIN and DEVELOPER", () => {
+    for (const role of ["FINANCE", "ADMIN", "DEVELOPER"] as const) {
+      for (const key of ["finance", "payouts", "fees"] as const) {
+        expect(atLeast(role, SCREEN_MIN_ROLE[key]), `${role}:${key}`).toBe(true);
+      }
+    }
+  });
+
+  it("gives STAFF neither finance nor fees", () => {
+    expect(atLeast("STAFF", SCREEN_MIN_ROLE.finance)).toBe(false);
+    expect(atLeast("STAFF", SCREEN_MIN_ROLE.fees)).toBe(false);
+  });
+
+  it("lets FINANCE edit payment fees but keeps commission edits ADMIN", () => {
+    expect(canEditPaymentFee("FINANCE")).toBe(true);
+    expect(canEditCommission("FINANCE")).toBe(false);
+    expect(canEditPaymentFee("STAFF")).toBe(false);
+    expect(canEditCommission("ADMIN")).toBe(true);
+    expect(canEditPaymentFee("ADMIN")).toBe(true);
+    expect(canEditCommission("DEVELOPER")).toBe(true);
+  });
+
+  it("keeps ADMIN-only screens closed to FINANCE", () => {
+    for (const key of ["coupons", "users", "adminAccounts", "audit", "settings", "flags"] as const) {
+      expect(atLeast("FINANCE", SCREEN_MIN_ROLE[key]), key).toBe(false);
+    }
   });
 });

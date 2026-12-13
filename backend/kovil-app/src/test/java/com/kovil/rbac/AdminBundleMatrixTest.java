@@ -28,7 +28,18 @@ class AdminBundleMatrixTest {
             "finance:payment:read",
             "finance:payment:refund",
             "finance:refund:read",
-            "finance:settlement:read");
+            "finance:settlement:read",
+            "finance:settlement:write",
+            "settlement:paymentfee:manage");
+  }
+
+  /** SP 2.8: 재무 edits payment fees (결제수수료) but never category commission or the PG rate. */
+  @Test
+  void financeManagesPaymentFeesButNotCommission() {
+    assertThat(grants.get(Role.FINANCE)).doesNotContain("settlement:fee:manage");
+    assertThat(grants.get(Role.STAFF))
+        .doesNotContain(
+            "settlement:paymentfee:manage", "finance:settlement:write", "settlement:fee:manage");
   }
 
   @Test

@@ -39,7 +39,16 @@ export const canReadAudit = (role: Role): boolean => atLeast(role, "ADMIN");
 /** Seller coupon review, Stop and the duplicate-rule toggle are ADMIN actions (A2-06); the server re-checks. */
 export const canManageSellerCoupons = (role: Role): boolean => atLeast(role, "ADMIN");
 
-/** Minimum role per console screen. */
+/** Category commission and the PG contract rate stay ADMIN; the server re-checks settlement:fee:manage. */
+export const canEditCommission = (role: Role): boolean => atLeast(role, "ADMIN");
+
+/** 결제수수료 (payment fee) is also 재무's (SP 2.8); the server re-checks settlement:paymentfee:manage. */
+export const canEditPaymentFee = (role: Role): boolean => atLeast(role, "FINANCE");
+
+/**
+ * Minimum role per console screen. FINANCE ranks above STAFF, so a FINANCE floor opens a screen to
+ * FINANCE, ADMIN and DEVELOPER and never to STAFF.
+ */
 export const SCREEN_MIN_ROLE = {
   dashboard: "STAFF",
   review: "STAFF",
@@ -52,7 +61,7 @@ export const SCREEN_MIN_ROLE = {
   sellerApplications: "STAFF",
   returns: "STAFF",
   payouts: "STAFF",
-  fees: "ADMIN",
+  fees: "FINANCE",
   finance: "FINANCE",
   funnel: "STAFF",
   languages: "STAFF",
