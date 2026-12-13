@@ -39,6 +39,7 @@ class ChannelSenderTest {
   private static final EmailSuppressionRepository SUPPRESSIONS =
       mock(EmailSuppressionRepository.class);
   private static final UnsubscribeTokens UNSUBSCRIBE = mock(UnsubscribeTokens.class);
+  private static final WebPushFanout NO_WEB_PUSH = mock(WebPushFanout.class);
 
   @Test
   void alimtalkWithoutApprovedTemplateFailsSoChainFallsBackToSms() {
@@ -90,7 +91,8 @@ class ChannelSenderTest {
             new FakeIntegrationCredentials(),
             EMAILS,
             SUPPRESSIONS,
-            UNSUBSCRIBE)
+            UNSUBSCRIBE,
+            NO_WEB_PUSH)
         .send(NotifyChannel.PUSH, MESSAGE, TO, TEXT);
 
     verify(push, org.mockito.Mockito.times(2)).send(org.mockito.ArgumentMatchers.any());
@@ -112,9 +114,37 @@ class ChannelSenderTest {
                         new FakeIntegrationCredentials(),
                         EMAILS,
                         SUPPRESSIONS,
-                        UNSUBSCRIBE)
+                        UNSUBSCRIBE,
+                        NO_WEB_PUSH)
                     .send(NotifyChannel.PUSH, MESSAGE, TO, TEXT))
         .isInstanceOf(DeliveryException.class);
+  }
+
+  @Test
+  void pushReachesAnInstalledPwaWhenThereIsNoAppToken() {
+    DeviceTokenRepository devices = mock(DeviceTokenRepository.class);
+    when(devices.activeFor(anyLong())).thenReturn(List.of());
+    WebPushFanout web = mock(WebPushFanout.class);
+    List<WebPushSubscriptionRepository.Subscription> subs =
+        List.of(
+            new WebPushSubscriptionRepository.Subscription(
+                9L, "https://fcm.googleapis.com/fcm/send/x", "k", "a"));
+    when(web.targets(1L)).thenReturn(subs);
+    when(web.deliver(subs, "title", "body")).thenReturn("webpush:9");
+
+    String id =
+        new ChannelSender(
+                List.of(),
+                devices,
+                new AlimtalkTemplates(Map.of()),
+                new FakeIntegrationCredentials(),
+                EMAILS,
+                SUPPRESSIONS,
+                UNSUBSCRIBE,
+                web)
+            .send(NotifyChannel.PUSH, MESSAGE, TO, TEXT);
+
+    assertThat(id).isEqualTo("webpush:9");
   }
 
   @Test
@@ -141,6 +171,7 @@ class ChannelSenderTest {
         new FakeIntegrationCredentials(),
         EMAILS,
         SUPPRESSIONS,
-        UNSUBSCRIBE);
+        UNSUBSCRIBE,
+        NO_WEB_PUSH);
   }
 }

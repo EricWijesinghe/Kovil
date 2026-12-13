@@ -32,6 +32,7 @@ import signupConsentEn from "@kovil/i18n/locales/pending/c1-signup-consent-resum
 import loginGateEn from "@kovil/i18n/locales/pending/cust-hw-login-gate.en.json";
 import cancelRequestEn from "@kovil/i18n/locales/pending/c2-cancel-request-flow.en.json";
 import notifyKindEn from "@kovil/i18n/locales/pending/c71-notify-kind-groups.en.json";
+import webPushEn from "@kovil/i18n/locales/pending/cust-hw-web-push.en.json";
 
 /** Deep-merges locale files so a pending file can add keys under a shared namespace (e.g. `auth`). */
 function flattenAll(parts: Record<string, unknown>[]): Dict {
@@ -51,6 +52,7 @@ export const BUILTIN: Partial<Record<Locale, Dict>> = {
     signupEn,
     signupConsentEn,
     loginGateEn,
+    webPushEn,
     authEn,
     sellerShellEn,
     pointsModelEn,
@@ -110,6 +112,7 @@ const KO_PARTS: Part[] = [
   () => import("@kovil/i18n/locales/pending/c1-signup-terms-verify.ko.json"),
   () => import("@kovil/i18n/locales/pending/c1-signup-consent-resume.ko.json"),
   () => import("@kovil/i18n/locales/pending/cust-hw-login-gate.ko.json"),
+  () => import("@kovil/i18n/locales/pending/cust-hw-web-push.ko.json"),
   () => import("@kovil/i18n/locales/pending/fx1.ko.json"),
   () => import("@kovil/i18n/locales/pending/seller-pc-shell.ko.json"),
   () => import("@kovil/i18n/locales/pending/p2-seller-mobile-barcode-soldout-quickreg.ko.json"),

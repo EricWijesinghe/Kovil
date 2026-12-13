@@ -9,6 +9,7 @@ import { TopicSwitch } from "../../../src/notifications/TopicSwitch";
 import { latestMarketingConsent, marketingStamp, topicPatch } from "../../../src/notifications/prefs";
 import { useNotificationSettings } from "../../../src/notifications/useNotificationSettings";
 import { KindRows } from "../../../src/notifications/KindRows";
+import { WebPushCard } from "../../../src/notifications/WebPushCard";
 import { useKindPreferences } from "../../../src/notifications/useKindPreferences";
 
 /** Orders, Chat, Community and marketing notices, kept apart (ADR-034). Marketing channels are inert without consent. */
@@ -41,6 +42,7 @@ export default function NotificationSettingsScreen() {
             <Txt variant="bodyLg">{t("notify.service.title")}</Txt>
             <Txt variant="caption" dim>{t("notify.service.explain")}</Txt>
             <ChannelRows channels={state.prefs.serviceChannels} disabled={busy} onChange={(serviceChannels) => patchPrefs({ serviceChannels })} />
+            <WebPushCard />
           </GlassCard>
           <GlassCard>
             <Txt variant="bodyLg">{t("notify.topics.title")}</Txt>

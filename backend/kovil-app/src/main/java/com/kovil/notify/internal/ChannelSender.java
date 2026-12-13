@@ -27,6 +27,7 @@ class ChannelSender {
   private final EmailRenderer emails;
   private final EmailSuppressionRepository suppressions;
   private final UnsubscribeTokens unsubscribe;
+  private final WebPushFanout webPush;
 
   ChannelSender(
       List<DeliveryGateway> gateways,
@@ -35,7 +36,8 @@ class ChannelSender {
       IntegrationCredentials credentials,
       EmailRenderer emails,
       EmailSuppressionRepository suppressions,
-      UnsubscribeTokens unsubscribe) {
+      UnsubscribeTokens unsubscribe,
+      WebPushFanout webPush) {
     this.gateways =
         gateways.stream().collect(Collectors.toMap(DeliveryGateway::channel, Function.identity()));
     this.devices = devices;
@@ -44,6 +46,7 @@ class ChannelSender {
     this.emails = emails;
     this.suppressions = suppressions;
     this.unsubscribe = unsubscribe;
+    this.webPush = webPush;
   }
 
   /**
@@ -123,9 +126,14 @@ class ChannelSender {
   }
 
   /** Fans out to every active install. Succeeds if any token is accepted; records each ticket. */
+  /**
+   * App installs (Expo) and installed PWAs (web push) both count as push. Fails only when the user
+   * has neither or every send failed, so the chain falls through to email.
+   */
   private String sendPush(long userId, TemplateCatalog.Rendered text) {
     List<DeviceToken> tokens = devices.activeFor(userId);
-    if (tokens.isEmpty()) {
+    List<WebPushSubscriptionRepository.Subscription> web = webPush.targets(userId);
+    if (tokens.isEmpty() && web.isEmpty()) {
       throw new DeliveryException("no device token");
     }
     String ticket = null;
@@ -136,6 +144,14 @@ class ChannelSender {
             deliver(
                 Outbound.plain(NotifyChannel.PUSH, token.expoToken(), text.title(), text.body()));
         devices.recordTicket(token.id(), ticket);
+      } catch (DeliveryException e) {
+        failure = e;
+      }
+    }
+    if (!web.isEmpty()) {
+      try {
+        String webId = webPush.deliver(web, text.title(), text.body());
+        ticket = ticket == null ? webId : ticket;
       } catch (DeliveryException e) {
         failure = e;
       }
