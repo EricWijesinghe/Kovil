@@ -1,5 +1,7 @@
 import type { SellerSession } from "./session";
 import { sellerRequest } from "./api";
+import type { SizeRow } from "./registration/registrationApi";
+import type { ShippingOptions } from "./registration/shippingRules";
 
 /** Mirrors catalog ProductStatus (backend). Stock-out is derived from variant stock, not a status. */
 export type ProductStatus = "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "LIVE" | "PAUSED" | "DELISTED" | "TAKEN_DOWN";
@@ -32,6 +34,12 @@ export interface SellerProduct {
   readonly activeDiscount: SellerDiscountSummary | null;
   readonly createdAt: string;
   readonly updatedAt: string;
+  /** Fields a saved draft is reopened from (registration resume). */
+  readonly brand?: string | null;
+  readonly description?: string | null;
+  readonly categoryId?: string | null;
+  readonly sizeChart?: readonly SizeRow[] | null;
+  readonly shipping?: ShippingOptions | null;
 }
 
 export interface ProductPage {

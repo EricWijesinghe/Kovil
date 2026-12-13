@@ -1,6 +1,7 @@
 package com.kovil.catalog.internal;
 
 import com.kovil.catalog.api.CatalogDtos.DiscountSummary;
+import com.kovil.catalog.api.CatalogDtos.ShippingOptions;
 import com.kovil.catalog.api.CatalogDtos.SizeRow;
 import com.kovil.catalog.api.CatalogDtos.Variant;
 import com.kovil.catalog.api.CatalogDtos.VariantDraft;
@@ -54,6 +55,14 @@ class ProductRepository {
         .param("compare", in.compare())
         .query(Long.class)
         .single();
+  }
+
+  void updateShipping(long id, ShippingOptions o) {
+    jdbc.sql("UPDATE products SET ship_due_days = :days, shipping_fee_krw = :fee WHERE id = :id")
+        .param("id", id)
+        .param("days", o.shipDueDays())
+        .param("fee", o.shippingFeeKrw())
+        .update();
   }
 
   void updateFields(long id, ProductRowInput in, long categoryId) {

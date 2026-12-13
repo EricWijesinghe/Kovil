@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { Outlet } from "@tanstack/react-router";
-import { RegistrationProvider } from "../../../registration/RegistrationContext";
+import { RegistrationProvider, type RegDraft } from "../../../registration/RegistrationContext";
 import { useT } from "../../../i18n";
 import { Button } from "../../../ui/Button";
 import { PageFrame } from "../../../ui/PageFrame";
+import { SaveDraftButton } from "./SaveDraftButton";
 
 /** Pathless layout for /products/new so the draft survives moves between steps. */
 export function RegistrationRoute() {
@@ -44,11 +45,14 @@ export function RegFooter({
   onNext,
   nextLabel,
   nextDisabled = false,
+  saveDraft,
 }: {
   readonly onPrev?: (() => void) | undefined;
   readonly onNext: () => void;
   readonly nextLabel?: string;
   readonly nextDisabled?: boolean;
+  /** Current inputs as a draft; when given, a 임시저장 button saves them to the server. */
+  readonly saveDraft?: () => RegDraft;
 }) {
   const { t } = useT();
   return (
@@ -60,9 +64,12 @@ export function RegFooter({
       ) : (
         <span />
       )}
-      <Button onClick={onNext} disabled={nextDisabled}>
-        {nextLabel ?? t("registration.footer.next")}
-      </Button>
+      <span className="flex items-center gap-3">
+        {saveDraft !== undefined && <SaveDraftButton snapshot={saveDraft} />}
+        <Button onClick={onNext} disabled={nextDisabled}>
+          {nextLabel ?? t("registration.footer.next")}
+        </Button>
+      </span>
     </div>
   );
 }

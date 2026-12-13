@@ -6,7 +6,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -22,6 +25,23 @@ class StoreSettingsRepository {
 
   StoreSettingsRepository(JdbcClient jdbc) {
     this.jdbc = jdbc;
+  }
+
+  /**
+   * Each listed product's own 배송비 (null = store default), only for this seller's products; unknown
+   * or foreign ids are skipped.
+   */
+  List<Long> productFees(long sellerId, Collection<UUID> productIds) {
+    if (productIds.isEmpty()) {
+      return List.of();
+    }
+    return jdbc.sql(
+            "SELECT shipping_fee_krw FROM products WHERE seller_id = :seller"
+                + " AND public_id IN (:ids)")
+        .param("seller", sellerId)
+        .param("ids", List.copyOf(productIds))
+        .query((rs, n) -> rs.getObject(1, Long.class))
+        .list();
   }
 
   Optional<StoreSettingsView> find(long userId) {

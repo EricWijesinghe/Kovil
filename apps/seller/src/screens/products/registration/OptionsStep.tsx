@@ -94,7 +94,11 @@ export function OptionsStep() {
           </p>
         )}
       </Panel>
-      <RegFooter onPrev={() => void navigate({ to: "/products/new" })} onNext={next} />
+      <RegFooter
+        onPrev={() => void navigate({ to: "/products/new" })}
+        onNext={next}
+        saveDraft={() => (problem === null ? { ...draft, variants: rows } : draft)}
+      />
     </RegPage>
   );
 }

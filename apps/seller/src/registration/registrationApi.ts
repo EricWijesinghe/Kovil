@@ -25,12 +25,12 @@ export interface AttributeSchema {
   readonly attributes: readonly AttributeSpec[];
 }
 
-/** Mirrors SizeRow (cm). */
+/** Mirrors SizeRow (cm); every measurement is optional. */
 export interface SizeRow {
   readonly size: string;
-  readonly chestCm: number;
+  readonly chestCm?: number;
   readonly waistCm?: number;
-  readonly lengthCm: number;
+  readonly lengthCm?: number;
 }
 
 /** Category tree in the given locale ("ko" or "en"); the list is public, the call still carries the seller token. */

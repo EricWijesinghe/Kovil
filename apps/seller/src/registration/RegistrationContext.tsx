@@ -2,10 +2,13 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import { EMPTY_EXPOSURE, type RegExposure } from "./exposureRules";
 import { EMPTY_BASIC, type RegBasic, type RegMeasure, type RegVariant } from "./registrationRules";
 import type { RegOutcome } from "./resultRules";
+import { EMPTY_SHIPPING, type RegShipping } from "./shippingRules";
 
 /** Draft kept in memory across /products/new steps. Step 4 saves it to the server (create once, PATCH after) so the translations exist. */
 export interface RegDraft {
   readonly basic: RegBasic;
+  /** Per-product 발송 기한 and 배송비 from step 1; defaults follow the store settings. */
+  readonly shipping: RegShipping;
   readonly variants: readonly RegVariant[];
   readonly measures: Readonly<Record<string, RegMeasure>>;
   readonly attributes: Readonly<Record<string, string>>;
@@ -19,6 +22,7 @@ export interface RegDraft {
 
 export const EMPTY_DRAFT: RegDraft = {
   basic: EMPTY_BASIC,
+  shipping: EMPTY_SHIPPING,
   variants: [],
   measures: {},
   attributes: {},

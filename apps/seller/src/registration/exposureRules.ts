@@ -2,6 +2,7 @@ import { parseWholeNumber } from "../productRules";
 import type { AttributeSpec, SizeRow } from "./registrationApi";
 import type { RegDraft } from "./RegistrationContext";
 import { parseCm, type RegMeasure } from "./registrationRules";
+import { shippingBody, type ShippingOptions } from "./shippingRules";
 
 /**
  * Prototype s-reg-6 chip groups, in screen order. Values are the stored attribute values (shared with the
@@ -106,16 +107,20 @@ export function exposureAttributes(exposure: RegExposure): Record<string, Attrib
   return out;
 }
 
-/** One SizeRow per size with the chest and length it needs; waist is included only when entered. */
+function cm<K extends "chestCm" | "waistCm" | "lengthCm">(key: K, raw: string | undefined): Partial<Record<K, number>> {
+  const value = parseCm(raw ?? "");
+  return value === null ? {} : ({ [key]: value } as Partial<Record<K, number>>);
+}
+
+/** One SizeRow per size; measurements are optional, so only the values entered are sent. */
 export function measurementRows(sizes: readonly string[], measures: Readonly<Record<string, RegMeasure>>): readonly SizeRow[] {
   return sizes.map((size) => {
     const m = measures[size];
-    const waist = parseCm(m?.waistCm ?? "");
     return {
       size,
-      chestCm: parseCm(m?.chestCm ?? "") ?? 0,
-      lengthCm: parseCm(m?.lengthCm ?? "") ?? 0,
-      ...(waist === null ? {} : { waistCm: waist }),
+      ...cm("chestCm", m?.chestCm),
+      ...cm("waistCm", m?.waistCm),
+      ...cm("lengthCm", m?.lengthCm),
     };
   });
 }
@@ -133,6 +138,7 @@ export interface DraftBody {
   readonly variants: readonly { readonly size: string; readonly color: string; readonly stock: number }[];
   readonly sizeChart: readonly SizeRow[];
   readonly images: readonly string[];
+  readonly shipping: ShippingOptions;
 }
 
 /** SellerProductDraft body (also a valid SellerProductPatch). Assumes the step 1-3 rules already passed. */
@@ -149,5 +155,6 @@ export function buildDraftBody(draft: RegDraft, sizeChart: readonly SizeRow[]): 
     variants: variants.map((v) => ({ size: v.size.trim(), color: v.color.trim(), stock: parseWholeNumber(v.stock) ?? 0 })),
     sizeChart,
     images,
+    shipping: shippingBody(draft.shipping),
   };
 }

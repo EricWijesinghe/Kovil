@@ -5,15 +5,17 @@ import { useAuth } from "../../../auth";
 import { listCategoryTree } from "../../../registration/registrationApi";
 import { useRegistration } from "../../../registration/RegistrationContext";
 import { basicProblem, leafCategories, REG_BRAND_MAX, REG_TITLE_MAX, type RegBasic } from "../../../registration/registrationRules";
+import { shippingProblem, type RegShipping } from "../../../registration/shippingRules";
 import { useT } from "../../../i18n";
 import { Button } from "../../../ui/Button";
 import { Field, TextInput } from "../../../ui/Field";
 import { Panel } from "../../../ui/Panel";
 import { RegFooter, RegPage } from "./RegistrationLayout";
+import { ShippingFields } from "./ShippingFields";
 
 /**
  * Prototype s-reg-1: Korean-only basic info (category, name, 판매가, brand, description). Title, category and
- * price are required; the server translates on save. The draft PATCH has no category, so it locks once saved.
+ * price are required; the server translates on save. 발송 기한 and 배송비 default to the store settings.
  */
 export function BasicInfoStep() {
   const { t } = useT();
@@ -21,6 +23,7 @@ export function BasicInfoStep() {
   const navigate = useNavigate();
   const { draft, update: updateDraft } = useRegistration();
   const [form, setForm] = useState<RegBasic>(draft.basic);
+  const [shipping, setShipping] = useState<RegShipping>(draft.shipping);
   const [attempted, setAttempted] = useState(false);
 
   const categories = useQuery({
@@ -40,19 +43,19 @@ export function BasicInfoStep() {
   const titleError = attempted && (problem === "title" || problem === "titleTooLong") ? t(`registration.basic.problem.${problem}`) : undefined;
   const categoryError = attempted && problem === "category" ? t("registration.basic.problem.category") : undefined;
   const priceError = attempted && problem === "price" ? t("registration.basic.problem.price") : undefined;
-  const categoryLocked = draft.productId !== null;
+  const shipProblem = shippingProblem(shipping);
 
   const next = () => {
     setAttempted(true);
-    if (problem !== null) return;
-    updateDraft({ basic: form });
+    if (problem !== null || shipProblem !== null) return;
+    updateDraft({ basic: form, shipping });
     void navigate({ to: "/products/new/2" });
   };
 
   return (
     <RegPage step={0}>
       <Panel>
-        <Field label={`${t("registration.basic.categoryLabel")} *`} error={categoryError} hint={categoryLocked ? t("registration.basic.categoryLocked") : undefined}>
+        <Field label={`${t("registration.basic.categoryLabel")} *`} error={categoryError}>
           {categories.isError ? (
             <div role="alert" className="flex items-center gap-3 text-sm text-red-600">
               {t("registration.categoryError")}
@@ -64,7 +67,7 @@ export function BasicInfoStep() {
             <select
               className="h-10 w-full rounded-[10px] border border-[#dddddd] bg-canvas px-3 text-sm"
               value={form.categoryId}
-              disabled={categories.isPending || categoryLocked}
+              disabled={categories.isPending}
               onChange={onCategory}
             >
               <option value="">{categories.isPending ? t("common.loading") : t("registration.basic.categoryPlaceholder")}</option>
@@ -99,7 +102,8 @@ export function BasicInfoStep() {
           />
         </Field>
       </Panel>
-      <RegFooter onNext={next} />
+      <ShippingFields value={shipping} onChange={setShipping} feeError={attempted && shipProblem !== null} />
+      <RegFooter onNext={next} saveDraft={() => ({ ...draft, basic: form, shipping })} />
     </RegPage>
   );
 }

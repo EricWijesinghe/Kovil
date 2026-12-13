@@ -38,10 +38,10 @@ describe("saveDraft", () => {
     expect(vi.mocked(api.createSellerProduct).mock.calls[0]?.[1]).toMatchObject({ categoryId: "c3", priceKrw: 64400, sizeChart: [{ size: "55", chestCm: 56, lengthCm: 58 }] });
   });
 
-  it("PATCHes an existing draft without the category the PATCH contract lacks", async () => {
-    await saveDraft({ session, draft: { ...draft, productId: "p1" }, specs: clothing, onCreated: vi.fn() });
+  it("PATCHes an existing draft including a changed category", async () => {
+    await saveDraft({ session, draft: { ...draft, productId: "p1", basic: { ...draft.basic, categoryId: "c9" } }, specs: clothing, onCreated: vi.fn() });
     expect(api.createSellerProduct).not.toHaveBeenCalled();
-    expect(vi.mocked(api.patchSellerProduct).mock.calls[0]?.[2]).not.toHaveProperty("categoryId");
+    expect(vi.mocked(api.patchSellerProduct).mock.calls[0]?.[2]).toMatchObject({ categoryId: "c9" });
   });
 });
 

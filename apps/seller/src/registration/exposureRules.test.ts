@@ -79,6 +79,9 @@ describe("measurementRows", () => {
       { size: "66", chestCm: 58, waistCm: 50.5, lengthCm: 60 },
     ]);
   });
+  it("sends only the measurements entered, since every one is optional", () => {
+    expect(measurementRows(["55", "66"], { "55": { chestCm: "", waistCm: "", lengthCm: "58" } })).toEqual([{ size: "55", lengthCm: 58 }, { size: "66" }]);
+  });
 });
 
 describe("buildDraftBody", () => {
@@ -98,7 +101,12 @@ describe("buildDraftBody", () => {
       variants: [{ size: "55", color: "블랙", stock: 12 }],
       sizeChart: [],
       images: ["https://cdn.example/a.jpg"],
+      shipping: { shipDueDays: null, shippingFeeKrw: null },
     });
+  });
+  it("carries the per-product 발송 기한 and 배송비", () => {
+    const body = buildDraftBody({ ...draft, shipping: { shipDueDays: "5", shippingMode: "custom", shippingFeeKrw: "3000" } }, []);
+    expect(body.shipping).toEqual({ shipDueDays: 5, shippingFeeKrw: 3000 });
   });
   it("sends no compare-at price (s-discount pins the previous price instead)", () => {
     expect(buildDraftBody(draft, [])).not.toHaveProperty("compareAtKrw");

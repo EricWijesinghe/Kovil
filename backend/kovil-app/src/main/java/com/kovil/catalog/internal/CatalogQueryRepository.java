@@ -2,6 +2,7 @@ package com.kovil.catalog.internal;
 
 import com.kovil.catalog.api.CatalogDtos;
 import com.kovil.catalog.api.CatalogDtos.ProductSummary;
+import com.kovil.catalog.api.CatalogDtos.ShippingOptions;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -67,6 +68,27 @@ class CatalogQueryRepository {
         .param("pid", publicId)
         .query(Long.class)
         .optional();
+  }
+
+  /** Public id of a category row, for the seller draft view. */
+  Optional<UUID> categoryPublicId(long categoryId) {
+    return jdbc.sql("SELECT public_id FROM categories WHERE id = :id")
+        .param("id", categoryId)
+        .query(UUID.class)
+        .optional();
+  }
+
+  /** Per-product 발송 기한 and 배송비; nulls mean the store default. */
+  ShippingOptions shipping(long productId) {
+    return jdbc.sql("SELECT ship_due_days, shipping_fee_krw FROM products WHERE id = :id")
+        .param("id", productId)
+        .query(
+            (rs, n) ->
+                new ShippingOptions(
+                    rs.getObject("ship_due_days", Integer.class),
+                    rs.getObject("shipping_fee_krw", Long.class)))
+        .optional()
+        .orElse(ShippingOptions.STORE_DEFAULT);
   }
 
   Optional<String> categoryName(long categoryId, String lang) {

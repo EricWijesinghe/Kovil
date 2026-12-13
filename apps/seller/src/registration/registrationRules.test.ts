@@ -7,7 +7,6 @@ import {
   missingRequiredAttributes,
   parseCm,
   submitErrorKey,
-  sizesMissingMeasure,
   uniqueSizes,
   variantProblem,
   type RegBasic,
@@ -70,17 +69,6 @@ describe("parseCm", () => {
     expect(parseCm("56.55")).toBeNull();
     expect(parseCm("-3")).toBeNull();
     expect(parseCm("1000")).toBeNull();
-  });
-});
-
-describe("sizesMissingMeasure", () => {
-  const full = { chestCm: "56", waistCm: "", lengthCm: "58" };
-  it("passes when every size has chest and length", () => {
-    expect(sizesMissingMeasure(["55", "66"], { "55": full, "66": full })).toEqual([]);
-  });
-  it("reports sizes with no row, a blank chest, or a blank length", () => {
-    expect(sizesMissingMeasure(["55", "66", "77"], { "55": full, "66": { ...full, chestCm: "" } })).toEqual(["66", "77"]);
-    expect(sizesMissingMeasure(["55"], { "55": { ...full, lengthCm: "" } })).toEqual(["55"]);
   });
 });
 

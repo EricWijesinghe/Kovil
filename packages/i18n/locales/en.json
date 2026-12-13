@@ -3506,6 +3506,7 @@
       },
       "stopSale": "Pause sale",
       "resumeSale": "Resume",
+      "resumeDraft": "Continue",
       "discount": "Discount",
       "numberInvalid": "Enter a whole number.",
       "saveError": "Could not save. Please try again.",
@@ -3906,6 +3907,19 @@
         "prev": "Back",
         "next": "Next"
       },
+      "saveDraft": {
+        "label": "Save draft",
+        "saving": "Saving…",
+        "saved": "Draft saved. Continue it later from the product list.",
+        "invalid": "Enter the category, product name and price first.",
+        "failed": "Could not save the draft. Try again."
+      },
+      "resume": {
+        "loading": "Loading your saved draft…",
+        "error": "Could not load the product.",
+        "notDraft": "Only products saved as drafts can be continued.",
+        "back": "Back to products"
+      },
       "categoryError": "Could not load categories.",
       "attributeError": "Could not load required labels.",
       "basic": {
@@ -3925,7 +3939,17 @@
           "price": "Enter a price of 1 KRW or more, in whole won."
         },
         "priceLabel": "Price (KRW)",
-        "categoryLocked": "The category is fixed once the draft is saved."
+        "shipping": {
+          "title": "Shipping",
+          "dueLabel": "Ship-by deadline",
+          "dueHint": "Business days after payment. Can only be longer than the store default.",
+          "storeDefault": "Store default",
+          "dueDays": "{days} business days",
+          "feeLabel": "Shipping fee",
+          "mode": { "store": "Store default fee", "free": "Free shipping", "custom": "Custom amount" },
+          "feeAmount": "Shipping fee (KRW)",
+          "feeProblem": "Enter a fee from 0 to 100,000 KRW in 10 KRW steps."
+        }
       },
       "options": {
         "title": "Options (size · colour · stock)",
@@ -3945,12 +3969,11 @@
       },
       "measure": {
         "title": "Measurements (cm)",
-        "help": "Enter chest and length for every size. Shown to buyers in cm.",
+        "help": "Measurements are optional. Only the values you enter are shown to buyers, in cm.",
         "noSizes": "Add sizes in the options step first.",
         "chest": "Chest",
         "waist": "Waist",
-        "length": "Length",
-        "missing": "Sizes missing measurements: {sizes}. Chest and length are required."
+        "length": "Length"
       },
       "labelling": {
         "title": "Required labels (cosmetics)",

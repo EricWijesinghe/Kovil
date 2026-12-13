@@ -14,15 +14,11 @@ export interface SaveInput {
   readonly onCreated: (productId: string) => void;
 }
 
-/** Draft body for the current inputs. The PATCH contract has no categoryId, so it is sent on create only. */
+/** Draft body for the current inputs; the same body serves create and PATCH (the category may change while DRAFT). */
 function draftBody(draft: RegDraft, specs: readonly AttributeSpec[]) {
   const cosmetic = labellingSpecs(specs).length > 0;
   const sizeChart = cosmetic ? [] : measurementRows(uniqueSizes(draft.variants), draft.measures);
   return buildDraftBody(draft, sizeChart);
-}
-
-function withoutCategory<T extends { readonly categoryId: string }>(body: T): Omit<T, "categoryId"> {
-  return Object.fromEntries(Object.entries(body).filter(([key]) => key !== "categoryId")) as Omit<T, "categoryId">;
 }
 
 /**
@@ -32,7 +28,7 @@ function withoutCategory<T extends { readonly categoryId: string }>(body: T): Om
 export async function saveDraft({ session, draft, specs, onCreated }: SaveInput): Promise<string> {
   const body = draftBody(draft, specs);
   if (draft.productId !== null) {
-    await patchSellerProduct(session, draft.productId, withoutCategory(body));
+    await patchSellerProduct(session, draft.productId, body);
     return draft.productId;
   }
   const created = await createSellerProduct(session, body);
