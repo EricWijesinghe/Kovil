@@ -4,7 +4,7 @@ import type { RecoveryCodes, TotpSetup } from "../api/types";
 const SETUP_HEADER = "X-Developer-Bootstrap-Token";
 
 /**
- * Enrollment-only sessions (ADR-063 first sign-in) carry no refresh token and work only on TOTP setup,
+ * Enrollment-only sessions (ADR-063 bootstrap, and first-time staff 2FA) carry no refresh token and work only on TOTP setup,
  * TOTP confirm and logout. A full session is a customer session: the console never adopts either.
  */
 export type VerifyResult = { kind: "enrollment"; token: string } | { kind: "session"; token: string };
@@ -41,7 +41,8 @@ export function createEmailCodeApi(apiBase: string, fetchFn: typeof fetch = fetc
     verifyCode: async (email: string, code: string, setupCode: string): Promise<VerifyResult> => {
       const filled = setupCode.trim() !== "";
       const session = await post<{ accessToken: string; refreshToken?: string | null }>("/v1/auth/otp/verify", {
-        body: { email, code },
+        // Staff first-time intent: the server answers an enrollment-only session or 401, never a customer session.
+        body: { email, code, staffEnrollment: true },
         headers: filled ? { [SETUP_HEADER]: setupCode.trim() } : {},
       });
       return { kind: session.refreshToken ? "session" : "enrollment", token: session.accessToken };

@@ -81,7 +81,7 @@ describe("developer first sign-in", () => {
   };
   const toCodeEntry = async () => {
     await render();
-    await click(button("Sign in with email code"));
+    await click(button("First sign-in: set up your authenticator"));
     type(input("Staff email"), "owner@kovil.example");
     await click(button("Send code"));
     type(input("Email code"), "123456");
@@ -100,7 +100,7 @@ describe("developer first sign-in", () => {
     type(input("Staff email"), "staff@kovil.example");
     expect(button("Continue").disabled).toBe(true);
     act(() => host.querySelector("form")?.requestSubmit());
-    await click(button("Sign in with email code"));
+    await click(button("First sign-in: set up your authenticator"));
     act(() => host.querySelector("form")?.requestSubmit());
     expect(host.querySelector('[role="alert"]')?.textContent).toContain("Bot check is not configured");
     expect(mocks.challenge).not.toHaveBeenCalled();

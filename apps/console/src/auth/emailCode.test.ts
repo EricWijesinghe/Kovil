@@ -24,6 +24,15 @@ describe("email code api", () => {
     expect(init.credentials).toBe("omit");
   });
 
+  it("verifies with the staff first-time enrollment intent so the server never mints a customer session", async () => {
+    const fetchFn = fetchReturning(() => json(200, { accessToken: "enroll-jwt", refreshToken: null }));
+    await createEmailCodeApi(BASE, fetchFn as unknown as typeof fetch).verifyCode("s@kovil.example", "123456", "");
+    const { url, init } = callOf(fetchFn);
+    expect(url).toBe(`${BASE}/v1/auth/otp/verify`);
+    expect(JSON.parse(init.body as string)).toEqual({ email: "s@kovil.example", code: "123456", staffEnrollment: true });
+    expect(init.credentials).toBe("omit");
+  });
+
   it("sends the setup header only when the setup code is filled", async () => {
     const fetchFn = fetchReturning(() => json(200, { accessToken: "enroll-jwt", refreshToken: null }));
     const api = createEmailCodeApi(BASE, fetchFn as unknown as typeof fetch);

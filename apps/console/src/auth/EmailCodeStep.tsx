@@ -14,6 +14,8 @@ export function devSignInError(e: unknown): string {
   if (e.code === "TURNSTILE_FAILED") return t("devSignIn.turnstileFailed");
   if (e.code === "OTP_INVALID") return t("cn.invalidCode");
   if (e.code === "OTP_LOCKED" || e.status === TOO_MANY) return t("devSignIn.tooMany");
+  // One answer for non-staff, unknown, locked and already-enrolled accounts (no enumeration).
+  if (e.code === "INVALID_CREDENTIALS") return t("staffEnroll.unavailable");
   return t("c.errorGeneric");
 }
 
@@ -23,12 +25,13 @@ const isGrant = (e: unknown): boolean => e instanceof ApiError && e.status === 4
 interface Props {
   email: string;
   onEmail: (v: string) => void;
-  onEnroll: (token: string) => void;
+  /** {@code viaSetupCode}: the developer bootstrap (needs one more setup-code sign-in) rather than staff first-time 2FA. */
+  onEnroll: (token: string, viaSetupCode: boolean) => void;
   onGranted: () => void;
   onBack: () => void;
 }
 
-/** Email code sign-in. The developer setup code lives only in this component's state and is cleared on submit. */
+/** First-time staff 2FA (and the developer bootstrap): email code, then enrollment. The developer setup code lives only in this component's state and is cleared on submit. */
 export function EmailCodeStep(p: Props) {
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState("");
@@ -69,7 +72,7 @@ export function EmailCodeStep(p: Props) {
     setSetupCode("");
     void run(async () => {
       const result = await emailCodeApi.verifyCode(p.email.trim(), code.trim(), setup);
-      if (result.kind === "enrollment") return p.onEnroll(result.token);
+      if (result.kind === "enrollment") return p.onEnroll(result.token, setup.trim() !== "");
       // A full customer session is useless here: end it and point to the staff factors.
       await emailCodeApi.logout(result.token).catch(() => undefined);
       setError(t("devSignIn.notStaff"));
@@ -79,6 +82,7 @@ export function EmailCodeStep(p: Props) {
   if (!sent) {
     return (
       <form onSubmit={request} className="flex flex-col gap-4">
+        <Muted>{t("staffEnroll.intro")}</Muted>
         <Field label={t("cn.email")} type="email" autoComplete="username" required value={p.email} onChange={(e) => p.onEmail(e.target.value)} />
         <TurnstileField key={widgetKey} onToken={setTurnstile} />
         <Button type="submit" disabled={busy || !p.email.trim() || !turnstile}>{t("devSignIn.sendCode")}</Button>

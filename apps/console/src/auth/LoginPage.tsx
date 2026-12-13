@@ -19,7 +19,7 @@ type Step =
   | { kind: "email" }
   | { kind: "mfa"; challenge: LoginChallenge; useTotp: boolean }
   | { kind: "code" }
-  | { kind: "enroll"; token: string };
+  | { kind: "enroll"; token: string; viaSetupCode: boolean };
 
 export function LoginPage() {
   const qc = useQueryClient();
@@ -108,14 +108,15 @@ export function LoginPage() {
               <Button type="submit" disabled={busy || !email.trim() || !turnstile}>{t("cn.next")}</Button>
               <button type="button" className="self-start text-sm text-dim underline"
                 onClick={() => { setNotice(undefined); setError(undefined); setStep({ kind: "code" }); }}>
-                {t("devSignIn.emailCodeLink")}
+                {t("staffEnroll.link")}
               </button>
             </form>
           ) : step.kind === "code" ? (
-            <EmailCodeStep email={email} onEmail={setEmail} onEnroll={(token) => setStep({ kind: "enroll", token })}
+            <EmailCodeStep email={email} onEmail={setEmail} onEnroll={(token, viaSetupCode) => setStep({ kind: "enroll", token, viaSetupCode })}
               onGranted={() => backToEmail(t("devSignIn.granted"))} onBack={() => backToEmail()} />
           ) : step.kind === "enroll" ? (
-            <EnrollmentStep token={step.token} onDone={() => backToEmail(t("devSignIn.enrolled"))} onCancel={() => backToEmail()} />
+            <EnrollmentStep token={step.token}
+              onDone={() => backToEmail(t(step.viaSetupCode ? "devSignIn.enrolled" : "staffEnroll.enrolled"))} onCancel={() => backToEmail()} />
           ) : (
             <MfaStep
               challenge={step.challenge} useTotp={step.useTotp} code={code} busy={busy}

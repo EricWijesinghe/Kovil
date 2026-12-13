@@ -294,6 +294,10 @@ paths:
         expires in 10 minutes. It is accepted only by POST /v1/admin/mfa/totp/setup,
         POST /v1/admin/mfa/totp/confirm and POST /v1/auth/logout; every other route returns 403.
         Once TOTP is confirmed, the same request grants DEVELOPER and returns 403 AUTH_FORBIDDEN.
+        First-time staff 2FA: with staffEnrollment=true, an ACTIVE account holding STAFF, FINANCE,
+        ADMIN or DEVELOPER with no TOTP and no passkey gets the same enrollment-only Session (audited);
+        every other account gets one generic 401 INVALID_CREDENTIALS. The intent shares a per-IP
+        rate limit (429 RATE_LIMITED). After enrollment the user signs in again with TOTP.
       tags:
       - auth
       security: []
@@ -318,13 +322,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Session'
         '401':
-          description: Wrong or expired code (code OTP_INVALID)
+          description: Wrong or expired code (code OTP_INVALID), or no first-time staff setup (code INVALID_CREDENTIALS)
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '429':
-          description: Attempts exhausted (code OTP_LOCKED)
+          description: Attempts exhausted (code OTP_LOCKED) or rate limited (code RATE_LIMITED)
           content:
             application/problem+json:
               schema:
@@ -8075,6 +8079,11 @@ components:
         code:
           type: string
           pattern: ^[0-9]{6}$
+        staffEnrollment:
+          type: boolean
+          description: >-
+            Console first-time 2FA intent (email only). When true the answer is an enrollment-only
+            Session or 401 INVALID_CREDENTIALS, never a customer session, and no account is created.
       oneOf:
       - required:
         - email

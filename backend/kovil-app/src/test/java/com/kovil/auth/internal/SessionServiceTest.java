@@ -103,6 +103,39 @@ class SessionServiceTest {
     verify(tokens).issueAccess(eq(finance.publicId()), any(), any(), eq(Audience.STAFF));
   }
 
+  @Test
+  void financeOnlyAccountIsAConsoleAudience() {
+    UserAccount finance = account(Role.FINANCE, Role.CUSTOMER);
+
+    sessions.start(finance, LoginEvents.Method.TOTP, TestFixtures.INFO);
+
+    verify(tokens).issueAccess(eq(finance.publicId()), any(), any(), eq(Audience.STAFF));
+  }
+
+  @Test
+  void financeOnlyAccountCannotSignInWithOtpOrPassword() {
+    UserAccount finance = account(Role.FINANCE, Role.CUSTOMER);
+
+    assertThatThrownBy(
+            () -> sessions.start(finance, LoginEvents.Method.EMAIL_OTP, TestFixtures.INFO))
+        .isInstanceOf(ApiException.class);
+    assertThatThrownBy(
+            () -> sessions.start(finance, LoginEvents.Method.PASSWORD, TestFixtures.INFO))
+        .isInstanceOf(ApiException.class);
+    verify(tokens, never()).issueAccess(any(), any(), any(), any());
+  }
+
+  @Test
+  void consoleRolesAreStaffFinanceAdminDeveloper() {
+    org.assertj.core.api.Assertions.assertThat(SessionService.isConsoleStaff(account(Role.FINANCE)))
+        .isTrue();
+    org.assertj.core.api.Assertions.assertThat(SessionService.isConsoleStaff(account(Role.STAFF)))
+        .isTrue();
+    org.assertj.core.api.Assertions.assertThat(
+            SessionService.isConsoleStaff(account(Role.SELLER, Role.CUSTOMER)))
+        .isFalse();
+  }
+
   private static UserAccount account(Role... roles) {
     return new UserAccount(9L, UUID.randomUUID(), "Lee", "ko-KR", UserStatus.ACTIVE, Set.of(roles));
   }

@@ -168,7 +168,7 @@ export interface paths {
         put?: never;
         /**
          * Verify an email or phone OTP and issue a session
-         * @description Sixth attempt on a code returns 429 OTP_LOCKED. Codes are HMAC-hashed at rest. ADR-063 owner bootstrap: with a matching X-Developer-Bootstrap-Token, the configured owner email, no DEVELOPER yet and no TOTP or passkey on the account, the 200 Session is enrollment-only: refreshToken is null and the access token carries scope=mfa_enroll and expires in 10 minutes. It is accepted only by POST /v1/admin/mfa/totp/setup, POST /v1/admin/mfa/totp/confirm and POST /v1/auth/logout; every other route returns 403. Once TOTP is confirmed, the same request grants DEVELOPER and returns 403 AUTH_FORBIDDEN.
+         * @description Sixth attempt on a code returns 429 OTP_LOCKED. Codes are HMAC-hashed at rest. ADR-063 owner bootstrap: with a matching X-Developer-Bootstrap-Token, the configured owner email, no DEVELOPER yet and no TOTP or passkey on the account, the 200 Session is enrollment-only: refreshToken is null and the access token carries scope=mfa_enroll and expires in 10 minutes. It is accepted only by POST /v1/admin/mfa/totp/setup, POST /v1/admin/mfa/totp/confirm and POST /v1/auth/logout; every other route returns 403. Once TOTP is confirmed, the same request grants DEVELOPER and returns 403 AUTH_FORBIDDEN. First-time staff 2FA: with staffEnrollment=true, an ACTIVE account holding STAFF, FINANCE, ADMIN or DEVELOPER with no TOTP and no passkey gets the same enrollment-only Session (audited); every other account gets one generic 401 INVALID_CREDENTIALS. The intent shares a per-IP rate limit (429 RATE_LIMITED). After enrollment the user signs in again with TOTP.
          */
         post: operations["verifyOtp"];
         delete?: never;
@@ -5249,6 +5249,8 @@ export interface components {
             email?: string;
             phone?: string;
             code: string;
+            /** @description Console first-time 2FA intent (email only). When true the answer is an enrollment-only Session or 401 INVALID_CREDENTIALS, never a customer session, and no account is created. */
+            staffEnrollment?: boolean;
         } & (unknown | unknown);
         RefreshRequest: {
             refreshToken: string;
@@ -7937,7 +7939,7 @@ export interface operations {
                     "application/json": components["schemas"]["Session"];
                 };
             };
-            /** @description Wrong or expired code (code OTP_INVALID) */
+            /** @description Wrong or expired code (code OTP_INVALID), or no first-time staff setup (code INVALID_CREDENTIALS) */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -7946,7 +7948,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Attempts exhausted (code OTP_LOCKED) */
+            /** @description Attempts exhausted (code OTP_LOCKED) or rate limited (code RATE_LIMITED) */
             429: {
                 headers: {
                     [name: string]: unknown;

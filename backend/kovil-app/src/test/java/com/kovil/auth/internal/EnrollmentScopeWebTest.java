@@ -93,6 +93,25 @@ class EnrollmentScopeWebTest {
   }
 
   @Test
+  void staffEnrollmentTokenNeverReachesOtherAdminEndpoints() throws Exception {
+    String id = UUID.randomUUID().toString();
+    MockHttpServletRequestBuilder[] admin = {
+      get("/v1/admin/users"),
+      get("/v1/admin/users/{id}", id),
+      get("/v1/admin/me"),
+      get("/v1/admin/audit"),
+      post("/v1/admin/mfa/totp/disable"),
+      post("/v1/admin/auth/refresh"),
+      post("/v1/admin/auth/challenge").contentType(MediaType.APPLICATION_JSON).content("{}")
+    };
+    for (MockHttpServletRequestBuilder request : admin) {
+      mvc.perform(request.with(enrollment()))
+          .andExpect(status().isForbidden())
+          .andExpect(jsonPath("$.code").value("AUTH_FORBIDDEN"));
+    }
+  }
+
+  @Test
   void enrollmentTokenMayLogOut() throws Exception {
     mvc.perform(post("/v1/auth/logout").with(enrollment())).andExpect(status().isNoContent());
   }
