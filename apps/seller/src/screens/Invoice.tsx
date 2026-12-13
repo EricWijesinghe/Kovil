@@ -26,6 +26,10 @@ import { InvoiceSaveReport, type SavedRow } from "./InvoiceSaveReport";
 const EMPTY_DRAFT: ShipmentDraft = { carrier: "", tracking: "" };
 const isFilled = (d: ShipmentDraft): boolean => d.carrier.trim() !== "" && d.tracking.trim() !== "";
 
+/** A check already made (or running) for exactly this carrier and waybill; UNAVAILABLE answers may be retried. */
+const isSameDraft = (check: WaybillCheckState | undefined, carrier: string, tracking: string): boolean =>
+  check !== undefined && check.result !== "UNAVAILABLE" && check.carrier === carrier && check.tracking === tracking;
+
 const SELECT_CLASS = "h-10 w-full rounded-[10px] border bg-canvas px-2 text-sm";
 
 /** Row status: lookup outcomes are dots (조회 성공 green), deadline and refusals are amber/red text as in s-invoice. */
@@ -67,15 +71,18 @@ export function InvoiceScreen() {
     const draft = draftOf(id);
     if (session === null || shipmentFieldError(draft, carrierCodes) !== null) return;
     const input = toShipmentInput(draft);
+    if (isSameDraft(checks[id], draft.carrier, input.trackingNo)) return;
     const pending: WaybillCheckState = { carrier: draft.carrier, tracking: input.trackingNo, result: "PENDING" };
     setChecks((prev) => ({ ...prev, [id]: pending }));
+    let result: WaybillCheckState["result"];
     try {
-      const { result } = await checkSellerWaybill(session, input);
-      setChecks((prev) => ({ ...prev, [id]: { ...pending, result } }));
+      result = (await checkSellerWaybill(session, input)).result;
     } catch {
       // The save call runs the same lookup and reports its own reason; here the row just says it could not check.
-      setChecks((prev) => ({ ...prev, [id]: { ...pending, result: "UNAVAILABLE" } }));
+      result = "UNAVAILABLE";
     }
+    // A newer draft may have started its own check meanwhile; only the matching one takes the answer.
+    setChecks((prev) => (isSameDraft(prev[id], pending.carrier, pending.tracking) ? { ...prev, [id]: { ...pending, result } } : prev));
   };
 
   const nowMs = Date.now();

@@ -29,6 +29,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Item ship and the item-to-group rollup: the group turns SHIPPED only when its last line ships.
@@ -48,6 +50,7 @@ class SellerOrderItemShipTest {
   private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
   private final OrderService orders = mock(OrderService.class);
   private final FakeWaybillCheck waybills = new FakeWaybillCheck();
+  private final PlatformTransactionManager txManager = mock(PlatformTransactionManager.class);
   private final SellerOrderService service =
       new SellerOrderService(
           repo,
@@ -56,7 +59,8 @@ class SellerOrderItemShipTest {
           orders,
           mock(CourierAddressPort.class),
           mock(com.kovil.seller.api.SellerSoldOutRecorder.class),
-          new ShipmentEntry(waybills));
+          new ShipmentEntry(waybills),
+          new TransactionTemplate(txManager));
 
   private void givenGroup(OrderState status) {
     when(repo.lockSellerOrder(GROUP, SELLER))
@@ -177,6 +181,7 @@ class SellerOrderItemShipTest {
             });
     verify(repo, never()).setShipment(any(), any(), any());
     verify(events, never()).publishEvent(any(Object.class));
+    verify(txManager, never()).getTransaction(any());
   }
 
   @Test

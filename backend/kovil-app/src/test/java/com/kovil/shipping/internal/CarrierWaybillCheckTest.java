@@ -42,6 +42,12 @@ class CarrierWaybillCheckTest {
   }
 
   @Test
+  void malformedWaybillIsNotFoundWithoutAVendorCall() {
+    assertThat(check.lookup("CJ_LOGISTICS", "a b")).isEqualTo(TrackingLookup.NOT_FOUND);
+    org.mockito.Mockito.verifyNoInteractions(carriers);
+  }
+
+  @Test
   void failedLookupIsUnavailable() {
     when(carriers.exists(CarrierCode.LOTTE, "9999"))
         .thenThrow(new CarrierUnavailableException("down", null));

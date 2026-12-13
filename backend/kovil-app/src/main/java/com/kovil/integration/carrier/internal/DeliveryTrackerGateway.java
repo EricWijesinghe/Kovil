@@ -39,13 +39,19 @@ class DeliveryTrackerGateway implements CarrierTrackingPort {
   private final ObjectMapper json;
   private final Clock clock;
   private final CarrierCallLimiter limiter;
+  private final CarrierCallLimiter entryLimiter;
   private final RestClient client;
 
   DeliveryTrackerGateway(DeliveryTrackerProperties properties, ObjectMapper json, Clock clock) {
     this.properties = properties;
     this.json = json;
     this.clock = clock;
-    this.limiter = new CarrierCallLimiter(properties.maxCallsPerMinute(), clock);
+    // Entry checks (sellers saving waybills) get their own half of the vendor budget, so a burst of
+    // saves cannot starve TrackingPoller and stalled polling cannot block saves.
+    int entryBudget = Math.max(1, properties.maxCallsPerMinute() / 2);
+    this.entryLimiter = new CarrierCallLimiter(entryBudget, clock);
+    this.limiter =
+        new CarrierCallLimiter(Math.max(1, properties.maxCallsPerMinute() - entryBudget), clock);
     var factory = new SimpleClientHttpRequestFactory();
     factory.setConnectTimeout(3_000);
     factory.setReadTimeout(10_000);
@@ -69,7 +75,7 @@ class DeliveryTrackerGateway implements CarrierTrackingPort {
     if (!properties.configured()) {
       throw new CarrierUnavailableException("carrier tracking not configured", null);
     }
-    if (!limiter.tryAcquire()) {
+    if (!entryLimiter.tryAcquire()) {
       throw new CarrierUnavailableException("carrier tracking rate limit reached", null);
     }
     return existsIn(post(carrier, trackingNo));

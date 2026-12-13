@@ -3701,8 +3701,7 @@
         "NETWORK_ERROR": "Connection lost before saving. Try again",
         "unknown": "Could not save. Try again shortly",
         "TRACKING_NOT_FOUND": "Carrier tracking cannot find this number",
-        "TRACKING_LOOKUP_UNAVAILABLE": "Carrier tracking is briefly unavailable. Save again shortly",
-        "RATE_LIMITED": "Too many requests. Try again shortly"
+        "TRACKING_LOOKUP_UNAVAILABLE": "Carrier tracking is briefly unavailable. Save again shortly"
       },
       "colStatus": "Status",
       "status": {
