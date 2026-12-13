@@ -14,7 +14,7 @@ export default function ProductWizardScreen() {
   return (
     <Screen>
       <Txt variant="title">{t("seller.newProduct")}</Txt>
-      {id ? <RejectedProduct id={id} /> : <Redirect href="/(seller)/register" />}
+      {id ? <RejectedProduct id={id} /> : <Redirect href="/seller/register" />}
     </Screen>
   );
 }
@@ -33,7 +33,7 @@ function RejectedProduct({ id }: { id: string }) {
     setFailed(false);
     try {
       await submitSellerProduct(token, id);
-      router.replace("/(seller)/products");
+      router.replace("/seller/products");
     } catch {
       setFailed(true);
     } finally {

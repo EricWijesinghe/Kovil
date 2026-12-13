@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { errorMessage } from "../api/errors";
+import { withStepUp } from "../auth/stepUp";
+import { useStepUp } from "../auth/StepUpModal";
 import { formatKrw } from "../i18n/format";
 import { t } from "../i18n/useT";
 import { Button, Failed, Loading, Muted, Panel } from "../ui/primitives";
@@ -25,7 +27,12 @@ export function DiscretionaryApprovals({ api }: { api: ClaimApi }) {
 function ApprovalRow({ api, request }: { api: ClaimApi; request: DiscretionaryRefund }) {
   const qc = useQueryClient();
   const refresh = () => qc.invalidateQueries({ queryKey: ["claims", "pending-refunds"] });
-  const approve = useMutation({ mutationFn: () => api.approve(request.id), onSuccess: refresh });
+  const { prompt, modal } = useStepUp();
+  // Approval runs the refund, so it always goes through TOTP step-up (server-enforced).
+  const approve = useMutation({
+    mutationFn: () => withStepUp((token) => api.approve(request.id, undefined, token), prompt, api.stepUp),
+    onSuccess: refresh,
+  });
   const reject = useMutation({ mutationFn: () => api.reject(request.id), onSuccess: refresh });
   const busy = approve.isPending || reject.isPending;
   const error = approve.error ?? reject.error;
@@ -42,6 +49,7 @@ function ApprovalRow({ api, request }: { api: ClaimApi; request: DiscretionaryRe
         <Button variant="ghost" disabled={busy} onClick={() => reject.mutate()}>{t("finance.discretionary.reject")}</Button>
         <Button variant="danger" disabled={busy} onClick={() => approve.mutate()}>{t("finance.discretionary.approve")}</Button>
       </span>
+      {modal}
     </Panel>
   );
 }

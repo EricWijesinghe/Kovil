@@ -77,7 +77,7 @@ export default function StoreScreen() {
           <GlassCard strong>
             <Txt variant="bodyLg">{t("sellerStore.settlement.title")}</Txt>
             <Txt variant="caption" dim>{t("sellerStore.settlement.hint")}</Txt>
-            <Button kind="glass" label={t("sellerStore.settlement.open")} onPress={() => router.push("/(seller)/money/payout-account")} />
+            <Button kind="glass" label={t("sellerStore.settlement.open")} onPress={() => router.push("/seller/money/payout-account")} />
           </GlassCard>
           {errorKeys.map((key) => (
             <Txt key={key} variant="caption" tone={color.danger}>{t(key)}</Txt>

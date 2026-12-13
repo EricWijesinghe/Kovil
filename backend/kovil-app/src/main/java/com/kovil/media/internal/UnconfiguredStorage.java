@@ -25,6 +25,11 @@ final class UnconfiguredStorage implements ObjectStorage {
   }
 
   @Override
+  public String presignGetNoStore(String key, Duration ttl) {
+    throw unavailable();
+  }
+
+  @Override
   public Optional<StoredObject> head(String key) {
     throw unavailable();
   }

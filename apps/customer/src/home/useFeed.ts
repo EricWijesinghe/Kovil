@@ -24,7 +24,7 @@ interface FeedData {
 const EMPTY: FeedData = { items: [], cursor: null, hasMore: true, status: "loading", phase: "idle" };
 
 /** Cursor-paged product feed. Refresh bumps an epoch so pages from before a refresh or locale change are dropped. */
-export function useFeed(locale: string): FeedState {
+export function useFeed(locale: string, token?: string): FeedState {
   const [data, setData] = useState<FeedData>(EMPTY);
   const epoch = useRef(0);
   const paging = useRef(false);
@@ -35,7 +35,7 @@ export function useFeed(locale: string): FeedState {
     const ticket = reset ? ++epoch.current : epoch.current;
     setData((d) => ({ ...d, phase: reset ? "refreshing" : "more" }));
     try {
-      const page = await fetchFeedPage(locale, cursor ?? undefined);
+      const page = await fetchFeedPage(locale, cursor ?? undefined, token);
       if (ticket !== epoch.current) return;
       setData((d) => ({
         items: mergeUnique(reset ? [] : d.items, page.items),
@@ -49,7 +49,7 @@ export function useFeed(locale: string): FeedState {
     } finally {
       if (!reset) paging.current = false;
     }
-  }, [locale]);
+  }, [locale, token]);
 
   useEffect(() => { void load(true, null); }, [load]);
 

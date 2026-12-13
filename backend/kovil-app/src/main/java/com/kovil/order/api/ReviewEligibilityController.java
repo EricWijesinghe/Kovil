@@ -3,6 +3,8 @@ package com.kovil.order.api;
 import com.kovil.review.api.ReviewPurchasePort;
 import com.kovil.review.api.ReviewStatusPort;
 import com.kovil.shared.security.Actor;
+import com.kovil.system.api.ReviewPointsRule;
+import com.kovil.system.api.SettingValues;
 import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -21,21 +23,48 @@ public class ReviewEligibilityController {
   static final String ALREADY_REVIEWED = "ALREADY_REVIEWED";
   static final String NOT_PURCHASED = "NOT_PURCHASED";
 
-  /** orderId and sellerOrderId are set only when eligible; reason only when not eligible. */
+  /**
+   * orderId, sellerOrderId, paidKrw and the points preview are set only when eligible; reason only
+   * when not eligible. textPoints/photoPoints: what a review earns without and with a photo once
+   * the body has minChars characters (관-02).
+   */
   public record ReviewEligibility(
-      boolean eligible, UUID orderId, UUID sellerOrderId, String reason) {
+      boolean eligible,
+      UUID orderId,
+      UUID sellerOrderId,
+      String reason,
+      Long paidKrw,
+      Long textPoints,
+      Long photoPoints,
+      Integer minChars) {
 
     static ReviewEligibility ineligible(String reason) {
-      return new ReviewEligibility(false, null, null, reason);
+      return new ReviewEligibility(false, null, null, reason, null, null, null, null);
+    }
+
+    static ReviewEligibility of(ReviewPurchasePort.DeliveredPurchase p, ReviewPointsRule rule) {
+      int minChars = Math.toIntExact(rule.minChars());
+      return new ReviewEligibility(
+          true,
+          p.orderId(),
+          p.sellerOrderId(),
+          null,
+          p.paidKrw(),
+          rule.points(p.paidKrw(), false, minChars),
+          rule.points(p.paidKrw(), true, minChars),
+          minChars);
     }
   }
 
   private final ReviewPurchasePort purchases;
   private final ReviewStatusPort reviewStatus;
+  private final SettingValues settings;
 
-  public ReviewEligibilityController(ReviewPurchasePort purchases, ReviewStatusPort reviewStatus) {
+  public ReviewEligibilityController(
+      ReviewPurchasePort purchases, ReviewStatusPort reviewStatus, SettingValues settings) {
     this.purchases = purchases;
     this.reviewStatus = reviewStatus;
+    this.settings = settings;
   }
 
   @GetMapping("/review-eligibility")
@@ -47,7 +76,7 @@ public class ReviewEligibilityController {
     }
     return purchases
         .findDeliveredPurchase(buyer, productId)
-        .map(p -> new ReviewEligibility(true, p.orderId(), p.sellerOrderId(), null))
+        .map(p -> ReviewEligibility.of(p, ReviewPointsRule.from(settings)))
         .orElse(ReviewEligibility.ineligible(NOT_PURCHASED));
   }
 }

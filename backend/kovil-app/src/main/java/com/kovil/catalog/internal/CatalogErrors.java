@@ -38,6 +38,13 @@ final class CatalogErrors {
     return new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, AUTO_CHECK_FAILED, violation);
   }
 
+  static ApiException withdrawalFiled() {
+    return new ApiException(
+        HttpStatus.CONFLICT,
+        ErrorCode.WITHDRAWAL_BLOCKED,
+        "Seller has filed to leave the platform; products stay hidden");
+  }
+
   static ApiException forbidden() {
     return new ApiException(HttpStatus.FORBIDDEN, ErrorCode.AUTH_FORBIDDEN, "SELLER grant missing");
   }

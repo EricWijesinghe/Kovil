@@ -175,7 +175,7 @@ paths:
         '204':
           description: Password replaced
         '400':
-          description: Link invalid or expired (EMAIL_LINK_INVALID), or password too common (PASSWORD_BREACHED)
+          description: Link invalid or expired (EMAIL_LINK_INVALID), or password too weak (PASSWORD_WEAK) or too common (PASSWORD_BREACHED)
           content:
             application/problem+json:
               schema:
@@ -1265,6 +1265,67 @@ paths:
                 $ref: '#/components/schemas/AdminSellerPage'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/seller/withdrawal:
+    get:
+      operationId: getSellerWithdrawal
+      summary: Caller's leave request state and the open items that block it (S-35)
+      x-permission: seller:withdrawal:request (SELLER, own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Withdrawal state (ACTIVE, REQUESTED or COMPLETED)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerWithdrawal'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: requestSellerWithdrawal
+      summary: File a leave request; blocked while orders, claims or settlement holds are open (409 WITHDRAWAL_BLOCKED); LIVE products are paused
+      x-permission: seller:withdrawal:request (SELLER, own rows only)
+      tags:
+      - seller
+      responses:
+        '201':
+          description: Request filed (REQUESTED)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerWithdrawal'
+        '409':
+          description: Blocked (WITHDRAWAL_BLOCKED) or already filed (WITHDRAWAL_ALREADY_REQUESTED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/admin/seller-withdrawals/{id}/complete:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: completeSellerWithdrawal
+      summary: Admin processing; closes an open request once nothing is left and delists the seller's products
+      x-permission: seller:withdrawal:process
+      tags:
+      - admin
+      responses:
+        '200':
+          description: Request COMPLETED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerWithdrawal'
+        '409':
+          description: Blocked (WITHDRAWAL_BLOCKED) or not open (WITHDRAWAL_NOT_REQUESTED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/admin/seller-applications:
     get:
       operationId: listSellerApplications
@@ -1831,6 +1892,19 @@ paths:
       parameters:
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
+      - name: status
+        in: query
+        required: false
+        description: Order list chip (c-orders); omit for all. Unknown values are 400.
+        schema:
+          type: string
+          enum:
+          - ALL
+          - PAID
+          - PREPARING
+          - SHIPPED
+          - DELIVERED
+          - CANCELLED
       responses:
         '200':
           description: Page of my orders
@@ -2277,7 +2351,7 @@ paths:
     post:
       operationId: markSellerOrderShipped
       summary: Mark PAID or PREPARING seller order as SHIPPED with carrier and tracking number
-      description: Emits OrderShipped via outbox (notify consumer).
+      description: The carrier's tracking must know the waybill first (BR-18). Emits OrderShipped via outbox (notify consumer).
       x-permission: seller:order:write (own rows only)
       tags:
       - seller
@@ -2303,7 +2377,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); carrierCode or trackingNo missing (VALIDATION_FAILED)
+          description: carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); the carrier's tracking has no such waybill (TRACKING_NOT_FOUND); carrierCode or trackingNo missing (VALIDATION_FAILED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Carrier tracking lookup failed; retry later (TRACKING_LOOKUP_UNAVAILABLE)
           content:
             application/problem+json:
               schema:
@@ -2346,7 +2426,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); carrierCode or trackingNo missing (VALIDATION_FAILED)
+          description: carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); the carrier's tracking has no such waybill (TRACKING_NOT_FOUND); carrierCode or trackingNo missing (VALIDATION_FAILED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Carrier tracking lookup failed; retry later (TRACKING_LOOKUP_UNAVAILABLE)
           content:
             application/problem+json:
               schema:
@@ -2386,6 +2472,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SellerDashboardSummary'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/waybill-checks:
+    post:
+      operationId: checkSellerWaybill
+      summary: Ask the carrier's tracking whether it knows a waybill, before saving it
+      description: Same lookup the ship calls run (BR-18); the invoice screen shows the row status from it. 60 checks per minute per seller.
+      x-permission: seller:order:read
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShipmentRequest'
+      responses:
+        '200':
+          description: Lookup outcome
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaybillCheckResult'
+        '422':
+          description: carrierCode is not a supported carrier (CARRIER_UNSUPPORTED) or trackingNo format invalid (VALIDATION_FAILED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Check budget used up (RATE_LIMITED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
   /v1/admin/returns:
@@ -3654,6 +3775,42 @@ paths:
         '409':
           $ref: '#/components/responses/Problem'
         '429':
+          $ref: '#/components/responses/Problem'
+  /v1/reviews/{reviewId}/appeal:
+    parameters:
+    - name: reviewId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: appealReview
+      summary: Author appeal on a review held for a report. Once per review, only while the hold runs.
+      tags:
+      - reviews
+      x-permission: review:write
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - body
+              properties:
+                body:
+                  type: string
+                  minLength: 1
+                  maxLength: 1000
+      responses:
+        '204':
+          description: Appeal recorded
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
           $ref: '#/components/responses/Problem'
   /v1/seller/reviews/{reviewId}/reply:
     parameters:
@@ -6557,6 +6714,34 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/SizeConversionRow'
+  /v1/size-conversions/{kind}:
+    get:
+      operationId: listSizeConversions
+      summary: Korean sizes to US, EU, UK and JP reference sizes for one table (for reference only)
+      description: >-
+        Service plan 2.11 tables. tops = KR 44-88, bottoms = waist inches, shoes = foot length in mm,
+        underwear = bra band (65-85) and brief size (90-100). A product's table follows its category.
+      security: []
+      tags:
+      - catalog
+      parameters:
+      - name: kind
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: [tops, bottoms, shoes, underwear]
+      responses:
+        '200':
+          description: Reference table
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SizeConversionRow'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /v1/bundles/{id}:
     get:
       summary: Get a LIVE newcomer kit with contents and derived stock
@@ -7775,8 +7960,9 @@ components:
           maxLength: 128
         password:
           type: string
-          minLength: 10
+          minLength: 8
           maxLength: 128
+          description: 8+ characters with letters and numbers (PASSWORD_WEAK otherwise); HIBP k-anonymity check
     PasswordSignUp:
       type: object
       required:
@@ -7791,9 +7977,9 @@ components:
           maxLength: 255
         password:
           type: string
-          minLength: 10
+          minLength: 8
           maxLength: 128
-          description: Min 10 chars, no composition rules; HIBP k-anonymity check (ADR-009)
+          description: 8+ characters with letters and numbers (PASSWORD_WEAK otherwise); HIBP k-anonymity check
         name:
           type: string
           minLength: 1
@@ -8289,6 +8475,42 @@ components:
         updatedAt:
           type: [string, 'null']
           format: date-time
+    SellerWithdrawal:
+      description: Leave-the-platform request state. The open counts are what block a request. canRequest is true only when ACTIVE and nothing blocks.
+      type: object
+      required:
+      - status
+      - requestedAt
+      - openOrders
+      - openClaims
+      - openSettlementHolds
+      - canRequest
+      properties:
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - REQUESTED
+          - COMPLETED
+        requestedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        openOrders:
+          type: integer
+          format: int64
+          minimum: 0
+        openClaims:
+          type: integer
+          format: int64
+          minimum: 0
+        openSettlementHolds:
+          type: integer
+          format: int64
+          minimum: 0
+        canRequest:
+          type: boolean
     SellerIdentity:
       type: object
       required:
@@ -8974,6 +9196,15 @@ components:
           - string
           - 'null'
           format: date-time
+        staffPreset:
+          type:
+          - string
+          - 'null'
+          enum:
+          - REVIEW
+          - CS
+          - null
+          description: Staff permission preset (검수 = REVIEW, CS = CS); null when unset or not STAFF
     AdminUserPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -9716,6 +9947,30 @@ components:
           - NOT_PURCHASED
           - null
           description: Set only when not eligible.
+        paidKrw:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: What the buyer paid for this product in the reviewed order. Set only when eligible.
+        textPoints:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: Points a review earns without a photo once the body has minChars characters (5% of paidKrw, capped). Set only when eligible.
+        photoPoints:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: Points a review with a photo earns. Set only when eligible.
+        minChars:
+          type:
+          - integer
+          - 'null'
+          format: int32
+          description: Minimum body length for a text review to earn. Set only when eligible.
     OrderItem:
       type: object
       required:
@@ -9799,6 +10054,12 @@ components:
           oneOf:
           - $ref: '#/components/schemas/Shipment'
           - type: 'null'
+        shipDueAt:
+          description: Dispatch deadline while the group awaits its tracking number (PAID or PREPARING); null otherwise
+          oneOf:
+          - type: string
+            format: date-time
+          - type: 'null'
     SellerOrderPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -9858,6 +10119,24 @@ components:
         trackingNo:
           type: string
           pattern: ^[A-Za-z0-9-]{4,40}$
+    WaybillCheckResult:
+      type: object
+      required:
+      - carrierCode
+      - trackingNo
+      - result
+      properties:
+        carrierCode:
+          type: string
+          description: Canonical code the ship call stores (lowercase)
+        trackingNo:
+          type: string
+        result:
+          type: string
+          enum:
+          - FOUND
+          - NOT_FOUND
+          - UNAVAILABLE
     CarrierOption:
       type: object
       required:
@@ -9945,6 +10224,8 @@ components:
           $ref: '#/components/schemas/Money'
         discountKrw:
           $ref: '#/components/schemas/Money'
+        pointsKrw:
+          $ref: '#/components/schemas/Money'
         shippingKrw:
           $ref: '#/components/schemas/Money'
         totalKrw:
@@ -9991,6 +10272,19 @@ components:
         createdAt:
           type: string
           format: date-time
+        firstItemTitle:
+          type:
+          - string
+          - 'null'
+        thumbnailUrl:
+          type:
+          - string
+          - 'null'
+        itemCount:
+          type: integer
+        preparing:
+          type: boolean
+          description: A seller is preparing; the list shows Preparing
     OrderPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -10901,6 +11195,7 @@ components:
           - FAKE
           - PERSONAL_INFO
           - OTHER
+          - NOT_OWN_PHOTO
         detail:
           type: string
           maxLength: 500
@@ -10920,6 +11215,7 @@ components:
           - FAKE
           - PERSONAL_INFO
           - OTHER
+          - NOT_OWN_PHOTO
         detail:
           type:
           - string
@@ -10930,6 +11226,17 @@ components:
           - OPEN
           - UPHELD
           - DISMISSED
+        appeal:
+          description: The author's appeal on the held review, or null.
+          type:
+          - object
+          - 'null'
+          properties:
+            body:
+              type: string
+            createdAt:
+              type: string
+              format: date-time
         createdAt:
           type: string
           format: date-time
@@ -11243,6 +11550,16 @@ components:
           description: Checkout cap in basis points of order total
         checkedInToday:
           type: boolean
+        expiringWithin30Days:
+          type: integer
+          format: int64
+          description: Points that lapse within 30 days (C-68)
+        expiringFirstAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: First lapse date among those points
     PointsHistoryItem:
       type: object
       required:
@@ -12956,7 +13273,7 @@ components:
       properties:
         docType:
           type: string
-          enum: [BUSINESS_REG, SALES_REG]
+          enum: [BUSINESS_REG, SALES_REG, BANK_BOOK]
         mediaId:
           type: string
           format: uuid

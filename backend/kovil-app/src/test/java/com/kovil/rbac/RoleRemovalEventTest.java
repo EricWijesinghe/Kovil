@@ -33,7 +33,8 @@ class RoleRemovalEventTest {
   void setUp() {
     roles = mock(RoleRepository.class);
     events = mock(ApplicationEventPublisher.class);
-    service = new RoleService(roles, mock(AuditWriter.class), events);
+    service =
+        new RoleService(roles, mock(AuditWriter.class), events, mock(RolePermissionService.class));
     when(roles.userIdFor(TARGET)).thenReturn(Optional.of(TARGET_ID));
   }
 

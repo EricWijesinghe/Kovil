@@ -2,6 +2,7 @@ package com.kovil.review.internal;
 
 import com.kovil.audit.AuditEvent;
 import com.kovil.audit.AuditWriter;
+import com.kovil.review.api.ReviewDtos.AppealView;
 import com.kovil.review.api.ReviewDtos.ModerationRequest;
 import com.kovil.review.api.ReviewDtos.ReportAction;
 import com.kovil.review.api.ReviewDtos.ReportStatus;
@@ -30,22 +31,24 @@ public class ReviewModerationService {
 
   private static final String MODERATED = "REVIEW_MODERATED";
   private static final String REPORT_RESOLVED = "REVIEW_REPORT_RESOLVED";
-  private static final String UPHELD_NOTE = "Hidden after an upheld abuse report";
 
   private final ReviewRepository reviews;
   private final ReviewStatsRepository stats;
   private final ReviewEngagementRepository engagement;
   private final AuditWriter audit;
+  private final ReviewHoldService holds;
 
   ReviewModerationService(
       ReviewRepository reviews,
       ReviewStatsRepository stats,
       ReviewEngagementRepository engagement,
-      AuditWriter audit) {
+      AuditWriter audit,
+      ReviewHoldService holds) {
     this.reviews = reviews;
     this.stats = stats;
     this.engagement = engagement;
     this.audit = audit;
+    this.holds = holds;
   }
 
   @Transactional
@@ -71,23 +74,14 @@ public class ReviewModerationService {
     return new CursorPage<>(reportViews(page.items()), page.nextCursor());
   }
 
-  /** UPHOLD hides the reported review; DISMISS leaves it published. Either closes the report. */
+  /** A decision applies to the whole review: UPHOLD removes it, DISMISS restores it. */
   @Transactional
   public void resolve(Actor actor, UUID reportPublicId, ReportAction action) {
     ReportRow report = engagement.lockReport(reportPublicId).orElseThrow(ReviewErrors::notFound);
     if (report.status() != ReportStatus.OPEN) {
       throw ReviewErrors.reportResolved();
     }
-    if (action == ReportAction.UPHOLD) {
-      ReviewRow row = reviews.lockById(report.reviewId()).orElseThrow(ReviewErrors::notFound);
-      ReviewRow after = setStatus(row, ReviewStatus.HIDDEN, UPHELD_NOTE);
-      audit(actor, MODERATED, row.publicId(), row.status(), after.status());
-      engagement.resolve(report.id(), ReportStatus.UPHELD, actor.userId());
-      audit(actor, REPORT_RESOLVED, report.publicId(), ReportStatus.OPEN, ReportStatus.UPHELD);
-    } else {
-      engagement.resolve(report.id(), ReportStatus.DISMISSED, actor.userId());
-      audit(actor, REPORT_RESOLVED, report.publicId(), ReportStatus.OPEN, ReportStatus.DISMISSED);
-    }
+    holds.decide(actor, report.reviewId(), action);
   }
 
   /** Batches the reviews and their media, so a page costs a fixed number of queries. */
@@ -97,6 +91,7 @@ public class ReviewModerationService {
     List<ReviewRow> reviewRows =
         items.stream().map(r -> Optional.ofNullable(byId.get(r.reviewId())).orElseThrow()).toList();
     List<ReviewView> reviewViews = reviews.views(reviewRows);
+    Map<Long, AppealView> appeals = engagement.appealsFor(reviewIds);
     return IntStream.range(0, items.size())
         .mapToObj(
             i -> {
@@ -107,7 +102,8 @@ public class ReviewModerationService {
                   report.reason(),
                   report.detail(),
                   report.status(),
-                  report.createdAt());
+                  report.createdAt(),
+                  appeals.get(report.reviewId()));
             })
         .toList();
   }

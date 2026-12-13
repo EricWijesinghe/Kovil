@@ -6,7 +6,7 @@ import { reportReview } from "../../api/reviews";
 import type { ReportReason } from "../../api/reviewTypes";
 import { useT } from "../../i18n";
 
-const REASONS: ReportReason[] = ["SPAM", "ABUSE", "FAKE", "PERSONAL_INFO", "OTHER"];
+const REASONS: ReportReason[] = ["SPAM", "ABUSE", "FAKE", "PERSONAL_INFO", "NOT_OWN_PHOTO", "OTHER"];
 
 /** Abuse report for a published review. One report per reporter; 409 means already reported. */
 export function ReportSheet({ visible, reviewId, token, onClose }: {

@@ -7,7 +7,7 @@ import {
   showSellerSidebar,
 } from "./nav";
 
-const SELLER = "(seller)";
+const SELLER = "seller";
 
 describe("isBareSellerRoute", () => {
   it("marks onboarding routes as bare", () => {

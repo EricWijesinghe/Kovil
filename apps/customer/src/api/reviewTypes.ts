@@ -1,6 +1,6 @@
 /** Mirrors packages/api/openapi.yaml ReviewView / ReviewRequest / ReviewSummary / ReportRequest. */
 export type FitSize = "SMALL" | "TRUE_TO_SIZE" | "LARGE";
-export type ReportReason = "SPAM" | "ABUSE" | "FAKE" | "PERSONAL_INFO" | "OTHER";
+export type ReportReason = "SPAM" | "ABUSE" | "FAKE" | "PERSONAL_INFO" | "OTHER" | "NOT_OWN_PHOTO";
 
 export interface ReviewView {
   id: string;
@@ -45,4 +45,8 @@ export interface ReviewSummary {
 export interface ReportRequest {
   reason: ReportReason;
   detail?: string | undefined;
+}
+
+export interface AppealRequest {
+  body: string;
 }

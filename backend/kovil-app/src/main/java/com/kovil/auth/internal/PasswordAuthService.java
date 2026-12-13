@@ -71,6 +71,7 @@ public class PasswordAuthService {
   public AuthDtos.Session signUp(AuthDtos.PasswordSignUp req, ClientInfo info) {
     limiter.consume(info.ip(), AuthRateLimits.SIGN_UP);
     turnstile.verify(req.turnstileToken(), info.ip());
+    PasswordPolicy.requireStrong(req.password());
     if (breached.isBreached(req.password())) {
       throw new ApiException(
           HttpStatus.BAD_REQUEST, ErrorCode.PASSWORD_BREACHED, "Password is too common");

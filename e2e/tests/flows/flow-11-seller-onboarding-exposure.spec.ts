@@ -4,7 +4,7 @@ import { test } from "@playwright/test";
 // Seller screens live in the Expo app apps/customer (seller tabs, products/wizard); not covered by these flows yet.
 // Route paths and copy inside fixme bodies are placeholders: confirm them when the screen lands.
 
-const SELLER_REASON = "Seller center is in apps/customer (/(seller)); not covered by these flows yet";
+const SELLER_REASON = "Seller center is in apps/customer (/seller); not covered by these flows yet";
 
 test.describe("flow 11: seller onboarding, product registration, immediate exposure", () => {
   test("step 1 · Seller application form", async ({ page }) => {

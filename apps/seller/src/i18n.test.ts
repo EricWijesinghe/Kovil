@@ -24,4 +24,14 @@ describe("seller locale", () => {
       expect(translate("en", key)).not.toBe(key);
     }
   });
+
+  it("has Korean and English copy for every invoice row status and the save banner", () => {
+    const statuses = ["found", "notFound", "unavailable", "checking", "typing", "dueSoon", "overdue"];
+    const banner = ["done", "failedTitle", "failedBody", "failedBodyNone"];
+    const keys = [...statuses.map((s) => `status.${s}`), ...banner.map((b) => `banner.${b}`), "result.shipped", "colStatus"];
+    for (const key of keys.map((k) => `sellerCenter.invoice.${k}`)) {
+      expect(translate("ko", key)).not.toBe(key);
+      expect(translate("en", key)).not.toBe(key);
+    }
+  });
 });

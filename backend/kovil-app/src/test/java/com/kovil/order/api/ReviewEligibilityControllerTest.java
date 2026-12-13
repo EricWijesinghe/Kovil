@@ -11,6 +11,8 @@ import static org.mockito.Mockito.when;
 import com.kovil.review.api.ReviewPurchasePort;
 import com.kovil.review.api.ReviewPurchasePort.DeliveredPurchase;
 import com.kovil.review.api.ReviewStatusPort;
+import com.kovil.system.api.BenefitKeys;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,7 +34,13 @@ class ReviewEligibilityControllerTest {
   void setUp() {
     purchases = mock(ReviewPurchasePort.class);
     reviewStatus = mock(ReviewStatusPort.class);
-    controller = new ReviewEligibilityController(purchases, reviewStatus);
+    Map<String, Long> settings =
+        Map.of(
+            BenefitKeys.POINTS_RATE, 5L,
+            BenefitKeys.POINTS_MAX, 1_000L,
+            BenefitKeys.POINTS_TEXT_ONLY_BELOW, 10_000L,
+            BenefitKeys.POINTS_MIN_CHARS, 20L);
+    controller = new ReviewEligibilityController(purchases, reviewStatus, settings::get);
     authentication = mock(Authentication.class);
     when(authentication.getName()).thenReturn("11");
   }
@@ -53,7 +61,7 @@ class ReviewEligibilityControllerTest {
   void deliveredBuyerWhoNotReviewedIsEligible() {
     when(reviewStatus.hasReviewed(11L, PRODUCT)).thenReturn(false);
     when(purchases.findDeliveredPurchase(11L, PRODUCT))
-        .thenReturn(Optional.of(new DeliveredPurchase(ORDER, SELLER_ORDER)));
+        .thenReturn(Optional.of(new DeliveredPurchase(ORDER, SELLER_ORDER, 12_000L)));
 
     var result = controller.get(authentication, PRODUCT);
 
@@ -61,6 +69,10 @@ class ReviewEligibilityControllerTest {
     assertThat(result.reason()).isNull();
     assertThat(result.orderId()).isEqualTo(ORDER);
     assertThat(result.sellerOrderId()).isEqualTo(SELLER_ORDER);
+    assertThat(result.paidKrw()).isEqualTo(12_000L);
+    assertThat(result.textPoints()).isEqualTo(600L);
+    assertThat(result.photoPoints()).isEqualTo(600L);
+    assertThat(result.minChars()).isEqualTo(20);
   }
 
   @Test

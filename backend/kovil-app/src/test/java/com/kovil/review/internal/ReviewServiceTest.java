@@ -66,7 +66,8 @@ class ReviewServiceTest {
   @Test
   void secondReviewOfSameProductIsConflict() {
     when(purchases.findDeliveredPurchase(USER, PRODUCT))
-        .thenReturn(Optional.of(new DeliveredPurchase(UUID.randomUUID(), UUID.randomUUID())));
+        .thenReturn(
+            Optional.of(new DeliveredPurchase(UUID.randomUUID(), UUID.randomUUID(), 10_000L)));
     when(reviews.insert(any(), eq(7L), eq(USER), any(), any())).thenReturn(Optional.empty());
 
     assertThatThrownBy(() -> service.create(USER, PRODUCT, request()))

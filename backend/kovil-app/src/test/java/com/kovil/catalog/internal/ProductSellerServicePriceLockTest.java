@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import com.kovil.catalog.api.CatalogDtos.PricePatch;
 import com.kovil.inventory.api.InventoryApi;
 import com.kovil.seller.api.SellerApi;
+import com.kovil.seller.api.SellerWithdrawalApi;
 import com.kovil.shared.web.ApiException;
 import java.time.Instant;
 import java.util.Optional;
@@ -77,6 +78,7 @@ class ProductSellerServicePriceLockTest {
         mock(ProductCategorizer.class),
         mock(InventoryApi.class),
         mock(ProductAutoApproval.class),
-        mock(ProductTranslationService.class));
+        mock(ProductTranslationService.class),
+        mock(SellerWithdrawalApi.class));
   }
 }

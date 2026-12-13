@@ -760,6 +760,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/withdrawal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Caller's leave request state and the open items that block it (S-35) */
+        get: operations["getSellerWithdrawal"];
+        put?: never;
+        /** File a leave request; blocked while orders, claims or settlement holds are open (409 WITHDRAWAL_BLOCKED); LIVE products are paused */
+        post: operations["requestSellerWithdrawal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/seller-withdrawals/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin processing; closes an open request once nothing is left and delists the seller's products */
+        post: operations["completeSellerWithdrawal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/seller-applications": {
         parameters: {
             query?: never;
@@ -1393,7 +1430,7 @@ export interface paths {
         put?: never;
         /**
          * Mark PAID or PREPARING seller order as SHIPPED with carrier and tracking number
-         * @description Emits OrderShipped via outbox (notify consumer).
+         * @description The carrier's tracking must know the waybill first (BR-18). Emits OrderShipped via outbox (notify consumer).
          */
         post: operations["markSellerOrderShipped"];
         delete?: never;
@@ -1453,6 +1490,26 @@ export interface paths {
         get: operations["getSellerDashboardSummary"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/waybill-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask the carrier's tracking whether it knows a waybill, before saving it
+         * @description Same lookup the ship calls run (BR-18); the invoice screen shows the row status from it. 60 checks per minute per seller.
+         */
+        post: operations["checkSellerWaybill"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2063,6 +2120,25 @@ export interface paths {
         put?: never;
         /** Report a published review for abuse. One report per reporter. */
         post: operations["reportReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reviews/{reviewId}/appeal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Author appeal on a review held for a report. Once per review, only while the hold runs. */
+        post: operations["appealReview"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4346,6 +4422,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/size-conversions/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Korean sizes to US, EU, UK and JP reference sizes for one table (for reference only)
+         * @description Service plan 2.11 tables. tops = KR 44-88, bottoms = waist inches, shoes = foot length in mm, underwear = bra band (65-85) and brief size (90-100). A product's table follows its category.
+         */
+        get: operations["listSizeConversions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/bundles/{id}": {
         parameters: {
             query?: never;
@@ -5106,12 +5202,13 @@ export interface components {
         };
         PasswordReset: {
             token: string;
+            /** @description 8+ characters with letters and numbers (PASSWORD_WEAK otherwise); HIBP k-anonymity check */
             password: string;
         };
         PasswordSignUp: {
             /** Format: email */
             email: string;
-            /** @description Min 10 chars, no composition rules; HIBP k-anonymity check (ADR-009) */
+            /** @description 8+ characters with letters and numbers (PASSWORD_WEAK otherwise); HIBP k-anonymity check */
             password: string;
             name: string;
             turnstileToken?: string;
@@ -5308,6 +5405,20 @@ export interface components {
             dispatchDeadlineDays: number;
             /** Format: date-time */
             updatedAt?: string | null;
+        };
+        /** @description Leave-the-platform request state. The open counts are what block a request. canRequest is true only when ACTIVE and nothing blocks. */
+        SellerWithdrawal: {
+            /** @enum {string} */
+            status: "ACTIVE" | "REQUESTED" | "COMPLETED";
+            /** Format: date-time */
+            requestedAt: string | null;
+            /** Format: int64 */
+            openOrders: number;
+            /** Format: int64 */
+            openClaims: number;
+            /** Format: int64 */
+            openSettlementHolds: number;
+            canRequest: boolean;
         };
         /** @description Shown above the fold (FR-CUS-008, E-Commerce Act art. 20). businessNo is masked */
         SellerIdentity: {
@@ -5572,6 +5683,11 @@ export interface components {
             lastAction?: string | null;
             /** Format: date-time */
             lastActionAt?: string | null;
+            /**
+             * @description Staff permission preset (검수 = REVIEW, CS = CS); null when unset or not STAFF
+             * @enum {string|null}
+             */
+            staffPreset?: "REVIEW" | "CS" | null;
         };
         AdminUserPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["AdminUserItem"][];
@@ -5869,6 +5985,26 @@ export interface components {
              * @enum {string|null}
              */
             reason?: "ALREADY_REVIEWED" | "NOT_PURCHASED" | null;
+            /**
+             * Format: int64
+             * @description What the buyer paid for this product in the reviewed order. Set only when eligible.
+             */
+            paidKrw?: number | null;
+            /**
+             * Format: int64
+             * @description Points a review earns without a photo once the body has minChars characters (5% of paidKrw, capped). Set only when eligible.
+             */
+            textPoints?: number | null;
+            /**
+             * Format: int64
+             * @description Points a review with a photo earns. Set only when eligible.
+             */
+            photoPoints?: number | null;
+            /**
+             * Format: int32
+             * @description Minimum body length for a text review to earn. Set only when eligible.
+             */
+            minChars?: number | null;
         };
         OrderItem: {
             id: components["schemas"]["Id"];
@@ -5898,6 +6034,8 @@ export interface components {
             subtotalKrw: components["schemas"]["Money"];
             items: components["schemas"]["OrderItem"][];
             shipment: components["schemas"]["Shipment"] | null;
+            /** @description Dispatch deadline while the group awaits its tracking number (PAID or PREPARING); null otherwise */
+            shipDueAt?: string | null;
         };
         SellerOrderPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerOrder"][];
@@ -5939,6 +6077,13 @@ export interface components {
             carrierCode: string;
             trackingNo: string;
         };
+        WaybillCheckResult: {
+            /** @description Canonical code the ship call stores (lowercase) */
+            carrierCode: string;
+            trackingNo: string;
+            /** @enum {string} */
+            result: "FOUND" | "NOT_FOUND" | "UNAVAILABLE";
+        };
         CarrierOption: {
             /**
              * @description Value to send as ShipmentRequest.carrierCode
@@ -5972,6 +6117,7 @@ export interface components {
             status: components["schemas"]["OrderStatus"];
             itemsKrw: components["schemas"]["Money"];
             discountKrw: components["schemas"]["Money"];
+            pointsKrw?: components["schemas"]["Money"];
             shippingKrw: components["schemas"]["Money"];
             totalKrw: components["schemas"]["Money"];
             /** Format: date-time */
@@ -5991,6 +6137,11 @@ export interface components {
             totalKrw: components["schemas"]["Money"];
             /** Format: date-time */
             createdAt: string;
+            firstItemTitle?: string | null;
+            thumbnailUrl?: string | null;
+            itemCount?: number;
+            /** @description A seller is preparing; the list shows Preparing */
+            preparing?: boolean;
         };
         OrderPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["OrderSummary"][];
@@ -6385,7 +6536,7 @@ export interface components {
         };
         ReportRequest: {
             /** @enum {string} */
-            reason: "SPAM" | "ABUSE" | "FAKE" | "PERSONAL_INFO" | "OTHER";
+            reason: "SPAM" | "ABUSE" | "FAKE" | "PERSONAL_INFO" | "OTHER" | "NOT_OWN_PHOTO";
             detail?: string;
         };
         ReportView: {
@@ -6393,10 +6544,16 @@ export interface components {
             id?: string;
             review?: components["schemas"]["ReviewView"];
             /** @enum {string} */
-            reason?: "SPAM" | "ABUSE" | "FAKE" | "PERSONAL_INFO" | "OTHER";
+            reason?: "SPAM" | "ABUSE" | "FAKE" | "PERSONAL_INFO" | "OTHER" | "NOT_OWN_PHOTO";
             detail?: string | null;
             /** @enum {string} */
             status?: "OPEN" | "UPHELD" | "DISMISSED";
+            /** @description The author's appeal on the held review, or null. */
+            appeal?: {
+                body?: string;
+                /** Format: date-time */
+                createdAt?: string;
+            } | null;
             /** Format: date-time */
             createdAt?: string;
         };
@@ -6542,6 +6699,16 @@ export interface components {
             /** @description Checkout cap in basis points of order total */
             maxSpendBp: number;
             checkedInToday: boolean;
+            /**
+             * Format: int64
+             * @description Points that lapse within 30 days (C-68)
+             */
+            expiringWithin30Days?: number;
+            /**
+             * Format: date-time
+             * @description First lapse date among those points
+             */
+            expiringFirstAt?: string | null;
         };
         PointsHistoryItem: {
             /** Format: uuid */
@@ -7435,7 +7602,7 @@ export interface components {
         };
         SellerDocumentAttach: {
             /** @enum {string} */
-            docType: "BUSINESS_REG" | "SALES_REG";
+            docType: "BUSINESS_REG" | "SALES_REG" | "BANK_BOOK";
             /** Format: uuid */
             mediaId: string;
         };
@@ -7645,7 +7812,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Link invalid or expired (EMAIL_LINK_INVALID), or password too common (PASSWORD_BREACHED) */
+            /** @description Link invalid or expired (EMAIL_LINK_INVALID), or password too weak (PASSWORD_WEAK) or too common (PASSWORD_BREACHED) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -8945,6 +9112,89 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
+    getSellerWithdrawal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Withdrawal state (ACTIVE, REQUESTED or COMPLETED) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerWithdrawal"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestSellerWithdrawal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Request filed (REQUESTED) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerWithdrawal"];
+                };
+            };
+            /** @description Blocked (WITHDRAWAL_BLOCKED) or already filed (WITHDRAWAL_ALREADY_REQUESTED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    completeSellerWithdrawal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Request COMPLETED */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerWithdrawal"];
+                };
+            };
+            /** @description Blocked (WITHDRAWAL_BLOCKED) or not open (WITHDRAWAL_NOT_REQUESTED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
     listSellerApplications: {
         parameters: {
             query?: {
@@ -9604,6 +9854,8 @@ export interface operations {
                 /** @description Opaque cursor from the previous page's nextCursor. */
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
+                /** @description Order list chip (c-orders); omit for all. Unknown values are 400. */
+                status?: "ALL" | "PAID" | "PREPARING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
             };
             header?: never;
             path?: never;
@@ -10135,8 +10387,17 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); carrierCode or trackingNo missing (VALIDATION_FAILED) */
+            /** @description carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); the carrier's tracking has no such waybill (TRACKING_NOT_FOUND); carrierCode or trackingNo missing (VALIDATION_FAILED) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Carrier tracking lookup failed; retry later (TRACKING_LOOKUP_UNAVAILABLE) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10182,8 +10443,17 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); carrierCode or trackingNo missing (VALIDATION_FAILED) */
+            /** @description carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); the carrier's tracking has no such waybill (TRACKING_NOT_FOUND); carrierCode or trackingNo missing (VALIDATION_FAILED) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Carrier tracking lookup failed; retry later (TRACKING_LOOKUP_UNAVAILABLE) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10231,6 +10501,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SellerDashboardSummary"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    checkSellerWaybill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShipmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Lookup outcome */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaybillCheckResult"];
+                };
+            };
+            /** @description carrierCode is not a supported carrier (CARRIER_UNSUPPORTED) or trackingNo format invalid (VALIDATION_FAILED) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Check budget used up (RATE_LIMITED) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             default: components["responses"]["Problem"];
@@ -11374,6 +11687,34 @@ export interface operations {
             404: components["responses"]["Problem"];
             409: components["responses"]["Problem"];
             429: components["responses"]["Problem"];
+        };
+    };
+    appealReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Appeal recorded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
         };
     };
     replySellerReview: {
@@ -15532,6 +15873,29 @@ export interface operations {
                     "application/json": components["schemas"]["SizeConversionRow"][];
                 };
             };
+        };
+    };
+    listSizeConversions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "tops" | "bottoms" | "shoes" | "underwear";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reference table */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SizeConversionRow"][];
+                };
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     getBundle: {

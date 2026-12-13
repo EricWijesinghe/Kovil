@@ -13,7 +13,8 @@ class OrderReviewPurchase implements ReviewPurchasePort {
 
   private static final String DELIVERED_LINE =
       """
-      SELECT o.id AS order_id, so.id AS seller_order_id
+      SELECT o.id AS order_id, so.id AS seller_order_id,
+             SUM(ol.line_total_krw) AS paid_krw, so.delivered_at
         FROM orders o
         JOIN seller_orders so ON so.order_id = o.id
         JOIN order_lines ol ON ol.seller_order_id = so.id
@@ -23,6 +24,7 @@ class OrderReviewPurchase implements ReviewPurchasePort {
          AND p.public_id = :product
          AND so.status IN ('DELIVERED', 'PURCHASE_CONFIRMED')
          AND so.delivered_at IS NOT NULL
+       GROUP BY o.id, so.id, so.delivered_at
        ORDER BY so.delivered_at DESC
        LIMIT 1\
       """;
@@ -58,7 +60,8 @@ class OrderReviewPurchase implements ReviewPurchasePort {
             (rs, n) ->
                 new DeliveredPurchase(
                     rs.getObject("order_id", UUID.class),
-                    rs.getObject("seller_order_id", UUID.class)))
+                    rs.getObject("seller_order_id", UUID.class),
+                    rs.getLong("paid_krw")))
         .optional();
   }
 

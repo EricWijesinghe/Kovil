@@ -4,9 +4,12 @@ import com.kovil.audit.AuditEvent;
 import com.kovil.audit.AuditWriter;
 import com.kovil.seller.api.SellerClaimQuery;
 import com.kovil.seller.api.SellerOrderQuery;
+import com.kovil.seller.api.SellerWithdrawalApi;
+import com.kovil.seller.api.SellerWithdrawalCompleted;
 import com.kovil.seller.api.SellerWithdrawalDtos.WithdrawalView;
 import com.kovil.seller.api.SellerWithdrawalRequested;
 import com.kovil.seller.api.SettlementHoldQuery;
+import com.kovil.seller.internal.SellerWithdrawalRepository.Filed;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.ApiException;
@@ -21,7 +24,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Seller leave-the-platform request. Blocked while orders, claims or settlement holds are open. */
 @Service
-public class SellerWithdrawalService {
+public class SellerWithdrawalService implements SellerWithdrawalApi {
+
+  private static final String REQUESTED = "REQUESTED";
+  private static final String COMPLETED = "COMPLETED";
 
   private final SellerWithdrawalRepository repo;
   private final SellerOrderQuery orders;
@@ -45,18 +51,22 @@ public class SellerWithdrawalService {
     this.events = events;
   }
 
+  @Override
+  @Transactional(readOnly = true)
+  public boolean hasFiledWithdrawal(long sellerId) {
+    return repo.findFiled(sellerId).isPresent();
+  }
+
   @Transactional(readOnly = true)
   public WithdrawalView status(long sellerId) {
     OpenItems open = openItems(sellerId);
-    return repo.findOpenSince(sellerId)
-        .map(since -> view(since, open))
-        .orElseGet(() -> view(null, open));
+    return view(repo.findFiled(sellerId).orElse(null), open);
   }
 
   @Transactional
   public WithdrawalView request(Actor actor) {
     long sellerId = actor.userId();
-    if (repo.findOpenSince(sellerId).isPresent()) {
+    if (repo.findFiled(sellerId).isPresent()) {
       throw alreadyRequested();
     }
     OpenItems open = openItems(sellerId);
@@ -76,15 +86,43 @@ public class SellerWithdrawalService {
             null,
             null,
             null));
-    return view(since, open);
+    return WithdrawalView.filed(
+        REQUESTED, since, open.orders(), open.claims(), open.settlementHolds());
   }
 
-  private static WithdrawalView view(Instant requestedAt, OpenItems open) {
-    if (requestedAt == null) {
+  /** Admin processing: closes an open request once no order, claim or hold is left. */
+  @Transactional
+  public WithdrawalView complete(UUID id, Actor admin) {
+    long sellerId = repo.findSellerOf(id).orElseThrow(SellerWithdrawalService::notRequested);
+    OpenItems open = openItems(sellerId);
+    if (!open.clear()) {
+      throw new ApiException(HttpStatus.CONFLICT, ErrorCode.WITHDRAWAL_BLOCKED, open.summary());
+    }
+    if (!repo.markCompleted(id)) {
+      throw notRequested();
+    }
+    Instant since = repo.findFiled(sellerId).map(Filed::requestedAt).orElse(null);
+    events.publishEvent(new SellerWithdrawalCompleted(sellerId));
+    audit.append(
+        new AuditEvent(
+            admin.userId(),
+            admin.highestRole().orElse(null),
+            "SELLER_WITHDRAWAL_COMPLETED",
+            "seller_withdrawal",
+            id.toString(),
+            null,
+            null,
+            null));
+    return WithdrawalView.filed(
+        COMPLETED, since, open.orders(), open.claims(), open.settlementHolds());
+  }
+
+  private static WithdrawalView view(Filed filed, OpenItems open) {
+    if (filed == null) {
       return WithdrawalView.active(open.orders(), open.claims(), open.settlementHolds());
     }
-    return WithdrawalView.requested(
-        requestedAt, open.orders(), open.claims(), open.settlementHolds());
+    return WithdrawalView.filed(
+        filed.status(), filed.requestedAt(), open.orders(), open.claims(), open.settlementHolds());
   }
 
   private Instant insert(UUID id, long sellerId) {
@@ -105,6 +143,11 @@ public class SellerWithdrawalService {
     return new ApiException(
         HttpStatus.CONFLICT,
         ErrorCode.WITHDRAWAL_ALREADY_REQUESTED,
-        "A withdrawal request is already open for this seller");
+        "A withdrawal request has already been filed for this seller");
+  }
+
+  private static ApiException notRequested() {
+    return new ApiException(
+        HttpStatus.CONFLICT, ErrorCode.WITHDRAWAL_NOT_REQUESTED, "Withdrawal request is not open");
   }
 }

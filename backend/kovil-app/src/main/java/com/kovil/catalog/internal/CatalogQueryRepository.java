@@ -170,7 +170,12 @@ class CatalogQueryRepository {
               coalesce(p.translations #>> ARRAY[:lang,'ingredients'], p.attrs ->> 'ingredients') AS ingredients,
               p.attrs ->> 'ingredients' AS original_ingredients,
               p.attrs ->> 'expiry_period' AS expiry_period,
-              p.attrs ->> 'manufacturer' AS manufacturer
+              p.attrs ->> 'manufacturer' AS manufacturer,
+              (WITH RECURSIVE anc AS (
+                        SELECT id, parent_id, slug FROM categories WHERE id = p.category_id
+                        UNION ALL
+                        SELECT a.id, a.parent_id, a.slug FROM categories a JOIN anc ON a.id = anc.parent_id)
+                      SELECT array_agg(slug) FROM anc) AS category_slugs
             FROM products p JOIN categories c ON c.id = p.category_id
             WHERE p.public_id = :pid AND p.status = 'LIVE'
             """)
@@ -284,7 +289,32 @@ class CatalogQueryRepository {
         rs.getTimestamp("created_at").toInstant(),
         rs.getBoolean("is_best"),
         rs.getString("model_info"),
-        cosmetics(rs));
+        cosmetics(rs),
+        sizeKind(rs));
+  }
+
+  private static SizeConversion.SizeKind sizeKind(ResultSet rs) throws SQLException {
+    java.sql.Array slugs = rs.getArray("category_slugs");
+    return slugs == null
+        ? SizeConversion.SizeKind.TOPS
+        : SizeConversion.SizeKind.fromSlugs(List.of((String[]) slugs.getArray()));
+  }
+
+  /** Size table for a category, through its parents (pants under bottoms use the bottoms table). */
+  SizeConversion.SizeKind sizeKind(long categoryId) {
+    List<String> slugs =
+        jdbc.sql(
+                """
+                WITH RECURSIVE anc AS (
+                    SELECT id, parent_id, slug FROM categories WHERE id = :id
+                    UNION ALL
+                    SELECT a.id, a.parent_id, a.slug FROM categories a JOIN anc ON a.id = anc.parent_id)
+                SELECT slug FROM anc
+                """)
+            .param("id", categoryId)
+            .query(String.class)
+            .list();
+    return SizeConversion.SizeKind.fromSlugs(slugs);
   }
 
   /** Cosmetics block only for beauty-tree products that carry the labelling attributes. */
@@ -337,5 +367,6 @@ class CatalogQueryRepository {
       Instant createdAt,
       boolean best,
       String modelInfo,
-      CatalogDtos.Cosmetics cosmetics) {}
+      CatalogDtos.Cosmetics cosmetics,
+      SizeConversion.SizeKind sizeKind) {}
 }

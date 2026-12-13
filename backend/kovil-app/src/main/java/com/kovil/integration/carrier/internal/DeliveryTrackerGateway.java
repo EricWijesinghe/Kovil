@@ -33,17 +33,25 @@ class DeliveryTrackerGateway implements CarrierTrackingPort {
           + " track(carrierId: $carrierId, trackingNumber: $trackingNumber) {"
           + " lastEvent { time status { code } } } }";
 
+  private static final String NOT_FOUND = "NOT_FOUND";
+
   private final DeliveryTrackerProperties properties;
   private final ObjectMapper json;
   private final Clock clock;
   private final CarrierCallLimiter limiter;
+  private final CarrierCallLimiter entryLimiter;
   private final RestClient client;
 
   DeliveryTrackerGateway(DeliveryTrackerProperties properties, ObjectMapper json, Clock clock) {
     this.properties = properties;
     this.json = json;
     this.clock = clock;
-    this.limiter = new CarrierCallLimiter(properties.maxCallsPerMinute(), clock);
+    // Entry checks (sellers saving waybills) get their own half of the vendor budget, so a burst of
+    // saves cannot starve TrackingPoller and stalled polling cannot block saves.
+    int entryBudget = Math.max(1, properties.maxCallsPerMinute() / 2);
+    this.entryLimiter = new CarrierCallLimiter(entryBudget, clock);
+    this.limiter =
+        new CarrierCallLimiter(Math.max(1, properties.maxCallsPerMinute() - entryBudget), clock);
     var factory = new SimpleClientHttpRequestFactory();
     factory.setConnectTimeout(3_000);
     factory.setReadTimeout(10_000);
@@ -60,6 +68,39 @@ class DeliveryTrackerGateway implements CarrierTrackingPort {
       throw new CarrierUnavailableException("carrier tracking rate limit reached", null);
     }
     return toSnapshot(post(carrier, trackingNo));
+  }
+
+  @Override
+  public boolean exists(CarrierCode carrier, String trackingNo) {
+    if (!properties.configured()) {
+      throw new CarrierUnavailableException("carrier tracking not configured", null);
+    }
+    if (!entryLimiter.tryAcquire()) {
+      throw new CarrierUnavailableException("carrier tracking rate limit reached", null);
+    }
+    return existsIn(post(carrier, trackingNo));
+  }
+
+  /**
+   * A NOT_FOUND error or a null track means the carrier has no such waybill; a track without events
+   * is registered but not scanned yet. UNVERIFIED against the vendor schema, like the rest of this
+   * adapter.
+   */
+  boolean existsIn(JsonNode root) {
+    JsonNode errors = root.path("errors");
+    if (errors.isArray() && !errors.isEmpty()) {
+      for (JsonNode error : errors) {
+        if (NOT_FOUND.equals(error.path("extensions").path("code").asString())) {
+          return false;
+        }
+      }
+      throw new CarrierUnavailableException("delivery tracker returned errors", null);
+    }
+    JsonNode track = root.path("data").path("track");
+    if (track.isMissingNode()) {
+      throw new CarrierUnavailableException("delivery tracker reply without track", null);
+    }
+    return !track.isNull();
   }
 
   private JsonNode post(CarrierCode carrier, String trackingNo) {

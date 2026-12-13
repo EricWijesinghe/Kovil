@@ -1,7 +1,9 @@
 package com.kovil.review.api;
 
+import com.kovil.review.api.ReviewDtos.AppealRequest;
 import com.kovil.review.api.ReviewDtos.ReportRequest;
 import com.kovil.review.internal.ReviewEngagementService;
+import com.kovil.review.internal.ReviewHoldService;
 import com.kovil.shared.security.Actor;
 import jakarta.validation.Valid;
 import java.util.UUID;
@@ -25,9 +27,11 @@ public class ReviewEngagementController {
   private static final String WRITE_AUTHORITY = "hasAuthority('" + ReviewPermissions.WRITE + "')";
 
   private final ReviewEngagementService service;
+  private final ReviewHoldService holds;
 
-  public ReviewEngagementController(ReviewEngagementService service) {
+  public ReviewEngagementController(ReviewEngagementService service, ReviewHoldService holds) {
     this.service = service;
+    this.holds = holds;
   }
 
   @PutMapping("/helpful")
@@ -52,5 +56,16 @@ public class ReviewEngagementController {
       @PathVariable("reviewId") UUID reviewId,
       @Valid @RequestBody ReportRequest request) {
     service.report(Actor.from(authentication).userId(), reviewId, request);
+  }
+
+  /** The author may appeal once while their review is held for a report. */
+  @PostMapping("/appeal")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  @PreAuthorize(WRITE_AUTHORITY)
+  public void appeal(
+      Authentication authentication,
+      @PathVariable("reviewId") UUID reviewId,
+      @Valid @RequestBody AppealRequest request) {
+    holds.appeal(Actor.from(authentication).userId(), reviewId, request.body());
   }
 }

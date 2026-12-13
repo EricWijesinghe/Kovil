@@ -28,13 +28,14 @@ class OrderStatementRendererTest {
             "PREPARING",
             null);
     SellerOrder seller =
-        new SellerOrder(UUID.randomUUID(), "DELIVERED", 30_000L, List.of(item), null);
+        new SellerOrder(UUID.randomUUID(), "DELIVERED", 30_000L, List.of(item), null, null);
     Order order =
         new Order(
             UUID.randomUUID(),
             "KV-1",
             "DELIVERED",
             30_000L,
+            0L,
             0L,
             3_000L,
             33_000L,

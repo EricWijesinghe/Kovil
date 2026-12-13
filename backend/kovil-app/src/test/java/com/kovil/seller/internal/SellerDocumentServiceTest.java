@@ -37,6 +37,15 @@ class SellerDocumentServiceTest {
   }
 
   @Test
+  void acceptsBankBookCopy() {
+    when(repo.findOpenByUser(7L)).thenReturn(Optional.of(mock(ApplicationRow.class)));
+
+    service.attach(7L, "BANK_BOOK", mediaId);
+
+    verify(repo).upsertDocument(7L, "BANK_BOOK", mediaId);
+  }
+
+  @Test
   void rejectsUnknownDocumentType() {
     assertThatThrownBy(() -> service.attach(7L, "PASSPORT", mediaId))
         .isInstanceOf(ApiException.class);

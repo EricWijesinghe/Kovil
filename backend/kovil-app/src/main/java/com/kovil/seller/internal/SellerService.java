@@ -5,6 +5,8 @@ import static com.kovil.seller.internal.SellerApplicationStatus.REJECTED;
 import static com.kovil.seller.internal.SellerApplicationStatus.REQUESTED;
 import static com.kovil.seller.internal.SellerApplicationStatus.VERIFYING;
 
+import com.kovil.audit.AuditEvent;
+import com.kovil.audit.AuditWriter;
 import com.kovil.seller.api.SellerApi;
 import com.kovil.seller.api.SellerApproved;
 import com.kovil.seller.api.SellerDtos.AdminApplicationView;
@@ -54,16 +56,19 @@ public class SellerService implements SellerApi {
   private final SellerCrypto crypto;
   private final ApplicationEventPublisher events;
   private final StoreSettingsRepository store;
+  private final AuditWriter audit;
 
   public SellerService(
       SellerRepository repo,
       SellerCrypto crypto,
       ApplicationEventPublisher events,
-      StoreSettingsRepository store) {
+      StoreSettingsRepository store,
+      AuditWriter audit) {
     this.repo = repo;
     this.crypto = crypto;
     this.events = events;
     this.store = store;
+    this.audit = audit;
   }
 
   @Override
@@ -130,6 +135,7 @@ public class SellerService implements SellerApi {
     }
     repo.insertProfile(f, f.displayName());
     repo.updateApplicationStatus(app.id(), decided, reviewerId, null);
+    audit(reviewerId, "SELLER_APPLICATION_APPROVED", app.publicId());
     events.publishEvent(new SellerApproved(app.publicId(), f.userId()));
     return new ApplicationView(
         app.publicId(), decided.name(), null, app.submittedAt(), Instant.now());
@@ -150,6 +156,7 @@ public class SellerService implements SellerApi {
     ApplicationRow app = lock(publicId);
     SellerApplicationStatus decided = decide(app.status(), REJECTED);
     repo.updateApplicationStatus(app.id(), decided, reviewerId, reason);
+    audit(reviewerId, "SELLER_APPLICATION_REJECTED", app.publicId());
     return new ApplicationView(
         app.publicId(), decided.name(), reason, app.submittedAt(), Instant.now());
   }
@@ -268,6 +275,20 @@ public class SellerService implements SellerApi {
       return SellerStatus.SUSPENDED;
     }
     return restricted ? SellerStatus.RESTRICTED : SellerStatus.ACTIVE;
+  }
+
+  /** Every staff decision on a seller application is audited with who and when (spec-en-2). */
+  private void audit(long reviewerId, String action, UUID applicationId) {
+    audit.append(
+        new AuditEvent(
+            reviewerId,
+            null,
+            action,
+            "seller_application",
+            applicationId.toString(),
+            null,
+            null,
+            null));
   }
 
   private ApplicationRow lock(UUID publicId) {

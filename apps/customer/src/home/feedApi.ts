@@ -12,9 +12,9 @@ export interface FeedPage {
 
 const PAGE_SIZE = 40;
 
-/** One page of the ranked home feed (guests and members). */
-export async function fetchFeedPage(locale: string, cursor?: string): Promise<FeedPage> {
+/** One page of the ranked home feed. Members pass their token so the server ranks by their taste (C-16). */
+export async function fetchFeedPage(locale: string, cursor?: string, token?: string): Promise<FeedPage> {
   const q = new URLSearchParams({ limit: String(PAGE_SIZE) });
   if (cursor) q.set("cursor", cursor);
-  return apiRequest<Page<FeedProduct>>(`/v1/feed/home?${q}`, { locale });
+  return apiRequest<Page<FeedProduct>>(`/v1/feed/home?${q}`, { locale, token });
 }

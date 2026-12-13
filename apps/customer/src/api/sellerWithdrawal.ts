@@ -1,14 +1,8 @@
+import type { components } from "@kovil/api/schema";
 import { apiRequest } from "./client";
 
-/** Contract: /v1/seller/withdrawal (seller SellerWithdrawalController). status ACTIVE or REQUESTED. */
-export interface WithdrawalView {
-  status: "ACTIVE" | "REQUESTED";
-  requestedAt: string | null;
-  openOrders: number;
-  openClaims: number;
-  openSettlementHolds: number;
-  canRequest: boolean;
-}
+/** Contract: /v1/seller/withdrawal (generated from packages/api openapi.yaml, SellerWithdrawal). */
+export type WithdrawalView = components["schemas"]["SellerWithdrawal"];
 
 export const getWithdrawal = (token: string) =>
   apiRequest<WithdrawalView>("/v1/seller/withdrawal", { token });

@@ -9,7 +9,7 @@ test.use(FLOW_USE);
 const SELLER = sessionAs(["CUSTOMER", "SELLER"]);
 
 async function openSellerReturns(page: Page) {
-  await openSignedIn(page, "/dashboard", SELLER);
+  await openSignedIn(page, "/seller/dashboard", SELLER);
   await page.getByRole("button", { name: "Return requests" }).click();
 }
 

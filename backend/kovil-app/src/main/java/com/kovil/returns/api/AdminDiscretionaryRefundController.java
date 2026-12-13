@@ -5,6 +5,7 @@ import com.kovil.returns.api.ReturnDtos.DiscretionaryRefundRequest;
 import com.kovil.returns.api.ReturnDtos.DiscretionaryRefundView;
 import com.kovil.returns.internal.DiscretionaryRefundService;
 import com.kovil.shared.security.Actor;
+import com.kovil.shared.security.StepUpVerifier;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
@@ -15,12 +16,16 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** A-16: CS requests a discretionary refund on a claim; finance approves or rejects it. */
+/**
+ * A-16: CS requests a discretionary refund on a claim; finance approves (fresh step-up required,
+ * money moves) or rejects it.
+ */
 @RestController
 @RequestMapping("/v1/admin")
 public class AdminDiscretionaryRefundController {
@@ -59,9 +64,10 @@ public class AdminDiscretionaryRefundController {
   public DiscretionaryRefundView approve(
       Authentication authentication,
       @PathVariable("id") UUID id,
+      @RequestHeader(value = StepUpVerifier.HEADER, required = false) String stepUpToken,
       @Valid @RequestBody(required = false) DiscretionaryDecision body) {
     return service.approve(
-        Actor.from(authentication).userId(), id, body == null ? null : body.cleanNote());
+        Actor.from(authentication), id, body == null ? null : body.cleanNote(), stepUpToken);
   }
 
   @PostMapping("/discretionary-refunds/{id}/reject")

@@ -2,6 +2,7 @@
 export const ROLES = ["CUSTOMER", "SELLER", "STAFF", "FINANCE", "ADMIN", "DEVELOPER"] as const;
 export type Role = (typeof ROLES)[number];
 
+/** Mirrors the backend Role order: DEVELOPER > ADMIN > FINANCE > STAFF. */
 export const ROLE_RANK: Record<Role, number> = { CUSTOMER: 0, SELLER: 1, STAFF: 2, FINANCE: 3, ADMIN: 4, DEVELOPER: 5 };
 
 /** Roles allowed into the console at all. */
@@ -25,7 +26,8 @@ export const canEditSetting = canSeeSetting;
 /** Grant `next` to a user whose current role is `current`. ADMIN can never grant ADMIN or DEVELOPER. */
 export function mayAssignRole(actor: Role, current: Role, next: Role): boolean {
   if (actor === "DEVELOPER") return true;
-  return actor === "ADMIN" && ROLE_RANK[actor] > ROLE_RANK[current] && ROLE_RANK[actor] > ROLE_RANK[next];
+  // ADMIN (총괄) may add admins and staff, never grants DEVELOPER and never changes a peer ADMIN or a DEVELOPER.
+  return actor === "ADMIN" && ROLE_RANK[current] < ROLE_RANK.ADMIN && next !== "DEVELOPER";
 }
 
 /** Nobody edits their own role (ADR-012). */
@@ -51,7 +53,7 @@ export const SCREEN_MIN_ROLE = {
   returns: "STAFF",
   payouts: "STAFF",
   fees: "ADMIN",
-  finance: "ADMIN",
+  finance: "FINANCE",
   funnel: "STAFF",
   languages: "STAFF",
   coupons: "ADMIN",

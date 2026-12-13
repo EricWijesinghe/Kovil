@@ -1,0 +1,65 @@
+{
+  "order": {
+    "filter": {
+      "ALL": "전체",
+      "PAID": "결제 완료",
+      "PREPARING": "준비 중",
+      "SHIPPED": "배송 중",
+      "DELIVERED": "배송 완료",
+      "CANCELLED": "취소"
+    },
+    "filterLabel": "주문 상태별 보기",
+    "row": {
+      "cancel": "취소",
+      "details": "상세",
+      "track": "배송 조회",
+      "confirm": "구매 확정",
+      "problem": "주문 문제",
+      "refundDetails": "환불 내역",
+      "more": "외 {count}건"
+    },
+    "askSeller": "판매자에게 문의",
+    "breakdown": {
+      "items": "상품금액",
+      "shipping": "배송비",
+      "coupon": "쿠폰",
+      "points": "포인트",
+      "paid": "결제 금액"
+    }
+  },
+  "points": {
+    "available": "사용 가능",
+    "worth": "= {amount} · {min}P부터 사용",
+    "expiring30": "{points}P가 30일 안에 소멸돼요 ({date})",
+    "filter": {
+      "ALL": "전체",
+      "EARNED": "적립",
+      "USED": "사용",
+      "EXPIRED": "소멸"
+    },
+    "kind": {
+      "REVERSE_EARN": "반품 회수",
+      "RESTORE_SPEND": "포인트 복구"
+    }
+  },
+  "promo": {
+    "wallet": {
+      "stateTabs": {
+        "availableCount": "사용 가능 {count}",
+        "used": "사용 완료",
+        "expired": "기간 만료"
+      },
+      "claimLabel": "쿠폰 코드 입력",
+      "claimButton": "추가",
+      "use": "사용"
+    },
+    "errors": {
+      "GENERIC": "쿠폰을 추가하지 못했어요. 다시 시도해 주세요."
+    }
+  },
+  "c2": {
+    "cancel": {
+      "restoreNotice": "이 주문에 쓴 쿠폰은 돌려드리고, 사용한 포인트는 복구해요."
+    }
+  }
+}

@@ -33,7 +33,9 @@ class SellerIdentityPhoneTest {
     CryptoProperties props = new CryptoProperties(KEY, KEY);
     crypto =
         new SellerCrypto(new FieldCipher(new LocalDataKeyProvider(props)), new BlindIndex(props));
-    service = new SellerService(repo, crypto, event -> {}, store);
+    service =
+        new SellerService(
+            repo, crypto, event -> {}, store, mock(com.kovil.audit.AuditWriter.class));
   }
 
   @Test

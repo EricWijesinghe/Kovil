@@ -26,11 +26,18 @@ export interface OrderSummary {
   status: OrderStatus;
   totalKrw: number;
   createdAt: string;
+  /** List preview (c-orders); absent on the detail payload. */
+  firstItemTitle?: string | null;
+  thumbnailUrl?: string | null;
+  itemCount?: number;
+  preparing?: boolean;
 }
 
 export interface Order extends OrderSummary {
   itemsKrw: number;
   discountKrw: number;
+  /** Points spent on this order (orders.points_krw). */
+  pointsKrw: number;
   shippingKrw: number;
   paidAt?: string | null;
   /** Set once the order is cancelled; the refund notice shows the time and the card approval number. */

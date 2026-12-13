@@ -14,7 +14,7 @@ const CELL = "h-9 w-24 rounded-lg border px-2 text-right";
 export function MeasureStep() {
   const { t } = useT();
   const navigate = useNavigate();
-  const { draft, setMeasures } = useRegistration();
+  const { draft, update: updateDraft } = useRegistration();
   const sizes = uniqueSizes(draft.variants);
   const [measures, setLocal] = useState<Readonly<Record<string, RegMeasure>>>(draft.measures);
 
@@ -24,7 +24,7 @@ export function MeasureStep() {
 
   const next = () => {
     if (missing.length > 0) return;
-    setMeasures(measures);
+    updateDraft({ measures });
     void navigate({ to: "/products/new/4" });
   };
 
