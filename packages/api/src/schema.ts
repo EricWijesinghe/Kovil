@@ -1430,7 +1430,7 @@ export interface paths {
         put?: never;
         /**
          * Mark PAID or PREPARING seller order as SHIPPED with carrier and tracking number
-         * @description Emits OrderShipped via outbox (notify consumer).
+         * @description The carrier's tracking must know the waybill first (BR-18). Emits OrderShipped via outbox (notify consumer).
          */
         post: operations["markSellerOrderShipped"];
         delete?: never;
@@ -1490,6 +1490,26 @@ export interface paths {
         get: operations["getSellerDashboardSummary"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/waybill-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask the carrier's tracking whether it knows a waybill, before saving it
+         * @description Same lookup the ship calls run (BR-18); the invoice screen shows the row status from it. 60 checks per minute per seller.
+         */
+        post: operations["checkSellerWaybill"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5959,6 +5979,8 @@ export interface components {
             subtotalKrw: components["schemas"]["Money"];
             items: components["schemas"]["OrderItem"][];
             shipment: components["schemas"]["Shipment"] | null;
+            /** @description Dispatch deadline while the group awaits its tracking number (PAID or PREPARING); null otherwise */
+            shipDueAt?: string | null;
         };
         SellerOrderPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerOrder"][];
@@ -5999,6 +6021,13 @@ export interface components {
             /** @description Canonical carrier code from GET /v1/seller/carriers (e.g. cj_logistics); clients send this form. The server also tolerates case and known aliases (cj, CJ대한통운) for older clients. Responses carry the stored upper-case name (CJ_LOGISTICS). */
             carrierCode: string;
             trackingNo: string;
+        };
+        WaybillCheckResult: {
+            /** @description Canonical code the ship call stores (lowercase) */
+            carrierCode: string;
+            trackingNo: string;
+            /** @enum {string} */
+            result: "FOUND" | "NOT_FOUND" | "UNAVAILABLE";
         };
         CarrierOption: {
             /**
@@ -10279,8 +10308,17 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); carrierCode or trackingNo missing (VALIDATION_FAILED) */
+            /** @description carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); the carrier's tracking has no such waybill (TRACKING_NOT_FOUND); carrierCode or trackingNo missing (VALIDATION_FAILED) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Carrier tracking lookup failed; retry later (TRACKING_LOOKUP_UNAVAILABLE) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10326,8 +10364,17 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); carrierCode or trackingNo missing (VALIDATION_FAILED) */
+            /** @description carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); the carrier's tracking has no such waybill (TRACKING_NOT_FOUND); carrierCode or trackingNo missing (VALIDATION_FAILED) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Carrier tracking lookup failed; retry later (TRACKING_LOOKUP_UNAVAILABLE) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10375,6 +10422,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SellerDashboardSummary"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    checkSellerWaybill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShipmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Lookup outcome */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaybillCheckResult"];
+                };
+            };
+            /** @description carrierCode is not a supported carrier (CARRIER_UNSUPPORTED) or trackingNo format invalid (VALIDATION_FAILED) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Check budget used up (RATE_LIMITED) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             default: components["responses"]["Problem"];

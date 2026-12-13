@@ -97,8 +97,14 @@ public final class OrderDtos {
   public record Shipment(
       String carrierCode, String trackingNo, Instant shippedAt, Instant deliveredAt) {}
 
+  /** shipDueAt is the dispatch deadline while the group still awaits its tracking number. */
   public record SellerOrder(
-      UUID id, String status, long subtotalKrw, List<OrderItem> items, Shipment shipment) {}
+      UUID id,
+      String status,
+      long subtotalKrw,
+      List<OrderItem> items,
+      Shipment shipment,
+      Instant shipDueAt) {}
 
   public record Order(
       UUID id,

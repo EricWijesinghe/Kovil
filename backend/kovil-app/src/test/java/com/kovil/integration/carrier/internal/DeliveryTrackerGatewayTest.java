@@ -57,6 +57,43 @@ class DeliveryTrackerGatewayTest {
   }
 
   @Test
+  void notFoundErrorOrNullTrackMeansTheWaybillIsUnknown() {
+    var gateway = gateway("id", "secret", 60);
+
+    assertThat(
+            gateway.existsIn(
+                json.readTree(
+                    "{\"errors\":[{\"message\":\"x\",\"extensions\":{\"code\":\"NOT_FOUND\"}}]}")))
+        .isFalse();
+    assertThat(gateway.existsIn(json.readTree("{\"data\":{\"track\":null}}"))).isFalse();
+  }
+
+  @Test
+  void registeredWaybillExistsEvenBeforeTheFirstScan() {
+    var gateway = gateway("id", "secret", 60);
+
+    assertThat(gateway.existsIn(json.readTree("{\"data\":{\"track\":{\"lastEvent\":null}}}")))
+        .isTrue();
+  }
+
+  @Test
+  void otherGraphqlErrorsFailTheLookup() {
+    var gateway = gateway("id", "secret", 60);
+
+    assertThatThrownBy(
+            () -> gateway.existsIn(json.readTree("{\"errors\":[{\"message\":\"boom\"}]}")))
+        .isInstanceOf(CarrierUnavailableException.class);
+    assertThatThrownBy(() -> gateway.existsIn(json.readTree("{}")))
+        .isInstanceOf(CarrierUnavailableException.class);
+  }
+
+  @Test
+  void existsFailsClosedWhenUnconfigured() {
+    assertThatThrownBy(() -> gateway("", "", 60).exists(CarrierCode.HANJIN, "1234"))
+        .isInstanceOf(CarrierUnavailableException.class);
+  }
+
+  @Test
   void rateLimitRejectsCallsOverBudget() {
     var limiter = new CarrierCallLimiter(2, clock);
 

@@ -1,4 +1,5 @@
-import type { CarrierOption, SellerOrder, SellerOrderStatus, ShipmentInput } from "./api";
+import type { CarrierOption, SellerOrder, SellerOrderStatus, ShipmentInput, WaybillLookup } from "./api";
+import type { RowResult } from "./orderActions";
 import type { SellerLocale } from "./i18n";
 
 /** Order list tabs that map to one API status filter. 배송준비 is the invoice screen, cancels has its own list. */
@@ -59,6 +60,8 @@ export const carrierLabel = (option: CarrierOption, locale: SellerLocale): strin
 /** Server codes with their own reason sentence under sellerCenter.invoice.reason; anything else gets the generic one. */
 export const INVOICE_REASON_CODES: readonly string[] = [
   "CARRIER_UNSUPPORTED",
+  "TRACKING_NOT_FOUND",
+  "TRACKING_LOOKUP_UNAVAILABLE",
   "TRACKING_NO_IN_USE",
   "ORDER_STATE_CONFLICT",
   "VALIDATION_FAILED",
@@ -70,6 +73,50 @@ const REASON_CODES: ReadonlySet<string> = new Set(INVOICE_REASON_CODES);
 /** i18n key of the sentence shown for a rejected waybill. The raw server code is never shown. */
 export function rejectionReasonKey(code: string | undefined): string {
   return code !== undefined && REASON_CODES.has(code) ? `invoice.reason.${code}` : "invoice.reason.unknown";
+}
+
+/** Carrier lookup for one row, tied to the draft it was made for; PENDING while the request runs. */
+export interface WaybillCheckState {
+  readonly carrier: string;
+  readonly tracking: string;
+  readonly result: WaybillLookup | "PENDING";
+}
+
+export type InvoiceRowStatus = "found" | "notFound" | "unavailable" | "checking" | "typing" | "dueSoon" | "overdue";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const LOOKUP_STATUS: Readonly<Record<WaybillCheckState["result"], InvoiceRowStatus>> = {
+  FOUND: "found",
+  NOT_FOUND: "notFound",
+  UNAVAILABLE: "unavailable",
+  PENDING: "checking",
+};
+
+/**
+ * s-invoice 상태 column: the carrier lookup once a waybill is typed (조회 성공 / 입력 중), otherwise the dispatch
+ * deadline when it is a day away (기한 D-1) or past.
+ */
+export function invoiceRowStatus(
+  draft: ShipmentDraft,
+  check: WaybillCheckState | undefined,
+  order: Pick<SellerOrder, "shipDueAt">,
+  nowMs: number,
+): InvoiceRowStatus | null {
+  if (draft.carrier !== "" || draft.tracking !== "") {
+    const current = check !== undefined && check.carrier === draft.carrier && check.tracking === draft.tracking.trim();
+    return current ? LOOKUP_STATUS[check.result] : "typing";
+  }
+  if (order.shipDueAt === null || order.shipDueAt === undefined) return null;
+  const left = Date.parse(order.shipDueAt) - nowMs;
+  if (left <= 0) return "overdue";
+  return left <= DAY_MS ? "dueSoon" : null;
+}
+
+/** s-invoice-error banner counts: rows refused, and the rest that turned 배송중. */
+export function saveSummary(results: readonly RowResult[]): { readonly failed: number; readonly shipped: number } {
+  const failed = results.filter((r) => !r.ok).length;
+  return { failed, shipped: results.length - failed };
 }
 
 /** Short order reference until the seller DTO carries orderNo. The tail, not the head: UUIDv7 heads share a timestamp prefix. */

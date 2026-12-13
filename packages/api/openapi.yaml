@@ -2338,7 +2338,7 @@ paths:
     post:
       operationId: markSellerOrderShipped
       summary: Mark PAID or PREPARING seller order as SHIPPED with carrier and tracking number
-      description: Emits OrderShipped via outbox (notify consumer).
+      description: The carrier's tracking must know the waybill first (BR-18). Emits OrderShipped via outbox (notify consumer).
       x-permission: seller:order:write (own rows only)
       tags:
       - seller
@@ -2364,7 +2364,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); carrierCode or trackingNo missing (VALIDATION_FAILED)
+          description: carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); the carrier's tracking has no such waybill (TRACKING_NOT_FOUND); carrierCode or trackingNo missing (VALIDATION_FAILED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Carrier tracking lookup failed; retry later (TRACKING_LOOKUP_UNAVAILABLE)
           content:
             application/problem+json:
               schema:
@@ -2407,7 +2413,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); carrierCode or trackingNo missing (VALIDATION_FAILED)
+          description: carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); the carrier's tracking has no such waybill (TRACKING_NOT_FOUND); carrierCode or trackingNo missing (VALIDATION_FAILED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Carrier tracking lookup failed; retry later (TRACKING_LOOKUP_UNAVAILABLE)
           content:
             application/problem+json:
               schema:
@@ -2447,6 +2459,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SellerDashboardSummary'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/waybill-checks:
+    post:
+      operationId: checkSellerWaybill
+      summary: Ask the carrier's tracking whether it knows a waybill, before saving it
+      description: Same lookup the ship calls run (BR-18); the invoice screen shows the row status from it. 60 checks per minute per seller.
+      x-permission: seller:order:read
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShipmentRequest'
+      responses:
+        '200':
+          description: Lookup outcome
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaybillCheckResult'
+        '422':
+          description: carrierCode is not a supported carrier (CARRIER_UNSUPPORTED) or trackingNo format invalid (VALIDATION_FAILED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Check budget used up (RATE_LIMITED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
   /v1/admin/returns:
@@ -9908,6 +9955,12 @@ components:
           oneOf:
           - $ref: '#/components/schemas/Shipment'
           - type: 'null'
+        shipDueAt:
+          description: Dispatch deadline while the group awaits its tracking number (PAID or PREPARING); null otherwise
+          oneOf:
+          - type: string
+            format: date-time
+          - type: 'null'
     SellerOrderPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -9967,6 +10020,24 @@ components:
         trackingNo:
           type: string
           pattern: ^[A-Za-z0-9-]{4,40}$
+    WaybillCheckResult:
+      type: object
+      required:
+      - carrierCode
+      - trackingNo
+      - result
+      properties:
+        carrierCode:
+          type: string
+          description: Canonical code the ship call stores (lowercase)
+        trackingNo:
+          type: string
+        result:
+          type: string
+          enum:
+          - FOUND
+          - NOT_FOUND
+          - UNAVAILABLE
     CarrierOption:
       type: object
       required:
