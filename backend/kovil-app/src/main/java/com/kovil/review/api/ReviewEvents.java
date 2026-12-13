@@ -10,8 +10,9 @@ public final class ReviewEvents {
 
   private ReviewEvents() {}
 
+  /** paidKrw: what the buyer paid for this product's lines in the reviewed order (관-02 base). */
   public record ReviewPublished(
-      long userId, UUID orderId, long productId, boolean withPhoto, int bodyLength) {}
+      long userId, UUID orderId, long productId, boolean withPhoto, int bodyLength, long paidKrw) {}
 
   public record ReviewDeleted(long userId, UUID orderId, long productId) {}
 

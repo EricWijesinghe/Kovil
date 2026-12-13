@@ -76,7 +76,8 @@ public class ReviewService {
             purchase.orderId(),
             product.id(),
             !request.mediaKeys().isEmpty(),
-            request.body() == null ? 0 : request.body().strip().length()));
+            request.body() == null ? 0 : request.body().strip().length(),
+            purchase.paidKrw()));
     return reviews.view(reviews.findById(reviewId).orElseThrow());
   }
 

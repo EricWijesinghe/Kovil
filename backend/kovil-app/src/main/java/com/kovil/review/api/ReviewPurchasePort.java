@@ -17,7 +17,8 @@ public interface ReviewPurchasePort {
   /** Products the buyer has a DELIVERED or PURCHASE_CONFIRMED line for, newest delivery first. */
   List<DeliveredProduct> deliveredProducts(long buyerId);
 
-  record DeliveredPurchase(UUID orderId, UUID sellerOrderId) {}
+  /** paidKrw: the line total of this product in that seller order. */
+  record DeliveredPurchase(UUID orderId, UUID sellerOrderId, long paidKrw) {}
 
   record DeliveredProduct(UUID productId, String title, long priceKrw, Instant deliveredAt) {}
 }

@@ -43,11 +43,13 @@ class LoyaltyListeners {
   @EventListener
   void onReviewPublished(ReviewEvents.ReviewPublished event) {
     if (activity.earnReview(
-        event.userId(),
-        event.orderId(),
-        event.productId(),
-        event.withPhoto(),
-        event.bodyLength())) {
+        new ActivityPoints.ReviewEarn(
+            event.userId(),
+            event.orderId(),
+            event.productId(),
+            event.withPhoto(),
+            event.bodyLength(),
+            event.paidKrw()))) {
       events.publishEvent(
           new ReviewEvents.ReviewRewarded(event.userId(), event.orderId(), event.productId()));
     }

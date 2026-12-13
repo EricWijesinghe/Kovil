@@ -1,5 +1,7 @@
 package com.kovil.loyalty.internal;
 
+import com.kovil.system.api.ReviewPointsRule;
+import com.kovil.system.api.SettingValues;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -18,6 +20,7 @@ class ActivityPoints {
   private final LoyaltyLedgerRepository ledgerRepo;
   private final LoyaltyQueryRepository queries;
   private final PointsPolicyStore policy;
+  private final SettingValues settings;
   private final Clock clock;
 
   ActivityPoints(
@@ -25,29 +28,32 @@ class ActivityPoints {
       LoyaltyLedgerRepository ledgerRepo,
       LoyaltyQueryRepository queries,
       PointsPolicyStore policy,
+      SettingValues settings,
       Clock clock) {
     this.ledger = ledger;
     this.ledgerRepo = ledgerRepo;
     this.queries = queries;
     this.policy = policy;
+    this.settings = settings;
     this.clock = clock;
   }
 
-  /** Photo reviews earn the photo rate; text reviews need the minimum length. */
+  /** A share of the paid amount, capped (관-02); see {@link ReviewPointsRule}. */
   @Transactional
-  public boolean earnReview(long userId, UUID orderId, long productId, boolean withPhoto, int len) {
-    long points = reviewPoints(withPhoto, len);
+  public boolean earnReview(ReviewEarn earn) {
+    long points =
+        ReviewPointsRule.from(settings).points(earn.paidKrw(), earn.withPhoto(), earn.bodyLength());
     return points > 0
-        && ledger.earn(userId, LoyaltyLedger.EARN_REVIEW, reviewKey(orderId, productId), points);
+        && ledger.earn(
+            earn.userId(),
+            LoyaltyLedger.EARN_REVIEW,
+            reviewKey(earn.orderId(), earn.productId()),
+            points);
   }
 
-  long reviewPoints(boolean withPhoto, int bodyLength) {
-    PointsPolicy p = policy.current();
-    if (withPhoto) {
-      return p.reviewPhotoPoints();
-    }
-    return bodyLength >= p.reviewMinChars() ? p.reviewTextPoints() : 0L;
-  }
+  /** One published review as loyalty sees it. */
+  record ReviewEarn(
+      long userId, UUID orderId, long productId, boolean withPhoto, int bodyLength, long paidKrw) {}
 
   /** Claws back the review's earn when deleted within the window; later deletes keep the points. */
   @Transactional

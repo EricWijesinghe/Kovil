@@ -17,7 +17,16 @@ export const createProductReview = (token: string, productId: string, body: Revi
   apiRequest<ReviewView>(`/v1/products/${encodeURIComponent(productId)}/reviews`, { method: "POST", token, body });
 
 /** Server decides: eligible only for a verified buyer with a delivered line of this product. */
-export interface ReviewEligibility { eligible: boolean; orderId: string | null; sellerOrderId: string | null }
+export interface ReviewEligibility {
+  eligible: boolean;
+  orderId: string | null;
+  sellerOrderId: string | null;
+  /** Set only when eligible: what was paid, and what a review earns without / with a photo (관-02). */
+  paidKrw?: number | null;
+  textPoints?: number | null;
+  photoPoints?: number | null;
+  minChars?: number | null;
+}
 
 export const getMyReviewEligibility = (token: string, productId: string) =>
   apiRequest<ReviewEligibility>(`/v1/me/review-eligibility?productId=${encodeURIComponent(productId)}`, { token });

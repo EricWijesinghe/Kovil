@@ -5772,6 +5772,26 @@ export interface components {
              * @enum {string|null}
              */
             reason?: "ALREADY_REVIEWED" | "NOT_PURCHASED" | null;
+            /**
+             * Format: int64
+             * @description What the buyer paid for this product in the reviewed order. Set only when eligible.
+             */
+            paidKrw?: number | null;
+            /**
+             * Format: int64
+             * @description Points a review earns without a photo once the body has minChars characters (5% of paidKrw, capped). Set only when eligible.
+             */
+            textPoints?: number | null;
+            /**
+             * Format: int64
+             * @description Points a review with a photo earns. Set only when eligible.
+             */
+            photoPoints?: number | null;
+            /**
+             * Format: int32
+             * @description Minimum body length for a text review to earn. Set only when eligible.
+             */
+            minChars?: number | null;
         };
         OrderItem: {
             id: components["schemas"]["Id"];

@@ -10,10 +10,12 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.system.api.BenefitKeys;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -32,23 +34,31 @@ class ActivityPointsTest {
 
   private ActivityPoints activity(Clock clock) {
     when(policy.current()).thenReturn(PointsPolicyTest.DEFAULTS);
-    return new ActivityPoints(ledger, repo, queries, policy, clock);
+    Map<String, Long> settings =
+        Map.of(
+            BenefitKeys.POINTS_RATE, 5L,
+            BenefitKeys.POINTS_MAX, 1_000L,
+            BenefitKeys.POINTS_TEXT_ONLY_BELOW, 10_000L,
+            BenefitKeys.POINTS_MIN_CHARS, 20L);
+    return new ActivityPoints(ledger, repo, queries, policy, settings::get, clock);
   }
 
   @Test
-  void photoReviewEarnsPhotoRateAndTextNeedsTwentyChars() {
+  void reviewEarnsFivePercentOfPaidCappedAndTextNeedsTwentyChars() {
+    when(ledger.earn(anyLong(), any(), any(), anyLong())).thenReturn(true);
     ActivityPoints points = activity(Clock.systemUTC());
 
-    assertThat(points.reviewPoints(true, 0)).isEqualTo(500L);
-    assertThat(points.reviewPoints(false, 20)).isEqualTo(100L);
-    assertThat(points.reviewPoints(false, 19)).isZero();
+    assertThat(points.earnReview(earn(false, 19, 30_000))).isFalse();
+    assertThat(points.earnReview(earn(false, 20, 30_000))).isTrue();
+
+    verify(ledger).earn(eq(USER), eq(LoyaltyLedger.EARN_REVIEW), anyString(), eq(1_000L));
   }
 
   @Test
   void reviewEarnKeyedByOrderItemSoAReplayPostsNothing() {
     when(ledger.earn(anyLong(), any(), any(), anyLong())).thenReturn(false);
 
-    boolean granted = activity(Clock.systemUTC()).earnReview(USER, ORDER, PRODUCT, false, 30);
+    boolean granted = activity(Clock.systemUTC()).earnReview(earn(false, 30, 2_000));
 
     assertThat(granted).isFalse();
     verify(ledger)
@@ -169,5 +179,9 @@ class ActivityPointsTest {
         activity(Clock.fixed(EARNED_AT.plus(Duration.ofDays(400)), ZoneOffset.UTC));
 
     assertThat(points.reclaimOotdHiddenByAdmin(USER, post)).isTrue();
+  }
+
+  private static ActivityPoints.ReviewEarn earn(boolean photo, int len, long paid) {
+    return new ActivityPoints.ReviewEarn(USER, ORDER, PRODUCT, photo, len, paid);
   }
 }

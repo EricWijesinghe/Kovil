@@ -82,7 +82,8 @@ class CommunityServiceTest {
     when(repo.insertPost(anyLong(), any(), any(), any(), any(), any(), any())).thenReturn(POST_ID);
     when(repo.liveProductIds(List.of(BOUGHT))).thenReturn(List.of(11L));
     when(purchases.findDeliveredPurchase(AUTHOR, BOUGHT))
-        .thenReturn(Optional.of(new DeliveredPurchase(UUID.randomUUID(), UUID.randomUUID())));
+        .thenReturn(
+            Optional.of(new DeliveredPurchase(UUID.randomUUID(), UUID.randomUUID(), 10_000L)));
     when(loyalty.ootdReward(eq(AUTHOR), any(UUID.class))).thenReturn(1_000L);
 
     CreatedPost created = service.createPost(AUTHOR, request);

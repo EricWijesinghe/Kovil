@@ -1,5 +1,6 @@
-import { Button, Field, GlassCard, Txt, color } from "@kovil/ui";
+import { Button, Field, Txt, color, space } from "@kovil/ui";
 import { useState } from "react";
+import { View } from "react-native";
 import { appealReview } from "../../api/reviews";
 import { useT } from "../../i18n";
 
@@ -27,7 +28,7 @@ export function AppealForm({ token, reviewId }: { token: string; reviewId: strin
   };
 
   return (
-    <GlassCard>
+    <View style={{ gap: space.sm }}>
       <Txt variant="caption" dim>{t("reviews.appeal.notice")}</Txt>
       {sent ? (
         <Txt variant="caption">{t("reviews.appeal.sent")}</Txt>
@@ -38,6 +39,6 @@ export function AppealForm({ token, reviewId }: { token: string; reviewId: strin
           <Button label={t("reviews.appeal.submit")} busy={busy} disabled={busy || body.trim().length === 0} onPress={() => void submit()} />
         </>
       )}
-    </GlassCard>
+    </View>
   );
 }
