@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { I18nManager, Platform } from "react-native";
+import { I18nManager, Platform, View } from "react-native";
 import en from "@kovil/i18n/locales/en.json";
-import { isRtl, pickLocale, translate, type Dict, type Locale } from "./resolve";
+import { isRtl, layoutDirection, pickLocale, translate, type Dict, type Locale } from "./resolve";
 import { readStoredLocale, writeStoredLocale } from "./localeChoice";
 
 import wired0En from "@kovil/i18n/locales/pending/c1-browse-pdp-04-product-translation.en.json";
@@ -276,7 +276,8 @@ export function I18nScope({ locale, setLocale, children }: { locale: Locale; set
   const { dicts, ensure, settled } = internals;
   useEffect(() => ensure(locale), [ensure, locale]);
   // Web text direction follows the scope (seller mode is ko/en) and returns to the app's locale on exit.
-  // Native keeps the app-wide RTL flag: changing it needs a reload (ADR-029).
+  // Native keeps the app-wide RTL flag (changing it needs a reload, ADR-029); the scope's root View sets the
+  // Yoga direction instead, so an Arabic or Urdu customer entering Korean seller mode gets LTR without a reload.
   useEffect(() => {
     if (Platform.OS !== "web") return;
     setDocumentDir(locale);
@@ -287,7 +288,12 @@ export function I18nScope({ locale, setLocale, children }: { locale: Locale; set
     [locale, setLocale, dicts, parent.addMessages],
   );
   if (!settled.has(locale)) return null;
-  return <I18nCtx.Provider value={value}>{children}</I18nCtx.Provider>;
+  if (Platform.OS === "web") return <I18nCtx.Provider value={value}>{children}</I18nCtx.Provider>;
+  return (
+    <I18nCtx.Provider value={value}>
+      <View style={{ flex: 1, direction: layoutDirection(locale) }}>{children}</View>
+    </I18nCtx.Provider>
+  );
 }
 
 export function useT(): Ctx {

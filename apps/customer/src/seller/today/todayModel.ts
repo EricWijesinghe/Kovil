@@ -8,10 +8,12 @@ export interface DashboardSummary {
   readonly cancelRequests: number;
   readonly claims: number;
   readonly chatAwaitingReply: number;
+  /** Products an admin took down (TAKEN_DOWN); added by backend PR #860, read as 0 from older servers. */
+  readonly deletedProducts: number;
 }
 
 export type SummaryKey = keyof DashboardSummary;
-export type TileTone = "default" | "pink" | "amber";
+export type TileTone = "default" | "pink" | "amber" | "red";
 
 export interface TodayTile {
   readonly key: SummaryKey;
@@ -21,32 +23,49 @@ export interface TodayTile {
   readonly href: string;
 }
 
-const KEYS: readonly SummaryKey[] = ["newOrders", "shipDue", "invoiceMissing", "chatAwaitingReply", "claims", "cancelRequests"];
+const KEYS: readonly SummaryKey[] = [
+  "newOrders",
+  "shipDue",
+  "invoiceMissing",
+  "chatAwaitingReply",
+  "claims",
+  "cancelRequests",
+  "deletedProducts",
+];
+/** Counts a server may not send yet; absent means zero, present but invalid still fails closed. */
+const OPTIONAL_KEYS: ReadonlySet<SummaryKey> = new Set(["deletedProducts"]);
 
-/** Fails closed: any missing or non-integer count makes the whole body invalid. */
+const isCount = (value: unknown): boolean => Number.isInteger(value) && (value as number) >= 0;
+
+/** Fails closed: any missing or non-integer required count makes the whole body invalid. */
 export function parseSummary(body: unknown): DashboardSummary | null {
   if (typeof body !== "object" || body === null) return null;
   const record = body as Record<string, unknown>;
-  const valid = KEYS.every((k) => Number.isInteger(record[k]) && (record[k] as number) >= 0);
-  if (!valid) return null;
-  return Object.fromEntries(KEYS.map((k) => [k, record[k]])) as unknown as DashboardSummary;
+  const read = (k: SummaryKey): unknown => (record[k] === undefined && OPTIONAL_KEYS.has(k) ? 0 : record[k]);
+  if (!KEYS.every((k) => isCount(read(k)))) return null;
+  return Object.fromEntries(KEYS.map((k) => [k, read(k)])) as unknown as DashboardSummary;
 }
 
+type TileSpec = { readonly key: SummaryKey; readonly tone: TileTone; readonly href: string };
+
 /**
- * Tile order and colour follow the prototype `.kg2` grid (same order as the PC seller center): pink marks what
- * needs a reply or a sale decision, amber a deadline. Each tile opens the list where the work is done.
+ * Tile order and colour follow the prototype s-today-mobile `.kg2` grid: pink marks what needs a reply or a sale
+ * decision, amber a deadline, red a product an admin took down. Each tile opens the list where the work is done.
  */
-const TILES: readonly { readonly key: SummaryKey; readonly tone: TileTone; readonly href: string }[] = [
+const TILES: readonly TileSpec[] = [
   { key: "newOrders", tone: "pink", href: "/seller/orders" },
   { key: "shipDue", tone: "amber", href: "/seller/orders" },
   { key: "invoiceMissing", tone: "default", href: "/seller/orders" },
   { key: "chatAwaitingReply", tone: "pink", href: "/seller/chat" },
   { key: "claims", tone: "default", href: "/seller/returns" },
-  { key: "cancelRequests", tone: "default", href: "/seller/orders/cancel-requests" },
+  { key: "deletedProducts", tone: "red", href: "/seller/products?tab=DELETED" },
 ];
+/** Not one of the prototype's six cards, so it only appears while a buyer is waiting on a cancel decision. */
+const CANCEL_TILE: TileSpec = { key: "cancelRequests", tone: "pink", href: "/seller/orders/cancel-requests" };
 
 export function todayTiles(summary: DashboardSummary): readonly TodayTile[] {
-  return TILES.map((tile) => ({ ...tile, value: summary[tile.key] }));
+  const specs = summary.cancelRequests > 0 ? [...TILES, CANCEL_TILE] : TILES;
+  return specs.map((tile) => ({ ...tile, value: summary[tile.key] }));
 }
 
 /** Zero keeps the tile neutral: the prototype colours only numbers that need action. */
@@ -59,5 +78,12 @@ export function effectiveTone(tile: TodayTile): TileTone {
  * invoiceMissing (openapi SellerDashboardSummary), so it is not added again.
  */
 export function openTaskCount(summary: DashboardSummary): number {
-  return summary.newOrders + summary.invoiceMissing + summary.chatAwaitingReply + summary.claims + summary.cancelRequests;
+  return (
+    summary.newOrders +
+    summary.invoiceMissing +
+    summary.chatAwaitingReply +
+    summary.claims +
+    summary.cancelRequests +
+    summary.deletedProducts
+  );
 }

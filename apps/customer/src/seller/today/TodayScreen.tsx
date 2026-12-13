@@ -11,7 +11,12 @@ import { effectiveTone, openTaskCount, todayTiles, type TileTone, type TodayTile
 // Loaded with import() only (see SellerNavViews), so the nav labels never land in the shared web chunk.
 const SellerMenu = lazy(() => import("../shell/SellerNavViews").then((m) => ({ default: m.SellerMenu })));
 
-const TONE: Record<TileTone, string> = { default: color.ink, pink: color.brand.textLarge, amber: color.warning.text };
+const TONE: Record<TileTone, string> = {
+  default: color.ink,
+  pink: color.brand.textLarge,
+  amber: color.warning.text,
+  red: color.danger,
+};
 
 /**
  * Seller mode home (prototype s-today-mobile): "오늘 할 일" with a 2-column grid of number cards that open the

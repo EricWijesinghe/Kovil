@@ -18,6 +18,12 @@ export function productStatusView(p: Pick<SellerProductListItem, "status" | "rev
 export type ProductTab = "ALL" | "ON_SALE" | "SOLD_OUT" | "STOPPED" | "DELETED";
 export const PRODUCT_TABS: readonly ProductTab[] = ["ALL", "ON_SALE", "SOLD_OUT", "STOPPED", "DELETED"];
 
+/** `?tab=` from a deep link (the Today deleted-products card); anything unknown opens ALL. */
+export function parseProductTab(raw: unknown): ProductTab {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return PRODUCT_TABS.find((tab) => tab === value) ?? "ALL";
+}
+
 export const totalStock = (p: Pick<SellerProductListItem, "variants">): number => p.variants.reduce((sum, v) => sum + v.stock, 0);
 
 /** LIVE with no stock left is sold out, not on sale (the prototype counts them apart). */

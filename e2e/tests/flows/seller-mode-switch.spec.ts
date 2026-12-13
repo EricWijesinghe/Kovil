@@ -19,8 +19,9 @@ test("seller switches to Korean seller mode, changes its language, and goes back
 
   await expect(page).toHaveURL((url) => url.pathname === "/seller");
   await expect(header(page, "오늘 할 일")).toBeVisible();
-  // Headline: new 7 + tracking missing 5 + chats 4 + claims 2 + cancel requests 1 (ship-due overlaps the first two).
-  await expect(page.getByText("19건", { exact: true })).toBeVisible();
+  // Headline: new 7 + tracking missing 5 + chats 4 + claims 2 + cancel requests 1 + deleted products 1
+  // (ship-due overlaps the first two).
+  await expect(page.getByText("20건", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "신규 주문 7" })).toBeVisible();
   await expect(page.getByRole("link", { name: "답장 대기 4" })).toBeVisible();
 
@@ -43,6 +44,14 @@ test("a number card opens the list where the work is done", async ({ page }) => 
   await page.getByRole("button", { name: "Seller mode", exact: true }).click();
   await page.getByRole("link", { name: "취소 요청 1" }).click();
   await expect(page).toHaveURL((url) => url.pathname === "/seller/orders/cancel-requests");
+});
+
+test("the red deleted-products card opens the product list on its Deleted tab", async ({ page }) => {
+  await openSignedIn(page, "/profile", SELLER);
+  await page.getByRole("button", { name: "Seller mode", exact: true }).click();
+  await page.getByRole("link", { name: "삭제된 상품 1" }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/seller/products" && url.searchParams.get("tab") === "DELETED");
+  await expect(page.getByLabel("삭제됨", { exact: true })).toHaveAttribute("aria-selected", "true");
 });
 
 test("a newly approved seller agrees to the seller terms before seller mode opens", async ({ page }) => {

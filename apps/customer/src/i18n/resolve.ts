@@ -14,6 +14,11 @@ export function isRtl(locale: string): boolean {
   return RTL_LOCALES.has(locale);
 }
 
+/** Yoga/CSS layout direction for a locale; a nested scope uses it to override the app-wide native RTL flag. */
+export function layoutDirection(locale: string): "rtl" | "ltr" {
+  return isRtl(locale) ? "rtl" : "ltr";
+}
+
 /** First visit or unknown stored tag: en (ADR-029), never the device locale. */
 export function initialLocale(stored: string | null | undefined): Locale {
   return LOCALES.find((l) => l === stored) ?? "en";

@@ -1,5 +1,5 @@
 import { Button, Chip, color, Empty, Failed, Field, listEntering, ListSkeleton, Screen, space, Txt } from "@kovil/ui";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Platform, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
@@ -11,7 +11,7 @@ import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
 import { ProductRow } from "./ProductRow";
 import { useProductStrings } from "./productStrings";
-import { PRODUCT_TABS, categoriesOf, filterProducts, type ProductTab } from "./listView";
+import { PRODUCT_TABS, categoriesOf, filterProducts, parseProductTab, type ProductTab } from "./listView";
 import { downloadProductsCsv } from "./productCsv";
 import { saleToggle } from "./quickEdit";
 
@@ -31,7 +31,8 @@ export default function SellerProductList() {
   const [items, setItems] = useState<SellerProductListItem[] | undefined>(undefined);
   const [error, setError] = useState(false);
   const [rowError, setRowError] = useState<string | null>(null);
-  const [tab, setTab] = useState<ProductTab>("ALL");
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<ProductTab>(() => parseProductTab(params.tab));
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const strings = useProductStrings();
