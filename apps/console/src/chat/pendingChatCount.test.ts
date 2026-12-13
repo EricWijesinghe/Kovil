@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vitest";
-import { pendingChatCount } from "./pendingChatCount";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("../api/instance", () => ({ env: { apiBase: "https://api.test" }, client: {} }));
+
+const { pendingChatCount } = await import("./pendingChatCount");
 
 describe("pendingChatCount", () => {
   it("adds overdue chats and help requests once both lists are loaded", () => {
