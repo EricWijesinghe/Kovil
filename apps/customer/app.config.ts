@@ -56,7 +56,8 @@ const config: ExpoConfig = {
     package: BUNDLE_ID,
     ...googleFile("GOOGLE_SERVICES_JSON", "./google-services.json"), // EAS file env in CI
     blockedPermissions: ["android.permission.RECORD_AUDIO"],
-    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#FFFFFF" },
+    // Logo board icon 1: black field (#111), pink kovil, white STYLE (브랜드/로고_시안.html).
+    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#111111" },
     ...(LINK_DOMAIN
       ? { intentFilters: [{ action: "VIEW", autoVerify: true, data: [{ scheme: "https", host: LINK_DOMAIN }], category: ["BROWSABLE", "DEFAULT"] }] }
       : {}),
@@ -76,7 +77,8 @@ const config: ExpoConfig = {
         microphonePermission: false,
       },
     ],
-    ["expo-splash-screen", { image: "./assets/splash.png", imageWidth: 220, backgroundColor: "#111111" }],
+    // Splash = the icon composition on #111; 182 dp puts kovil at 52 px like the prototype splash (.logo.big).
+    ["expo-splash-screen", { image: "./assets/splash.png", imageWidth: 182, backgroundColor: "#111111" }],
   ],
   experiments: { typedRoutes: false },
   extra: { router: {}, ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}) },
