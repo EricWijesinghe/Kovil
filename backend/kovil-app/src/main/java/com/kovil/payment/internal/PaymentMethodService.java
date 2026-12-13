@@ -16,12 +16,17 @@ import org.springframework.stereotype.Service;
 @Service
 public class PaymentMethodService {
 
-  /** Phase 2 gate: virtual account stays out of the MVP picker until this flag is turned on. */
-  static final String VIRTUAL_ACCOUNT_FLAG = "payment.virtual_account";
+  /**
+   * Phase 2 gate (plan 1.3): easy pays and PayPal stay out of the MVP picker until this flag is on.
+   * MVP methods are overseas card, Korean card and bank transfer (a real-time account transfer;
+   * virtual accounts are phase 2 and never issued from checkout).
+   */
+  static final String PHASE2_METHODS_FLAG = "payment.phase2_methods";
 
   private static final String OVERSEAS_CARD = "OVERSEAS_CARD";
 
-  private static final String BANK_TRANSFER = "BANK_TRANSFER";
+  private static final Set<String> MVP_METHODS =
+      Set.of(OVERSEAS_CARD, "KOREAN_CARD", "BANK_TRANSFER");
 
   private final PaymentMethodRepository methods;
   private final FeatureFlags flags;
@@ -32,10 +37,10 @@ public class PaymentMethodService {
   }
 
   public MethodList listFor(long buyerId) {
-    boolean virtualAccount = offersVirtualAccount(buyerId);
+    boolean phase2 = offersPhase2(buyerId);
     List<MethodOption> options =
         methods.enabledOptions().stream()
-            .filter(o -> virtualAccount || !BANK_TRANSFER.equals(o.method()))
+            .filter(o -> phase2 || MVP_METHODS.contains(o.method()))
             .map(o -> new MethodOption(o.method(), o.pgFeeBp()))
             .toList();
     Optional<String> last = methods.lastUsed(buyerId);
@@ -45,7 +50,7 @@ public class PaymentMethodService {
 
   /** Stores the method the buyer chose. Disabled or unknown methods are rejected. */
   public void rememberLastUsed(long buyerId, String method) {
-    boolean hidden = BANK_TRANSFER.equals(method) && !offersVirtualAccount(buyerId);
+    boolean hidden = !MVP_METHODS.contains(method) && !offersPhase2(buyerId);
     if (hidden || !methods.isEnabled(method)) {
       throw new ApiException(
           HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "payment method is not available");
@@ -53,9 +58,9 @@ public class PaymentMethodService {
     methods.saveLastUsed(buyerId, method);
   }
 
-  private boolean offersVirtualAccount(long buyerId) {
+  private boolean offersPhase2(long buyerId) {
     return flags.isEnabled(
-        VIRTUAL_ACCOUNT_FLAG, new FlagSubject(String.valueOf(buyerId), Set.of(), null));
+        PHASE2_METHODS_FLAG, new FlagSubject(String.valueOf(buyerId), Set.of(), null));
   }
 
   /**

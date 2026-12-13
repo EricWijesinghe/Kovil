@@ -1530,6 +1530,9 @@
     }
   },
   "payment": {
+    "bank": {
+      "choose": "은행을 선택하세요"
+    },
     "methodTitle": "결제 수단",
     "method": {
       "card": "카드 (국내·해외)",

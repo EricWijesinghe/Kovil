@@ -12,9 +12,11 @@ import { pickBestCombo, usableCoupons } from "../../src/coupons/couponMath";
 import { useT } from "../../src/i18n";
 import { requestTossPayment } from "../../src/payment/toss";
 import { checkoutErrorKey } from "../../src/payment/checkoutError";
-import { paymentNotice, toSelection, type PayMethodCode } from "../../src/payment/methods";
+import { mvpPreselect, paymentNotice, toSelection, type PayMethodCode } from "../../src/payment/methods";
 import { PaymentMethodPicker } from "../../src/components/PaymentMethodPicker";
 import { PaymentNotice } from "../../src/components/PaymentNotice";
+import { BankPicker } from "../../src/components/BankPicker";
+import { isTransferBank } from "../../src/payment/banks";
 import { listPaymentMethods, rememberPaymentMethod, type CheckoutMethodList } from "../../src/api/paymentMethods";
 import { checkoutDiscountRows, type SummaryDiscountKey, checkoutShipping, payableBeforePoints, summaryTotal } from "../../src/checkout/checkoutMath";
 import { SellerCheckoutBlock } from "../../src/checkout/SellerCheckoutBlock";
@@ -53,12 +55,15 @@ export default function CheckoutScreen() {
   const [preview, setPreview] = useState<CheckoutPreview | null>(null);
   const [balance, setBalance] = useState<PointsBalance | null>(null);
   const [points, setPoints] = useState(0);
+  const [bank, setBank] = useState<string | null>(null);
   // One key per checkout attempt: a double tap or retry reuses it. Changing coupons starts a new attempt.
   const idemKey = useRef(newIdempotencyKey());
   // Server preview is what gets charged; the cart's per-seller quotes cover the moment before it loads.
   const total = buyNow ? (preview?.itemsKrw ?? 0) : cartTotal;
   const shipping = preview?.shippingKrw ?? checkoutShipping(sellerList);
   const notice = paymentNotice(selection);
+  // Bank transfer needs a bank before Pay (c-checkout-bank).
+  const bankMissing = selection === "BANK_TRANSFER" && !isTransferBank(bank);
   const discount = preview?.discountKrw ?? 0;
   const pointsApplied = preview?.pointsKrw ?? 0;
   // Points cover the order after coupons and shipping, the same base the server caps against.
@@ -74,7 +79,7 @@ export default function CheckoutScreen() {
       void listPaymentMethods(token)
         .then((list) => {
           setMethodList(list);
-          setSelection(list.preselected);
+          setSelection(mvpPreselect(list.methods, list.preselected));
         })
         .catch(() => setMethodList(null));
   }, [token]);
@@ -109,13 +114,13 @@ export default function CheckoutScreen() {
   };
 
   const pay = async () => {
-    if (!token || !addressId || !hasItems || !selection || detailHasLetters) return;
+    if (!token || !addressId || !hasItems || !selection || bankMissing || detailHasLetters) return;
     setBusy(true);
     setError(null);
     try {
       const checkout = await createCheckout(token, addressId, idemKey.current, couponIds, validPoints, toDeliveryNote(memo.codes, memo.entrance), buyNowItems ?? []);
       await rememberPaymentMethod(token, selection);
-      await requestTossPayment(checkout.toss, Platform.OS, toSelection(selection));
+      await requestTossPayment(checkout.toss, Platform.OS, toSelection(selection, bank));
     } catch (e) {
       setError(t(checkoutErrorKey(e)));
     } finally {
@@ -171,6 +176,7 @@ export default function CheckoutScreen() {
           onChange={setSelection}
         />
       ) : null}
+      {selection === "BANK_TRANSFER" ? <BankPicker value={bank} onChange={setBank} /> : null}
       {notice ? <PaymentNotice kind={notice} /> : null}
       {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
       <Txt variant="caption" dim>{t("order.mailOrderIntermediary")}</Txt>
@@ -182,7 +188,7 @@ export default function CheckoutScreen() {
         label={busy ? t("order.paying") : t("order.payAmount", { amount: formatKrw(finalTotal) })}
         kind="pay"
         busy={busy}
-        disabled={!addressId || !hasItems || !selection || validPoints !== points || detailHasLetters}
+        disabled={!addressId || !hasItems || !selection || validPoints !== points || bankMissing || detailHasLetters}
         onPress={() => void pay()}
       />
     </View>
