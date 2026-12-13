@@ -9541,11 +9541,15 @@ components:
           $ref: '#/components/schemas/Money'
         status:
           type: string
-          description: Item fulfilment state. Its own once shipped on its own waybill, else the seller group's.
+          description: Item fulfilment state. Its own once shipped on its own waybill, else the seller group's. REFUNDED once completed returns cover the whole qty.
         shipment:
           oneOf:
           - $ref: '#/components/schemas/Shipment'
           - type: 'null'
+        returnedQty:
+          type: integer
+          minimum: 0
+          description: Qty refunded through completed returns. A partial return keeps the group status; the line shows it here.
     Shipment:
       type: object
       required:

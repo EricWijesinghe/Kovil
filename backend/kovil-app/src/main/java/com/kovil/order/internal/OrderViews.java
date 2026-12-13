@@ -81,10 +81,11 @@ class OrderViews {
         l.qty(),
         l.unitPriceKrw(),
         l.lineTotalKrw(),
-        l.status().name(),
+        l.returnedQty() >= l.qty() ? OrderState.REFUNDED.name() : l.status().name(),
         l.shippedAt() == null
             ? null
-            : new Shipment(l.carrierCode(), l.trackingNo(), l.shippedAt(), null));
+            : new Shipment(l.carrierCode(), l.trackingNo(), l.shippedAt(), null),
+        l.returnedQty());
   }
 
   /** Decodes a keyset cursor (the last row's UUID). Malformed input is a 422, not a 500. */

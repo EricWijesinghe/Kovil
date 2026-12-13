@@ -22,6 +22,8 @@ class OrderStateTest {
     "PREPARING, CANCELLED",
     "SHIPPED, DELIVERED",
     "DELIVERED, PURCHASE_CONFIRMED",
+    "DELIVERED, REFUNDED",
+    "PURCHASE_CONFIRMED, REFUNDED",
     "CANCELLED, REFUNDED"
   })
   void allowsTheDocumentedTransitions(OrderState from, OrderState to) {
@@ -38,7 +40,8 @@ class OrderStateTest {
     "PREPARING, PAID",
     "SHIPPED, CANCELLED",
     "DELIVERED, CANCELLED",
-    "PURCHASE_CONFIRMED, REFUNDED",
+    "SHIPPED, REFUNDED",
+    "PURCHASE_CONFIRMED, CANCELLED",
     "CANCELLED, PAID",
     "REFUNDED, CANCELLED"
   })

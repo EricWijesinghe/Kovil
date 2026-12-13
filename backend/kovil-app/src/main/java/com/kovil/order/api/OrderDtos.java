@@ -92,7 +92,9 @@ public final class OrderDtos {
       long unitPriceKrw,
       long lineTotalKrw,
       String status,
-      Shipment shipment) {}
+      Shipment shipment,
+      /** Qty refunded through completed returns; status is REFUNDED once it reaches qty. */
+      int returnedQty) {}
 
   public record Shipment(
       String carrierCode, String trackingNo, Instant shippedAt, Instant deliveredAt) {}

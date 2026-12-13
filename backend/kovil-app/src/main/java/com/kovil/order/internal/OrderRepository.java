@@ -31,8 +31,13 @@ class OrderRepository {
 
   /** A line's own status once shipped alone; a delivered or confirmed group carries its lines. */
   private static final String ITEM_STATUS =
-      "CASE WHEN so.status IN ('DELIVERED','PURCHASE_CONFIRMED') OR ol.status IS NULL"
+      "CASE WHEN so.status IN ('DELIVERED','PURCHASE_CONFIRMED','REFUNDED') OR ol.status IS NULL"
           + " THEN so.status ELSE ol.status END";
+
+  /** Qty of line {@code ol} refunded through completed RETURN requests (returns module rows). */
+  private static final String RETURNED_QTY =
+      "COALESCE((SELECT SUM(r.qty) FROM return_request r WHERE r.order_line_id = ol.id"
+          + " AND r.kind = 'RETURN' AND r.status = 'COMPLETED'), 0)";
 
   private static final String SELLER_COLUMNS =
       "so.id, so.order_id, so.seller_id, so.status, so.subtotal_krw, so.carrier_code,"
@@ -314,6 +319,28 @@ class OrderRepository {
         .optional();
   }
 
+  /** Row lock on a seller group by id alone, for the post-return rollup (no seller scope). */
+  Optional<SellerOrderRow> lockSellerOrderById(UUID id) {
+    return jdbc.sql(
+            "SELECT " + SELLER_COLUMNS + " FROM seller_orders so WHERE so.id = :id FOR UPDATE")
+        .param("id", id)
+        .query(OrderRepository::sellerRow)
+        .optional();
+  }
+
+  /** True when completed RETURN requests cover the full quantity of every line in the group. */
+  boolean sellerOrderFullyReturned(UUID sellerOrderId) {
+    return Boolean.TRUE.equals(
+        jdbc.sql(
+                "SELECT NOT EXISTS (SELECT 1 FROM order_lines ol"
+                    + " WHERE ol.seller_order_id = :id AND ol.qty > "
+                    + RETURNED_QTY
+                    + ")")
+            .param("id", sellerOrderId)
+            .query(Boolean.class)
+            .single());
+  }
+
   Optional<PackingKey> packingKey(UUID sellerOrderId) {
     return jdbc.sql(
             "SELECT o.buyer_id, o.address_id FROM seller_orders so JOIN orders o ON o.id = so.order_id"
@@ -435,7 +462,9 @@ class OrderRepository {
                 + " ol.product_title, ol.size, ol.color, ol.qty, ol.unit_price_krw, ol.line_total_krw,"
                 + " "
                 + ITEM_STATUS
-                + " AS item_status, ol.carrier_code, ol.tracking_no, ol.shipped_at"
+                + " AS item_status, ol.carrier_code, ol.tracking_no, ol.shipped_at, "
+                + RETURNED_QTY
+                + " AS returned_qty"
                 + " FROM order_lines ol JOIN seller_orders so ON so.id = ol.seller_order_id"
                 + " JOIN product_variant v ON v.id = ol.sku_id"
                 + " JOIN products p ON p.id = v.product_id"
@@ -457,7 +486,8 @@ class OrderRepository {
                     OrderState.valueOf(rs.getString("item_status")),
                     rs.getString("carrier_code"),
                     rs.getString("tracking_no"),
-                    instant(rs, "shipped_at")))
+                    instant(rs, "shipped_at"),
+                    rs.getInt("returned_qty")))
         .list();
   }
 

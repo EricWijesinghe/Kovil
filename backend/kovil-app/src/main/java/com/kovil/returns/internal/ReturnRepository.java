@@ -25,7 +25,7 @@ class ReturnRepository {
       r.reason_code, r.qty, r.exchange_sku_id, r.status, r.pickup_carrier_code,
       r.pickup_tracking_no, r.refund_amount_krw, r.replacement_line_id, r.requested_at,
       r.refund_account_enc, r.reject_reason, r.help_requested_at, r.return_address,
-      r.return_fee_krw, r.reason_note
+      r.return_fee_krw, r.reason_note, r.received_at
       """;
 
   private final JdbcClient jdbc;
@@ -315,7 +315,56 @@ class ReturnRepository {
         instant(rs, "help_requested_at"),
         rs.getString("return_address"),
         rs.getObject("return_fee_krw", Long.class),
-        rs.getString("reason_note"));
+        rs.getString("reason_note"),
+        instant(rs, "received_at"));
+  }
+
+  /** RECEIVED stamps the arrival time (BR-30 clock). Status guard: only from PICKUP_SCHEDULED. */
+  void markReceived(UUID id, Instant at) {
+    jdbc.sql(
+            """
+            UPDATE return_request SET status = 'RECEIVED', received_at = :at,
+              updated_at = now(), version = version + 1
+            WHERE id = :id AND status = 'PICKUP_SCHEDULED'
+            """)
+        .param("id", id)
+        .param("at", Timestamp.from(at))
+        .update();
+  }
+
+  /** Row lock by id for the scheduled auto refund, which acts for no seller. */
+  Optional<ReturnRow> lockById(UUID id) {
+    return jdbc.sql(
+            "SELECT " + RETURN_COLUMNS + " FROM return_request r WHERE r.id = :id FOR UPDATE")
+        .param("id", id)
+        .query(ReturnRepository::map)
+        .optional();
+  }
+
+  /** An undecided RETURN and when it arrived back at the seller. */
+  record Arrival(UUID id, Instant receivedAt) {}
+
+  /** Undecided RETURN rows that arrived before the cutoff, oldest arrival first. */
+  List<Arrival> receivedReturnsArrivedBefore(Instant cutoff, int limit) {
+    return jdbc.sql(
+            """
+            SELECT id, received_at FROM return_request
+            WHERE status = 'RECEIVED' AND kind = 'RETURN' AND received_at <= :cutoff
+            ORDER BY received_at, id
+            LIMIT :limit
+            """)
+        .param("cutoff", Timestamp.from(cutoff))
+        .param("limit", limit)
+        .query((rs, n) -> new Arrival(rs.getObject("id", UUID.class), instant(rs, "received_at")))
+        .list();
+  }
+
+  /** Buyer-facing order number for notifications. */
+  Optional<String> orderNo(UUID orderId) {
+    return jdbc.sql("SELECT order_no FROM orders WHERE id = :id")
+        .param("id", orderId)
+        .query(String.class)
+        .optional();
   }
 
   /** Sets the help request once; a repeated request keeps the first timestamp. */

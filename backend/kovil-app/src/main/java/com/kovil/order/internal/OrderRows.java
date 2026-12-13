@@ -55,7 +55,8 @@ final class OrderRows {
       OrderState status,
       String carrierCode,
       String trackingNo,
-      Instant shippedAt) {}
+      Instant shippedAt,
+      int returnedQty) {}
 
   /** A line's effective fulfilment state: its own once shipped alone, else its seller group's. */
   record LineStatus(UUID id, OrderState status) {}
