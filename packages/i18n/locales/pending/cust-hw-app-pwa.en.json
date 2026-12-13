@@ -1,0 +1,19 @@
+{
+  "appPwa": {
+    "band": {
+      "title": "Kovil app",
+      "body": "Faster checkout, order alerts",
+      "open": "Open in app",
+      "close": "Close"
+    },
+    "a2hs": {
+      "title": "Add Kovil to Home Screen",
+      "body": "Get shipping alerts like an app. No download.",
+      "step1": "Tap Share in Safari",
+      "step2": "Choose \"Add to Home Screen\"",
+      "step3": "Tap Add",
+      "later": "Later",
+      "showMe": "Show me"
+    }
+  }
+}
