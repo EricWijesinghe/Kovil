@@ -93,8 +93,10 @@ export function RecoEditor({ saved }: { saved: RecoWeightsView }) {
             max={EXPOSURE_RANGE.max}
             onChange={(v) => setForm({ ...form, newExposureDays: v })}
           />
+          <ReadOnlyField label={t("recoAdmin.sameSeller")} value={t("recoAdmin.sameSellerValue")} />
+          <ReadOnlyField label={t("recoAdmin.popularityCap")} value={t("recoAdmin.popularityCapValue")} />
         </div>
-        <Muted>{t("recoAdmin.fixedRules")}</Muted>
+        <Muted>{t("recoAdmin.fixedNote")}</Muted>
         {problems.length > 0 ? (
           <Muted>{problems.map((k) => t(`recoAdmin.errors.${k}`)).join(", ")}</Muted>
         ) : null}
@@ -180,6 +182,16 @@ function WeightSlider({
         </div>
       </div>
     </div>
+  );
+}
+
+/** Prototype a-reco shows the ranker's fixed guards as fields; they are set in code, so read-only here. */
+function ReadOnlyField({ label, value }: { label: string; value: string }) {
+  return (
+    <label className="flex flex-col gap-1 text-sm text-ink">
+      <span className="font-medium">{label}</span>
+      <input readOnly aria-readonly="true" value={value} className="glass min-h-11 px-3 text-dim" />
+    </label>
   );
 }
 

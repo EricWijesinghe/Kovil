@@ -3051,7 +3051,12 @@
       "sum": "가중치 합은 1.00이어야 함",
       "exploreEvery": "탐험 비율은 2~20 사이의 정수여야 함",
       "newExposureDays": "노출 기간은 1~30 사이의 정수여야 함"
-    }
+    },
+    "sameSeller": "같은 판매자",
+    "sameSellerValue": "연속 2개 · 20개 중 4개",
+    "popularityCap": "인기도 상한",
+    "popularityCapValue": "상위 5% 값",
+    "fixedNote": "같은 판매자·인기도 상한은 고정 규칙이에요."
   },
   "signupFlow": {
     "terms": {

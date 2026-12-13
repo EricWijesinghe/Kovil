@@ -47,7 +47,10 @@
     "noticePreview": "Seller notice and alert preview",
     "empty": "No fee rates are set yet. Set the default rate below.",
     "active": "Active",
-    "sellerNotice": "On save, sellers in this scope get a notice and AlimTalk."
+    "sellerNotice": "On save, sellers in this scope get a notice and AlimTalk.",
+    "orderTimeNote": "Each order keeps the rate in force when it was placed",
+    "pickDate": "Pick a date",
+    "calendarHint": "Only dates 30 days out ({date} onward) can be picked"
   },
   "dash.asOf": "As of {time}",
   "dash.kpi.productsToday": "Products registered today",
@@ -322,5 +325,10 @@
   "claim.q.buyer": "Buyer",
   "claim.q.inquiry": "Inquiry time",
   "claim.judge.askSent": "The seller has been asked for an opinion.",
-  "claim.judge.askFailed": "Could not send the opinion request. Try again."
+  "claim.judge.askFailed": "Could not send the opinion request. Try again.",
+  "cal": {
+    "prev": "Previous month",
+    "next": "Next month",
+    "month": "{month}/{year}"
+  }
 }
