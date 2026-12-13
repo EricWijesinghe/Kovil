@@ -52,11 +52,16 @@ class ReturnAutoRefundIT extends PostgresIntegrationTest {
     ReturnRow row = repo.lockById(early).orElseThrow();
     assertThat(row.status()).isEqualTo(ReturnStatus.RECEIVED);
     assertThat(row.receivedAt()).isEqualTo(t0);
-    assertThat(repo.receivedReturnsArrivedBefore(t0.plusSeconds(60), 100))
+    assertThat(repo.receivedReturnsArrivedBefore(t0.plusSeconds(60), null, 100))
         .extracting(ReturnRepository.Arrival::id)
         .contains(early)
         .doesNotContain(late, exchange);
     assertThat(repo.orderNo(seed.orderId())).contains(seed.orderNo());
+    assertThat(
+            repo.receivedReturnsArrivedBefore(
+                t0.plusSeconds(60), new ReturnRepository.Arrival(early, t0), 100))
+        .extracting(ReturnRepository.Arrival::id)
+        .doesNotContain(early);
   }
 
   @Test

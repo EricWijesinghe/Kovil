@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 class ReturnAutoRefundService {
 
+  private static final Logger LOG = LoggerFactory.getLogger(ReturnAutoRefundService.class);
+
   static final String NOTE = "자동 환불: 반품 도착 후 3영업일 내 검수 미처리 (BR-30)";
   static final String AUDIT_ACTION = "return.auto_refunded";
   static final String TARGET_TYPE = "return_request";
@@ -37,7 +41,7 @@ class ReturnAutoRefundService {
    */
   static final Duration PREFILTER = Duration.ofDays(BusinessDays.AUTO_REFUND_BUSINESS_DAYS);
 
-  /** shortcut: one batch per tick; a larger backlog drains over the next ticks. */
+  /** Page size of the due scan; the job pages on, so failing rows cannot starve later ones. */
   static final int BATCH = 100;
 
   private final ReturnRepository repo;
@@ -57,14 +61,23 @@ class ReturnAutoRefundService {
     this.notify = notify;
     this.audit = audit;
     this.holidays = BusinessDays.holidays(extraHolidays);
+    int nextYear = LocalDate.now(BusinessDays.KST).getYear() + 1;
+    if (holidays.stream().noneMatch(d -> d.getYear() >= nextYear)) {
+      LOG.warn(
+          "KR holiday table has no dates for {}: extend BusinessDays.KR_PUBLIC_HOLIDAYS or set"
+              + " kovil.returns.extra-holidays, or auto refunds will count holidays as business days",
+          nextYear);
+    }
   }
 
-  /** Ids whose deadline has passed, oldest arrival first. */
+  /**
+   * One page of rows whose deadline has passed, oldest arrival first, after {@code after} (null for
+   * the first page). Due time grows with arrival, so the page stops at the first row not due.
+   */
   @Transactional(readOnly = true)
-  public List<UUID> dueIds(Instant now) {
-    return repo.receivedReturnsArrivedBefore(now.minus(PREFILTER), BATCH).stream()
-        .filter(a -> BusinessDays.autoRefundDue(a.receivedAt(), now, holidays))
-        .map(ReturnRepository.Arrival::id)
+  public List<ReturnRepository.Arrival> duePage(Instant now, ReturnRepository.Arrival after) {
+    return repo.receivedReturnsArrivedBefore(now.minus(PREFILTER), after, BATCH).stream()
+        .takeWhile(a -> BusinessDays.autoRefundDue(a.receivedAt(), now, holidays))
         .toList();
   }
 

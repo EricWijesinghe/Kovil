@@ -36,7 +36,8 @@ class OrderRepository {
 
   /** Qty of line {@code ol} refunded through completed RETURN requests (returns module rows). */
   private static final String RETURNED_QTY =
-      "COALESCE((SELECT SUM(r.qty) FROM return_request r WHERE r.order_line_id = ol.id"
+      "COALESCE((SELECT SUM(r.qty) FROM return_request r WHERE r.order_id = ol.order_id"
+          + " AND r.order_line_id = ol.id"
           + " AND r.kind = 'RETURN' AND r.status = 'COMPLETED'), 0)";
 
   private static final String SELLER_COLUMNS =

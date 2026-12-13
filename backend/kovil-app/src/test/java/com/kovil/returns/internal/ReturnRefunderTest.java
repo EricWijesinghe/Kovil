@@ -59,13 +59,14 @@ class ReturnRefunderTest {
     assertThat(refund).isEqualTo(30_000L);
     ArgumentCaptor<ReturnRefundRequested> event =
         ArgumentCaptor.forClass(ReturnRefundRequested.class);
-    InOrder order = inOrder(events, repo, orders);
+    InOrder order = inOrder(orders, events, repo);
+    order.verify(orders).lockForReturn(ReturnTestRows.ORDER);
     order.verify(events).publishEvent(event.capture());
     order
         .verify(repo)
         .update(
             ID, new ReturnUpdate(ReturnStatus.COMPLETED, null, null, null, "note", 30_000L, null));
-    order.verify(orders).syncAfterReturn(ReturnTestRows.SELLER_ORDER);
+    order.verify(orders).syncAfterReturn(ReturnTestRows.ORDER, ReturnTestRows.SELLER_ORDER);
     assertThat(event.getValue().grossKrw()).isEqualTo(30_000L);
     assertThat(event.getValue().sellerOrderId()).isEqualTo(ReturnTestRows.SELLER_ORDER);
     verify(timeDeals).releaseLine(ReturnTestRows.ORDER, 5L);

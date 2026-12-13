@@ -344,16 +344,23 @@ class ReturnRepository {
   /** An undecided RETURN and when it arrived back at the seller. */
   record Arrival(UUID id, Instant receivedAt) {}
 
-  /** Undecided RETURN rows that arrived before the cutoff, oldest arrival first. */
-  List<Arrival> receivedReturnsArrivedBefore(Instant cutoff, int limit) {
+  /**
+   * Undecided RETURN rows that arrived before the cutoff, oldest arrival first, keyset-paged after
+   * {@code after} (null for the first page).
+   */
+  List<Arrival> receivedReturnsArrivedBefore(Instant cutoff, Arrival after, int limit) {
     return jdbc.sql(
             """
             SELECT id, received_at FROM return_request
             WHERE status = 'RECEIVED' AND kind = 'RETURN' AND received_at <= :cutoff
+              AND (CAST(:afterAt AS TIMESTAMPTZ) IS NULL
+                   OR (received_at, id) > (CAST(:afterAt AS TIMESTAMPTZ), CAST(:afterId AS UUID)))
             ORDER BY received_at, id
             LIMIT :limit
             """)
         .param("cutoff", Timestamp.from(cutoff))
+        .param("afterAt", after == null ? null : Timestamp.from(after.receivedAt()))
+        .param("afterId", after == null ? null : after.id())
         .param("limit", limit)
         .query((rs, n) -> new Arrival(rs.getObject("id", UUID.class), instant(rs, "received_at")))
         .list();

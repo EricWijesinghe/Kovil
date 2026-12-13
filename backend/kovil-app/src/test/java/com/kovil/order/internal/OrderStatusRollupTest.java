@@ -23,6 +23,11 @@ class OrderStatusRollupTest {
   private final OrderRepository repo = mock(OrderRepository.class);
   private final OrderStatusRollup rollup = new OrderStatusRollup(repo);
 
+  @org.junit.jupiter.api.BeforeEach
+  void orderExists() {
+    when(repo.lockOrder(ORDER)).thenReturn(Optional.of(mock(OrderRows.OrderRow.class)));
+  }
+
   @ParameterizedTest
   @EnumSource(
       value = OrderState.class,
@@ -31,8 +36,11 @@ class OrderStatusRollupTest {
     when(repo.lockSellerOrderById(GROUP)).thenReturn(Optional.of(group(current)));
     when(repo.sellerOrderFullyReturned(GROUP)).thenReturn(true);
 
-    rollup.syncAfterReturn(GROUP);
+    rollup.syncAfterReturn(ORDER, GROUP);
 
+    org.mockito.InOrder order = org.mockito.Mockito.inOrder(repo);
+    order.verify(repo).lockOrder(ORDER);
+    order.verify(repo).lockSellerOrderById(GROUP);
     verify(repo).updateSellerOrderStatus(GROUP, OrderState.REFUNDED);
     verify(repo).syncAggregate(ORDER);
   }
@@ -42,7 +50,7 @@ class OrderStatusRollupTest {
     when(repo.lockSellerOrderById(GROUP)).thenReturn(Optional.of(group(OrderState.DELIVERED)));
     when(repo.sellerOrderFullyReturned(GROUP)).thenReturn(false);
 
-    rollup.syncAfterReturn(GROUP);
+    rollup.syncAfterReturn(ORDER, GROUP);
 
     verify(repo, never()).updateSellerOrderStatus(any(), any());
     verify(repo, never()).syncAggregate(any());
@@ -53,7 +61,7 @@ class OrderStatusRollupTest {
     when(repo.lockSellerOrderById(GROUP)).thenReturn(Optional.of(group(OrderState.REFUNDED)));
     when(repo.sellerOrderFullyReturned(GROUP)).thenReturn(true);
 
-    rollup.syncAfterReturn(GROUP);
+    rollup.syncAfterReturn(ORDER, GROUP);
 
     verify(repo, never()).updateSellerOrderStatus(eq(GROUP), any());
   }

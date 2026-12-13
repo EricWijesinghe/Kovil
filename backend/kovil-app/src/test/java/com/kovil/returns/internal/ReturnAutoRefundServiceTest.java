@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -109,18 +110,20 @@ class ReturnAutoRefundServiceTest {
   }
 
   @Test
-  void dueIdsKeepOnlyRowsPastTheBusinessDayDeadline() {
+  void duePageStopsAtTheFirstRowNotYetDue() {
     UUID due = UUID.randomUUID();
     UUID notDue = UUID.randomUUID();
     Instant now = DUE;
     when(repo.receivedReturnsArrivedBefore(
-            eq(now.minus(ReturnAutoRefundService.PREFILTER)), any(Integer.class)))
+            eq(now.minus(ReturnAutoRefundService.PREFILTER)), isNull(), any(Integer.class)))
         .thenReturn(
             List.of(
                 new ReturnRepository.Arrival(due, ARRIVED),
                 // Arrived Tue 2 10:00 KST: due Sat 6, not yet.
                 new ReturnRepository.Arrival(notDue, Instant.parse("2027-03-02T01:00:00Z"))));
 
-    assertThat(service.dueIds(now)).containsExactly(due);
+    assertThat(service.duePage(now, null))
+        .extracting(ReturnRepository.Arrival::id)
+        .containsExactly(due);
   }
 }

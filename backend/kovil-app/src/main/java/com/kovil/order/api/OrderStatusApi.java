@@ -13,5 +13,11 @@ public interface OrderStatusApi {
    * seller group is returned, the group becomes REFUNDED (no 구매확정, settlement fully reversed) and
    * the order is recomputed; a partial return leaves both statuses as they are.
    */
-  void syncAfterReturn(UUID sellerOrderId);
+  void syncAfterReturn(UUID orderId, UUID sellerOrderId);
+
+  /**
+   * Takes the order row lock before a return refund touches payment and settlement, so the return
+   * path locks in the same order as cancel and payment flows (orders first).
+   */
+  void lockForReturn(UUID orderId);
 }

@@ -23,7 +23,8 @@ class OrderStatusRollup implements OrderStatusApi {
 
   @Override
   @Transactional
-  public void syncAfterReturn(UUID sellerOrderId) {
+  public void syncAfterReturn(UUID orderId, UUID sellerOrderId) {
+    lockForReturn(orderId);
     SellerOrderRow group =
         repo.lockSellerOrderById(sellerOrderId)
             .orElseThrow(() -> new IllegalStateException("seller order " + sellerOrderId));
@@ -33,5 +34,11 @@ class OrderStatusRollup implements OrderStatusApi {
     }
     repo.updateSellerOrderStatus(sellerOrderId, group.status().moveTo(OrderState.REFUNDED));
     repo.syncAggregate(group.orderId());
+  }
+
+  @Override
+  @Transactional
+  public void lockForReturn(UUID orderId) {
+    repo.lockOrder(orderId).orElseThrow(() -> new IllegalStateException("order " + orderId));
   }
 }

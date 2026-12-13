@@ -3,6 +3,7 @@ package com.kovil.returns.internal;
 import com.kovil.shared.scheduling.HeartbeatJob;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +19,9 @@ class ReturnAutoRefundJob {
 
   private static final Logger LOG = LoggerFactory.getLogger(ReturnAutoRefundJob.class);
 
+  /** Upper bound per tick (MAX_PAGES x BATCH rows); a larger backlog continues next tick. */
+  static final int MAX_PAGES = 20;
+
   private final ReturnAutoRefundService service;
   private final Clock clock;
 
@@ -31,18 +35,29 @@ class ReturnAutoRefundJob {
   public int refundDue() {
     Instant now = clock.instant();
     int refunded = 0;
-    for (UUID id : service.dueIds(now)) {
-      try {
-        if (service.refundIfDue(id, now)) {
-          refunded++;
-        }
-      } catch (RuntimeException ex) {
-        LOG.error("return auto refund failed returnId={}", id, ex);
+    ReturnRepository.Arrival after = null;
+    for (int page = 0; page < MAX_PAGES; page++) {
+      List<ReturnRepository.Arrival> due = service.duePage(now, after);
+      for (ReturnRepository.Arrival a : due) {
+        refunded += refundOne(a.id(), now) ? 1 : 0;
       }
+      if (due.size() < ReturnAutoRefundService.BATCH) {
+        break;
+      }
+      after = due.get(due.size() - 1);
     }
     if (refunded > 0) {
       LOG.info("auto-refunded {} returns", refunded);
     }
     return refunded;
+  }
+
+  private boolean refundOne(UUID id, Instant now) {
+    try {
+      return service.refundIfDue(id, now);
+    } catch (RuntimeException ex) {
+      LOG.error("return auto refund failed returnId={}", id, ex);
+      return false;
+    }
   }
 }

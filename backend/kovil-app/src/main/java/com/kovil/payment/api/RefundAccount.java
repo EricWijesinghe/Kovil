@@ -22,6 +22,12 @@ public record RefundAccount(String bankCode, String accountNumber, String holder
     }
   }
 
+  /** Redacted: the account number and holder name must never reach logs. */
+  @Override
+  public String toString() {
+    return "RefundAccount[bankCode=" + bankCode + ", accountNumber=***, holderName=***]";
+  }
+
   private static ApiException invalid(String message) {
     return new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, message);
   }

@@ -42,7 +42,7 @@ class OrderReturnRollupIT extends PostgresIntegrationTest {
     seed.returnOn(two, "RETURN", "COMPLETED", 1);
     seed.returnOn(one, "RETURN", "COMPLETED", 1);
 
-    rollup.syncAfterReturn(seed.sellerOrderId());
+    rollup.syncAfterReturn(seed.orderId(), seed.sellerOrderId());
 
     assertThat(groupStatus(seed)).isEqualTo("DELIVERED");
     assertThat(orderStatus(seed)).isEqualTo("DELIVERED");
@@ -60,7 +60,7 @@ class OrderReturnRollupIT extends PostgresIntegrationTest {
     seed.returnOn(two, "RETURN", "COMPLETED", 1);
     seed.returnOn(two, "RETURN", "REJECTED", 1);
 
-    rollup.syncAfterReturn(seed.sellerOrderId());
+    rollup.syncAfterReturn(seed.orderId(), seed.sellerOrderId());
 
     assertThat(groupStatus(seed)).isEqualTo("REFUNDED");
     assertThat(orderStatus(seed)).isEqualTo("REFUNDED");

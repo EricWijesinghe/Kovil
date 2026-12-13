@@ -47,6 +47,7 @@ class ReturnRefunder {
 
   /** Refunds the row, marks it COMPLETED and rolls the order status up. Returns the cash refund. */
   long refund(ReturnRow row, String note) {
+    orders.lockForReturn(row.orderId());
     ReturnQuoteService.Settled settled =
         quotes.settle(row.orderId(), row.id(), row.orderLineId(), row.qty(), row.sellerId());
     RefundCalculator.Step step = settled.step();
@@ -71,7 +72,7 @@ class ReturnRefunder {
             clock.instant(),
             RefundAccountCodec.open(cipher, row.refundAccountEnc())));
     repo.update(row.id(), new ReturnUpdate(COMPLETED, null, null, null, note, refund, null));
-    orders.syncAfterReturn(row.sellerOrderId());
+    orders.syncAfterReturn(row.orderId(), row.sellerOrderId());
     return refund;
   }
 }
