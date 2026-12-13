@@ -5807,7 +5807,7 @@ export interface components {
             items: components["schemas"]["SellerOrder"][];
         };
         ShipmentRequest: {
-            /** @description Carrier code from GET /v1/seller/carriers (e.g. cj_logistics). Responses carry the stored upper-case name (CJ_LOGISTICS). */
+            /** @description Canonical carrier code from GET /v1/seller/carriers (e.g. cj_logistics); clients send this form. The server also tolerates case and known aliases (cj, CJ대한통운) for older clients. Responses carry the stored upper-case name (CJ_LOGISTICS). */
             carrierCode: string;
             trackingNo: string;
         };

@@ -9640,7 +9640,7 @@ components:
         carrierCode:
           type: string
           pattern: ^[a-z0-9_]{2,32}$
-          description: Carrier code from GET /v1/seller/carriers (e.g. cj_logistics). Responses carry the stored upper-case name (CJ_LOGISTICS).
+          description: Canonical carrier code from GET /v1/seller/carriers (e.g. cj_logistics); clients send this form. The server also tolerates case and known aliases (cj, CJ대한통운) for older clients. Responses carry the stored upper-case name (CJ_LOGISTICS).
         trackingNo:
           type: string
           pattern: ^[A-Za-z0-9-]{4,40}$

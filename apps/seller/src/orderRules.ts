@@ -57,14 +57,15 @@ export function toShipmentInput(draft: ShipmentDraft): ShipmentInput {
 export const carrierLabel = (option: CarrierOption, locale: SellerLocale): string => (locale === "ko" ? option.labelKo : option.labelEn);
 
 /** Server codes with their own reason sentence under sellerCenter.invoice.reason; anything else gets the generic one. */
-const REASON_CODES: ReadonlySet<string> = new Set([
+export const INVOICE_REASON_CODES: readonly string[] = [
   "CARRIER_UNSUPPORTED",
   "TRACKING_NO_IN_USE",
   "ORDER_STATE_CONFLICT",
   "VALIDATION_FAILED",
   "NOT_FOUND",
   "NETWORK_ERROR",
-]);
+];
+const REASON_CODES: ReadonlySet<string> = new Set(INVOICE_REASON_CODES);
 
 /** i18n key of the sentence shown for a rejected waybill. The raw server code is never shown. */
 export function rejectionReasonKey(code: string | undefined): string {
