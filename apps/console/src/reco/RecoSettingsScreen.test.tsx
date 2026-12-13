@@ -50,6 +50,11 @@ function setValue(el: HTMLInputElement, value: string) {
   });
 }
 
+/** Polls until the query-driven form renders; a single fixed flush races the query on slow runners. */
+async function waitForSelector(selector: string) {
+  for (let i = 0; i < 50 && !host.querySelector(selector); i += 1) await flush();
+}
+
 const click = (el: HTMLElement) => act(() => el.click());
 
 beforeEach(() => {
@@ -95,7 +100,7 @@ describe("RecoSettings", () => {
   it("blocks Save and names the problem when the exploration ratio is out of range", async () => {
     api.get.mockResolvedValue(SAVED);
     mount();
-    await flush();
+    await waitForSelector('input[type="number"]');
 
     setValue(input('input[type="number"]'), "1");
 
