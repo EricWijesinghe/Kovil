@@ -1,5 +1,6 @@
 package com.kovil.recs.internal;
 
+import com.kovil.catalog.api.ExposureBlockSql;
 import com.kovil.recs.api.RecsDtos.RelatedItem;
 import com.kovil.recs.internal.RelatedRanker.Pair;
 import com.kovil.recs.internal.RelatedRanker.Pick;
@@ -83,7 +84,8 @@ class RecsRepository {
                WHERE v.product_id = p.id AND o.paid_at >= :since AND o.status NOT IN ('PENDING_PAYMENT','CANCELLED','REFUNDED')
               ) AS sold
             FROM products p WHERE p.status = 'LIVE'
-            """)
+            """
+                + ExposureBlockSql.notHidden("p"))
         .param("since", Timestamp.from(since))
         .query((rs, n) -> new Product(rs.getLong(1), rs.getLong(2), rs.getLong(3)))
         .list();
@@ -116,7 +118,9 @@ class RecsRepository {
                 + ITEM_COLUMNS
                 + ", r.source FROM product_related r"
                 + " JOIN products p ON p.id = r.related_product_id"
-                + " WHERE r.product_id = :pid AND p.status = 'LIVE' ORDER BY r.rank LIMIT :limit")
+                + " WHERE r.product_id = :pid AND p.status = 'LIVE'"
+                + ExposureBlockSql.notHidden("p")
+                + " ORDER BY r.rank LIMIT :limit")
         .param("lang", lang)
         .param("pid", productId)
         .param("limit", limit)
@@ -131,6 +135,7 @@ class RecsRepository {
                 + " FROM products p"
                 + " WHERE p.category_id = (SELECT category_id FROM products WHERE id = :pid)"
                 + " AND p.id <> :pid AND p.status = 'LIVE'"
+                + ExposureBlockSql.notHidden("p")
                 + " ORDER BY (SELECT coalesce(sum(ol.qty), 0) FROM order_lines ol"
                 + " JOIN product_variant v ON v.id = ol.sku_id WHERE v.product_id = p.id) DESC,"
                 + " p.id DESC LIMIT :limit")

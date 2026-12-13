@@ -1,5 +1,6 @@
 package com.kovil.likes.internal;
 
+import com.kovil.catalog.api.ExposureBlockSql;
 import com.kovil.likes.api.LikesDtos.FeedItem;
 import com.kovil.likes.api.LikesDtos.FollowState;
 import com.kovil.likes.api.LikesDtos.FollowedShop;
@@ -121,9 +122,9 @@ class FollowRepository {
               JOIN products p ON p.seller_id = f.seller_id
               JOIN seller_profiles sp ON sp.user_id = p.seller_id
              WHERE f.follower_id = :uid AND p.status = 'LIVE' AND p.id < :after
-             ORDER BY p.id DESC
-             LIMIT :limit
-            """)
+            """
+                + ExposureBlockSql.notHidden("p")
+                + " ORDER BY p.id DESC LIMIT :limit")
         .param("uid", followerId)
         .param("after", afterId)
         .param("limit", limit)
