@@ -1,10 +1,13 @@
 package com.kovil.rbac;
 
+import static com.kovil.shared.security.Permissions.SETTING_CRITICAL_WRITE;
+
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.LoadingCache;
 import com.kovil.shared.security.Role;
 import java.time.Duration;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -14,25 +17,46 @@ import org.springframework.stereotype.Service;
  * Permission strings granted to roles (ADR-018, table role_permission). Read on every request by
  * the JWT converter, so per-role grants are cached for 30 s. Tokens carry roles only, never
  * permissions.
+ *
+ * <p>Implicit grants: DEVELOPER holds every permission in the catalog; ADMIN holds every catalog
+ * permission except {@link #ADMIN_BARRED}. Implicit grants are computed here, never seeded.
  */
 @Service
 public class RolePermissionService {
 
   private static final Duration TTL = Duration.ofSeconds(30);
+  private static final String CATALOG_KEY = "all";
+
+  /** Critical settings stay DEVELOPER-only (ADR-018, ADR-019; see V31 seed comment). */
+  static final Set<String> ADMIN_BARRED = Set.of(SETTING_CRITICAL_WRITE);
 
   private final JdbcClient jdbc;
   private final LoadingCache<Role, Set<String>> grants;
+  private final LoadingCache<String, Set<String>> catalog;
 
   RolePermissionService(JdbcClient jdbc) {
     this.jdbc = jdbc;
     this.grants = Caffeine.newBuilder().expireAfterWrite(TTL).build(this::load);
+    this.catalog = Caffeine.newBuilder().expireAfterWrite(TTL).build(k -> loadCatalog());
   }
 
-  /** Union of the permissions granted to any of the given roles. */
+  /** Explicit grants of the given roles plus implicit grants, as a union. */
   public Set<String> permissionsFor(Collection<Role> roles) {
-    return roles.stream()
-        .flatMap(role -> grants.get(role).stream())
-        .collect(Collectors.toUnmodifiableSet());
+    Set<String> explicit =
+        roles.stream().flatMap(role -> grants.get(role).stream()).collect(Collectors.toSet());
+    return implicitFor(roles, catalog.get(CATALOG_KEY), explicit);
+  }
+
+  /** Pure rule: adds the implicit DEVELOPER / ADMIN grants to {@code explicit}. */
+  static Set<String> implicitFor(
+      Collection<Role> roles, Set<String> catalogCodes, Set<String> explicit) {
+    Set<String> out = new HashSet<>(explicit);
+    if (roles.contains(Role.DEVELOPER)) {
+      out.addAll(catalogCodes);
+    } else if (roles.contains(Role.ADMIN)) {
+      catalogCodes.stream().filter(code -> !ADMIN_BARRED.contains(code)).forEach(out::add);
+    }
+    return Set.copyOf(out);
   }
 
   private Set<String> load(Role role) {
@@ -40,5 +64,9 @@ public class RolePermissionService {
         .param("r", role.name())
         .query(String.class)
         .set();
+  }
+
+  private Set<String> loadCatalog() {
+    return jdbc.sql("SELECT code FROM permission").query(String.class).set();
   }
 }

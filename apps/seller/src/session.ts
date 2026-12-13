@@ -36,3 +36,10 @@ export function clearSession(store: Storage = sessionStorage): void {
 
 /** Seller role only (S-scope): customers and staff without SELLER are refused at the door. */
 export const isSeller = (session: SellerSession | null): boolean => session?.me.roles.includes("SELLER") === true;
+
+/** Where a session may go: no session to login, a signed-in applicant to their 입점 status, a seller into the shell. */
+export type ShellAccess = "login" | "applicant" | "seller";
+export const shellAccess = (session: SellerSession | null): ShellAccess => {
+  if (session === null) return "login";
+  return isSeller(session) ? "seller" : "applicant";
+};

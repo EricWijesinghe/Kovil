@@ -37,6 +37,7 @@
       }
     },
     "error": {
+      "TURNSTILE_FAILED": "보안 확인에 실패했어요. 다시 시도해 주세요.",
       "PASSWORD_TOO_SHORT": "비밀번호는 10자 이상이어야 해요.",
       "EMAIL_TAKEN": "이미 가입된 이메일이에요. 로그인해 주세요."
     }

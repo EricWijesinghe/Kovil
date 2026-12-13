@@ -1,0 +1,48 @@
+{
+  "shop": {
+    "search": {
+      "recent": "حالیہ",
+      "noRecent": "ابھی کوئی حالیہ تلاش نہیں",
+      "clear": "صاف کریں",
+      "popular": "Kovil میں مقبول",
+      "correctedFor": "\"{query}\" کے نتائج دکھائے جا رہے ہیں",
+      "insteadOf": "اس کے بجائے {query} تلاش کریں",
+      "noResultsTitle": "کوئی نتیجہ نہیں",
+      "noResultsBody": "کم الفاظ آزمائیں، یا جاننے والوں سے پوچھیں۔",
+      "similar": "ملتی جلتی اشیاء",
+      "askCommunity": "کمیونٹی سے پوچھیں",
+      "askTitle": "کمیونٹی سے پوچھیں",
+      "askPlaceholder": "سائز، اسٹائلنگ یا فِٹ کے بارے میں پوچھیں",
+      "askSubmit": "سوال پوسٹ کریں",
+      "askError": "آپ کا سوال پوسٹ نہیں ہو سکا۔ دوبارہ کوشش کریں۔"
+    }
+  },
+  "searchResults": {
+    "didYouMean": "کیا آپ {query} تلاش کرنا چاہتے ہیں؟"
+  },
+  "searchEmpty": {
+    "similar": "ملتی جلتی مصنوعات",
+    "askCommunity": "کمیونٹی سے پوچھیں"
+  },
+  "category": {
+    "filter": {
+      "title": "فلٹر",
+      "size": "سائز",
+      "color": "رنگ",
+      "reset": "ری سیٹ",
+      "done": "ہو گیا",
+      "category": "زمرہ",
+      "mySize": "میرا سائز",
+      "price": "قیمت",
+      "showResults": "{count} اشیاء دیکھیں"
+    }
+  },
+  "home": {
+    "surveyBand": {
+      "body": "ایک منٹ کا اسٹائل سروے مکمل کریں اور خوش آمدید کوپن حاصل کریں"
+    }
+  },
+  "feed": {
+    "discover": "دریافت کریں"
+  }
+}

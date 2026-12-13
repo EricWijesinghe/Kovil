@@ -126,8 +126,8 @@ export async function sellerDownload(session: SellerSession, path: string): Prom
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await send(path, init);
-  if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
+  const text = await res.text();
+  return (text === "" ? undefined : JSON.parse(text)) as T;
 }
 
 async function send(path: string, init: RequestInit): Promise<Response> {

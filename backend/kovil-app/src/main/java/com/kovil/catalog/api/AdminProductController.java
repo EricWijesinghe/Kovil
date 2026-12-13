@@ -5,6 +5,7 @@ import com.kovil.catalog.api.CatalogDtos.CategoryOverrideRequest;
 import com.kovil.catalog.api.CatalogDtos.RejectRequest;
 import com.kovil.catalog.api.CatalogDtos.ReviewDetail;
 import com.kovil.catalog.api.CatalogDtos.ReviewItem;
+import com.kovil.catalog.api.CatalogDtos.ReviewTabCounts;
 import com.kovil.catalog.api.CatalogDtos.TakedownRequest;
 import com.kovil.catalog.internal.ProductCategoryReviewService;
 import com.kovil.catalog.internal.ProductReviewService;
@@ -38,6 +39,13 @@ public class AdminProductController {
       ProductReviewService service, ProductCategoryReviewService categoryService) {
     this.service = service;
     this.categoryService = categoryService;
+  }
+
+  /** Tab counts for the day's review screen (registered, edited, reported). */
+  @GetMapping("/review/counts")
+  @PreAuthorize(REVIEW)
+  public ReviewTabCounts reviewCounts(@RequestParam(required = false) LocalDate day) {
+    return service.counts(day);
   }
 
   @GetMapping("/review")

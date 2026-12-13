@@ -2,6 +2,7 @@ package com.kovil.auth.internal;
 
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.system.api.IntegrationCredentials;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 public class AppleLoginService {
 
   static final String PROVIDER = "APPLE";
+  static final String CLIENT_KEY = "integrations.apple_login.client_id";
   private static final Set<String> ISSUERS = Set.of("https://appleid.apple.com");
 
   private final IdTokenLogin login;
@@ -31,7 +33,7 @@ public class AppleLoginService {
             PROVIDER,
             LoginEvents.Method.APPLE_OIDC,
             "apple_login",
-            "integrations.apple_login.client_id",
+            List.of(CLIENT_KEY),
             credentials,
             new SocialIdTokenVerifier(jwksUri, ISSUERS),
             accounts,
@@ -40,7 +42,7 @@ public class AppleLoginService {
   }
 
   public Optional<String> clientId() {
-    return login.clientId();
+    return login.clientId(CLIENT_KEY);
   }
 
   public AuthDtos.Session signIn(String idToken, ClientInfo info) {

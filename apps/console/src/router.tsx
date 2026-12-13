@@ -10,6 +10,7 @@ import { errorMessage } from "./api/errors";
 import { Failed, Loading } from "./ui/primitives";
 import { LoginPage } from "./auth/LoginPage";
 import { t } from "./i18n/useT";
+import { COUPONS_POINTS_TABS, type CouponsPointsTab } from "./screens/couponsPointsTabs";
 
 /** Route-level code split: each screen loads as its own chunk; named exports map to `default` for React.lazy. */
 const lazyScreen = <M extends object, K extends keyof M>(load: () => Promise<M>, name: K) =>
@@ -24,7 +25,7 @@ const SellersScreen = lazyScreen(() => import("./screens/Sellers"), "SellersScre
 const SellerDetailScreen = lazyScreen(() => import("./screens/SellerDetail"), "SellerDetailScreen");
 const OrdersScreen = lazyScreen(() => import("./screens/Orders"), "OrdersScreen");
 const OrderSearchScreen = lazyScreen(() => import("./screens/OrderSearch"), "OrderSearchScreen");
-const PointsScreen = lazyScreen(() => import("./screens/Points"), "PointsScreen");
+const CouponsPointsScreen = lazy(() => import("./screens/CouponsPoints").then((m) => ({ default: m.CouponsPointsScreen })));
 const CommunityScreen = lazyScreen(() => import("./screens/Community"), "CommunityScreen");
 const UsersScreen = lazyScreen(() => import("./screens/Users"), "UsersScreen");
 const AdminAccountsScreen = lazyScreen(() => import("./screens/AdminAccounts"), "AdminAccountsScreen");
@@ -47,7 +48,6 @@ const FunnelScreen = lazyScreen(() => import("./screens/analytics/FunnelScreen")
 const LanguagesScreen = lazyScreen(() => import("./screens/analytics/LanguagesScreen"), "LanguagesScreen");
 const ReconBreaksScreen = lazyScreen(() => import("./screens/ReconBreaks"), "ReconBreaksScreen");
 const FlagsScreen = lazyScreen(() => import("./screens/Flags"), "FlagsScreen");
-const CouponAdminScreen = lazyScreen(() => import("./promo/CouponAdminScreen"), "CouponAdminScreen");
 const FraudReviewScreen = lazyScreen(() => import("./screens/FraudReview"), "FraudReviewScreen");
 const OpsBriefScreen = lazyScreen(() => import("./screens/OpsBrief"), "OpsBriefScreen");
 const TrustQueueScreen = lazyScreen(() => import("./trust/TrustQueueScreen"), "TrustQueueScreen");
@@ -106,7 +106,33 @@ const orderSearchParams = (search: Record<string, unknown>): { q?: string } =>
   typeof search.q === "string" ? { q: search.q } : {};
 const orderSearchRoute = createRoute({ getParentRoute: () => rootRoute, path: "/orders/search", component: OrderSearchScreen, validateSearch: orderSearchParams, beforeLoad: screenGuard("orders") });
 
+/** One 쿠폰·포인트 screen; ?tab= picks the panel. Old coupon and points paths redirect to it. */
+const couponsPointsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/coupons-points",
+  validateSearch: (search: Record<string, unknown>): { tab: CouponsPointsTab } => ({
+    tab: COUPONS_POINTS_TABS.find((k) => k === search.tab) ?? "coupons",
+  }),
+  component: function CouponsPointsRoute() {
+    const { tab } = couponsPointsRoute.useSearch();
+    const navigate = couponsPointsRoute.useNavigate();
+    return <CouponsPointsScreen tab={tab} onTab={(next) => void navigate({ search: { tab: next } })} />;
+  },
+  beforeLoad: screenGuard("coupons"),
+});
+const legacyRedirect = (path: string, tab: CouponsPointsTab) =>
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path,
+    beforeLoad: () => {
+      throw redirect({ to: "/coupons-points", search: { tab } });
+    },
+  });
+
 const routeTree = rootRoute.addChildren([
+  couponsPointsRoute,
+  legacyRedirect("/promo/coupons", "coupons"),
+  legacyRedirect("/points", "points"),
   route("/", DashboardScreen, "dashboard"),
   route("/review", ReviewQueueScreen, "review"),
   route("/products/today", TodayProductsScreen, "review"),
@@ -116,7 +142,6 @@ const routeTree = rootRoute.addChildren([
   route("/sellers/$id", SellerDetailScreen, "sellers"),
   route("/orders", OrdersScreen, "orders"),
   orderSearchRoute,
-  route("/points", PointsScreen, "points"),
   route("/community", CommunityScreen, "community"),
   route("/review-reports", ReviewReportsScreen, "reviewReports"),
   route("/seller-applications", SellerApplicationsScreen, "sellerApplications"),
@@ -128,7 +153,6 @@ const routeTree = rootRoute.addChildren([
   route("/fees", FeesScreen, "fees"),
   route("/funnel", FunnelScreen, "funnel"),
   route("/languages", LanguagesScreen, "languages"),
-  route("/promo/coupons", CouponAdminScreen, "coupons"),
   route("/users", UsersScreen, "users"),
   route("/admins", AdminAccountsScreen, "adminAccounts"),
   route("/audit", AuditScreen, "audit"),

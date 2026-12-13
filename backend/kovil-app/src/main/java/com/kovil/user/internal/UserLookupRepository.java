@@ -35,8 +35,8 @@ public class UserLookupRepository {
   public record NameRow(
       long id, UUID publicId, String displayName, byte[] phoneEnc, byte[] emailEnc) {}
 
-  /** Join time and completed-order count of one member. */
-  public record MemberStats(Instant joinedAt, long orderCount) {}
+  /** Join time, completed-order count and nationality code (null if unset) of one member. */
+  public record MemberStats(Instant joinedAt, long orderCount, String nationalityCode) {}
 
   private final JdbcClient jdbc;
 
@@ -117,13 +117,17 @@ public class UserLookupRepository {
   public MemberStats memberStats(long userId) {
     return jdbc.sql(
             """
-            SELECT created_at, (SELECT count(*) FROM orders o WHERE o.buyer_id = users.id) AS orders
+            SELECT created_at, nationality_code,
+                   (SELECT count(*) FROM orders o WHERE o.buyer_id = users.id) AS orders
             FROM users WHERE id = :id
             """)
         .param("id", userId)
         .query(
             (rs, n) ->
-                new MemberStats(instant(rs.getTimestamp("created_at")), rs.getLong("orders")))
+                new MemberStats(
+                    instant(rs.getTimestamp("created_at")),
+                    rs.getLong("orders"),
+                    rs.getString("nationality_code")))
         .single();
   }
 

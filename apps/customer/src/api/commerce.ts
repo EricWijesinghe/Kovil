@@ -1,7 +1,8 @@
 import { apiRequest } from "./client";
 import type {
-  Cart, CheckoutOrder, Consent, CursorPage, NotificationPreferences, NotificationPreferencesPatch, Order, OrderSummary,
-  PaymentConfirmResult, ResumableCheckout, SellerCancelRequest, SellerOrder, SellerOrderStatus, Shipment,
+  Cart, CheckoutOrder, Consent, CursorPage, InboxKind, KindPreference, NotificationPreferences,
+  NotificationPreferencesPatch, Order, OrderSummary, PaymentConfirmResult, ResumableCheckout, SellerCancelRequest,
+  SellerOrder, SellerOrderStatus, Shipment,
 } from "./commerceTypes";
 import type { SoldOutReason } from "../seller/orderActions";
 
@@ -106,6 +107,12 @@ export const updateNotificationPreferences = (
   token: string,
   patch: NotificationPreferencesPatch,
 ) => apiRequest<NotificationPreferences>("/v1/me/notification-preferences", { method: "PATCH", token, body: patch });
+
+export const listNotificationKinds = (token: string) =>
+  apiRequest<{ items: KindPreference[] }>("/v1/me/notification-kinds", auth(token));
+
+export const setNotificationKind = (token: string, kind: InboxKind, enabled: boolean) =>
+  apiRequest<KindPreference>(`/v1/me/notification-kinds/${kind}`, { method: "PUT", token, body: { enabled } });
 
 export const listMyConsents = (token: string) => apiRequest<{ items: Consent[] }>("/v1/me/consents", auth(token));
 

@@ -1,0 +1,48 @@
+{
+  "shop": {
+    "search": {
+      "recent": "Kamakailan",
+      "noRecent": "Wala pang kamakailang paghahanap",
+      "clear": "I-clear",
+      "popular": "Sikat sa Kovil",
+      "correctedFor": "Ipinapakita ang resulta para sa \"{query}\"",
+      "insteadOf": "Hanapin na lang ang {query}",
+      "noResultsTitle": "Walang resulta",
+      "noResultsBody": "Subukan ang mas kaunting salita, o magtanong sa mga marunong.",
+      "similar": "Katulad na item",
+      "askCommunity": "Magtanong sa komunidad",
+      "askTitle": "Magtanong sa komunidad",
+      "askPlaceholder": "Magtanong tungkol sa size, styling o fit",
+      "askSubmit": "I-post ang tanong",
+      "askError": "Hindi na-post ang tanong mo. Subukan ulit."
+    }
+  },
+  "searchResults": {
+    "didYouMean": "Ito ba ang hinahanap mo: {query}?"
+  },
+  "searchEmpty": {
+    "similar": "Katulad na produkto",
+    "askCommunity": "Magtanong sa komunidad"
+  },
+  "category": {
+    "filter": {
+      "title": "Filter",
+      "size": "Size",
+      "color": "Kulay",
+      "reset": "I-reset",
+      "done": "Tapos",
+      "category": "Kategorya",
+      "mySize": "Ang size ko",
+      "price": "Presyo",
+      "showResults": "Tingnan ang {count} item"
+    }
+  },
+  "home": {
+    "surveyBand": {
+      "body": "Sagutan ang 1-minutong style survey para sa welcome coupon"
+    }
+  },
+  "feed": {
+    "discover": "Tuklasin"
+  }
+}

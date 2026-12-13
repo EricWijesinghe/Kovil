@@ -1,0 +1,48 @@
+{
+  "shop": {
+    "search": {
+      "recent": "Terbaru",
+      "noRecent": "Belum ada pencarian terbaru",
+      "clear": "Hapus",
+      "popular": "Populer di Kovil",
+      "correctedFor": "Menampilkan hasil untuk \"{query}\"",
+      "insteadOf": "Cari {query} saja",
+      "noResultsTitle": "Tidak ada hasil",
+      "noResultsBody": "Coba kata yang lebih sedikit, atau tanya orang yang tahu.",
+      "similar": "Produk serupa",
+      "askCommunity": "Tanya komunitas",
+      "askTitle": "Tanya komunitas",
+      "askPlaceholder": "Tanya tentang ukuran, gaya, atau potongan",
+      "askSubmit": "Kirim pertanyaan",
+      "askError": "Pertanyaan Anda tidak dapat dikirim. Coba lagi."
+    }
+  },
+  "searchResults": {
+    "didYouMean": "Maksud Anda {query}?"
+  },
+  "searchEmpty": {
+    "similar": "Produk serupa",
+    "askCommunity": "Tanya komunitas"
+  },
+  "category": {
+    "filter": {
+      "title": "Filter",
+      "size": "Ukuran",
+      "color": "Warna",
+      "reset": "Atur ulang",
+      "done": "Selesai",
+      "category": "Kategori",
+      "mySize": "Ukuran saya",
+      "price": "Harga",
+      "showResults": "Lihat {count} produk"
+    }
+  },
+  "home": {
+    "surveyBand": {
+      "body": "Isi survei gaya 1 menit dan dapatkan kupon selamat datang"
+    }
+  },
+  "feed": {
+    "discover": "Temukan"
+  }
+}

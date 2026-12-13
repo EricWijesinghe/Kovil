@@ -727,11 +727,17 @@ paths:
   /v1/seller/products:
     get:
       operationId: listMySellerProducts
-      summary: My products (all statuses), cursor paged
+      summary: My products (all statuses, or one status with the optional filter), cursor paged
       x-permission: seller:product:write (own rows only)
       tags:
       - seller
       parameters:
+      - name: status
+        in: query
+        required: false
+        description: Only products in this status. Omit for every status.
+        schema:
+          $ref: '#/components/schemas/ProductStatus'
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -766,6 +772,25 @@ paths:
           $ref: '#/components/responses/Problem'
         '403':
           $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/products/status-counts:
+    get:
+      operationId: sellerProductStatusCounts
+      summary: My product count per status, for the list tabs (absent statuses are omitted)
+      x-permission: seller:product:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Count per ProductStatus name
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: integer
+                  format: int64
         default:
           $ref: '#/components/responses/Problem'
   /v1/seller/products/{id}:
@@ -3770,6 +3795,45 @@ paths:
         '401':
           $ref: '#/components/responses/Problem'
         '403':
+          $ref: '#/components/responses/Problem'
+  /v1/seller/store:
+    get:
+      operationId: getStoreSettings
+      summary: My store settings (S-05)
+      x-permission: seller:store:read
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Store settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreSettings'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateStoreSettings
+      summary: Replace my store settings (full replacement; intro is re-translated only when changed)
+      x-permission: seller:store:manage
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreSettingsDraft'
+      responses:
+        '200':
+          description: Saved settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreSettings'
+        '400':
+          $ref: '#/components/responses/Problem'
+        default:
           $ref: '#/components/responses/Problem'
   /v1/seller/payout-account:
     get:
@@ -7276,6 +7340,63 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/feed/home:
+    get:
+      operationId: getHomeFeed
+      summary: Ranked home feed (guest and member). Public; a signed-in member also gets preference ranking.
+      tags:
+      - catalog
+      security: []
+      parameters:
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+            description: Offset cursor returned as nextCursor; omit for the first page.
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 40
+        - name: lang
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Feed page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, title, brand, priceKrw, thumbnailUrl, isNew, isBest, source]
+                      properties:
+                        id: { type: string, format: uuid }
+                        title: { type: string }
+                        brand: { type: string }
+                        priceKrw: { type: integer, format: int64 }
+                        compareAtKrw: { type: [integer, "null"], format: int64 }
+                        thumbnailUrl: { type: [string, "null"] }
+                        isNew: { type: boolean }
+                        isBest: { type: boolean }
+                        source: { type: string, enum: [RANKED, EXPLORATION] }
+                  nextCursor:
+                    type: [string, "null"]
+        "400":
+          description: Malformed cursor
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -7942,6 +8063,74 @@ components:
         lengthCm:
           type: number
           minimum: 0
+        shoulderCm:
+          type: number
+          minimum: 0
+        sleeveCm:
+          type: number
+          minimum: 0
+    StoreSettingsDraft:
+      type: object
+      additionalProperties: false
+      properties:
+        introKo:
+          type: string
+          maxLength: 2000
+        shippingFeeKrw:
+          $ref: '#/components/schemas/Money'
+        freeShippingMinKrw:
+          type: [integer, 'null']
+          format: int64
+          minimum: 1
+          maximum: 10000000
+        returnAddress:
+          type: string
+          maxLength: 300
+        returnFeeKrw:
+          $ref: '#/components/schemas/Money'
+        alimtalkPhone:
+          type: string
+          description: Korean mobile number; spaces and hyphens are stripped. Empty means none.
+        dispatchDeadlineDays:
+          type: integer
+          minimum: 1
+          maximum: 7
+          default: 2
+          description: Ship-by deadline in business days after payment (발송 기한).
+    StoreSettings:
+      type: object
+      required:
+      - introKo
+      - introEn
+      - shippingFeeKrw
+      - returnAddress
+      - returnFeeKrw
+      - alimtalkPhone
+      - dispatchDeadlineDays
+      properties:
+        introKo:
+          type: string
+        introEn:
+          type: string
+          description: Empty when the translation provider is dormant; show introKo then.
+        shippingFeeKrw:
+          $ref: '#/components/schemas/Money'
+        freeShippingMinKrw:
+          type: [integer, 'null']
+          format: int64
+        returnAddress:
+          type: string
+        returnFeeKrw:
+          $ref: '#/components/schemas/Money'
+        alimtalkPhone:
+          type: string
+        dispatchDeadlineDays:
+          type: integer
+          minimum: 1
+          maximum: 7
+        updatedAt:
+          type: [string, 'null']
+          format: date-time
     SellerIdentity:
       type: object
       required:
@@ -8654,6 +8843,11 @@ components:
           type: integer
           minimum: 0
           description: Orders placed by this member
+        nationalityCode:
+          type:
+          - string
+          - 'null'
+          description: Declared nationality (ISO 3166-1 alpha-2); null when unset
     UserSearchPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -10256,6 +10450,17 @@ components:
           - 'null'
           format: date-time
           description: Business-day escalation deadline after a help request
+        returnAddress:
+          type:
+          - string
+          - 'null'
+          description: Seller return address (Korean original), set once APPROVED
+        returnFeeKrw:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: Return shipping fee in KRW, set once APPROVED
     ReturnPickupInfo:
       type: object
       required:

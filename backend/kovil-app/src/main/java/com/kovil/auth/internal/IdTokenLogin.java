@@ -8,6 +8,8 @@ import com.kovil.user.api.UserAccount;
 import com.kovil.user.api.UserStatus;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtException;
@@ -21,7 +23,7 @@ final class IdTokenLogin {
   private final String provider;
   private final LoginEvents.Method method;
   private final String vendor;
-  private final String clientIdKey;
+  private final List<String> clientIdKeys;
   private final IntegrationCredentials credentials;
   private final SocialIdTokenVerifier verifier;
   private final SocialAccounts accounts;
@@ -32,7 +34,7 @@ final class IdTokenLogin {
       String provider,
       LoginEvents.Method method,
       String vendor,
-      String clientIdKey,
+      List<String> clientIdKeys,
       IntegrationCredentials credentials,
       SocialIdTokenVerifier verifier,
       SocialAccounts accounts,
@@ -41,7 +43,7 @@ final class IdTokenLogin {
     this.provider = provider;
     this.method = method;
     this.vendor = vendor;
-    this.clientIdKey = clientIdKey;
+    this.clientIdKeys = List.copyOf(clientIdKeys);
     this.credentials = credentials;
     this.verifier = verifier;
     this.accounts = accounts;
@@ -49,24 +51,42 @@ final class IdTokenLogin {
     this.limiter = limiter;
   }
 
-  /** The client id the app passes to the native SDK, or empty when the button must stay hidden. */
-  Optional<String> clientId() {
-    return credentials.enabled(vendor)
-        ? credentials.text(clientIdKey).filter(id -> !id.isBlank())
-        : Optional.empty();
+  /** One configured client id by key, or empty when the provider is dormant or the key is unset. */
+  Optional<String> clientId(String key) {
+    if (!clientIdKeys.contains(key) || !credentials.enabled(vendor)) {
+      return Optional.empty();
+    }
+    return credentials.text(key).filter(id -> !id.isBlank());
+  }
+
+  /**
+   * Every configured audience. A token may come from any of the platform clients of this provider.
+   */
+  Set<String> clientIds() {
+    if (!credentials.enabled(vendor)) {
+      return Set.of();
+    }
+    return clientIdKeys.stream()
+        .map(key -> credentials.text(key).filter(id -> !id.isBlank()))
+        .flatMap(Optional::stream)
+        .collect(Collectors.toUnmodifiableSet());
+  }
+
+  /** True when the token audience names at least one allowed client. */
+  static boolean audienceMatches(List<String> audience, Set<String> allowed) {
+    return audience != null && audience.stream().anyMatch(allowed::contains);
   }
 
   AuthDtos.Session signIn(String idToken, ClientInfo info) {
-    String clientId =
-        clientId()
-            .orElseThrow(
-                () ->
-                    new ApiException(
-                        HttpStatus.SERVICE_UNAVAILABLE,
-                        ErrorCode.SERVICE_UNAVAILABLE,
-                        provider + " sign-in is not available yet"));
+    Set<String> audiences = clientIds();
+    if (audiences.isEmpty()) {
+      throw new ApiException(
+          HttpStatus.SERVICE_UNAVAILABLE,
+          ErrorCode.SERVICE_UNAVAILABLE,
+          provider + " sign-in is not available yet");
+    }
     limiter.consume(info.ip(), AuthRateLimits.SOCIAL_SIGN_IN);
-    Jwt jwt = verify(idToken, clientId);
+    Jwt jwt = verify(idToken, audiences);
     UserAccount user =
         accounts.resolve(
             provider,
@@ -80,11 +100,10 @@ final class IdTokenLogin {
     return sessions.start(user, method, info);
   }
 
-  private Jwt verify(String idToken, String clientId) {
+  private Jwt verify(String idToken, Set<String> allowed) {
     try {
       Jwt jwt = verifier.verify(idToken);
-      List<String> audience = jwt.getAudience();
-      if (audience == null || !audience.contains(clientId) || jwt.getSubject() == null) {
+      if (!audienceMatches(jwt.getAudience(), allowed) || jwt.getSubject() == null) {
         throw SocialAccounts.invalidToken();
       }
       return jwt;

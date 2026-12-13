@@ -12,7 +12,7 @@ import {
 describe("KIND_ICON", () => {
   it("gives every inbox family a line icon", () => {
     expect(KIND_ICON.DEAL).toBe("heart");
-    expect(Object.keys(KIND_ICON)).toHaveLength(5);
+    expect(Object.keys(KIND_ICON)).toHaveLength(9);
   });
 
   it("gives refund-complete items the wallet icon", () => {

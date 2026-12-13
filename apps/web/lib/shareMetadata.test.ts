@@ -5,7 +5,7 @@ import { pageMetadata } from "./metadata";
 describe("product share metadata (C-30)", () => {
   const meta = pageMetadata({
     locale: "en",
-    path: "/products/demo-01",
+    path: "/products/p-0001",
     title: "Boxy Cotton Tee",
     description: "KOVIL · Boxy Cotton Tee",
   });
@@ -20,7 +20,7 @@ describe("product share metadata (C-30)", () => {
   });
 
   it("points the canonical and OG URL at the per-locale product page", () => {
-    expect(meta.alternates?.canonical).toMatch(/\/en\/products\/demo-01$/);
+    expect(meta.alternates?.canonical).toMatch(/\/en\/products\/p-0001$/);
     expect(meta.openGraph).toHaveProperty("url", meta.alternates?.canonical);
   });
 

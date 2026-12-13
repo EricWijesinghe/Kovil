@@ -1,0 +1,48 @@
+{
+  "shop": {
+    "search": {
+      "recent": "हाल के",
+      "noRecent": "अभी कोई हाल की खोज नहीं",
+      "clear": "साफ़ करें",
+      "popular": "Kovil पर लोकप्रिय",
+      "correctedFor": "\"{query}\" के परिणाम दिखाए जा रहे हैं",
+      "insteadOf": "इसके बजाय {query} खोजें",
+      "noResultsTitle": "कोई परिणाम नहीं",
+      "noResultsBody": "कम शब्द आज़माएँ, या जानकार लोगों से पूछें।",
+      "similar": "मिलते-जुलते उत्पाद",
+      "askCommunity": "समुदाय से पूछें",
+      "askTitle": "समुदाय से पूछें",
+      "askPlaceholder": "साइज़, स्टाइलिंग या फिट के बारे में पूछें",
+      "askSubmit": "प्रश्न पोस्ट करें",
+      "askError": "आपका प्रश्न पोस्ट नहीं हो सका। फिर से कोशिश करें।"
+    }
+  },
+  "searchResults": {
+    "didYouMean": "क्या आप {query} खोज रहे थे?"
+  },
+  "searchEmpty": {
+    "similar": "मिलते-जुलते उत्पाद",
+    "askCommunity": "समुदाय से पूछें"
+  },
+  "category": {
+    "filter": {
+      "title": "फ़िल्टर",
+      "size": "साइज़",
+      "color": "रंग",
+      "reset": "रीसेट",
+      "done": "हो गया",
+      "category": "श्रेणी",
+      "mySize": "मेरा साइज़",
+      "price": "कीमत",
+      "showResults": "{count} उत्पाद देखें"
+    }
+  },
+  "home": {
+    "surveyBand": {
+      "body": "1 मिनट का स्टाइल सर्वे दें और स्वागत कूपन पाएँ"
+    }
+  },
+  "feed": {
+    "discover": "खोजें"
+  }
+}

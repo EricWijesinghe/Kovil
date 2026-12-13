@@ -124,6 +124,15 @@ html {
   .glass-transition {
     transition: background-color 200ms var(--ease-apple);
   }
+  /* Form control (prototype .pin): 40px, 10px radius, #ddd hairline. Shared by native selects and inputs. */
+  .ctl {
+    height: 2.5rem;
+    border: 1px solid #dddddd;
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 0 0.75rem;
+    color: var(--color-ink);
+  }
   /* Toast: spring pop-in (scale + fade). Reduced motion: fade only. */
   .toast-enter {
     animation: toast-pop 360ms var(--ease-spring) both;

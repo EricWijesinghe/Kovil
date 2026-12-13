@@ -19,16 +19,19 @@ class NotifyService implements NotifyApi {
   private final ConsentRegistry consents;
   private final RecipientDirectory recipients;
   private final InboxService inbox;
+  private final KindPreferenceService kinds;
 
   NotifyService(
       NotifyMessageRepository messages,
       ConsentRegistry consents,
       RecipientDirectory recipients,
-      InboxService inbox) {
+      InboxService inbox,
+      KindPreferenceService kinds) {
     this.messages = messages;
     this.consents = consents;
     this.recipients = recipients;
     this.inbox = inbox;
+    this.kinds = kinds;
   }
 
   @Override
@@ -36,6 +39,9 @@ class NotifyService implements NotifyApi {
   public boolean enqueue(
       long userId, NotifyCategory category, TemplateKey key, Map<String, String> variables) {
     if (category == NotifyCategory.MARKETING && !consents.marketingGranted(userId)) {
+      return false;
+    }
+    if (!kinds.enabled(userId, InboxLinks.kindFor(key))) {
       return false;
     }
     String locale = recipients.find(userId).locale();

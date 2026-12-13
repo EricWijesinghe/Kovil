@@ -64,7 +64,8 @@ class AdminUserLookupControllerTest {
         .thenReturn(
             new CursorPage<>(
                 List.of(
-                    new UserSearchHit(UUID.randomUUID(), "M** T***", "****5678", null, null, 0)),
+                    new UserSearchHit(
+                        UUID.randomUUID(), "M** T***", "****5678", null, null, 0, null)),
                 null));
 
     mvc.perform(get(SEARCH).param("q", "mia")).andExpect(status().isOk());

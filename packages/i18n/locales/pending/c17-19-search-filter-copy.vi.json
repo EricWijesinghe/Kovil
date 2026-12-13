@@ -1,0 +1,48 @@
+{
+  "shop": {
+    "search": {
+      "recent": "Gần đây",
+      "noRecent": "Chưa có tìm kiếm gần đây",
+      "clear": "Xóa",
+      "popular": "Phổ biến trên Kovil",
+      "correctedFor": "Hiển thị kết quả cho \"{query}\"",
+      "insteadOf": "Tìm {query} thay thế",
+      "noResultsTitle": "Không có kết quả",
+      "noResultsBody": "Thử ít từ hơn, hoặc hỏi người am hiểu.",
+      "similar": "Sản phẩm tương tự",
+      "askCommunity": "Hỏi cộng đồng",
+      "askTitle": "Hỏi cộng đồng",
+      "askPlaceholder": "Hỏi về size, cách phối hoặc form",
+      "askSubmit": "Đăng câu hỏi",
+      "askError": "Không thể đăng câu hỏi. Vui lòng thử lại."
+    }
+  },
+  "searchResults": {
+    "didYouMean": "Có phải bạn muốn tìm {query}?"
+  },
+  "searchEmpty": {
+    "similar": "Sản phẩm tương tự",
+    "askCommunity": "Hỏi cộng đồng"
+  },
+  "category": {
+    "filter": {
+      "title": "Bộ lọc",
+      "size": "Size",
+      "color": "Màu",
+      "reset": "Đặt lại",
+      "done": "Xong",
+      "category": "Danh mục",
+      "mySize": "Size của tôi",
+      "price": "Giá",
+      "showResults": "Xem {count} sản phẩm"
+    }
+  },
+  "home": {
+    "surveyBand": {
+      "body": "Làm khảo sát phong cách 1 phút để nhận phiếu giảm giá chào mừng"
+    }
+  },
+  "feed": {
+    "discover": "Khám phá"
+  }
+}

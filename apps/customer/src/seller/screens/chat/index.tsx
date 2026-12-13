@@ -7,7 +7,7 @@ import { listChatMessages, sendChatMessage, type ChatMessageView } from "../../.
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
 import { useSellerStrings } from "../../sellerStrings";
-import { FREQUENT_REPLY_KEYS, SELLER_CHAT_LANG, bubbleSide, bubbleText, validateReplyBody } from "../../chat";
+import { FREQUENT_REPLY_IDS, SELLER_CHAT_LANG, appendReply, bubbleSide, bubbleText, validateReplyBody } from "../../chat";
 import { QuickReplies } from "../../QuickReplies";
 import { actionBarPaddingBottom } from "../../motion";
 import { useSellerAction } from "../../useSellerAction";
@@ -74,8 +74,8 @@ export default function SellerChatScreen() {
         );
       })}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {FREQUENT_REPLY_KEYS.map((key) => (
-          <Chip key={key} label={t(key)} onPress={() => setDraft(t(key))} />
+        {FREQUENT_REPLY_IDS.map((id) => (
+          <Chip key={id} label={t(`sellerChat.chip.${id}`)} onPress={() => setDraft((d) => appendReply(d, t(`sellerChat.reply.${id}`)))} />
         ))}
       </View>
       <QuickReplies draft={draft} onPick={setDraft} />

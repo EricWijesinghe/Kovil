@@ -1,22 +1,40 @@
 import { createRootRoute, createRoute, createRouter, Navigate, Outlet } from "@tanstack/react-router";
 import { useAuth } from "./auth";
+import { shellAccess } from "./session";
 import { ChatScreen, ClaimApproveScreen, ClaimRejectScreen, ClaimScreen, ReturnConfirmScreen } from "./screens/chat/ChatScreens";
 import { LoginScreen } from "./screens/Login";
 import { OrdersRoute } from "./screens/OrdersRoute";
+import { ApplyScreen } from "./onboarding/ApplyScreen";
+import { ApplyStatusScreen } from "./onboarding/ApplyStatusScreen";
 import { PlaceholderScreen } from "./screens/Placeholder";
+import { StaffScreen } from "./store/StaffScreen";
+import { StoreScreen } from "./store/StoreScreen";
+import { WithdrawScreen } from "./store/WithdrawScreen";
 import { TodayScreen } from "./screens/Today";
 import { SalesScreen } from "./settlement/SalesScreen";
 import { SettleScreen } from "./settlement/SettleScreen";
+import { DeletedProductsScreen } from "./screens/products/DeletedProductsScreen";
+import { DiscountScreen } from "./screens/products/DiscountScreen";
+import { ProductListScreen } from "./screens/products/ProductListScreen";
+import { BasicInfoStep } from "./screens/products/registration/BasicInfoStep";
+import { OptionsStep } from "./screens/products/registration/OptionsStep";
+import { PendingStepScreen, RegistrationRoute } from "./screens/products/registration/RegistrationLayout";
+import { StepThreeScreen } from "./screens/products/registration/StepThreeScreen";
 import { SellerShell } from "./ui/SellerShell";
 
 const rootRoute = createRootRoute({ component: Outlet });
 
 const loginRoute = createRoute({ getParentRoute: () => rootRoute, path: "/login", component: LoginScreen });
 
-/** Every seller screen sits under the shell, which redirects anyone without a seller session to /login. */
+/**
+ * Every seller screen sits under the shell. No session goes to /login; a signed-in applicant without the
+ * SELLER role goes to their 입점 status instead, so applicants can sign in and apply.
+ */
 function ProtectedShell() {
   const { session } = useAuth();
-  if (session === null) return <Navigate to="/login" />;
+  const access = shellAccess(session);
+  if (access === "login") return <Navigate to="/login" />;
+  if (access === "applicant") return <Navigate to="/apply/status" />;
   return (
     <SellerShell>
       <Outlet />
@@ -39,6 +57,27 @@ const placeholderRoute = createRoute({
 });
 
 const ordersRoute = createRoute({ getParentRoute: () => shellRoute, path: "/orders/$tab", component: OrdersRoute });
+// 입점 (onboarding) sits outside the protected shell: applicants have no seller role yet.
+const applyRoute = createRoute({ getParentRoute: () => rootRoute, path: "/apply", component: ApplyScreen });
+const applyStatusRoute = createRoute({ getParentRoute: () => rootRoute, path: "/apply/status", component: ApplyStatusScreen });
+const storeRoute = createRoute({ getParentRoute: () => shellRoute, path: "/store", component: StoreScreen });
+
+const staffRoute = createRoute({ getParentRoute: () => shellRoute, path: "/staff", component: StaffScreen });
+
+const withdrawRoute = createRoute({ getParentRoute: () => shellRoute, path: "/withdraw", component: WithdrawScreen });
+
+const productsRoute = createRoute({ getParentRoute: () => shellRoute, path: "/products", component: ProductListScreen });
+
+const deletedProductsRoute = createRoute({ getParentRoute: () => shellRoute, path: "/products/deleted", component: DeletedProductsScreen });
+
+const discountRoute = createRoute({ getParentRoute: () => shellRoute, path: "/products/$productId/discount", component: DiscountScreen });
+
+/** Product registration (prototype s-reg-*). The pathless layout keeps the in-memory draft across steps. */
+const registrationRoute = createRoute({ getParentRoute: () => shellRoute, id: "registration", component: RegistrationRoute });
+const regBasicRoute = createRoute({ getParentRoute: () => registrationRoute, path: "/products/new", component: BasicInfoStep });
+const regOptionsRoute = createRoute({ getParentRoute: () => registrationRoute, path: "/products/new/2", component: OptionsStep });
+const regMeasureRoute = createRoute({ getParentRoute: () => registrationRoute, path: "/products/new/3", component: StepThreeScreen });
+const regPendingRoute = createRoute({ getParentRoute: () => registrationRoute, path: "/products/new/4", component: PendingStepScreen });
 
 /** Chat and claims share one workspace; the claim steps are sub-paths of the thread (prototype s-claim*, s-return-confirm). */
 const chatRoute = createRoute({ getParentRoute: () => shellRoute, path: "/chat", component: ChatScreen });
@@ -62,11 +101,22 @@ const claimConfirmRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   loginRoute,
+  applyRoute,
+  applyStatusRoute,
   shellRoute.addChildren([
     todayRoute,
+    productsRoute,
+    deletedProductsRoute,
+    discountRoute,
     ordersRoute,
     salesRoute,
     settleRoute,
+    storeRoute,
+    staffRoute,
+    withdrawRoute,
+    productsRoute,
+    deletedProductsRoute,
+    discountRoute,
     placeholderRoute,
     chatRoute,
     chatThreadRoute,
@@ -74,6 +124,7 @@ const routeTree = rootRoute.addChildren([
     claimRejectRoute,
     claimApproveRoute,
     claimConfirmRoute,
+    registrationRoute.addChildren([regBasicRoute, regOptionsRoute, regMeasureRoute, regPendingRoute]),
   ]),
 ]);
 

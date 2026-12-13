@@ -1,0 +1,48 @@
+{
+  "shop": {
+    "search": {
+      "recent": "الأخيرة",
+      "noRecent": "لا توجد عمليات بحث أخيرة بعد",
+      "clear": "مسح",
+      "popular": "الأكثر رواجاً في Kovil",
+      "correctedFor": "عرض النتائج لـ \"{query}\"",
+      "insteadOf": "ابحث عن {query} بدلاً من ذلك",
+      "noResultsTitle": "لا توجد نتائج",
+      "noResultsBody": "جرّب كلمات أقل، أو اسأل أصحاب الخبرة.",
+      "similar": "منتجات مشابهة",
+      "askCommunity": "اسأل المجتمع",
+      "askTitle": "اسأل المجتمع",
+      "askPlaceholder": "اسأل عن المقاس أو التنسيق أو القصة",
+      "askSubmit": "نشر السؤال",
+      "askError": "تعذّر نشر سؤالك. حاول مرة أخرى."
+    }
+  },
+  "searchResults": {
+    "didYouMean": "هل تقصد {query}؟"
+  },
+  "searchEmpty": {
+    "similar": "منتجات مشابهة",
+    "askCommunity": "اسأل المجتمع"
+  },
+  "category": {
+    "filter": {
+      "title": "تصفية",
+      "size": "المقاس",
+      "color": "اللون",
+      "reset": "إعادة ضبط",
+      "done": "تم",
+      "category": "الفئة",
+      "mySize": "مقاسي",
+      "price": "السعر",
+      "showResults": "عرض {count} منتج"
+    }
+  },
+  "home": {
+    "surveyBand": {
+      "body": "أجب عن استبيان الأسلوب في دقيقة واحدة واحصل على كوبون ترحيب"
+    }
+  },
+  "feed": {
+    "discover": "اكتشف"
+  }
+}

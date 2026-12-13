@@ -89,6 +89,7 @@ public final class SettingCatalog {
           integer("catalog.max_variants", 100, 1, 500),
           bool("catalog.require_size_chart", false),
           integer("catalog.auto_hide_oos_days", 0, 0, 365).dir(UP),
+          integer("catalog.feed_explore_every", 5, 2, 20).in("catalog"),
           integer("catalog.category_tree_version", 1, 1, 1_000_000)
               .crit()
               .readOnly()
@@ -258,7 +259,11 @@ public final class SettingCatalog {
           text("integrations.kakao_login.client_id", "", 64).crit(),
           secret("integrations.kakao_login.client_secret").crit(),
           bool("integrations.google_login.enabled", false).crit(),
+          // One OAuth client per platform: Google does not accept a custom scheme for native
+          // clients.
           text("integrations.google_login.client_id", "", 128).crit(),
+          text("integrations.google_login.ios_client_id", "", 128).crit(),
+          text("integrations.google_login.android_client_id", "", 128).crit(),
           bool("integrations.apple_login.enabled", false).crit(),
           text("integrations.apple_login.client_id", "", 128).crit(),
           // PG contract rate in basis points as digits; "" = not set (fee screen shows "-").

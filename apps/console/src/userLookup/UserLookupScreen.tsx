@@ -53,6 +53,7 @@ function UserLookupView() {
                 <th scope="col">{t("lookup.col.name")}</th>
                 <th scope="col">{t("lookup.email")}</th>
                 <th scope="col">{t("lookup.phone")}</th>
+                <th scope="col">{t("lookup.col.nationality")}</th>
                 <th scope="col">{t("lookup.col.joined")}</th>
                 <th scope="col">{t("lookup.orders")}</th>
                 <th scope="col" />
@@ -65,6 +66,7 @@ function UserLookupView() {
                   <td>{u.displayName}</td>
                   <td className="tabular-nums">{u.emailMasked ?? "—"}</td>
                   <td className="tabular-nums">{u.phoneMasked ?? t("lookup.noPhone")}</td>
+                  <td className="tabular-nums">{u.nationalityCode ?? "—"}</td>
                   <td className="tabular-nums">{u.joinedAt?.slice(0, 10) ?? "—"}</td>
                   <td className="tabular-nums">{u.orderCount}</td>
                   <td>

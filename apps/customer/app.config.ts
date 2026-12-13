@@ -5,6 +5,9 @@ import { COPYRIGHT_NOTICE } from "@kovil/config/copyright";
 // Bundle ids and scheme per ADR-044 (store release). Universal/App Links domain comes from env, never hardcoded.
 const LINK_DOMAIN = process.env.KOVIL_LINK_DOMAIN ?? "";
 const BUNDLE_ID = "com.kovilstyle.app";
+/** Reversed iOS OAuth client id (com.googleusercontent.apps.<id>), empty until the iOS client exists. */
+const GOOGLE_IOS_CLIENT_ID = process.env.GOOGLE_IOS_CLIENT_ID ?? "";
+const GOOGLE_IOS_URL_SCHEME = GOOGLE_IOS_CLIENT_ID ? GOOGLE_IOS_CLIENT_ID.split(".").reverse().join(".") : "";
 
 // A release build without the API URL fails the config load instead of shipping an app that cannot reach its API.
 const RELEASE = process.env.EAS_BUILD_PROFILE?.startsWith("production") === true || process.env.KOVIL_RELEASE === "1";
@@ -37,8 +40,15 @@ const config: ExpoConfig = {
     bundleIdentifier: BUNDLE_ID,
     ...googleFile("GOOGLE_SERVICE_INFO_PLIST", "./GoogleService-Info.plist"), // EAS file env in CI
     supportsTablet: true,
+    // Sign in with Apple entitlement (App Store guideline 4.8 when Google or Kakao is offered).
+    usesAppleSignIn: true,
     ...(LINK_DOMAIN ? { associatedDomains: [`applinks:${LINK_DOMAIN}`] } : {}),
-    infoPlist: { ITSAppUsesNonExemptEncryption: false, NSHumanReadableCopyright: COPYRIGHT_NOTICE },
+    infoPlist: {
+      ITSAppUsesNonExemptEncryption: false,
+      NSHumanReadableCopyright: COPYRIGHT_NOTICE,
+      // Google's iOS OAuth client redirects to its reversed client id scheme (set in CI from GOOGLE_IOS_CLIENT_ID).
+      ...(GOOGLE_IOS_URL_SCHEME ? { CFBundleURLTypes: [{ CFBundleURLSchemes: [GOOGLE_IOS_URL_SCHEME] }] } : {}),
+    },
   },
   android: {
     package: BUNDLE_ID,
@@ -53,6 +63,8 @@ const config: ExpoConfig = {
   web: { bundler: "metro", output: "static", favicon: "./assets/favicon.png" },
   plugins: [
     "expo-router",
+    "expo-web-browser",
+    "expo-apple-authentication",
     ["expo-splash-screen", { image: "./assets/splash.png", imageWidth: 220, backgroundColor: "#111111" }],
   ],
   experiments: { typedRoutes: false },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHAT_BODY_MAX, QUICK_REPLY_LIMIT, QUICK_REPLY_MAX, SELLER_CHAT_LANG, bubbleSide, bubbleText, validateQuickReply, validateReplyBody } from "./chat";
+import { CHAT_BODY_MAX, FREQUENT_REPLY_IDS, QUICK_REPLY_LIMIT, QUICK_REPLY_MAX, SELLER_CHAT_LANG, appendReply, bubbleSide, bubbleText, validateQuickReply, validateReplyBody } from "./chat";
 
 describe("validateReplyBody", () => {
   it("blocks blank and whitespace-only replies", () => {
@@ -10,6 +10,23 @@ describe("validateReplyBody", () => {
   it("accepts a reply at the cap and flags one over it", () => {
     expect(validateReplyBody("a".repeat(CHAT_BODY_MAX))).toBeNull();
     expect(validateReplyBody("a".repeat(CHAT_BODY_MAX + 1))).toBe("sellerChat.errors.bodyTooLong");
+  });
+});
+
+describe("appendReply", () => {
+  it("uses the reply as the draft when nothing is typed", () => {
+    expect(appendReply("", "Restock soon.")).toBe("Restock soon.");
+    expect(appendReply("   ", "Restock soon.")).toBe("Restock soon.");
+  });
+
+  it("keeps typed text and adds the reply on a new line", () => {
+    expect(appendReply("Hello there  \n", "Restock soon.")).toBe("Hello there\nRestock soon.");
+  });
+});
+
+describe("FREQUENT_REPLY_IDS", () => {
+  it("lists the four prototype chips", () => {
+    expect(FREQUENT_REPLY_IDS).toEqual(["restock", "measure", "shipping", "exchange"]);
   });
 });
 

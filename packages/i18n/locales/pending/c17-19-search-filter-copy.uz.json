@@ -1,0 +1,48 @@
+{
+  "shop": {
+    "search": {
+      "recent": "So'nggi",
+      "noRecent": "Hali so'nggi qidiruvlar yo'q",
+      "clear": "Tozalash",
+      "popular": "Kovil'da mashhur",
+      "correctedFor": "\"{query}\" uchun natijalar ko'rsatilmoqda",
+      "insteadOf": "Buning o'rniga {query} ni qidirish",
+      "noResultsTitle": "Natija yo'q",
+      "noResultsBody": "Kamroq so'z bilan urinib ko'ring yoki bilganlardan so'rang.",
+      "similar": "O'xshash mahsulotlar",
+      "askCommunity": "Jamoadan so'rang",
+      "askTitle": "Jamoadan so'rang",
+      "askPlaceholder": "O'lcham, uslub yoki posadka haqida so'rang",
+      "askSubmit": "Savolni joylash",
+      "askError": "Savolingizni joylab bo'lmadi. Qayta urinib ko'ring."
+    }
+  },
+  "searchResults": {
+    "didYouMean": "{query} ni qidirmoqchimisiz?"
+  },
+  "searchEmpty": {
+    "similar": "O'xshash mahsulotlar",
+    "askCommunity": "Jamoadan so'rang"
+  },
+  "category": {
+    "filter": {
+      "title": "Filtr",
+      "size": "O'lcham",
+      "color": "Rang",
+      "reset": "Tiklash",
+      "done": "Tayyor",
+      "category": "Kategoriya",
+      "mySize": "Mening o'lchamim",
+      "price": "Narx",
+      "showResults": "{count} ta mahsulotni ko'rish"
+    }
+  },
+  "home": {
+    "surveyBand": {
+      "body": "1 daqiqalik uslub so'rovnomasini to'ldirib, xush kelibsiz kuponini oling"
+    }
+  },
+  "feed": {
+    "discover": "Kashf eting"
+  }
+}

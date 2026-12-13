@@ -1,0 +1,14 @@
+{
+  "notify.kind.title": "알림 종류",
+  "notify.kind.explain": "받을 알림 종류를 고르세요. 끄면 그 종류의 새 알림이 오지 않아요.",
+  "notify.kind.orders.title": "주문·배송",
+  "notify.kind.orders.explain": "결제, 배송, 배달, 환불",
+  "notify.kind.chat.title": "채팅",
+  "notify.kind.chat.explain": "판매자와 Kovil의 답장",
+  "notify.kind.community.title": "커뮤니티",
+  "notify.kind.community.explain": "댓글, 좋아요, 답변",
+  "notify.kind.points.title": "포인트",
+  "notify.kind.points.explain": "적립된 포인트와 곧 소멸되는 포인트",
+  "notify.kind.deals.title": "할인 소식",
+  "notify.kind.deals.explain": "찜한 상품 가격 인하, 쿠폰 (마케팅 동의 필요)"
+}

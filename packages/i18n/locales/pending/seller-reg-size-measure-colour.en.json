@@ -10,7 +10,9 @@
         "length": "Length (cm)",
         "previewTitle": "Size conversion preview",
         "noReference": "no reference size",
-        "referenceOnly": "Converted sizes are for reference only."
+        "referenceOnly": "Converted sizes are for reference only.",
+        "shoulder": "Shoulder (cm)",
+        "sleeve": "Sleeve (cm)"
       },
       "color": {
         "label": "Colour (standard list)",
@@ -30,7 +32,7 @@
       },
       "error": {
         "sizeRequired": "Enter at least one size.",
-        "measurementRequired": "Enter chest and length for every size."
+        "measurementRequired": "Enter chest, length, shoulder and sleeve for every size."
       }
     }
   }

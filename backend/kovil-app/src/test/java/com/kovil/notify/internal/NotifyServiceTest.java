@@ -19,7 +19,12 @@ class NotifyServiceTest {
   private final RecipientDirectory recipients = mock(RecipientDirectory.class);
   private final InboxService inbox = mock(InboxService.class);
   private final NotifyService service =
-      new NotifyService(messages, mock(ConsentRegistry.class), recipients, inbox);
+      new NotifyService(
+          messages,
+          mock(ConsentRegistry.class),
+          recipients,
+          inbox,
+          mock(KindPreferenceService.class));
 
   @Test
   void replayedReceiptIsNotQueuedOrPostedTwice() {

@@ -9,6 +9,8 @@ export interface PublicConfigDoc {
   readonly version: number;
   readonly settings: Readonly<Record<string, unknown>>;
   readonly flags: Readonly<Record<string, boolean>>;
+  /** Public Cloudflare Turnstile site key; null when unset (the secret stays server side). */
+  readonly turnstileSiteKey?: string | null;
 }
 
 export interface LiveEvent {

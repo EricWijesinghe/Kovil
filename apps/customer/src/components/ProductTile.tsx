@@ -17,6 +17,7 @@ import Animated, { useReducedMotion } from "react-native-reanimated";
 import type { ProductSummary } from "../api/types";
 import type { FeedSource } from "../home/feedApi";
 import { useT } from "../i18n";
+import { tileBadge } from "./tileBadge";
 
 /** Shared-element tag: the card's image and the detail's first image morph into each other (zoom). */
 export const productHeroTag = (id: string) => `product-hero-${id}`;
@@ -40,6 +41,7 @@ export function ProductTile({
   const { sharedTransitionStyle } = cardToDetail(reduced);
   const pct = savePct(p);
   const img = p.thumbnailUrl;
+  const badge = tileBadge(p.source, pct);
   return (
     <Press onPress={onPress} accessibilityLabel={`${p.title}, ${p.priceKrw}`} style={{ width }}>
       <Glass radius={radius.lg} style={styles.card}>
@@ -70,11 +72,11 @@ export function ProductTile({
             </View>
           ) : null}
           {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
-          {p.source === "EXPLORATION" ? (
+          {badge === "discover" ? (
             <View style={styles.badge}>
               <Badge label={t("feed.discover")} tone={color.warning.bg} />
             </View>
-          ) : pct > 0 ? (
+          ) : badge === "save" ? (
             <View style={styles.badge}>
               <Badge label={t("shop.saveBadge", { pct })} tone={color.savings.bg} />
             </View>

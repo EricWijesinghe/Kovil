@@ -50,6 +50,16 @@ function setValue(el: HTMLInputElement, value: string) {
   });
 }
 
+const MAX_POLLS = 50;
+
+/** Polls until `ready` holds; a single fixed flush races react-query on slow runners. */
+async function waitUntil(ready: () => boolean) {
+  for (let i = 0; i < MAX_POLLS && !ready(); i += 1) await flush();
+}
+
+const waitForSelector = (selector: string) => waitUntil(() => host.querySelector(selector) !== null);
+const waitForText = (text: string) => waitUntil(() => (host.textContent ?? "").includes(text));
+
 const click = (el: HTMLElement) => act(() => el.click());
 
 beforeEach(() => {
@@ -70,8 +80,7 @@ describe("RecoSettings", () => {
   it("loads the saved weights and keeps Save disabled until something changes", async () => {
     api.get.mockResolvedValue(SAVED);
     mount();
-    // Poll until the query resolves: a fixed 20 ms flush is too short on a loaded CI runner.
-    for (let i = 0; i < 50 && !host.textContent?.includes("Sum: 1.00"); i += 1) await flush();
+    await waitForText("Sum: 1.00");
 
     expect(host.textContent).toContain("Sum: 1.00");
     expect(button("Save").disabled).toBe(true);
@@ -82,11 +91,11 @@ describe("RecoSettings", () => {
     api.get.mockRejectedValueOnce(new Error("Network down")).mockResolvedValueOnce(SAVED);
     mount();
     expect(host.textContent).toContain("Loading");
-    await flush();
+    await waitForSelector('[role="alert"]');
 
     expect(host.querySelector('[role="alert"]')).not.toBeNull();
     click(button("Try again"));
-    await flush();
+    await waitForText("Sum: 1.00");
 
     expect(host.textContent).toContain("Sum: 1.00");
     expect(api.get).toHaveBeenCalledTimes(2);
@@ -95,7 +104,7 @@ describe("RecoSettings", () => {
   it("blocks Save and names the problem when the exploration ratio is out of range", async () => {
     api.get.mockResolvedValue(SAVED);
     mount();
-    await flush();
+    await waitForSelector('input[type="number"]');
 
     setValue(input('input[type="number"]'), "1");
 
@@ -108,7 +117,7 @@ describe("RecoSettings", () => {
     api.get.mockResolvedValueOnce(SAVED).mockResolvedValue(next);
     api.save.mockResolvedValue(next);
     mount();
-    await flush();
+    await waitForSelector("#reco-preference");
 
     setValue(input("#reco-preference"), "0.6");
 
@@ -118,17 +127,17 @@ describe("RecoSettings", () => {
     expect(button("Save").disabled).toBe(false);
 
     click(button("Save"));
-    await flush();
+    await waitUntil(() => api.save.mock.calls.length > 0);
 
     expect(api.save).toHaveBeenCalledWith(next);
-    await flush();
+    await waitForText("Saved");
     expect(host.textContent).toContain("Saved");
   });
 
   it("reverts unsaved edits to the saved copy", async () => {
     api.get.mockResolvedValue(SAVED);
     mount();
-    await flush();
+    await waitForSelector("#reco-preference");
 
     setValue(input("#reco-preference"), "0.6");
     click(button("Revert"));
@@ -140,7 +149,7 @@ describe("RecoSettings", () => {
   it("places one Discover preview tile per exploration ratio slot", async () => {
     api.get.mockResolvedValue(SAVED);
     mount();
-    await flush();
+    await waitForSelector("#reco-preference");
 
     const discoverCount = () => (host.textContent ?? "").split("Discover").length - 1;
     expect(discoverCount()).toBe(1);

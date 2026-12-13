@@ -40,7 +40,7 @@ class SellerApplyEventTest {
     CryptoProperties props = new CryptoProperties(KEY, KEY);
     SellerCrypto crypto =
         new SellerCrypto(new FieldCipher(new LocalDataKeyProvider(props)), new BlindIndex(props));
-    service = new SellerService(repo, crypto, events);
+    service = new SellerService(repo, crypto, events, mock(StoreSettingsRepository.class));
   }
 
   @Test

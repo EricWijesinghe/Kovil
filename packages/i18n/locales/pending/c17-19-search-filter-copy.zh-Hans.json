@@ -1,0 +1,48 @@
+{
+  "shop": {
+    "search": {
+      "recent": "最近搜索",
+      "noRecent": "暂无最近搜索",
+      "clear": "清除",
+      "popular": "Kovil 热门",
+      "correctedFor": "显示 \"{query}\" 的结果",
+      "insteadOf": "改为搜索 {query}",
+      "noResultsTitle": "没有结果",
+      "noResultsBody": "试试减少关键词，或询问懂行的人。",
+      "similar": "相似商品",
+      "askCommunity": "向社区提问",
+      "askTitle": "向社区提问",
+      "askPlaceholder": "询问尺码、搭配或版型",
+      "askSubmit": "发布问题",
+      "askError": "无法发布问题，请重试。"
+    }
+  },
+  "searchResults": {
+    "didYouMean": "您是想搜索 {query} 吗？"
+  },
+  "searchEmpty": {
+    "similar": "相似商品",
+    "askCommunity": "向社区提问"
+  },
+  "category": {
+    "filter": {
+      "title": "筛选",
+      "size": "尺码",
+      "color": "颜色",
+      "reset": "重置",
+      "done": "完成",
+      "category": "分类",
+      "mySize": "我的尺码",
+      "price": "价格",
+      "showResults": "查看 {count} 件商品"
+    }
+  },
+  "home": {
+    "surveyBand": {
+      "body": "完成1分钟风格问卷，领取欢迎优惠券"
+    }
+  },
+  "feed": {
+    "discover": "发现"
+  }
+}

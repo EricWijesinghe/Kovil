@@ -1,9 +1,10 @@
 import type { IconName } from "@kovil/ui";
+import type { InboxKind } from "../api/commerceTypes";
 
 /** Inbox wire shapes and pure list helpers. Mirrors notify InboxDtos; no I/O here. */
 export type InboxItem = {
   id: string;
-  kind: "ORDER" | "QNA_ANSWER" | "DEAL" | "FOLLOWED_SHOP" | "REFUND";
+  kind: InboxKind;
   category: "SERVICE" | "MARKETING";
   title: string;
   body: string;
@@ -27,6 +28,10 @@ export const KIND_ICON: Record<InboxItem["kind"], IconName> = {
   DEAL: "heart",
   FOLLOWED_SHOP: "star",
   REFUND: "wallet",
+  CHAT: "chat",
+  COMMUNITY_COMMENT: "chat",
+  POINTS_EARNED: "points",
+  POINTS_EXPIRING: "points",
 };
 
 /** Bell badge text: null hides the badge, values above the cap read "99+". */

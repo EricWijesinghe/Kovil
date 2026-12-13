@@ -8,10 +8,11 @@ interface Props {
   filters: SearchFilters;
   facets: SearchFacets | null;
   onChange: (next: SearchFilters) => void;
+  onOpenFilters: () => void;
 }
 
-/** Sort chips, free-shipping toggle and facet chips (size, colour, fit) with counts from the server. */
-export function SearchFilterBar({ filters, facets, onChange }: Props) {
+/** Filter sheet entry, sort chips, free-shipping toggle and facet chips (size, colour, fit) with counts from the server. */
+export function SearchFilterBar({ filters, facets, onChange, onOpenFilters }: Props) {
   const { t } = useT();
   const set = (patch: Partial<SearchFilters>) => onChange({ ...filters, ...patch });
   const toggle = (key: "size" | "color" | "fit", value: string) =>
@@ -22,6 +23,7 @@ export function SearchFilterBar({ filters, facets, onChange }: Props) {
         {SORT_OPTIONS.map((s: SearchSort) => (
           <Chip key={s} label={t(`shop.searchFilter.sort.${s}`)} selected={filters.sort === s} onPress={() => set({ sort: s })} />
         ))}
+        <Chip label={t("category.filter.title")} onPress={onOpenFilters} />
         <Chip label={t("shop.searchFilter.freeShipping")} selected={filters.freeShipping} onPress={() => set({ freeShipping: !filters.freeShipping })} />
         <Press onPress={() => onChange({ ...EMPTY_FILTERS, q: filters.q })} accessibilityLabel={t("shop.searchFilter.reset")}>
           <Txt variant="caption">{t("shop.searchFilter.reset")}</Txt>

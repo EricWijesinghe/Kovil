@@ -37,6 +37,7 @@
       }
     },
     "error": {
+      "TURNSTILE_FAILED": "Security check failed. Try again.",
       "PASSWORD_TOO_SHORT": "Passwords need at least 10 characters.",
       "EMAIL_TAKEN": "This email is already registered. Sign in instead."
     }

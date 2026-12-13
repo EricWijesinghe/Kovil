@@ -21,12 +21,13 @@ export function TodayProductsScreen() {
   return <Gate min="STAFF">{() => <TodayProducts />}</Gate>;
 }
 
-/** Tab label plus a real count where the data exists: registered today (dashboard KPI) and open product reports. */
-function useTabCounts(): Partial<Record<TodayTab, number | undefined>> {
-  const dash = useQuery({ queryKey: ["dashboard"], queryFn: () => api.dashboard() });
+/** Tab counts: registered and edited for the picked Seoul day (same window as the list), and open product reports. */
+function useTabCounts(day: string): Partial<Record<TodayTab, number | undefined>> {
+  const counts = useQuery({ queryKey: ["products-review-counts", day], queryFn: () => api.reviewCounts(day) });
   const reported = useQuery(reportedProductsQuery);
   return {
-    registered: dash.data?.kpis.productsToday,
+    registered: counts.data?.registered,
+    edited: counts.data?.edited,
     reported: reported.data ? groupOpenProductReports(reported.data).length : undefined,
   };
 }
@@ -34,7 +35,7 @@ function useTabCounts(): Partial<Record<TodayTab, number | undefined>> {
 function TodayProducts() {
   const [day, setDay] = useState(() => seoulToday());
   const [tab, setTab] = useState<TodayTab>("registered");
-  const counts = useTabCounts();
+  const counts = useTabCounts(day);
   return (
     <>
       <PageTitle>{t("today.title")}</PageTitle>

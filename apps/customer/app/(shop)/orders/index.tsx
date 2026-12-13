@@ -1,4 +1,4 @@
-import { Badge, Empty, Failed, GlassCard, LargeTitle, Press, Screen, Txt, formatKrw, space, useScrollOffset, ListSkeleton } from "@kovil/ui";
+import { Badge, Button, Failed, GlassCard, LargeTitle, Press, Screen, Txt, formatKrw, space, useScrollOffset, ListSkeleton } from "@kovil/ui";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
@@ -28,7 +28,14 @@ export default function OrdersScreen() {
   return (
     <Screen onScroll={onScroll}>
       <LargeTitle scrollY={scrollY}>{t("order.list")}</LargeTitle>
-      {state.items.length === 0 ? <Empty icon="orders" text={t("order.empty")} /> : null}
+      {state.items.length === 0 ? (
+        // Prototype v1.3 c-orders-empty: title, hint, then a black Start shopping action.
+        <View style={{ alignItems: "center", gap: space.md, paddingVertical: space.xxl }}>
+          <Txt variant="bodyLg">{t("order.empty")}</Txt>
+          <Txt dim>{t("order.emptyHint")}</Txt>
+          <Button label={t("order.startShopping")} onPress={() => router.replace("/(shop)/(tabs)")} />
+        </View>
+      ) : null}
       {state.items.map((o) => (
         <Press key={o.id} accessibilityRole="button" accessibilityLabel={t("order.openDetail", { orderNo: o.orderNo })}
           onPress={() => router.push({ pathname: "/(shop)/orders/[id]", params: { id: o.id } })}>

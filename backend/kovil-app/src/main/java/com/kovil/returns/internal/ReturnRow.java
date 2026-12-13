@@ -28,4 +28,6 @@ record ReturnRow(
     byte[] refundAccountEnc,
     String rejectReason,
     Instant helpRequestedAt,
+    String returnAddress,
+    Long returnFeeKrw,
     String reasonNote) {}

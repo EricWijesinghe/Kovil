@@ -1,0 +1,48 @@
+{
+  "shop": {
+    "search": {
+      "recent": "সাম্প্রতিক",
+      "noRecent": "এখনও কোনো সাম্প্রতিক অনুসন্ধান নেই",
+      "clear": "মুছুন",
+      "popular": "Kovil-এ জনপ্রিয়",
+      "correctedFor": "\"{query}\"-এর ফলাফল দেখানো হচ্ছে",
+      "insteadOf": "বদলে {query} খুঁজুন",
+      "noResultsTitle": "কোনো ফলাফল নেই",
+      "noResultsBody": "কম শব্দ ব্যবহার করে দেখুন, বা জানা লোকদের জিজ্ঞাসা করুন।",
+      "similar": "অনুরূপ পণ্য",
+      "askCommunity": "কমিউনিটিকে জিজ্ঞাসা করুন",
+      "askTitle": "কমিউনিটিকে জিজ্ঞাসা করুন",
+      "askPlaceholder": "সাইজ, স্টাইলিং বা ফিট নিয়ে জিজ্ঞাসা করুন",
+      "askSubmit": "প্রশ্ন পোস্ট করুন",
+      "askError": "প্রশ্ন পোস্ট করা যায়নি। আবার চেষ্টা করুন।"
+    }
+  },
+  "searchResults": {
+    "didYouMean": "আপনি কি {query} খুঁজছেন?"
+  },
+  "searchEmpty": {
+    "similar": "অনুরূপ পণ্য",
+    "askCommunity": "কমিউনিটিকে জিজ্ঞাসা করুন"
+  },
+  "category": {
+    "filter": {
+      "title": "ফিল্টার",
+      "size": "সাইজ",
+      "color": "রং",
+      "reset": "রিসেট",
+      "done": "সম্পন্ন",
+      "category": "বিভাগ",
+      "mySize": "আমার সাইজ",
+      "price": "দাম",
+      "showResults": "{count}টি পণ্য দেখুন"
+    }
+  },
+  "home": {
+    "surveyBand": {
+      "body": "১ মিনিটের স্টাইল জরিপ দিন এবং স্বাগতম কুপন পান"
+    }
+  },
+  "feed": {
+    "discover": "আবিষ্কার করুন"
+  }
+}

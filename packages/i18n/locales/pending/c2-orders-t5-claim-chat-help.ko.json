@@ -6,5 +6,10 @@
   "claim.help.error": "도움 요청에 실패했습니다. 다시 시도해 주세요.",
   "claim.approved.title": "판매자 승인",
   "claim.approved.body": "아래 수거 정보에 따라 상품을 보내 주세요.",
-  "purchase.autoConfirmNotice": "직접 확정하지 않으면 배송 완료 7일 후 구매가 자동 확정됩니다."
+  "purchase.autoConfirmNotice": "직접 확정하지 않으면 배송 완료 7일 후 구매가 자동 확정됩니다.",
+  "claim.approved.koreanOriginal": "보낼 주소 (한국어 원문, 택배 기사에게 보여 주세요)",
+  "claim.approved.how": "상품을 포장한 뒤 추적 가능한 택배로 위 주소에 보내 주세요.",
+  "claim.approved.fee": "반송 배송비: {amount}",
+  "claim.exchangeShipped.title": "교환 상품 발송 완료",
+  "purchase.confirmNotice": "확정 후에는 반품·교환이 불가합니다. 리뷰를 쓰면 {textPoints}P, 사진을 함께 올리면 {photoPoints}P가 적립됩니다."
 }

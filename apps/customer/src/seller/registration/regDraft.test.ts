@@ -35,6 +35,15 @@ describe("saveRegDraft", () => {
     expect(api.createSellerDraft).toHaveBeenCalledWith("tok", expect.objectContaining({ title: "(Restock) Boxy jacket", brand: "KOVIL", variants: [] }), "k");
   });
 
+  it("sends the size chart with the create and with each PATCH", async () => {
+    const chart = [{ size: "55", chestCm: 56, lengthCm: 58, shoulderCm: 48, sleeveCm: 57 }];
+    const d = { ...full, sizeChart: chart };
+    await saveRegDraft("tok", null, d, "k");
+    expect(api.createSellerDraft).toHaveBeenCalledWith("tok", expect.objectContaining({ sizeChart: chart }), "k");
+    await saveRegDraft("tok", "p-1", d, "k");
+    expect(api.updateSellerProduct).toHaveBeenCalledWith("tok", "p-1", expect.objectContaining({ sizeChart: chart }));
+  });
+
   it("PATCHes the existing draft on later saves and never creates a second one", async () => {
     expect(await saveRegDraft("tok", "p-1", full, "k")).toBe("p-1");
     expect(api.updateSellerProduct).toHaveBeenCalledTimes(1);

@@ -16,7 +16,7 @@ variable "vpc_name" {
 
 variable "runner_count" {
   type    = number
-  default = 22 # matches the deployed ASG (22 x 4 vCPU = 88, under the 96 vCPU on-demand quota); a lower default scales the fleet down on the next apply
+  default = 0 # CI runs on free GitHub-hosted runners (public repo); fleet parked at zero to stop cost
 }
 
 # Docker Hub images the CI jobs pull, copied into kovil-ci-mirror/<path> by scripts/mirror-ci-images.sh.
@@ -50,5 +50,5 @@ variable "runner_sha256" {
 
 variable "on_demand_base_capacity" {
   type    = number
-  default = 22 # all on-demand: spot reclaims replace runners, and new runners do not self-register yet
+  default = 0 # fleet parked at 0 (see runner_count)
 }

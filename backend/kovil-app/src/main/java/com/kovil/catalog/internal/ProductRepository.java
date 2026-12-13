@@ -9,7 +9,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -172,17 +174,38 @@ class ProductRepository {
         .optional();
   }
 
-  List<ProductRow> pageBySeller(long sellerUserId, long afterId, int limit) {
+  /** {@code status} null returns every status; otherwise only rows in that status. */
+  List<ProductRow> pageBySeller(long sellerUserId, ProductStatus status, long afterId, int limit) {
+    String statusFilter = status == null ? "" : " AND p.status = :status";
+    JdbcClient.StatementSpec stmt =
+        jdbc.sql(
+                "SELECT "
+                    + ROW_COLUMNS
+                    + " FROM products p WHERE p.seller_id = :seller AND p.id > :after"
+                    + statusFilter
+                    + " ORDER BY p.id LIMIT :limit")
+            .param("seller", sellerUserId)
+            .param("after", afterId)
+            .param("limit", limit);
+    if (status != null) {
+      stmt = stmt.param("status", status.name());
+    }
+    return stmt.query((rs, n) -> mapRow(rs)).list();
+  }
+
+  /** Product count per status for the seller's list tabs; statuses with no rows are absent. */
+  Map<ProductStatus, Long> countBySellerStatus(long sellerUserId) {
     return jdbc.sql(
-            "SELECT "
-                + ROW_COLUMNS
-                + " FROM products p WHERE p.seller_id = :seller AND p.id > :after"
-                + " ORDER BY p.id LIMIT :limit")
+            "SELECT p.status, COUNT(*) AS n FROM products p WHERE p.seller_id = :seller GROUP BY p.status")
         .param("seller", sellerUserId)
-        .param("after", afterId)
-        .param("limit", limit)
-        .query((rs, n) -> mapRow(rs))
-        .list();
+        .query(
+            rs -> {
+              Map<ProductStatus, Long> counts = new EnumMap<>(ProductStatus.class);
+              while (rs.next()) {
+                counts.put(ProductStatus.valueOf(rs.getString("status")), rs.getLong("n"));
+              }
+              return counts;
+            });
   }
 
   Optional<ProductRow> findOwned(UUID publicId, long sellerUserId) {
@@ -250,13 +273,16 @@ class ProductRepository {
     int sort = 0;
     for (SizeRow row : chart) {
       jdbc.sql(
-              "INSERT INTO size_chart (product_id, size, chest_cm, waist_cm, length_cm, sort)"
-                  + " VALUES (:id, :size, :chest, :waist, :length, :sort)")
+              "INSERT INTO size_chart (product_id, size, chest_cm, waist_cm, length_cm, shoulder_cm,"
+                  + " sleeve_cm, sort) VALUES (:id, :size, :chest, :waist, :length, :shoulder,"
+                  + " :sleeve, :sort)")
           .param("id", productId)
           .param("size", row.size())
           .param("chest", row.chestCm())
           .param("waist", row.waistCm())
           .param("length", row.lengthCm())
+          .param("shoulder", row.shoulderCm())
+          .param("sleeve", row.sleeveCm())
           .param("sort", sort++)
           .update();
     }
@@ -292,7 +318,8 @@ class ProductRepository {
 
   List<SizeRow> sizeChart(long productId) {
     return jdbc.sql(
-            "SELECT size, chest_cm, waist_cm, length_cm FROM size_chart WHERE product_id = :id"
+            "SELECT size, chest_cm, waist_cm, length_cm, shoulder_cm, sleeve_cm FROM size_chart"
+                + " WHERE product_id = :id"
                 + " ORDER BY sort")
         .param("id", productId)
         .query(
@@ -301,7 +328,9 @@ class ProductRepository {
                     rs.getString("size"),
                     rs.getBigDecimal("chest_cm"),
                     rs.getBigDecimal("waist_cm"),
-                    rs.getBigDecimal("length_cm")))
+                    rs.getBigDecimal("length_cm"),
+                    rs.getBigDecimal("shoulder_cm"),
+                    rs.getBigDecimal("sleeve_cm")))
         .list();
   }
 
@@ -318,16 +347,38 @@ class ProductRepository {
    * (including ones auto-published that day); "edited" lists live products edited in the window
    * that were submitted earlier. Both keep the staff take-down path reachable.
    */
+  /** Count of the same day window the review list reads, so tab counts and rows agree. */
+  long countReviewWindow(Instant from, Instant to, boolean edited) {
+    return jdbc.sql("SELECT count(*) FROM products p WHERE " + windowStatus(from, edited))
+        .param("from", Timestamp.from(from))
+        .param("to", Timestamp.from(to))
+        .query(Long.class)
+        .single();
+  }
+
+  /** Products with at least one open product report (trust_report, PRODUCT subject). */
+  long countOpenProductReports() {
+    return jdbc.sql(
+            "SELECT count(DISTINCT product_id) FROM trust_report"
+                + " WHERE subject_type = 'PRODUCT' AND status = 'OPEN'")
+        .query(Long.class)
+        .single();
+  }
+
+  /** WHERE predicate for the review list and its counts. */
+  static String windowStatus(Instant from, boolean edited) {
+    return from == null
+        ? "p.status = 'PENDING_REVIEW'"
+        : edited
+            ? "p.status IN ('LIVE', 'PAUSED') AND p.updated_at >= :from AND p.updated_at < :to"
+                + " AND p.submitted_at < :from"
+            : "p.status IN ('PENDING_REVIEW', 'LIVE', 'PAUSED')"
+                + " AND p.submitted_at >= :from AND p.submitted_at < :to";
+  }
+
   List<ProductRow> pageReview(
       CatalogCursor cursor, int limit, Instant from, Instant to, boolean edited) {
-    String status =
-        from == null
-            ? "p.status = 'PENDING_REVIEW'"
-            : edited
-                ? "p.status IN ('LIVE', 'PAUSED') AND p.updated_at >= :from AND p.updated_at < :to"
-                    + " AND p.submitted_at < :from"
-                : "p.status IN ('PENDING_REVIEW', 'LIVE', 'PAUSED')"
-                    + " AND p.submitted_at >= :from AND p.submitted_at < :to";
+    String status = windowStatus(from, edited);
     String where = cursor == null ? "" : " AND (p.submitted_at, p.id) > (:ts, :id)";
     var spec =
         jdbc.sql(
