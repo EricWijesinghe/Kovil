@@ -164,7 +164,7 @@ function ApplicationDetail({ app, onDone }: { app: SellerApplication; onDone: ()
       </div>
       {rejecting ? (
         <ReasonModal
-          title={t("ops.apps.rejectTitle")}
+          title={`${t("ops.apps.rejectTitle")} · ${app.shopName}`}
           body={t("ops.apps.rejectBody")}
           confirmLabel={t("ops.apps.reject")}
           presets={rejectPresets()}
