@@ -94,6 +94,57 @@ class SellerStaffIT extends PostgresIntegrationTest {
     assertThat(access.resolve(pending)).isEmpty();
   }
 
+  @Test
+  void suspendedSellersStaffLoseAccess() {
+    long owner = approvedSeller();
+    TestUser member = newUser();
+    staff.invite(owner, member.phone(), SellerStaffRole.ORDERS_CS);
+    assertThat(access.resolve(member.id())).isPresent();
+
+    jdbc.sql(
+            "INSERT INTO trust_sanction (id, subject_type, subject_user_id, kind, reason, created_by)"
+                + " VALUES (gen_random_uuid(), 'USER', :u, 'SELLING_SUSPENSION', 'test', :u)")
+        .param("u", owner)
+        .update();
+
+    assertThat(access.resolve(member.id())).isEmpty();
+    assertThatThrownBy(() -> access.requireSeller(member.id(), "seller:orders:write"))
+        .isInstanceOf(ProblemException.class);
+  }
+
+  @Test
+  void withdrawnSellersStaffLoseAccess() {
+    long owner = approvedSeller();
+    TestUser member = newUser();
+    staff.invite(owner, member.phone(), SellerStaffRole.PRODUCTS);
+
+    jdbc.sql(
+            "INSERT INTO seller_withdrawal (id, seller_id, status)"
+                + " VALUES (gen_random_uuid(), :u, 'COMPLETED')")
+        .param("u", owner)
+        .update();
+
+    assertThat(access.resolve(member.id())).isEmpty();
+  }
+
+  @Test
+  void suspendedOwnerAccountOrProfileRemovesStaffAccess() {
+    long owner = approvedSeller();
+    TestUser member = newUser();
+    staff.invite(owner, member.phone(), SellerStaffRole.PRODUCTS);
+
+    jdbc.sql("UPDATE seller_profiles SET status = 'SUSPENDED' WHERE user_id = :u")
+        .param("u", owner)
+        .update();
+    assertThat(access.resolve(member.id())).isEmpty();
+
+    jdbc.sql("UPDATE seller_profiles SET status = 'APPROVED' WHERE user_id = :u")
+        .param("u", owner)
+        .update();
+    jdbc.sql("UPDATE users SET status = 'SUSPENDED' WHERE id = :u").param("u", owner).update();
+    assertThat(access.resolve(member.id())).isEmpty();
+  }
+
   private static long approvedSeller() {
     long user = newUser().id();
     jdbc.sql("INSERT INTO seller_profiles (user_id, shop_name, status) VALUES (:u, :s, 'APPROVED')")

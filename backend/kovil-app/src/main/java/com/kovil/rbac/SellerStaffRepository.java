@@ -30,8 +30,29 @@ class SellerStaffRepository {
         .single();
   }
 
+  /**
+   * The store a staff member works for, only while that store can trade: approved profile, active
+   * owner account, no active selling/account suspension, no completed withdrawal, and the staff
+   * account itself active. A suspended or withdrawn seller's staff resolve to no membership.
+   */
   Optional<Membership> membershipOf(long staffUserId) {
-    return jdbc.sql("SELECT seller_user_id, staff_role FROM seller_staff WHERE staff_user_id = :u")
+    return jdbc.sql(
+            """
+            SELECT s.seller_user_id, s.staff_role
+            FROM seller_staff s
+            JOIN seller_profiles sp ON sp.user_id = s.seller_user_id AND sp.status = 'APPROVED'
+            JOIN users owner ON owner.id = s.seller_user_id AND owner.status = 'ACTIVE'
+            JOIN users staff ON staff.id = s.staff_user_id AND staff.status = 'ACTIVE'
+            WHERE s.staff_user_id = :u
+              AND NOT EXISTS (
+                SELECT 1 FROM trust_sanction t
+                WHERE t.subject_user_id = s.seller_user_id AND t.status = 'ACTIVE'
+                  AND t.kind IN ('SELLING_SUSPENSION', 'ACCOUNT_SUSPENSION')
+                  AND t.starts_at <= now() AND (t.expires_at IS NULL OR t.expires_at > now()))
+              AND NOT EXISTS (
+                SELECT 1 FROM seller_withdrawal w
+                WHERE w.seller_id = s.seller_user_id AND w.status = 'COMPLETED')
+            """)
         .param("u", staffUserId)
         .query(
             (rs, row) ->
