@@ -4,6 +4,7 @@ import com.kovil.settlement.api.SettlementDtos.WeeklyStatement;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -14,6 +15,10 @@ import org.springframework.stereotype.Repository;
 class WeeklyStatementRepository {
 
   record LedgerSum(String eventType, String account, long amountKrw) {}
+
+  /** Released seller lines of one seller in the window (seller_settlement, read-only). */
+  record SellerLines(
+      long sellerId, long lineCount, long grossKrw, long commissionKrw, long pgFeeKrw) {}
 
   private final JdbcClient jdbc;
 
@@ -47,6 +52,51 @@ class WeeklyStatementRepository {
         .param("to", Timestamp.from(toExclusive))
         .query(Long.class)
         .single();
+  }
+
+  /** Released seller lines per seller in the window, oldest seller id first. */
+  List<SellerLines> sellerLinesReleasedBetween(Instant fromInclusive, Instant toExclusive) {
+    return jdbc.sql(
+            """
+            SELECT seller_id, COUNT(*) AS line_count, SUM(gross_krw) AS gross,
+                   SUM(commission_krw) AS commission, SUM(pg_fee_krw) AS pg_fee
+              FROM seller_settlement
+             WHERE released_at >= :from AND released_at < :to
+             GROUP BY seller_id ORDER BY seller_id
+            """)
+        .param("from", Timestamp.from(fromInclusive))
+        .param("to", Timestamp.from(toExclusive))
+        .query(
+            (rs, n) ->
+                new SellerLines(
+                    rs.getLong("seller_id"),
+                    rs.getLong("line_count"),
+                    rs.getLong("gross"),
+                    rs.getLong("commission"),
+                    rs.getLong("pg_fee")))
+        .list();
+  }
+
+  /** Net postings to seller payable accounts for the given release events in the window. */
+  List<LedgerSum> sellerPayablePostedBetween(
+      Instant fromInclusive, Instant toExclusive, Collection<String> events) {
+    return jdbc.sql(
+            """
+            SELECT j.event_type, e.account_code, SUM(e.amount_krw) AS amount
+              FROM ledger_journal j JOIN ledger_entry e ON e.journal_id = j.id
+             WHERE j.posted_at >= :from AND j.posted_at < :to
+               AND j.event_type IN (:events)
+               AND e.account_code LIKE 'seller_payable:%'
+             GROUP BY j.event_type, e.account_code
+            """)
+        .param("from", Timestamp.from(fromInclusive))
+        .param("to", Timestamp.from(toExclusive))
+        .param("events", events)
+        .query(
+            (rs, n) ->
+                new LedgerSum(
+                    rs.getString("event_type"), rs.getString("account_code"), rs.getLong("amount")))
+        .list();
   }
 
   Optional<WeeklyStatement> find(LocalDate weekStart) {

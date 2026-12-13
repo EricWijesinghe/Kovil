@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PaymentRefunds, PgCancelCheck, WeeklyStatement } from "../api/types";
-import { canProposeWeeklyPayout, canRunPgCheck, pgCheckMessage, statementIsEmpty } from "./financeRules";
+import { canProposeWeeklyPayout, canRunPgCheck, pgCheckMessage, recentWeekStarts, statementIsEmpty } from "./financeRules";
 
 const refund: PaymentRefunds = {
   paymentId: "pay-1",
@@ -57,5 +57,16 @@ describe("weekly statement", () => {
     expect(canProposeWeeklyPayout(statement({ persisted: true }))).toBe(true);
     expect(canProposeWeeklyPayout(statement({ persisted: false }))).toBe(false);
     expect(canProposeWeeklyPayout(statement({ persisted: true, payoutBatchId: "b1" }))).toBe(false);
+  });
+});
+
+describe("recentWeekStarts", () => {
+  it("lists the Monday of this week and the Mondays before it", () => {
+    // 2026-12-10 is a Thursday; its Monday is 2026-12-07.
+    expect(recentWeekStarts(new Date(2026, 11, 10), 3)).toEqual(["2026-12-07", "2026-11-30", "2026-11-23"]);
+  });
+
+  it("maps a Sunday to the Monday six days earlier", () => {
+    expect(recentWeekStarts(new Date(2026, 11, 13), 1)).toEqual(["2026-12-07"]);
   });
 });
