@@ -4327,9 +4327,8 @@ paths:
                       required: [rateBp, pgPassThroughBp, effectiveFrom]
                       properties:
                         categoryId:
-                          type: integer
+                          type: [integer, "null"]
                           format: int64
-                          nullable: true
                           description: null for the platform-wide default
                         rateBp:
                           type: integer

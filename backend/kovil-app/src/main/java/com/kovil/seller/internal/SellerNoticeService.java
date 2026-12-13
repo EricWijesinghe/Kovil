@@ -12,7 +12,10 @@ import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
-/** Reads the seller's notice feed: future fee policies (platform-wide) and the caller's WARN history. */
+/**
+ * Reads the seller's notice feed: future fee policies (platform-wide) and the caller's WARN
+ * history.
+ */
 @Service
 public class SellerNoticeService {
 
@@ -51,7 +54,8 @@ public class SellerNoticeService {
             .param("user", userId)
             .query(Long.class)
             .single();
-    return new SellerNotices(fees, warnings, count, SellerPenaltyPolicy.WARNINGS_BEFORE_EXPOSURE_BLOCK);
+    return new SellerNotices(
+        fees, warnings, count, SellerPenaltyPolicy.WARNINGS_BEFORE_EXPOSURE_BLOCK);
   }
 
   private static FeeChangeNotice feeChange(ResultSet rs, int row) throws SQLException {
