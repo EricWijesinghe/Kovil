@@ -32,8 +32,7 @@ class StyleSurveyRulesTest {
 
   @Test
   void acceptsPantsWaistAndOptionalHeight() {
-    var request =
-        new StyleSurveyRequest(TWO_STYLES, null, "US", "4-6", null, null, "26", 165);
+    var request = new StyleSurveyRequest(TWO_STYLES, null, "US", "4-6", null, null, "26", 165);
 
     var view = StyleSurveyRules.validate(request);
 

@@ -56,8 +56,9 @@ public final class SurveyDtos {
   }
 
   /**
-   * completed is false until the first successful submit; answers is then null. skipped is true once
-   * the member chose Skip, so Home and My keep the quiz band until the survey is completed (C-14).
+   * completed is false until the first successful submit; answers is then null. skipped is true
+   * once the member chose Skip, so Home and My keep the quiz band until the survey is completed
+   * (C-14).
    */
   public record StyleSurveyStatus(boolean completed, StyleSurveyView answers, boolean skipped) {
 

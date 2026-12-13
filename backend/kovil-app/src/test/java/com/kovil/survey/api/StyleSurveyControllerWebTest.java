@@ -90,8 +90,7 @@ class StyleSurveyControllerWebTest {
       username = "7",
       authorities = {"survey:use"})
   void skipRecordsForTheCallerOnly() throws Exception {
-    mvc.perform(post("/v1/me/style-survey/skip").with(csrf()))
-        .andExpect(status().isNoContent());
+    mvc.perform(post("/v1/me/style-survey/skip").with(csrf())).andExpect(status().isNoContent());
     verify(surveys).skip(7L);
   }
 
