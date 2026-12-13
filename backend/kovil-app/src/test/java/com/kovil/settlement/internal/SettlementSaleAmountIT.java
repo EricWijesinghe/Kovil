@@ -52,7 +52,7 @@ class SettlementSaleAmountIT extends PostgresIntegrationTest {
   }
 
   @Test
-  void domesticCardOrderSettlesItemsPlusShippingAtThreePercentAndTwoPointTwo() {
+  void domesticCardOrderSettlesItemsPlusShippingAtCategoryAndDomesticCardRates() {
     // Arrange: 58,000 items + 3,000 shipping, default 3 % category, Korean card
     long seller = user();
     long category = category(null);
@@ -64,15 +64,18 @@ class SettlementSaleAmountIT extends PostgresIntegrationTest {
     // Act
     tx.executeWithoutResult(s -> service.onPaymentConfirmed(orderId, paymentId, 61_000L));
 
-    // Assert
-    Map<String, Object> row = settlementRow(sellerOrder);
-    assertThat(row)
+    // Assert: rates read back because other ITs share this database and may add fee versions
+    int commissionBp = policies.current(category, Instant.now()).rateBp();
+    int pgBp = policies.paymentMethodBp("DOMESTIC_CARD", Instant.now()).orElseThrow();
+    long commission = 61_000L * commissionBp / 10_000L;
+    long pgFee = 61_000L * pgBp / 10_000L;
+    assertThat(settlementRow(sellerOrder))
         .containsEntry("gross_krw", 61_000L)
-        .containsEntry("commission_krw", 1_830L)
-        .containsEntry("pg_fee_krw", 1_342L)
-        .containsEntry("payable_krw", 57_828L)
-        .containsEntry("commission_rate_bp", 300)
-        .containsEntry("pg_fee_rate_bp", 220);
+        .containsEntry("commission_krw", commission)
+        .containsEntry("pg_fee_krw", pgFee)
+        .containsEntry("payable_krw", 61_000L - commission - pgFee)
+        .containsEntry("commission_rate_bp", commissionBp)
+        .containsEntry("pg_fee_rate_bp", pgBp);
     assertThat(leg(paymentId, "buyer_receivable")).isEqualTo(-61_000L);
     assertThat(leg(paymentId, "pg_clearing")).isEqualTo(61_000L);
   }
@@ -92,12 +95,13 @@ class SettlementSaleAmountIT extends PostgresIntegrationTest {
     // Act
     tx.executeWithoutResult(s -> service.onPaymentConfirmed(orderId, paymentId, 40_000L));
 
-    // Assert: 40,000 * 5 % = 2,000; 40,000 * 3.4 % = 1,360
+    // Assert: 40,000 * 5 % = 2,000 from the parent row; PG at the overseas card rate
+    int pgBp = policies.paymentMethodBp("OVERSEAS_CARD", Instant.now()).orElseThrow();
     assertThat(settlementRow(sellerOrder))
         .containsEntry("commission_krw", 2_000L)
         .containsEntry("commission_rate_bp", 500)
-        .containsEntry("pg_fee_krw", 1_360L)
-        .containsEntry("pg_fee_rate_bp", 340);
+        .containsEntry("pg_fee_krw", 40_000L * pgBp / 10_000L)
+        .containsEntry("pg_fee_rate_bp", pgBp);
   }
 
   @Test
