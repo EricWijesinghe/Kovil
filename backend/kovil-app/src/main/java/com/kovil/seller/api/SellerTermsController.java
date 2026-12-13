@@ -5,6 +5,7 @@ import com.kovil.seller.api.SellerTermsDtos.TermsConsentView;
 import com.kovil.seller.internal.SellerTermsService;
 import com.kovil.shared.security.Actor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,11 +25,13 @@ public class SellerTermsController {
   }
 
   @GetMapping
+  @PreAuthorize("isAuthenticated()")
   public TermsConsentView consent(Authentication authentication) {
     return service.get(Actor.from(authentication).userId());
   }
 
   @PostMapping
+  @PreAuthorize("isAuthenticated()")
   public ResponseEntity<Void> accept(
       Authentication authentication, @RequestBody TermsConsentDraft draft) {
     service.accept(Actor.from(authentication).userId(), draft);
