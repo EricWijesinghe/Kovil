@@ -14,14 +14,17 @@ export function PurchaseConfirmButton({
   orderId,
   productId,
   onConfirmed,
+  initiallyOpen = false,
 }: {
   token: string | undefined;
   orderId: string;
   productId: string | undefined;
   onConfirmed: () => void;
+  /** Opened from the order list "Confirm purchase" action. */
+  initiallyOpen?: boolean;
 }) {
   const { t } = useT();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 

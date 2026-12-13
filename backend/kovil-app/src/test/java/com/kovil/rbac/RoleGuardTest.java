@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -23,12 +24,34 @@ class RoleGuardTest {
   }
 
   @Test
-  void adminCannotGrantAdminOrDeveloper() {
+  void adminCannotGrantDeveloper() {
     Actor admin = new Actor(ME, Set.of(Role.ADMIN));
-    assertThatThrownBy(() -> RoleGuard.check(admin, OTHER, Role.ADMIN))
-        .isInstanceOf(ProblemException.class);
     assertThatThrownBy(() -> RoleGuard.check(admin, OTHER, Role.DEVELOPER))
         .isInstanceOf(ProblemException.class);
+  }
+
+  @Test
+  void adminMayAddAdmins() {
+    Actor admin = new Actor(ME, Set.of(Role.ADMIN));
+    assertThatCode(() -> RoleGuard.check(admin, OTHER, Role.ADMIN)).doesNotThrowAnyException();
+  }
+
+  @Test
+  void adminCannotChangeAPeerAdminOrDeveloperAccount() {
+    Actor admin = new Actor(ME, Set.of(Role.ADMIN));
+    for (Role held : new Role[] {Role.ADMIN, Role.DEVELOPER}) {
+      assertThatThrownBy(() -> RoleGuard.checkTarget(admin, List.of(held)))
+          .isInstanceOf(ProblemException.class);
+    }
+    assertThatCode(() -> RoleGuard.checkTarget(admin, List.of(Role.STAFF, Role.CUSTOMER)))
+        .doesNotThrowAnyException();
+  }
+
+  @Test
+  void developerMayChangeAnyAccount() {
+    Actor developer = new Actor(ME, Set.of(Role.DEVELOPER));
+    assertThatCode(() -> RoleGuard.checkTarget(developer, List.of(Role.DEVELOPER)))
+        .doesNotThrowAnyException();
   }
 
   @Test

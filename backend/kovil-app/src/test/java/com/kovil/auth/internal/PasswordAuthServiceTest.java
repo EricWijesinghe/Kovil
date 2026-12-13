@@ -36,7 +36,7 @@ class PasswordAuthServiceTest {
 
   private static final Instant NOW = Instant.parse("2026-01-01T00:00:00Z");
   private static final String EMAIL = "buyer@example.com";
-  private static final String PASSWORD = "correct-horse-battery";
+  private static final String PASSWORD = "correct-horse-battery-9";
   private static final UserAccount USER =
       new UserAccount(
           1L, UUID.randomUUID(), "Kim", "ko-KR", UserStatus.ACTIVE, Set.of(Role.CUSTOMER));

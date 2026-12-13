@@ -115,7 +115,8 @@ public class CatalogQueryService {
     List<Variant> variants = products.variants(core.id());
     List<SizeRow> chart = products.sizeChart(core.id());
     List<SizeReference> references =
-        SizeConversion.forSizes(variants.stream().map(Variant::size).toList()).stream()
+        SizeConversion.forSizes(core.sizeKind(), variants.stream().map(Variant::size).toList())
+            .stream()
             .map(r -> new SizeReference(r.kr(), r.us(), r.eu(), r.uk(), r.jp()))
             .toList();
     // shortcut: the quote is cached with the detail (5 min TTL), so a fee change shows on the

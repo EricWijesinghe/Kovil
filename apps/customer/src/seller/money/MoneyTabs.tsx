@@ -11,12 +11,12 @@ export function MoneyTabs({ active }: { active: "sales" | "settlement" }) {
       <Chip
         label={t("sellerSales.tabs.sales")}
         selected={active === "sales"}
-        onPress={() => router.replace("/(seller)/money/sales")}
+        onPress={() => router.replace("/seller/money/sales")}
       />
       <Chip
         label={t("sellerSales.tabs.settlement")}
         selected={active === "settlement"}
-        onPress={() => router.replace("/(seller)/money/settlement")}
+        onPress={() => router.replace("/seller/money/settlement")}
       />
     </View>
   );

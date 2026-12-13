@@ -13,7 +13,6 @@ import { AnomalySummary } from "../dashboard/AnomalySummary";
 import { resolveLayout, type WidgetSpec } from "../dashboard/widgetRegistry";
 import { AlertTiles } from "../dashboard/AlertTiles";
 import { CommerceCharts } from "../dashboard/CommerceCharts";
-import { TrendChart } from "../dashboard/TrendChart";
 
 export function DashboardScreen() {
   return <Gate min="STAFF">{() => <Dashboard />}</Gate>;
@@ -46,7 +45,6 @@ function Dashboard() {
     <>
       <PageTitle>{t("o.dashboard")}</PageTitle>
       <p className="-mt-3 mb-4 text-[13px] text-dim">{t("dash.asOf", { time: asOfLabel(q.dataUpdatedAt) })}</p>
-      <h2 className="mb-3 text-sm font-medium text-dim">{t("cn.kpiTitle")}</h2>
       <AlertTiles
         kpis={q.data.kpis}
         visible={{
@@ -59,10 +57,6 @@ function Dashboard() {
       <div className="mt-4">
         <CommerceCharts commerce={q.data.commerce} />
       </div>
-      <Panel className="mt-4 flex flex-col gap-3 p-5">
-        <h2 className="text-sm font-medium text-dim">{t("dash.trend.title")}</h2>
-        <TrendChart trend={q.data.trend} />
-      </Panel>
       <div className="mt-4"><TranslationCostTile /></div>
       <div className="mb-3 mt-8 flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium text-dim">{t("dash.widgetsTitle")}</h2>

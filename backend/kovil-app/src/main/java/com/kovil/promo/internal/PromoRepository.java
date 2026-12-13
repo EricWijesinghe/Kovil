@@ -4,8 +4,10 @@ import com.kovil.shared.id.Ids;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -17,6 +19,19 @@ class PromoRepository {
 
   PromoRepository(JdbcClient jdbc) {
     this.jdbc = jdbc;
+  }
+
+  /** Committed redemption count per coupon for one buyer (used to show USED in the wallet). */
+  Map<UUID, Long> committedRedemptions(long userId) {
+    return jdbc
+        .sql(
+            "SELECT coupon_id, COUNT(*) AS n FROM promo_redemption"
+                + " WHERE user_id = :user AND state = 'COMMITTED' GROUP BY coupon_id")
+        .param("user", userId)
+        .query((rs, n) -> Map.entry(rs.getObject("coupon_id", UUID.class), rs.getLong("n")))
+        .list()
+        .stream()
+        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
   }
 
   List<CouponRow> walletCoupons(long userId, int limit) {

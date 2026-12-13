@@ -93,7 +93,7 @@ class SettingScheduleFeeRecheckTest {
   @Test
   void revokedFeeAuthorityRefusesWithAuditAndNoWrite() {
     givenDueFeeChange();
-    when(rolePermissions.permissionsFor(any())).thenReturn(Set.of("setting:write"));
+    when(rolePermissions.permissionsFor(any(), anyLong())).thenReturn(Set.of("setting:write"));
 
     service.applyOne(id, NOW);
 
@@ -110,7 +110,7 @@ class SettingScheduleFeeRecheckTest {
             Optional.of(
                 new UserAccount(
                     CREATOR, UUID.randomUUID(), "n", "ko", UserStatus.LOCKED, Set.of(Role.ADMIN))));
-    when(rolePermissions.permissionsFor(any())).thenReturn(Set.of(FEE));
+    when(rolePermissions.permissionsFor(any(), anyLong())).thenReturn(Set.of(FEE));
 
     service.applyOne(id, NOW);
 
@@ -121,7 +121,7 @@ class SettingScheduleFeeRecheckTest {
   @Test
   void heldFeeAuthorityAppliesTheChange() {
     givenDueFeeChange();
-    when(rolePermissions.permissionsFor(any())).thenReturn(Set.of(FEE));
+    when(rolePermissions.permissionsFor(any(), anyLong())).thenReturn(Set.of(FEE));
 
     service.applyOne(id, NOW);
 

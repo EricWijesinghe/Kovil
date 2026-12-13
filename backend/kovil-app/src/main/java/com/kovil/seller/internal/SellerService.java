@@ -5,6 +5,8 @@ import static com.kovil.seller.internal.SellerApplicationStatus.REJECTED;
 import static com.kovil.seller.internal.SellerApplicationStatus.REQUESTED;
 import static com.kovil.seller.internal.SellerApplicationStatus.VERIFYING;
 
+import com.kovil.audit.AuditEvent;
+import com.kovil.audit.AuditWriter;
 import com.kovil.seller.api.SellerApi;
 import com.kovil.seller.api.SellerApproved;
 import com.kovil.seller.api.SellerDtos.AdminApplicationView;
@@ -53,16 +55,19 @@ public class SellerService implements SellerApi {
   private final SellerCrypto crypto;
   private final ApplicationEventPublisher events;
   private final StoreSettingsRepository store;
+  private final AuditWriter audit;
 
   public SellerService(
       SellerRepository repo,
       SellerCrypto crypto,
       ApplicationEventPublisher events,
-      StoreSettingsRepository store) {
+      StoreSettingsRepository store,
+      AuditWriter audit) {
     this.repo = repo;
     this.crypto = crypto;
     this.events = events;
     this.store = store;
+    this.audit = audit;
   }
 
   @Override
@@ -129,6 +134,7 @@ public class SellerService implements SellerApi {
     }
     repo.insertProfile(f, f.displayName());
     repo.updateApplicationStatus(app.id(), decided, reviewerId, null);
+    audit(reviewerId, "SELLER_APPLICATION_APPROVED", app.publicId());
     events.publishEvent(new SellerApproved(app.publicId(), f.userId()));
     return new ApplicationView(
         app.publicId(), decided.name(), null, app.submittedAt(), Instant.now());
@@ -149,6 +155,7 @@ public class SellerService implements SellerApi {
     ApplicationRow app = lock(publicId);
     SellerApplicationStatus decided = decide(app.status(), REJECTED);
     repo.updateApplicationStatus(app.id(), decided, reviewerId, reason);
+    audit(reviewerId, "SELLER_APPLICATION_REJECTED", app.publicId());
     return new ApplicationView(
         app.publicId(), decided.name(), reason, app.submittedAt(), Instant.now());
   }
@@ -187,10 +194,20 @@ public class SellerService implements SellerApi {
   @Transactional(readOnly = true)
   public SellerQualityMetrics qualityMetrics(UUID publicId) {
     ProfileRow p = repo.findProfileByPublicId(publicId).orElseThrow(SellerErrors::notFound);
+    return metricsFor(p.userId());
+  }
+
+  /** The caller's own metrics (seller center sold-out panel). */
+  @Transactional(readOnly = true)
+  public SellerQualityMetrics qualityMetricsForUser(long sellerUserId) {
+    return metricsFor(sellerUserId);
+  }
+
+  private SellerQualityMetrics metricsFor(long sellerUserId) {
     Instant since = Instant.now().minus(QUALITY_WINDOW);
-    SellerRepository.QualityCounts counts = repo.qualityCounts(p.userId(), since);
+    SellerRepository.QualityCounts counts = repo.qualityCounts(sellerUserId, since);
     List<WarningEntry> warnings =
-        repo.recentWarnings(p.userId(), WARNING_HISTORY_LIMIT).stream()
+        repo.recentWarnings(sellerUserId, WARNING_HISTORY_LIMIT).stream()
             .map(w -> new WarningEntry(w.kind(), w.createdAt()))
             .toList();
     return new SellerQualityMetrics(
@@ -200,9 +217,9 @@ public class SellerService implements SellerApi {
         counts.orders(),
         SellerPenaltyPolicy.ratePercent(counts.claims(), counts.orders()),
         counts.claims(),
-        repo.warningCount(p.userId()),
+        repo.warningCount(sellerUserId),
         SellerPenaltyPolicy.WARNINGS_BEFORE_EXPOSURE_BLOCK,
-        repo.exposureBlockedUntil(p.userId()).orElse(null),
+        repo.exposureBlockedUntil(sellerUserId).orElse(null),
         warnings);
   }
 
@@ -257,6 +274,20 @@ public class SellerService implements SellerApi {
       return SellerStatus.SUSPENDED;
     }
     return restricted ? SellerStatus.RESTRICTED : SellerStatus.ACTIVE;
+  }
+
+  /** Every staff decision on a seller application is audited with who and when (spec-en-2). */
+  private void audit(long reviewerId, String action, UUID applicationId) {
+    audit.append(
+        new AuditEvent(
+            reviewerId,
+            null,
+            action,
+            "seller_application",
+            applicationId.toString(),
+            null,
+            null,
+            null));
   }
 
   private ApplicationRow lock(UUID publicId) {

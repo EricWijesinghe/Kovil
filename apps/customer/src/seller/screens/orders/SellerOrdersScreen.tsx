@@ -36,7 +36,7 @@ export function SellerOrdersScreen() {
   return (
     <Screen>
       <Txt variant="title">{t("order.sellerOrders")}</Txt>
-      <Button label={t("sellerCancel.open")} kind="glass" onPress={() => router.push("/(seller)/orders/cancel-requests")} />
+      <Button label={t("sellerCancel.open")} kind="glass" onPress={() => router.push("/seller/orders/cancel-requests")} />
       {items.length === 0 ? <Empty icon="orders" text={t("order.sellerEmpty")} /> : null}
       {items.map((o, i) => (
         <Animated.View key={o.id} entering={listEntering(i, reduced)}>
@@ -81,7 +81,7 @@ function SellerOrderCard({ order, onChanged }: { order: SellerOrder; onChanged: 
       {canMarkSoldOut(order) && token ? <SoldOutPanel busy={busy} run={run} onSoldOut={(reason) => markSellerOrderSoldOut(token, order.id, reason)} /> : null}
       {canMarkShipped(order) ? (
         <>
-          <Button label={t("barcode.title")} kind="glass" onPress={() => router.push({ pathname: "/(seller)/orders/scan", params: { orderId: order.id } })} />
+          <Button label={t("barcode.title")} kind="glass" onPress={() => router.push({ pathname: "/seller/orders/scan", params: { orderId: order.id } })} />
           <Field label={t("order.carrier")} value={draft.carrierCode} autoCapitalize="none"
             error={errors.carrierCode ? t(errors.carrierCode) : undefined}
             onChangeText={(carrierCode) => setDraft({ ...draft, carrierCode })} />

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Navigate } from "@tanstack/react-router";
 import { useAuth } from "../../../auth";
+import { labellingSpecs } from "../../../registration/exposureRules";
 import { getAttributeSchema } from "../../../registration/registrationApi";
 import { useRegistration } from "../../../registration/RegistrationContext";
 import { useT } from "../../../i18n";
@@ -9,7 +10,7 @@ import { PageFrame } from "../../../ui/PageFrame";
 import { LabellingStep } from "./LabellingStep";
 import { MeasureStep } from "./MeasureStep";
 
-/** Step 3 is labelling when the category has labelling attributes (cosmetics), otherwise measurements. */
+/** Step 3 is labelling when the category has labelling attributes (cosmetics), otherwise measurements. The exposure keys every category carries do not count. */
 export function StepThreeScreen() {
   const { t } = useT();
   const { session } = useAuth();
@@ -42,6 +43,7 @@ export function StepThreeScreen() {
       </PageFrame>
     );
   }
-  if (schema.data.attributes.length > 0) return <LabellingStep specs={schema.data.attributes} />;
+  const labels = labellingSpecs(schema.data.attributes);
+  if (labels.length > 0) return <LabellingStep specs={labels} />;
   return <MeasureStep />;
 }

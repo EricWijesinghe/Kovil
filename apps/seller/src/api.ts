@@ -1,6 +1,8 @@
 import { API_BASE } from "./config";
 import { SellerApiError } from "./apiError";
 import type { SellerSession } from "./session";
+import type { SoldOutReason } from "./cancelRules";
+import { parseSellerTermsConsent, type SellerTermsConsent, type SellerTermsConsentDraft } from "./termsRules";
 
 export { SellerApiError };
 
@@ -32,6 +34,8 @@ export interface SellerOrder {
   readonly subtotalKrw: number;
   readonly items: readonly SellerOrderItem[];
   readonly shipment: SellerShipment | null;
+  /** Dispatch deadline while the group awaits its waybill (PAID or PREPARING); null otherwise. */
+  readonly shipDueAt?: string | null | undefined;
 }
 
 /** Backend GET /v1/seller/orders/cancel-requests item (pending buyer cancel on one seller group). */
@@ -40,11 +44,37 @@ export interface SellerCancelRequest {
   readonly orderId: string;
   readonly reasonCode: string;
   readonly requestedAt: string;
+  /** True once this seller's group has a tracking number; only then can the request be rejected. */
+  readonly shipped: boolean;
 }
 
 export interface ShipmentInput {
   readonly carrierCode: string;
   readonly trackingNo: string;
+}
+
+/** GET /v1/seller/carriers item: `code` is what ShipmentInput.carrierCode sends. */
+export interface CarrierOption {
+  readonly code: string;
+  readonly labelKo: string;
+  readonly labelEn: string;
+}
+
+export function listSellerCarriers(session: SellerSession): Promise<readonly CarrierOption[]> {
+  return sellerRequest<readonly CarrierOption[]>(session, "/v1/seller/carriers");
+}
+
+export type WaybillLookup = "FOUND" | "NOT_FOUND" | "UNAVAILABLE";
+
+/** POST /v1/seller/waybill-checks: the carrier lookup a ship call runs, without saving anything. */
+export interface WaybillCheckResult {
+  readonly carrierCode: string;
+  readonly trackingNo: string;
+  readonly result: WaybillLookup;
+}
+
+export function checkSellerWaybill(session: SellerSession, input: ShipmentInput): Promise<WaybillCheckResult> {
+  return sellerRequest<WaybillCheckResult>(session, "/v1/seller/waybill-checks", { method: "POST", body: input });
 }
 
 export async function signIn(email: string, password: string): Promise<SellerSession> {
@@ -77,8 +107,18 @@ export function markSellerOrderShipped(session: SellerSession, id: string, input
   return sellerRequest<SellerOrder>(session, `/v1/seller/orders/${id}/shipment`, { method: "POST", body: input });
 }
 
-export function markSellerOrderSoldOut(session: SellerSession, id: string): Promise<SellerOrder> {
-  return sellerRequest<SellerOrder>(session, `/v1/seller/orders/${id}/sold-out`, { method: "POST" });
+export function markSellerOrderSoldOut(session: SellerSession, id: string, reasonCode: SoldOutReason): Promise<SellerOrder> {
+  return sellerRequest<SellerOrder>(session, `/v1/seller/orders/${id}/sold-out`, { method: "POST", body: { reasonCode } });
+}
+
+/** GET /v1/seller/quality: the caller's last-30-day sold-out rate against the 10% warning limit. */
+export interface SellerQualityMetrics {
+  readonly soldOutRatePercent: number;
+  readonly soldOutLimitPercent: number;
+}
+
+export function getSellerQuality(session: SellerSession): Promise<SellerQualityMetrics> {
+  return sellerRequest<SellerQualityMetrics>(session, "/v1/seller/quality");
 }
 
 export function listSellerCancelRequests(session: SellerSession): Promise<readonly SellerCancelRequest[]> {
@@ -89,8 +129,12 @@ export function approveSellerCancelRequest(session: SellerSession, id: string): 
   return sellerRequest<void>(session, `/v1/seller/orders/cancel-requests/${id}/approve`, { method: "POST" });
 }
 
-export function rejectSellerCancelRequest(session: SellerSession, id: string): Promise<void> {
-  return sellerRequest<void>(session, `/v1/seller/orders/cancel-requests/${id}/reject`, { method: "POST" });
+/** Reject after shipment only; the server checks the tracking number against the one on record. */
+export function rejectSellerCancelRequest(session: SellerSession, id: string, trackingNo: string): Promise<void> {
+  return sellerRequest<void>(session, `/v1/seller/orders/cancel-requests/${id}/reject`, {
+    method: "POST",
+    body: { trackingNo: trackingNo.trim() },
+  });
 }
 
 /** GET /v1/seller/dashboard/summary (backend PR #756). Counts only; the ship deadline is not stored, so there is no due-soon list. */
@@ -105,6 +149,19 @@ export interface SellerDashboardSummary {
 
 export function getSellerDashboardSummary(session: SellerSession): Promise<SellerDashboardSummary> {
   return sellerRequest<SellerDashboardSummary>(session, "/v1/seller/dashboard/summary");
+}
+
+export type { SellerTermsConsent } from "./termsRules";
+
+export async function getSellerTermsConsent(session: SellerSession): Promise<SellerTermsConsent> {
+  const parsed = parseSellerTermsConsent(await sellerRequest<unknown>(session, "/v1/seller/terms/consent"));
+  if (parsed === null) throw new Error("INVALID_TERMS_CONSENT");
+  return parsed;
+}
+
+/** Stale version or requiredAccepted=false is refused with 400 VALIDATION_FAILED; repeat calls are no-ops. */
+export function acceptSellerTermsConsent(session: SellerSession, draft: SellerTermsConsentDraft): Promise<void> {
+  return sellerRequest<void>(session, "/v1/seller/terms/consent", { method: "POST", body: draft });
 }
 
 export interface RequestInit {
@@ -141,8 +198,12 @@ async function send(path: string, init: RequestInit): Promise<Response> {
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
   });
   if (!res.ok) {
-    const problem = (await res.json().catch(() => ({}))) as { code?: unknown };
-    throw new SellerApiError(res.status, typeof problem.code === "string" ? problem.code : `HTTP_${res.status}`);
+    const problem = (await res.json().catch(() => ({}))) as { code?: unknown; detail?: unknown };
+    throw new SellerApiError(
+      res.status,
+      typeof problem.code === "string" ? problem.code : `HTTP_${res.status}`,
+      typeof problem.detail === "string" ? problem.detail : "",
+    );
   }
   return res;
 }

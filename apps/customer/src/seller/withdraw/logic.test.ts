@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { WithdrawalView } from "../../api/sellerWithdrawal";
-import { blockersOf, canSubmitWithdrawal, runWithdrawalRequest } from "./logic";
+import {
+  blockersOf,
+  canSubmitWithdrawal,
+  filedBodyKey,
+  filedTitleKey,
+  formatWithdrawalDate,
+  runWithdrawalRequest,
+} from "./logic";
 
 const clear: WithdrawalView = {
   status: "ACTIVE",
@@ -65,5 +72,34 @@ describe("runWithdrawalRequest", () => {
       throw new Error("network");
     });
     expect(result).toEqual({ ok: false, errorKey: "sellerWithdraw.errors.failed" });
+  });
+});
+
+describe("filed state copy", () => {
+  it("shows the checklist title while active, the request title while requested, completed title after processing", () => {
+    expect(filedTitleKey("ACTIVE")).toBe("sellerWithdraw.checkTitle");
+    expect(filedTitleKey("REQUESTED")).toBe("sellerWithdraw.requestedTitle");
+    expect(filedTitleKey("COMPLETED")).toBe("sellerWithdraw.completedTitle");
+  });
+
+  it("uses the completed body only once processing is done", () => {
+    expect(filedBodyKey("REQUESTED")).toBe("sellerWithdraw.requestedBody");
+    expect(filedBodyKey("COMPLETED")).toBe("sellerWithdraw.completedBody");
+  });
+
+  it("never allows a second request once one is filed", () => {
+    expect(canSubmitWithdrawal({ ...clear, status: "COMPLETED", canRequest: false })).toBe(false);
+  });
+});
+
+describe("formatWithdrawalDate", () => {
+  it("formats in the app locale, not the device locale", () => {
+    const iso = "2026-12-08T00:00:00Z";
+    expect(formatWithdrawalDate(iso, "en-US")).toBe(new Date(iso).toLocaleDateString("en-US"));
+    expect(formatWithdrawalDate(iso, "ko")).toBe(new Date(iso).toLocaleDateString("ko"));
+  });
+
+  it("returns an empty string without a date", () => {
+    expect(formatWithdrawalDate(null, "en")).toBe("");
   });
 });

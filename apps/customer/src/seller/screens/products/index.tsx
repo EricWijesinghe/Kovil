@@ -77,7 +77,7 @@ export default function SellerProductList() {
         {Platform.OS === "web" ? (
           <Button label={t("seller.productList.download")} kind="glass" onPress={() => downloadProductsCsv(visible)} />
         ) : null}
-        <Button label={t("seller.newProduct")} kind="primary" onPress={() => router.push("/(seller)/register")} />
+        <Button label={t("seller.newProduct")} kind="primary" onPress={() => router.push("/seller/register")} />
       </View>
       {rowError ? <Txt variant="caption" tone={color.danger}>{rowError}</Txt> : null}
       {items.length === 0 ? <Empty text={t("seller.noProducts")} /> : null}
@@ -90,8 +90,8 @@ export default function SellerProductList() {
             onSavePrice={(price) => write(() => setSellerPrice(token, p.id, price))}
             onSaveStock={(variantId, stock) => write(() => setSellerOptionStock(token, p.id, variantId, stock).then(() => undefined))}
             onToggleSale={() => toggleSale(p)}
-            onOpenDiscount={() => router.push({ pathname: "/(seller)/products/discount", params: { id: p.id, price: String(p.priceKrw) } })}
-            onOpenOptions={() => router.push({ pathname: "/(seller)/products/options", params: { id: p.id } })}
+            onOpenDiscount={() => router.push({ pathname: "/seller/products/discount", params: { id: p.id, price: String(p.priceKrw) } })}
+            onOpenOptions={() => router.push({ pathname: "/seller/products/options", params: { id: p.id } })}
           />
         </Animated.View>
       ))}

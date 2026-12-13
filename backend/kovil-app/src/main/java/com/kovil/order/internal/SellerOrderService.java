@@ -25,6 +25,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** Seller fulfilment: own order groups only. Order-level status follows the groups. */
 @Service
@@ -39,6 +40,8 @@ public class SellerOrderService {
   private final OrderService orders;
   private final CourierAddressPort addresses;
   private final SellerSoldOutRecorder soldOutRecorder;
+  private final ShipmentEntry entry;
+  private final TransactionTemplate tx;
 
   SellerOrderService(
       OrderRepository repo,
@@ -46,13 +49,17 @@ public class SellerOrderService {
       ApplicationEventPublisher events,
       OrderService orders,
       CourierAddressPort addresses,
-      SellerSoldOutRecorder soldOutRecorder) {
+      SellerSoldOutRecorder soldOutRecorder,
+      ShipmentEntry entry,
+      TransactionTemplate tx) {
     this.repo = repo;
     this.views = views;
     this.events = events;
     this.orders = orders;
     this.addresses = addresses;
     this.soldOutRecorder = soldOutRecorder;
+    this.entry = entry;
+    this.tx = tx;
   }
 
   @Transactional(readOnly = true)
@@ -82,11 +89,18 @@ public class SellerOrderService {
     return views.sellerView(reload(sellerId, id));
   }
 
-  /** Whole group on one waybill: every line not already shipped alone takes it. */
-  @Transactional
+  /**
+   * Whole group on one waybill: every line not already shipped alone takes it. The carrier lookup
+   * runs before the transaction opens, so a slow vendor never holds a connection or a row lock.
+   */
   public SellerOrder markShipped(long sellerId, UUID id, ShipmentRequest request) {
     String carrier = carrierOf(request);
     String tracking = trackingOf(request);
+    entry.requireKnownWaybill(carrier, tracking);
+    return tx.execute(status -> shipGroup(sellerId, id, carrier, tracking));
+  }
+
+  private SellerOrder shipGroup(long sellerId, UUID id, String carrier, String tracking) {
     SellerOrderRow group = lock(sellerId, id);
     group.status().moveTo(SHIPPED);
     checkPacking(id, carrier, tracking);
@@ -98,12 +112,17 @@ public class SellerOrderService {
 
   /**
    * One line on its own waybill. The group turns SHIPPED once every line has shipped; until then it
-   * stays PREPARING.
+   * stays PREPARING. The carrier lookup runs before the transaction opens.
    */
-  @Transactional
   public SellerOrder markItemShipped(long sellerId, UUID id, UUID lineId, ShipmentRequest request) {
     String carrier = carrierOf(request);
     String tracking = trackingOf(request);
+    entry.requireKnownWaybill(carrier, tracking);
+    return tx.execute(status -> shipItem(sellerId, id, lineId, carrier, tracking));
+  }
+
+  private SellerOrder shipItem(
+      long sellerId, UUID id, UUID lineId, String carrier, String tracking) {
     SellerOrderRow group = lock(sellerId, id);
     lineStatus(id, lineId).moveTo(SHIPPED);
     checkPacking(id, carrier, tracking);
@@ -143,9 +162,10 @@ public class SellerOrderService {
     events.publishEvent(new OrderShipped(group.orderId(), group.id(), carrier, tracking, buyerId));
   }
 
-  private static String carrierOf(ShipmentRequest request) {
-    return requireText(request == null ? null : request.carrierCode(), "carrierCode")
-        .toUpperCase(java.util.Locale.ROOT);
+  /** Supported carrier's enum name, the value stored on the waybill and sent in OrderShipped. */
+  private String carrierOf(ShipmentRequest request) {
+    String raw = requireText(request == null ? null : request.carrierCode(), "carrierCode");
+    return entry.carrier(raw);
   }
 
   private static String trackingOf(ShipmentRequest request) {

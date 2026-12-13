@@ -1,11 +1,13 @@
-import { Button, Chip, Field, GlassCard, Txt, color, formatKrw, radius, space } from "@kovil/ui";
+import { Button, Chip, Field, Press, Txt, color, formatKrw, radius, space } from "@kovil/ui";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { ApiError } from "../api/client";
 import { claimCoupon, listMyCoupons, type WalletCoupon } from "../api/coupons";
 import { useT } from "../i18n";
-import { EXPIRING_WINDOW_DAYS, expiringSoon, expiryChipDays, filterWallet, type WalletTab } from "./couponMath";
-
-const TABS: WalletTab[] = ["ALL", "KOVIL", "STORE"];
+import {
+  EXPIRING_WINDOW_DAYS, WALLET_STATES, claimErrorKey, expiringSoon, expiryChipDays, filterByState, type WalletState,
+} from "./couponMath";
 
 /** Pink D-n chip for coupons expiring within three days. */
 export function ExpiryChip({ days }: { days: number }) {
@@ -17,16 +19,45 @@ export function ExpiryChip({ days }: { days: number }) {
   );
 }
 
-/** Buyer coupon wallet: All / Kovil / Store tabs, issuer label, D-3 chip, plus a code field to add more. */
+/** One wallet row (prototype c-coupons): value, issuer and condition, expiry with D-n chip, and Use. */
+function CouponRowCard({ coupon, now, showUse }: { coupon: WalletCoupon; now: Date; showUse: boolean }) {
+  const { t } = useT();
+  const days = expiryChipDays(coupon.endsAt, now);
+  const issuer = coupon.funding === "PLATFORM" ? t("promo.wallet.issuerKovil") : (coupon.issuerName ?? t("promo.wallet.issuerStore"));
+  return (
+    <View style={styles.card}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt variant="bodyLg">
+          {coupon.kind === "FIXED" ? t("promo.wallet.off", { amount: formatKrw(coupon.valueKrw ?? 0) }) : t("promo.wallet.percentOff", { percent: coupon.percent ?? 0 })}
+        </Txt>
+        <Txt variant="caption" dim>
+          {`${issuer} · ${coupon.name}`}
+          {coupon.minSpendKrw > 0 ? ` · ${t("promo.wallet.minSpend", { amount: formatKrw(coupon.minSpendKrw) })}` : ""}
+        </Txt>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+          <Txt variant="caption" dim>{t("promo.wallet.expires", { date: new Date(coupon.endsAt).toLocaleDateString() })}</Txt>
+          {days !== null ? <ExpiryChip days={days} /> : null}
+        </View>
+      </View>
+      {showUse ? (
+        <Press accessibilityRole="button" accessibilityLabel={t("promo.wallet.use")} onPress={() => router.push("/(shop)/(tabs)")}>
+          <Txt variant="body" style={{ textDecorationLine: "underline", fontWeight: "600" }}>{t("promo.wallet.use")}</Txt>
+        </Press>
+      ) : null}
+    </View>
+  );
+}
+
+/** c-coupons (C-69): Available n / Used / Expired chips, coupon rows with Use, then the code field. */
 export function CouponWallet({ token }: { token: string }) {
   const { t } = useT();
   const [coupons, setCoupons] = useState<WalletCoupon[]>([]);
-  const [tab, setTab] = useState<WalletTab>("ALL");
+  const [state, setState] = useState<WalletState>("AVAILABLE");
   const [code, setCode] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const load = () => listMyCoupons(token).then(setCoupons).catch(() => setMessage(t("promo.errors.COUPON_INVALID")));
+  const load = () => listMyCoupons(token).then(setCoupons).catch(() => setMessage(t("promo.errors.GENERIC")));
   useEffect(() => {
     void load();
     // load is recreated each render; it only depends on the token.
@@ -41,8 +72,8 @@ export function CouponWallet({ token }: { token: string }) {
       setCode("");
       setMessage(t("promo.wallet.claimed"));
       await load();
-    } catch {
-      setMessage(t("promo.errors.COUPON_INVALID"));
+    } catch (error) {
+      setMessage(t(claimErrorKey(error instanceof ApiError ? error.code : undefined)));
     } finally {
       setBusy(false);
     }
@@ -50,38 +81,47 @@ export function CouponWallet({ token }: { token: string }) {
 
   const now = new Date();
   const expiring = expiringSoon(coupons, now);
-  const shown = filterWallet(coupons, tab);
+  const available = filterByState(coupons, "AVAILABLE", now).length;
+  const shown = filterByState(coupons, state, now);
 
   return (
     <View style={{ gap: space.md }}>
-      <Txt variant="title">{t("promo.wallet.title")}</Txt>
-      <View accessibilityRole="tablist" style={{ flexDirection: "row", gap: space.sm }}>
-        {TABS.map((key) => (
-          <Chip key={key} label={t(`promo.wallet.tabs.${key.toLowerCase()}`)} selected={tab === key} onPress={() => setTab(key)} />
+      <Txt variant="bodyLg" accessibilityRole="header" style={{ textAlign: "center", fontSize: 17, fontWeight: "700" }}>{t("promo.wallet.title")}</Txt>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" contentContainerStyle={{ gap: space.sm }}>
+        {WALLET_STATES.map((key) => (
+          <Chip
+            key={key}
+            label={key === "AVAILABLE" ? t("promo.wallet.stateTabs.availableCount", { count: available }) : t(`promo.wallet.stateTabs.${key.toLowerCase()}`)}
+            selected={state === key}
+            onPress={() => setState(key)}
+          />
         ))}
-      </View>
-      <Field label={t("promo.wallet.claimLabel")} value={code} onChangeText={setCode} autoCapitalize="characters" />
-      <Button label={t("promo.wallet.claimButton")} kind="glass" busy={busy} disabled={code.trim().length < 4} onPress={() => void claim()} />
-      {message ? <Txt accessibilityRole="alert">{message}</Txt> : null}
-      {expiring.length > 0 ? <Txt accessibilityRole="alert">{t("promo.wallet.expiringSoon", { days: EXPIRING_WINDOW_DAYS, count: expiring.length })}</Txt> : null}
+      </ScrollView>
+      {state === "AVAILABLE" && expiring.length > 0 ? (
+        <Txt variant="caption" tone={color.savings.onBg} accessibilityRole="alert">{t("promo.wallet.expiringSoon", { days: EXPIRING_WINDOW_DAYS, count: expiring.length })}</Txt>
+      ) : null}
       {shown.length === 0 ? <Txt dim>{t("promo.wallet.empty")}</Txt> : null}
-      {shown.map((c) => {
-        const days = expiryChipDays(c.endsAt, now);
-        return (
-          <GlassCard key={c.id}>
-            <Txt variant="caption" dim>{c.funding === "PLATFORM" ? t("promo.wallet.issuerKovil") : (c.issuerName ?? t("promo.wallet.issuerStore"))}</Txt>
-            <Txt variant="bodyLg">{c.name}</Txt>
-            <Txt variant="caption" dim>
-              {c.kind === "FIXED" ? t("promo.wallet.off", { amount: formatKrw(c.valueKrw ?? 0) }) : t("promo.wallet.percentOff", { percent: c.percent ?? 0 })}
-              {c.minSpendKrw > 0 ? ` · ${t("promo.wallet.minSpend", { amount: formatKrw(c.minSpendKrw) })}` : ""}
-            </Txt>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
-              <Txt variant="caption" dim>{t("promo.wallet.expires", { date: new Date(c.endsAt).toLocaleDateString() })}</Txt>
-              {days !== null ? <ExpiryChip days={days} /> : null}
-            </View>
-          </GlassCard>
-        );
-      })}
+      {shown.map((c) => <CouponRowCard key={c.id} coupon={c} now={now} showUse={state === "AVAILABLE"} />)}
+      <View style={{ flexDirection: "row", alignItems: "flex-end", gap: space.sm }}>
+        <View style={{ flex: 1 }}>
+          <Field label={t("promo.wallet.claimLabel")} value={code} onChangeText={setCode} autoCapitalize="characters" />
+        </View>
+        <Button label={t("promo.wallet.claimButton")} kind="glass" busy={busy} disabled={code.trim().length < 4} onPress={() => void claim()} />
+      </View>
+      {message ? <Txt accessibilityRole="alert">{message}</Txt> : null}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: color.line,
+    backgroundColor: color.light.bg,
+  },
+});

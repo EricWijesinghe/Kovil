@@ -40,10 +40,10 @@ describe("checkDocFile", () => {
 });
 
 describe("missingDocTypes", () => {
-  it("lists every slot until both are attached", () => {
-    expect(missingDocTypes([])).toEqual(["BUSINESS_REG", "SALES_REG"]);
-    expect(missingDocTypes(["SALES_REG"])).toEqual(["BUSINESS_REG"]);
-    expect(missingDocTypes(["BUSINESS_REG", "SALES_REG"])).toEqual([]);
+  it("lists every slot until all three are attached", () => {
+    expect(missingDocTypes([])).toEqual(["BUSINESS_REG", "SALES_REG", "BANK_BOOK"]);
+    expect(missingDocTypes(["SALES_REG"])).toEqual(["BUSINESS_REG", "BANK_BOOK"]);
+    expect(missingDocTypes(["BUSINESS_REG", "SALES_REG", "BANK_BOOK"])).toEqual([]);
   });
 });
 
