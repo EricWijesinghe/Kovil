@@ -16,7 +16,9 @@
     "./eslint-logical-styles": "./eslint-logical-styles.mjs",
     "./copyright": "./copyright.ts",
     "./live": "./live/index.ts",
-    "./live-client": "./live/client.ts"
+    "./live-client": "./live/client.ts",
+    "./app-config": "./app-config/index.ts",
+    "./app-config-client": "./app-config/client.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
