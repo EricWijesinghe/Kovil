@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.trust.api.ExposureBlock;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -64,7 +65,8 @@ final class ProductSearchSql {
 
   /** vector: pgvector literal for hybrid matching, or null for pure FTS. */
   static Filter filter(ProductQuery q, String vector) {
-    StringBuilder sql = new StringBuilder(" WHERE p.status = 'LIVE'");
+    StringBuilder sql =
+        new StringBuilder(" WHERE p.status = 'LIVE' AND " + ExposureBlock.sellerNotBlocked("p"));
     Map<String, Object> params = new LinkedHashMap<>();
     if (q.categoryId() != null) {
       sql.append(" AND p.category_id IN (").append(SUBTREE).append(")");

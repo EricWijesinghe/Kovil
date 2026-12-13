@@ -1,5 +1,7 @@
 package com.kovil.trust.api;
 
+import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -16,4 +18,7 @@ public interface TrustStatus {
 
   /** True when the product has an active LISTING_REMOVAL (takedown or sanction). */
   boolean listingRemoved(UUID productPublicId);
+
+  /** Expiry of the active EXPOSURE_BLOCK on the seller, empty when none is in force. */
+  Optional<Instant> exposureBlockedUntil(long sellerId);
 }

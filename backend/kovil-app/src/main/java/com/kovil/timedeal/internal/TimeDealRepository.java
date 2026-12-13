@@ -1,5 +1,6 @@
 package com.kovil.timedeal.internal;
 
+import com.kovil.trust.api.ExposureBlock;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Collection;
@@ -188,14 +189,19 @@ class TimeDealRepository {
   record DealRow(
       long id, UUID publicId, String title, String status, Instant startsAt, Instant endsAt) {}
 
+  static String itemsSql() {
+    return "SELECT i.deal_id, v.public_id, p.title, p.price_krw, i.deal_price_krw, i.stock_cap,"
+        + " i.stock_cap - i.reserved_qty - i.sold_qty, i.per_user_limit"
+        + " FROM time_deal_item i"
+        + " JOIN product_variant v ON v.id = i.sku_id"
+        + " JOIN products p ON p.id = v.product_id"
+        + " WHERE i.deal_id IN (:deals) AND "
+        + ExposureBlock.sellerNotBlocked("p")
+        + " ORDER BY i.id";
+  }
+
   List<ItemRow> itemsOf(Collection<Long> dealIds) {
-    return jdbc.sql(
-            "SELECT i.deal_id, v.public_id, p.title, p.price_krw, i.deal_price_krw, i.stock_cap,"
-                + " i.stock_cap - i.reserved_qty - i.sold_qty, i.per_user_limit"
-                + " FROM time_deal_item i"
-                + " JOIN product_variant v ON v.id = i.sku_id"
-                + " JOIN products p ON p.id = v.product_id"
-                + " WHERE i.deal_id IN (:deals) ORDER BY i.id")
+    return jdbc.sql(itemsSql())
         .param("deals", dealIds)
         .query(
             (rs, n) ->

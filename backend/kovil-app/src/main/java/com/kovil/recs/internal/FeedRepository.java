@@ -1,6 +1,7 @@
 package com.kovil.recs.internal;
 
 import com.kovil.recs.internal.FeedRanker.Candidate;
+import com.kovil.trust.api.ExposureBlock;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
@@ -78,10 +79,11 @@ class FeedRepository {
                  AND o.status NOT IN ('PENDING_PAYMENT','CANCELLED','REFUNDED')) AS sold,
               p.created_at
             FROM products p
-            WHERE p.status = 'LIVE'
+            WHERE p.status = 'LIVE' AND %s
             ORDER BY p.created_at DESC, p.id DESC
             LIMIT :limit
-            """)
+            """
+                .formatted(ExposureBlock.sellerNotBlocked("p")))
         .param("since", Timestamp.from(since))
         .param("limit", CANDIDATE_LIMIT)
         .query(

@@ -5,6 +5,7 @@ import com.kovil.community.internal.CommunityRows.CommentRow;
 import com.kovil.community.internal.CommunityRows.PostRef;
 import com.kovil.community.internal.CommunityRows.PostRow;
 import com.kovil.community.internal.CommunityRows.ProductTagRow;
+import com.kovil.trust.api.ExposureBlock;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -138,18 +139,23 @@ class CommunityRepository {
         rs.getTimestamp("created_at").toInstant());
   }
 
+  /** Product tags of posts; products of blocked sellers are hidden. */
+  static String productTagSql() {
+    return """
+            SELECT cpp.post_id, pr.public_id, pr.title, pr.price_krw
+              FROM community_post_product cpp
+              JOIN products pr ON pr.id = cpp.product_id
+             WHERE cpp.post_id IN (:ids) AND %s
+             ORDER BY cpp.post_id, pr.id
+            """
+        .formatted(ExposureBlock.sellerNotBlocked("pr"));
+  }
+
   List<ProductTagRow> productTags(List<Long> postIds) {
     if (postIds.isEmpty()) {
       return List.of();
     }
-    return jdbc.sql(
-            """
-            SELECT cpp.post_id, pr.public_id, pr.title, pr.price_krw
-              FROM community_post_product cpp
-              JOIN products pr ON pr.id = cpp.product_id
-             WHERE cpp.post_id IN (:ids)
-             ORDER BY cpp.post_id, pr.id
-            """)
+    return jdbc.sql(productTagSql())
         .param("ids", postIds)
         .query(
             (rs, n) ->

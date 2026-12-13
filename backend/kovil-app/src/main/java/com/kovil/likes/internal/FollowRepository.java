@@ -3,6 +3,7 @@ package com.kovil.likes.internal;
 import com.kovil.likes.api.LikesDtos.FeedItem;
 import com.kovil.likes.api.LikesDtos.FollowState;
 import com.kovil.likes.api.LikesDtos.FollowedShop;
+import com.kovil.trust.api.ExposureBlock;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -111,19 +112,24 @@ class FollowRepository {
         .list();
   }
 
-  /** LIVE products of followed shops, newest first, keyset on the product row id. */
-  List<FeedRow> feed(long followerId, long afterId, int limit) {
-    return jdbc.sql(
-            """
+  /** Feed query, exposed for a unit test of the exposure predicate. */
+  static String feedSql() {
+    return """
             SELECT p.id AS product_row_id, p.public_id AS product_id, p.title, p.price_krw,
                    sp.public_id AS shop_id, sp.shop_name
               FROM shop_follow f
               JOIN products p ON p.seller_id = f.seller_id
               JOIN seller_profiles sp ON sp.user_id = p.seller_id
-             WHERE f.follower_id = :uid AND p.status = 'LIVE' AND p.id < :after
+             WHERE f.follower_id = :uid AND p.status = 'LIVE' AND %s AND p.id < :after
              ORDER BY p.id DESC
              LIMIT :limit
-            """)
+            """
+        .formatted(ExposureBlock.sellerNotBlocked("p"));
+  }
+
+  /** LIVE products of followed shops, newest first, keyset on the product row id. */
+  List<FeedRow> feed(long followerId, long afterId, int limit) {
+    return jdbc.sql(feedSql())
         .param("uid", followerId)
         .param("after", afterId)
         .param("limit", limit)
