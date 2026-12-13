@@ -6106,6 +6106,7 @@ export interface components {
             status: components["schemas"]["OrderStatus"];
             itemsKrw: components["schemas"]["Money"];
             discountKrw: components["schemas"]["Money"];
+            pointsKrw?: components["schemas"]["Money"];
             shippingKrw: components["schemas"]["Money"];
             totalKrw: components["schemas"]["Money"];
             /** Format: date-time */
@@ -6125,6 +6126,11 @@ export interface components {
             totalKrw: components["schemas"]["Money"];
             /** Format: date-time */
             createdAt: string;
+            firstItemTitle?: string | null;
+            thumbnailUrl?: string | null;
+            itemCount?: number;
+            /** @description A seller is preparing; the list shows Preparing */
+            preparing?: boolean;
         };
         OrderPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["OrderSummary"][];
@@ -6682,6 +6688,16 @@ export interface components {
             /** @description Checkout cap in basis points of order total */
             maxSpendBp: number;
             checkedInToday: boolean;
+            /**
+             * Format: int64
+             * @description Points that lapse within 30 days (C-68)
+             */
+            expiringWithin30Days?: number;
+            /**
+             * Format: date-time
+             * @description First lapse date among those points
+             */
+            expiringFirstAt?: string | null;
         };
         PointsHistoryItem: {
             /** Format: uuid */
@@ -9827,6 +9843,8 @@ export interface operations {
                 /** @description Opaque cursor from the previous page's nextCursor. */
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
+                /** @description Order list chip (c-orders); omit for all. Unknown values are 400. */
+                status?: "ALL" | "PAID" | "PREPARING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
             };
             header?: never;
             path?: never;

@@ -1892,6 +1892,19 @@ paths:
       parameters:
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
+      - name: status
+        in: query
+        required: false
+        description: Order list chip (c-orders); omit for all. Unknown values are 400.
+        schema:
+          type: string
+          enum:
+          - ALL
+          - PAID
+          - PREPARING
+          - SHIPPED
+          - DELIVERED
+          - CANCELLED
       responses:
         '200':
           description: Page of my orders
@@ -10194,6 +10207,8 @@ components:
           $ref: '#/components/schemas/Money'
         discountKrw:
           $ref: '#/components/schemas/Money'
+        pointsKrw:
+          $ref: '#/components/schemas/Money'
         shippingKrw:
           $ref: '#/components/schemas/Money'
         totalKrw:
@@ -10240,6 +10255,19 @@ components:
         createdAt:
           type: string
           format: date-time
+        firstItemTitle:
+          type:
+          - string
+          - 'null'
+        thumbnailUrl:
+          type:
+          - string
+          - 'null'
+        itemCount:
+          type: integer
+        preparing:
+          type: boolean
+          description: A seller is preparing; the list shows Preparing
     OrderPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -11505,6 +11533,16 @@ components:
           description: Checkout cap in basis points of order total
         checkedInToday:
           type: boolean
+        expiringWithin30Days:
+          type: integer
+          format: int64
+          description: Points that lapse within 30 days (C-68)
+        expiringFirstAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: First lapse date among those points
     PointsHistoryItem:
       type: object
       required:

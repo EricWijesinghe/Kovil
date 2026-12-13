@@ -117,6 +117,48 @@ class OrderRepository {
         .update();
   }
 
+  /** First line, its thumbnail and line count per order, for the buyer order list. */
+  record ListPreview(
+      UUID orderId, String firstItemTitle, String thumbnailUrl, int itemCount, boolean preparing) {}
+
+  Map<UUID, ListPreview> listPreviews(List<UUID> orderIds) {
+    if (orderIds.isEmpty()) {
+      return Map.of();
+    }
+    return jdbc
+        .sql(
+            """
+            SELECT DISTINCT ON (l.order_id) l.order_id, l.product_title,
+              (SELECT i.url FROM product_variant v JOIN product_images i ON i.product_id = v.product_id
+                WHERE v.id = l.sku_id ORDER BY i.sort, i.id LIMIT 1) AS thumb,
+              count(*) OVER (PARTITION BY l.order_id) AS line_count,
+              EXISTS (SELECT 1 FROM seller_orders s
+                       WHERE s.order_id = l.order_id AND s.status = 'PREPARING') AS preparing
+            FROM order_lines l
+            WHERE l.order_id IN (:ids)
+            ORDER BY l.order_id, l.id
+            """)
+        .param("ids", orderIds)
+        .query(
+            (rs, n) ->
+                new ListPreview(
+                    rs.getObject("order_id", UUID.class),
+                    rs.getString("product_title"),
+                    rs.getString("thumb"),
+                    rs.getInt("line_count"),
+                    rs.getBoolean("preparing")))
+        .list()
+        .stream()
+        .collect(java.util.stream.Collectors.toMap(ListPreview::orderId, p -> p));
+  }
+
+  long pointsKrw(UUID id) {
+    return jdbc.sql("SELECT points_krw FROM orders WHERE id = :id")
+        .param("id", id)
+        .query(Long.class)
+        .single();
+  }
+
   Optional<Instant> cancelledAt(UUID id) {
     return jdbc.sql("SELECT o.cancelled_at FROM orders o WHERE o.id = :id")
         .param("id", id)
@@ -498,11 +540,12 @@ class OrderRepository {
         .list();
   }
 
-  List<OrderRow> buyerOrders(long buyerId, UUID after, int limit) {
+  List<OrderRow> buyerOrders(long buyerId, UUID after, int limit, OrderListFilter filter) {
     return jdbc.sql(
             "SELECT "
                 + ORDER_COLUMNS
                 + " FROM orders o WHERE o.buyer_id = :buyer"
+                + filter.predicate()
                 + " AND (CAST(:after AS UUID) IS NULL OR (o.created_at, o.id) < (SELECT created_at, id"
                 + " FROM orders WHERE id = :after)) ORDER BY o.created_at DESC, o.id DESC LIMIT :limit")
         .param("buyer", buyerId)

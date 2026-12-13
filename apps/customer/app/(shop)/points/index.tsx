@@ -1,27 +1,25 @@
-import { Badge, Button, Chip, Empty, Failed, GlassCard, Screen, Txt, ListSkeleton } from "@kovil/ui";
+import { Chip, Empty, Failed, GlassCard, Screen, Txt, ListSkeleton, color, formatKrw, space } from "@kovil/ui";
 import { useEffect, useState } from "react";
-import {
-  checkInForPoints, getPointsBalance, listPointsHistory,
-  type PointsBalance, type PointsHistoryItem,
-} from "../../../src/api/points";
+import { ScrollView, View } from "react-native";
+import { getPointsBalance, listPointsHistory, type PointsBalance, type PointsHistoryItem } from "../../../src/api/points";
 import { MIN_USE_POINTS } from "../../../src/checkout/pointsMath";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
-import { EARN_RATES, filterHistory, type PointsFilter } from "../../../src/points/pointsModel";
+import { EARN_RATES, POINTS_FILTERS, filterHistory, historyLabelKey, type PointsFilter } from "../../../src/points/pointsModel";
 
 type State =
   | { status: "loading" }
   | { status: "error" }
   | { status: "ready"; balance: PointsBalance; history: PointsHistoryItem[] };
 
-const FILTERS: PointsFilter[] = ["ALL", "EARNED", "USED", "EXPIRED"];
-
-/** Points balance, tier, earn table, check-in reward, filterable ledger movements. */
+/**
+ * c-points (C-68): balance, 30-day expiry line, earn table, All/Earned/Used/Expired history.
+ * Tier, purchase-accrual %, spend cap and daily check-in are not in any company file, so they are not shown.
+ */
 export default function PointsScreen() {
   const { t } = useT();
   const { token } = useSession();
   const [state, setState] = useState<State>({ status: "loading" });
-  const [busy, setBusy] = useState(false);
   const [filter, setFilter] = useState<PointsFilter>("ALL");
 
   const load = () => {
@@ -32,15 +30,6 @@ export default function PointsScreen() {
       .catch(() => setState({ status: "error" }));
   };
   useEffect(load, [token]);
-
-  const checkIn = () => {
-    if (!token || busy) return;
-    setBusy(true);
-    checkInForPoints(token)
-      .then(load)
-      .catch(load) // 409 means today's reward is already claimed; reload shows the true state
-      .finally(() => setBusy(false));
-  };
 
   if (state.status === "loading") return <Screen><ListSkeleton /></Screen>;
   if (state.status === "error") return <Screen><Failed text={t("points.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
@@ -54,22 +43,20 @@ export default function PointsScreen() {
   ];
   return (
     <Screen>
-      <Txt variant="title">{t("points.title")}</Txt>
-      <GlassCard strong>
-        <Txt variant="caption" dim>{t("points.balanceLabel")}</Txt>
-        <Txt variant="title">{t("points.amount", { points: b.balance.toLocaleString() })}</Txt>
-        <Badge label={t(`points.tier.${b.tier}`)} />
-        <Txt variant="caption" dim>{t("points.earnRate", { percent: (b.earnRateBp / 100).toFixed(1) })}</Txt>
-        <Txt variant="caption" dim>{t("points.valueNote")}</Txt>
-        <Txt variant="caption" dim>{t("points.minUseNote", { points: MIN_USE_POINTS.toLocaleString() })}</Txt>
-        <Txt variant="caption" dim>{t("points.spendCap", { percent: (b.maxSpendBp / 100).toFixed(0) })}</Txt>
-      </GlassCard>
-      <Button
-        label={b.checkedInToday ? t("points.checkedIn") : t("points.checkIn")}
-        onPress={b.checkedInToday ? undefined : checkIn}
-        busy={busy}
-        disabled={b.checkedInToday}
-      />
+      <Txt variant="bodyLg" accessibilityRole="header" style={{ textAlign: "center", fontSize: 17, fontWeight: "700" }}>{t("points.title")}</Txt>
+      <View style={{ gap: 4 }}>
+        <Txt variant="caption" dim>{t("points.available")}</Txt>
+        <Txt variant="title">{t("points.amount", { points: b.balance.toLocaleString("en-US") })}</Txt>
+        <Txt variant="caption" dim>{t("points.worth", { amount: formatKrw(b.balance), min: MIN_USE_POINTS.toLocaleString("en-US") })}</Txt>
+      </View>
+      {b.expiringWithin30Days > 0 ? (
+        <Txt variant="caption" tone={color.danger}>
+          {t("points.expiring30", {
+            points: b.expiringWithin30Days.toLocaleString("en-US"),
+            date: b.expiringFirstAt ? new Date(b.expiringFirstAt).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "",
+          })}
+        </Txt>
+      ) : null}
       <Txt variant="caption" dim>{t("points.earnTable.title")}</Txt>
       <GlassCard>
         {earnRows.map((row) => (
@@ -77,14 +64,23 @@ export default function PointsScreen() {
         ))}
       </GlassCard>
       <Txt variant="caption" dim>{t("points.historyTitle")}</Txt>
-      {FILTERS.map((f) => (
-        <Chip key={f} label={t(`points.filter.${f.toLowerCase()}`)} selected={filter === f} onPress={() => setFilter(f)} />
-      ))}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" contentContainerStyle={{ gap: space.sm }}>
+        {POINTS_FILTERS.map((f) => (
+          <Chip key={f} label={t(`points.filter.${f}`)} selected={filter === f} onPress={() => setFilter(f)} />
+        ))}
+      </ScrollView>
       {rows.length === 0 ? <Empty text={t("points.empty")} /> : null}
       {rows.map((item) => (
         <GlassCard key={item.id}>
-          <Txt>{t(`points.kind.${item.kind}`)}</Txt>
-          <Txt variant="caption" dim>{item.createdAt.slice(0, 10)} · {item.points > 0 ? "+" : ""}{item.points.toLocaleString()}</Txt>
+          <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+            <View>
+              <Txt>{t(historyLabelKey(item.kind))}</Txt>
+              <Txt variant="caption" dim>{item.createdAt.slice(0, 10)}</Txt>
+            </View>
+            <Txt tone={item.points > 0 ? color.brand.onBg : color.danger}>
+              {`${item.points > 0 ? "+" : "−"}${Math.abs(item.points).toLocaleString("en-US")}P`}
+            </Txt>
+          </View>
         </GlassCard>
       ))}
     </Screen>
