@@ -5,6 +5,7 @@ import com.kovil.seller.api.SellerDtos.AdminSellerItem;
 import com.kovil.seller.api.SellerDtos.AdminSellerKyc;
 import com.kovil.seller.api.SellerDtos.ApplicationView;
 import com.kovil.seller.api.SellerDtos.RejectRequest;
+import com.kovil.seller.api.SellerDtos.SellerCounts;
 import com.kovil.seller.api.SellerDtos.SellerQualityMetrics;
 import com.kovil.seller.internal.SellerService;
 import com.kovil.shared.security.Actor;
@@ -44,8 +45,15 @@ public class AdminSellerController {
   @PreAuthorize("hasAuthority('" + SellerPermissions.KYC_READ + "')")
   public CursorPage<AdminSellerItem> sellers(
       @RequestParam(required = false) String cursor,
-      @RequestParam(required = false) Integer limit) {
-    return service.sellers(cursor, Limit.clamp(limit));
+      @RequestParam(required = false) Integer limit,
+      @RequestParam(required = false) String status) {
+    return service.sellers(cursor, Limit.clamp(limit), SellerStatusParam.parse(status));
+  }
+
+  @GetMapping("/sellers/counts")
+  @PreAuthorize("hasAuthority('" + SellerPermissions.KYC_READ + "')")
+  public SellerCounts counts() {
+    return service.counts();
   }
 
   @GetMapping("/sellers/{id}/kyc")

@@ -1,34 +1,81 @@
-# KOVIL store listing (English, shared by App Store Connect and Google Play)
+# Store listing — English (App Store Connect and Google Play)
 
-**App name:** KOVIL
-**Short description (Play, 80 chars max):** Clothing marketplace for foreign residents and newcomers in Korea.
-**Subtitle (App Store, 30 chars max):** Clothing marketplace in Korea
-**Promotional text (App Store, 170 chars max):** Shop trusted clothing from local sellers, in English, with delivery across Korea.
+Source of truth for features: the company service plan (final v2) and MVP prototype. Character limits are checked;
+re-check after any edit. Legal URLs must be live and counsel-approved before review (blocker 10).
 
-**Full description (4000 chars max):**
+## 1. KOVIL (apps/customer — customers, and sellers after approval)
 
-KOVIL is a clothing marketplace built for foreign residents and newcomers in Korea.
+- **App name (30):** KOVIL — fallback if taken: `KOVIL Style`
+- **Subtitle (App Store, 30):** Korean fashion, your language  _(29)_
+- **Short description (Play, 80):** Shop Korean clothes and beauty in your language. Pay your way, chat translated.  _(79)_
+- **Promotional text (App Store, 170):** Living in Korea? Shop Korean fashion and beauty in your language, pay with a foreign or Korean card, and chat with sellers through instant translation.  _(151)_
+- **Keywords (App Store, 100):** korea,fashion,clothes,beauty,foreigner,expat,english,shopping,ootd,size,translate  _(81)_
+- **Category:** Shopping (primary), Lifestyle (secondary)
+- **Age rating:** 12+ (App Store) / Teen (IARC) — user-generated content (reviews, OOTD posts, chat). Sign-up is 14+ (plan C-07/C-08).
 
-Browse apparel from many independent sellers in one storefront, read product details in English, and check out in a few taps. Track orders, request refunds or claims, and chat with sellers in the app.
+**Full description (4000):**
 
-- Shop: browse, search, product detail, cart and checkout.
-- Orders: track shipments, cancel or return within policy, and request refunds.
-- Chat: message sellers about sizes, stock and shipping.
-- Community: share outfits and earn points.
-- Notifications: order and shipping updates through push alerts.
+KOVIL is a marketplace for people living in Korea who want to shop Korean fashion and beauty without the language,
+payment and size barriers.
 
-KOVIL is a marketplace. Each product is sold by its seller; KOVIL provides the platform and payment flow.
+Shop in your language
+• Product names, details and even text inside product images are translated.
+• Browse as a guest; sign up with Google, Apple or email when you are ready.
 
-**Keywords (App Store, 100 chars max):** clothing,fashion,korea,marketplace,foreigner,newcomer,apparel,shop,outfit,seller
+Pay your way
+• Overseas cards, Korean cards and bank transfer. Prices are in KRW, with the charge shown before you pay.
 
-**Category:** Primary: Shopping. Secondary: none.
-**Support URL:** https://kovilstyle.com
-**Marketing URL:** https://kovilstyle.com
-**Privacy policy URL:** https://kovilstyle.com/en/legal/privacy
-**Terms of service URL:** https://kovilstyle.com/en/legal/terms
+Find your size
+• Size conversion and real reviews with height, usual size and fit.
 
-**Notes before submission**
-- The privacy and terms text in the repo (apps/web/content/legal.ts) is marked as a draft pending counsel review (backlog F08-06). Do not submit to review until that is signed off.
-- Screenshots: not included here. Required for both stores.
-- Age rating and Data safety / App Privacy answers still need to be completed in each console.
-- Support email is not set in the repo; add one if the stores require it.
+Talk to sellers
+• Chat with any seller in your language; messages are translated both ways.
+• Exchanges, returns and claims run in the same translated chat, from the order.
+
+Track every order
+• Paid → preparing → shipped → delivered, with tracking and notifications.
+• Out of stock? You are refunded right away.
+
+Community and points
+• Share outfits (OOTD), write reviews and comments, and earn points for your next order.
+
+Sell on KOVIL
+• Any customer can apply to become a seller. After approval, seller mode appears in the same app; the full seller
+  center runs on the web.
+
+KOVIL is a marketplace: each product is sold and shipped by its seller. KOVIL operates the platform, payments and
+support. Delivery within Korea only.
+
+- **Support URL:** https://kovilstyle.com/support _(page to publish; until then https://kovilstyle.com)_
+- **Marketing URL:** https://kovilstyle.com
+- **Privacy policy URL:** https://kovilstyle.com/en/legal/privacy
+- **Terms URL (Play "Terms", App Store EULA link in description if custom):** https://kovilstyle.com/en/legal/terms
+- **Support email:** _company mailbox (blocker 11)_
+- **Review notes:** demo customer login, Toss test mode note, "seller mode requires an approved application; a demo
+  seller account is provided".
+
+## 2. KOVIL Manager (apps/manager — KOVIL admins and staff only)
+
+Not for the public. iOS: Unlisted App Store distribution; Android: signed APK to staff devices (optional private
+Play track). Listing text is still required for Apple review.
+
+- **App name (30):** KOVIL Manager
+- **Subtitle (30):** Operations app for KOVIL staff  _(30)_
+- **Short description (Play, 80):** KOVIL staff app: orders, claims, chats and seller reviews on the go.  _(68)_
+- **Category:** Business
+- **Age rating:** 4+ / Everyone (no public UGC; staff-only access)
+
+**Full description:**
+
+KOVIL Manager is the mobile operations app for KOVIL employees. It needs a KOVIL staff or admin account with two-step
+verification; customers and sellers cannot sign in.
+
+• Today's queue: overdue chats, claims and orders that need action.
+• Orders, refunds and claims with the full timeline.
+• Seller applications and product reviews.
+• Customer support chats with translation.
+• Role-based access: staff see their sections, admins see more. Every action is logged.
+
+- **Support / privacy / terms URLs:** same as KOVIL.
+- **Review notes:** reviewer staff account with TOTP seed or passkey instructions; explain that the app is for internal
+  staff (Unlisted distribution request reference).
