@@ -1104,8 +1104,19 @@
           "NOT_STARTED": "미진행",
           "PENDING": "진행 중",
           "APPROVED": "승인"
-        }
-      }
+        },
+        "view": "서류 보기",
+        "viewUntil": "링크 유효 {time}까지",
+        "openNew": "새 창에서 열기",
+        "failed": "서류를 열 수 없어요."
+      },
+      "col": {
+        "date": "신청일",
+        "shop": "상호",
+        "bizReg": "사업자번호",
+        "docs": "서류"
+      },
+      "pick": "심사할 신청을 선택하세요."
     },
     "appStatus": {
       "REQUESTED": "신청됨",
@@ -3665,6 +3676,26 @@
       "done": "{count}건 처리했어요.",
       "failed": "{count}건을 처리하지 못했어요.",
       "rowError": "주문 {id} · {code}"
+    },
+    "notices": {
+      "title": "공지",
+      "loadError": "공지를 불러오지 못했어요.",
+      "retry": "다시 시도",
+      "loading": "불러오는 중이에요.",
+      "empty": "등록된 공지가 없어요.",
+      "listTitle": "공지 · 수수료 변경 예고",
+      "warningsTitle": "경고 내역",
+      "feeTitle": "[수수료] {date}부터 판매수수료 {rate}%",
+      "feeScopeAll": "전체 카테고리",
+      "feeScopeCategory": "카테고리 #{id}",
+      "feePgNote": "결제수수료 기준 {rate}%",
+      "meterNote": "{threshold}회 누적 시 신규 상품 노출 14일 제한 · {remaining}회 남음",
+      "warningsEmpty": "경고 내역이 없어요.",
+      "colDate": "일자",
+      "colReason": "사유",
+      "colState": "상태",
+      "stateActive": "적용 중",
+      "stateLifted": "해제"
     },
     "apply": {
       "title": "입점 신청",

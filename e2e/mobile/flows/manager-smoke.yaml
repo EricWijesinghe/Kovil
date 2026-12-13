@@ -1,0 +1,52 @@
+# KOVIL Manager smoke: staff sign-in (email, Turnstile, TOTP), dashboard, queues, sign-out.
+# Credentials come from CI secrets, never this file. TEST_TOTP is generated right before the run
+# (e.g. `oathtool --totp -b "$STAFF_TOTP_SECRET"`). The stg API must use the Turnstile test site key.
+# Every `id:` below is checked against apps/manager sources by apps/manager/src/smokeFlow.test.ts.
+appId: ${APP_ID}
+env:
+  TEST_EMAIL: ${TEST_EMAIL}
+  TEST_TOTP: ${TEST_TOTP}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "sign-in-email"
+    timeout: 15000
+- tapOn:
+    id: "sign-in-email"
+- inputText: ${TEST_EMAIL}
+- hideKeyboard
+- tapOn:
+    id: "sign-in-next"
+- extendedWaitUntil:
+    visible:
+      id: "sign-in-code"
+    timeout: 30000
+- tapOn:
+    id: "sign-in-code"
+- inputText: ${TEST_TOTP}
+- hideKeyboard
+- tapOn:
+    id: "sign-in-verify"
+- extendedWaitUntil:
+    visible:
+      id: "kpi-delayedChats"
+    timeout: 15000
+- takeScreenshot: build/maestro/manager-dashboard
+- tapOn:
+    id: "tab-queues"
+- assertVisible:
+    id: "queue-chatEscalations"
+- tapOn:
+    id: "queue-chatEscalations"
+- back
+- tapOn:
+    id: "tab-more"
+- tapOn:
+    id: "sign-out"
+- extendedWaitUntil:
+    visible:
+      id: "sign-in-email"
+    timeout: 15000
+- takeScreenshot: build/maestro/manager-signed-out

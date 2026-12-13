@@ -1,18 +1,13 @@
 name: mobile-ios-cd
 
 # iOS native CD for apps/customer: EAS Build (production, App Store) then EAS Submit to TestFlight.
-# Triggers: push to main touching native-affecting files, a `customer-v*` tag, or manual dispatch.
+# Trigger: manual dispatch only (no push or tag trigger).
+# Store/EAS actions run only by manual dispatch, only when repo var KOVIL_MOBILE_RELEASE_ENABLED is 'true', and only for the
+# KOVIL Expo organization / Apple team / Play account (owner, 2026-12-13). The DODA-era EXPO/ASC/Play secrets must be
+# replaced with KOVIL's before enabling (docs/store/company-account-blockers.md).
 # App Store review submission and auto-release are NOT here yet (needs store metadata and a review-submit step).
 
 on:
-  push:
-    branches: [main]
-    tags: ["customer-v*"]
-    paths:
-      - "apps/customer/app.config.ts"
-      - "apps/customer/eas.json"
-      - "apps/customer/package.json"
-      - ".github/workflows/mobile-ios-cd.yml"
   workflow_dispatch:
 
 permissions:
@@ -32,13 +27,14 @@ jobs:
     steps:
       - id: check
         env:
+          ENABLED: ${{ vars.KOVIL_MOBILE_RELEASE_ENABLED }}
           EXPO: ${{ secrets.EXPO_TOKEN }}
           ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER: ${{ secrets.ASC_ISSUER_ID }}
           PROJECT: ${{ vars.EAS_PROJECT_ID }}
         run: |
-          if [ -n "$EXPO" ] && [ -n "$ASC_KEY" ] && [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER" ] && [ -n "$PROJECT" ]; then
+          if [ "$ENABLED" = "true" ] && [ -n "$EXPO" ] && [ -n "$ASC_KEY" ] && [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER" ] && [ -n "$PROJECT" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
@@ -55,10 +51,11 @@ jobs:
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       KOVIL_EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+      KOVIL_EXPO_OWNER: ${{ vars.KOVIL_EXPO_OWNER }}
       EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       EXPO_APPLE_TEAM_ID: ${{ vars.KOVIL_APPLE_TEAM_ID }}
-      EXPO_APPLE_TEAM_TYPE: COMPANY_OR_ORGANIZATION  # DODA team 283BFNU8GR is enrolled as Organization
+      EXPO_APPLE_TEAM_TYPE: COMPANY_OR_ORGANIZATION  # KOVIL company team (organization enrolment); KOVIL_APPLE_TEAM_ID must be KOVIL's
       ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
       IOS_P12_B64: ${{ secrets.IOS_DIST_P12_BASE64 }}
       IOS_P12_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
@@ -91,9 +88,13 @@ jobs:
         run: eas build --platform ios --profile production-ci --non-interactive --wait
       - name: EAS submit to TestFlight
         working-directory: apps/customer
+        env:
+          ASC_APP_ID: ${{ vars.KOVIL_ASC_APP_ID }}
         # submit ignores EXPO_ASC_* env in --non-interactive; pass the ASC key via the submit profile (runner copy only)
         run: |
-          jq --arg p "$EXPO_ASC_API_KEY_PATH" --arg k "$EXPO_ASC_KEY_ID" --arg i "$EXPO_ASC_ISSUER_ID"             '.submit.production.ios += {ascApiKeyPath:$p, ascApiKeyId:$k, ascApiKeyIssuerId:$i}' eas.json > eas.json.tmp && mv eas.json.tmp eas.json
+          [[ "$ASC_APP_ID" =~ ^[0-9]{6,12}$ ]] || { echo "::error::repo var KOVIL_ASC_APP_ID (KOVIL team's App Store Connect app id) is not set"; exit 1; }
+          jq --arg p "$EXPO_ASC_API_KEY_PATH" --arg k "$EXPO_ASC_KEY_ID" --arg i "$EXPO_ASC_ISSUER_ID" --arg a "$ASC_APP_ID" \
+            '.submit.production.ios += {ascAppId:$a, ascApiKeyPath:$p, ascApiKeyId:$k, ascApiKeyIssuerId:$i}' eas.json > eas.json.tmp && mv eas.json.tmp eas.json
           eas submit --platform ios --profile production --latest --non-interactive
       - name: Remove App Store Connect key and signing files
         if: always()

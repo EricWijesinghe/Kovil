@@ -2341,6 +2341,22 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/seller/dashboard/summary:
+    get:
+      operationId: getSellerDashboardSummary
+      summary: "Own seller to-do counts (new orders, ship due, invoice missing, cancel requests, open claims, chats awaiting reply). No due-soon list: the ship deadline is not stored."
+      x-permission: seller:order:read (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Seller to-do counts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerDashboardSummary'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/admin/returns:
     get:
       operationId: listAdminReturns
@@ -2407,6 +2423,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReturnView'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/returns/{id}/seller-opinion:
+    post:
+      operationId: requestSellerOpinion
+      summary: Ask the seller for an opinion on a claim (notifies the seller; audited)
+      tags:
+      - admin
+      - returns
+      x-permission: admin:return:mediate
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Seller notified
         '401':
           $ref: '#/components/responses/Problem'
         '403':
@@ -3799,6 +3841,41 @@ paths:
           $ref: '#/components/responses/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/seller/terms/consent:
+    get:
+      operationId: getSellerTermsConsent
+      summary: Current seller terms version and whether I have accepted it (post-approval first login)
+      x-permission: self (any authenticated role, applicants included)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Current version and acceptance state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerTermsConsent'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: acceptSellerTermsConsent
+      summary: Accept the current seller terms. Idempotent; repeat calls are no-ops.
+      x-permission: self (any authenticated role, applicants included)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SellerTermsConsentDraft'
+      responses:
+        '204':
+          description: Consent recorded
+        '400':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/seller/payout-account:
     get:
       operationId: getPayoutAccount
@@ -4301,6 +4378,67 @@ paths:
                 $ref: '#/components/schemas/SellerKpis'
         '400':
           $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /v1/seller/notices:
+    get:
+      tags:
+      - seller
+      operationId: getSellerNotices
+      x-permission: seller:store:read (SELLER, own rows only)
+      summary: Seller 공지 feed - upcoming fee changes (platform-wide) and the caller's own WARN sanctions with the exposure-block threshold
+      responses:
+        '200':
+          description: SellerNotices
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [feeChanges, warnings, warningCount, exposureBlockThreshold]
+                properties:
+                  feeChanges:
+                    type: array
+                    description: fee_policy rows with effective_from in the future, soonest first (max 20)
+                    items:
+                      type: object
+                      required: [rateBp, pgPassThroughBp, effectiveFrom]
+                      properties:
+                        categoryId:
+                          type: [integer, "null"]
+                          format: int64
+                          description: null for the platform-wide default
+                        rateBp:
+                          type: integer
+                        pgPassThroughBp:
+                          type: integer
+                        effectiveFrom:
+                          type: string
+                          format: date-time
+                  warnings:
+                    type: array
+                    description: newest first (max 50)
+                    items:
+                      type: object
+                      required: [id, reason, status, createdAt]
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        reason:
+                          type: string
+                        status:
+                          type: string
+                          enum: [ACTIVE, LIFTED]
+                        createdAt:
+                          type: string
+                          format: date-time
+                  warningCount:
+                    type: integer
+                    format: int64
+                    description: cumulative WARN sanctions
+                  exposureBlockThreshold:
+                    type: integer
+                    description: warningCount at which new product exposure is restricted for 14 days
         '403':
           $ref: '#/components/responses/Problem'
   /v1/admin/analytics/funnel:
@@ -5557,7 +5695,7 @@ paths:
               required: [purpose, contentType, contentLength]
               properties:
                 purpose: {type: string, enum: [PRODUCT, REVIEW, RETURN, SELLER_DOC, SUPPORT]}
-                contentType: {type: string, enum: [image/jpeg, image/png, image/webp]}
+                contentType: {type: string, enum: [image/jpeg, image/png, image/webp, application/pdf]}
                 contentLength: {type: integer, minimum: 1, maximum: 20971520}
       responses:
         "201":
@@ -8033,6 +8171,31 @@ components:
         sleeveCm:
           type: number
           minimum: 0
+    SellerTermsConsent:
+      type: object
+      required: [termsVersion, accepted]
+      additionalProperties: false
+      properties:
+        termsVersion:
+          type: string
+          description: Current seller terms version (single source in the backend)
+          example: 2026-12-seller-v1
+        accepted:
+          type: boolean
+    SellerTermsConsentDraft:
+      type: object
+      required: [termsVersion, requiredAccepted]
+      additionalProperties: false
+      properties:
+        termsVersion:
+          type: string
+          description: Must equal the current version, otherwise 400 VALIDATION_FAILED
+        requiredAccepted:
+          type: boolean
+          description: Required items (seller terms, fee notice, personal-data entrustment) must be agreed; false gives 400 VALIDATION_FAILED
+        marketingOptIn:
+          type: boolean
+          description: Optional item (seller education and promotion messages). Omitted means not agreed
     StoreSettingsDraft:
       type: object
       additionalProperties: false
@@ -9603,6 +9766,40 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/SellerOrder'
+    SellerDashboardSummary:
+      type: object
+      required:
+      - newOrders
+      - shipDue
+      - invoiceMissing
+      - cancelRequests
+      - claims
+      - chatAwaitingReply
+      properties:
+        newOrders:
+          type: integer
+          format: int64
+          description: Paid groups not yet prepared (no tracking number)
+        shipDue:
+          type: integer
+          format: int64
+          description: PAID or PREPARING groups without a tracking number
+        invoiceMissing:
+          type: integer
+          format: int64
+          description: PREPARING groups without a tracking number
+        cancelRequests:
+          type: integer
+          format: int64
+          description: Pending buyer cancel requests on own groups
+        claims:
+          type: integer
+          format: int64
+          description: Open return or refund claims
+        chatAwaitingReply:
+          type: integer
+          format: int64
+          description: Chat threads whose latest buyer message has no seller reply yet
     ShipmentRequest:
       type: object
       required:
@@ -10429,6 +10626,16 @@ components:
           - 'null'
           format: int64
           description: Return shipping fee in KRW, set once APPROVED
+        photoCount:
+          type:
+          - integer
+          - 'null'
+          description: Claim photos. Set on the detail view only.
+        buyerNameMasked:
+          type:
+          - string
+          - 'null'
+          description: Buyer display name with all but the first character masked. Detail view only.
     ReturnPickupInfo:
       type: object
       required:

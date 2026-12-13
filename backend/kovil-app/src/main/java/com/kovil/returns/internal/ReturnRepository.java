@@ -197,6 +197,14 @@ class ReturnRepository {
         .optional();
   }
 
+  /** Photos attached to one return (detail view). */
+  int photoCount(UUID returnId) {
+    return jdbc.sql("SELECT count(*) FROM return_photo WHERE return_id = :id")
+        .param("id", returnId)
+        .query(Integer.class)
+        .single();
+  }
+
   /** Staff list with optional status and kind filters, newest first. */
   List<ReturnRow> listForAdmin(ReturnStatus status, ReturnKind kind, boolean helpOnly, int limit) {
     return jdbc.sql(

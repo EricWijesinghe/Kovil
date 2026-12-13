@@ -7,6 +7,7 @@ import com.kovil.media.api.MediaDtos.MediaAssetView;
 import com.kovil.media.api.MediaDtos.UploadRequest;
 import com.kovil.media.api.MediaDtos.UploadTicket;
 import com.kovil.media.api.MediaPurpose;
+import com.kovil.media.api.OpenSellerApplicationQuery;
 import com.kovil.media.internal.MalwareScanner.ScanVerdict;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
@@ -30,6 +31,7 @@ import javax.imageio.ImageIO;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
@@ -49,6 +51,7 @@ class MediaFlowIT extends PostgresIntegrationTest {
           Duration.ofMinutes(5));
   private static final AtomicLong PHONE = new AtomicLong(System.nanoTime() % 100_000_000L);
   private static final String PNG = "image/png";
+  private static final String PDF = "application/pdf";
 
   private static JdbcClient jdbc;
 
@@ -148,15 +151,121 @@ class MediaFlowIT extends PostgresIntegrationTest {
   }
 
   @Test
-  void sellerOnlyPurposeRefusesCustomer() {
+  void sellerDocRefusedForCustomerWithoutApplication() {
     Harness h = new Harness();
-    assertThatCodeIs(
-        () ->
-            h.service.createUpload(
-                actor(user(), Role.CUSTOMER),
-                new UploadRequest(MediaPurpose.SELLER_DOC, PNG, 1024)),
-        ErrorCode.AUTH_FORBIDDEN);
+    assertSellerDocForbidden(h, user());
   }
+
+  @Test
+  void sellerDocRefusedForCustomerWithClosedApplication() {
+    Harness h = new Harness();
+    for (String status : List.of("APPROVED", "REJECTED")) {
+      long applicant = user();
+      application(applicant, status);
+      assertSellerDocForbidden(h, applicant);
+    }
+  }
+
+  @Test
+  void sellerDocAllowedForCustomerWithOpenApplication() {
+    Harness h = new Harness();
+    for (String status : List.of("REQUESTED", "VERIFYING")) {
+      long applicant = user();
+      application(applicant, status);
+      UploadTicket ticket = sellerDocTicket(h, applicant);
+      assertThat(ticket.id()).isNotNull();
+    }
+  }
+
+  @Test
+  void sellerDocRefusedWhenOnlyAnotherUsersApplicationIsOpen() {
+    Harness h = new Harness();
+    application(user(), "REQUESTED");
+    assertSellerDocForbidden(h, user());
+  }
+
+  @Test
+  void applicantPdfIsStoredPrivateAndServedBySignedUrl() {
+    Harness h = new Harness();
+    long applicant = user();
+    application(applicant, "REQUESTED");
+    byte[] pdf = "%PDF-1.7\n%test document\n".getBytes(StandardCharsets.US_ASCII);
+    UUID id = uploadDocument(h, applicant, PDF, pdf);
+    drain(h);
+
+    MediaAssetView view = h.service.get(applicant, id);
+    assertThat(view.status()).isEqualTo("READY");
+    assertThat(view.urls().get("large"))
+        .startsWith("https://fake.test/get/seller-doc/" + id + "/document.pdf");
+    assertThat(h.service.publicViews(List.of(id))).isEmpty();
+    assertThat(STORAGE.objects).containsKey("seller-doc/" + id + "/document.pdf");
+    assertThat(STORAGE.objects).doesNotContainKey("quarantine/seller-doc/" + id);
+  }
+
+  @Test
+  void applicantPdfWithoutPdfHeaderIsRejected() {
+    Harness h = new Harness();
+    long applicant = user();
+    application(applicant, "REQUESTED");
+    byte[] html = "<html><script>x</script></html>".getBytes(StandardCharsets.US_ASCII);
+    UUID id = uploadDocument(h, applicant, PDF, html);
+    drain(h);
+
+    assertThat(h.service.get(applicant, id).status()).isEqualTo("REJECTED");
+    assertThat(STORAGE.objects).doesNotContainKey("seller-doc/" + id + "/document.pdf");
+    assertThat(STORAGE.objects).doesNotContainKey("quarantine/seller-doc/" + id);
+  }
+
+  private static void assertSellerDocForbidden(Harness h, long userId) {
+    assertThatThrownBy(() -> sellerDocTicket(h, userId))
+        .isInstanceOfSatisfying(
+            ApiException.class,
+            e -> {
+              assertThat(e.status()).isEqualTo(HttpStatus.FORBIDDEN);
+              assertThat(e.code()).isEqualTo(ErrorCode.AUTH_FORBIDDEN);
+            });
+  }
+
+  private static UploadTicket sellerDocTicket(Harness h, long userId) {
+    return h.service.createUpload(
+        actor(userId, Role.CUSTOMER), new UploadRequest(MediaPurpose.SELLER_DOC, PDF, 1024));
+  }
+
+  private static UUID uploadDocument(Harness h, long owner, String contentType, byte[] bytes) {
+    UploadTicket ticket =
+        h.service.createUpload(
+            actor(owner, Role.CUSTOMER),
+            new UploadRequest(MediaPurpose.SELLER_DOC, contentType, bytes.length));
+    STORAGE.write(MediaPolicy.stagingKey(MediaPurpose.SELLER_DOC, ticket.id()), bytes, contentType);
+    h.service.complete(owner, ticket.id());
+    return ticket.id();
+  }
+
+  /** Inserts a seller application row in the given status for a user. */
+  private static void application(long userId, String status) {
+    jdbc.sql(
+            """
+            INSERT INTO seller_application (user_id, status, display_name, business_type,
+              reg_no_enc, reg_no_bidx, representative_enc, contact_enc, road_enc, postal_enc)
+            VALUES (:u, :s, 'Test Shop', 'INDIVIDUAL', decode('00', 'hex'), :bidx,
+              decode('00', 'hex'), decode('00', 'hex'), decode('00', 'hex'), decode('00', 'hex'))
+            """)
+        .param("u", userId)
+        .param("s", status)
+        .param("bidx", "bidx-" + userId + "-" + status)
+        .update();
+  }
+
+  /** Open-application lookup backed by the real seller_application rows. */
+  private static final OpenSellerApplicationQuery DB_OPEN_APPLICATIONS =
+      userId ->
+          jdbc.sql(
+                      "SELECT count(*) FROM seller_application WHERE user_id = :u"
+                          + " AND status IN ('REQUESTED','VERIFYING')")
+                  .param("u", userId)
+                  .query(Long.class)
+                  .single()
+              > 0;
 
   private static UUID uploadAndComplete(Harness h, long owner, MediaPurpose purpose, byte[] png) {
     Role role = purpose == MediaPurpose.PRODUCT ? Role.SELLER : Role.CUSTOMER;
@@ -211,7 +320,9 @@ class MediaFlowIT extends PostgresIntegrationTest {
     Harness() {
       MediaRepository repo = new MediaRepository(jdbc);
       MediaViews views = new MediaViews(STORAGE, PROPS, CLOCK);
-      this.service = new MediaService(repo, STORAGE, PROPS, (key, rule) -> {}, CLOCK, views);
+      this.service =
+          new MediaService(
+              repo, STORAGE, PROPS, (key, rule) -> {}, CLOCK, views, DB_OPEN_APPLICATIONS);
       MalwareScanner scanner =
           content -> indexOf(content, EICAR) >= 0 ? ScanVerdict.INFECTED : ScanVerdict.CLEAN;
       this.processor = new MediaProcessor(repo, STORAGE, scanner, new ImageTranscoder(), CLOCK);
