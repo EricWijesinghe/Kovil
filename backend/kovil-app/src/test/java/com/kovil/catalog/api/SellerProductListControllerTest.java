@@ -35,8 +35,7 @@ class SellerProductListControllerTest {
     when(service.list(eq(SELLER), eq("PAUSED"), isNull(), eq(20)))
         .thenReturn(new CursorPage<>(List.of(), null));
 
-    mvc.perform(get("/v1/seller/products").param("status", "PAUSED"))
-        .andExpect(status().isOk());
+    mvc.perform(get("/v1/seller/products").param("status", "PAUSED")).andExpect(status().isOk());
 
     verify(service).list(eq(SELLER), eq("PAUSED"), isNull(), eq(20));
   }

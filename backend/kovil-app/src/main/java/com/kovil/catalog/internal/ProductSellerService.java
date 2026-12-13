@@ -78,8 +78,7 @@ public class ProductSellerService {
 
   /** {@code status} is a ProductStatus name, or null for every status. */
   @Transactional(readOnly = true)
-  public CursorPage<SellerProduct> list(
-      long sellerUserId, String status, String cursor, int size) {
+  public CursorPage<SellerProduct> list(long sellerUserId, String status, String cursor, int size) {
     CatalogCursor after = CatalogCursor.decode(cursor);
     long afterId = after == null ? 0L : after.id();
     List<ProductRow> rows =
