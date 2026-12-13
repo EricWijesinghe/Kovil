@@ -31,7 +31,7 @@ class SellerDashboardControllerTest {
       username = "42",
       authorities = {"ROLE_SELLER", "seller:order:read"})
   void sellerReadsOwnCounts() throws Exception {
-    when(service.summary(42L)).thenReturn(new SellerDashboardSummary(7, 10, 5, 1, 2, 4));
+    when(service.summary(42L)).thenReturn(new SellerDashboardSummary(7, 10, 5, 1, 2, 4, 3));
 
     mvc.perform(get(PATH))
         .andExpect(status().isOk())
@@ -40,7 +40,8 @@ class SellerDashboardControllerTest {
         .andExpect(jsonPath("$.invoiceMissing").value(5))
         .andExpect(jsonPath("$.cancelRequests").value(1))
         .andExpect(jsonPath("$.claims").value(2))
-        .andExpect(jsonPath("$.chatAwaitingReply").value(4));
+        .andExpect(jsonPath("$.chatAwaitingReply").value(4))
+        .andExpect(jsonPath("$.deletedProducts").value(3));
   }
 
   @Test
