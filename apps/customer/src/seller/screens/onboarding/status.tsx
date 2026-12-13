@@ -17,8 +17,8 @@ export default function SellerOnboardingScreen() {
       <Txt variant="title">{t("seller.onboarding.title")}</Txt>
       <OnboardingWizard
         initialStep={initialStep}
-        onReview={() => router.push("/(seller)/money/status")}
-        onOpenBank={(returnStep) => router.push({ pathname: "/(seller)/money/payout-account", params: { returnStep } })}
+        onReview={() => router.push("/seller/money/status")}
+        onOpenBank={(returnStep) => router.push({ pathname: "/seller/money/payout-account", params: { returnStep } })}
       />
     </Screen>
   );

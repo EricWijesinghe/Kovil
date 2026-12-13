@@ -7,7 +7,7 @@ export const SELLER_SHELL_BREAKPOINT = 1280;
 const BARE_SEGMENTS: readonly string[] = ["register", "onboarding", "payout-account"];
 
 export interface SellerNavItem {
-  /** Path under the (seller) group, "" for the seller home. */
+  /** Path under the seller segment, "" for the seller home. */
   readonly path: string;
   /** i18n key for the item label. */
   readonly labelKey: string;
@@ -71,12 +71,12 @@ export const SELLER_NAV: readonly SellerNavGroup[] = [
   },
 ];
 
-/** True when the route's segments (including the "(seller)" group) belong to an onboarding screen. */
+/** True when the route's segments (including the "seller" segment) belong to an onboarding screen. */
 export function isBareSellerRoute(segments: readonly string[]): boolean {
   return segments.some((segment) => BARE_SEGMENTS.includes(segment));
 }
 
-/** Path below "(seller)", e.g. ["(seller)", "money", "status"] -> "money/status". */
+/** Path below "seller", e.g. ["seller", "money", "status"] -> "money/status". */
 export function sellerSubPath(segments: readonly string[]): string {
   return segments.slice(1).join("/");
 }

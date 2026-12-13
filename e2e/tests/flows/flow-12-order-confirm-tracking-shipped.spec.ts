@@ -2,7 +2,7 @@ import { test } from "@playwright/test";
 
 // Flow 12 (proto-flows.en.md): order confirmation → tracking number → shipped.
 // Prototype screens: seller center (s-*) and the buyer order detail (c-order-shipped).
-// On origin/main these screens exist only in the Expo app (apps/customer: (seller) and (shop) routes).
+// On origin/main these screens exist only in the Expo app (apps/customer: /seller and (shop) routes).
 // e2e.yml serves no Expo web build, so Playwright cannot reach them yet.
 
 const EXPO_ONLY = "screen exists only in the Expo app (apps/customer); no web target in e2e.yml, Maestro territory";

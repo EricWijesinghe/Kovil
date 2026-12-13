@@ -22,7 +22,7 @@ test.describe("seller story chain: apply → approved → register → confirm �
     "S-01 · application form submits with business name and documents",
     fixme(SELLER_APPLY_NO_SCREEN),
     async ({ page }) => {
-      await openSignedIn(page, "/onboarding/status");
+      await openSignedIn(page, "/seller/onboarding/status");
       await page.getByLabel("Business name").fill("Sample Seller");
       await page.getByRole("button", { name: "Submit application" }).click();
     },
@@ -39,13 +39,13 @@ test.describe("seller story chain: apply → approved → register → confirm �
 
   // fixme: not on main: getByRole('heading', { name: 'Dashboard' }) missing in the customer build
   test.fixme("today's tasks (dashboard) renders after approval", async ({ page }) => {
-    await openSignedIn(page, "/dashboard", SELLER);
+    await openSignedIn(page, "/seller/dashboard", SELLER);
     await page.getByRole("heading", { name: "Dashboard" }).waitFor();
   });
 
   // fixme: not on main: getByRole('heading', { name: 'Add product' }) missing in the customer build
   test.fixme("s-reg-1 · basic info: product name is saved in Korean with translation hint", async ({ page }) => {
-    await openSignedIn(page, "/products/new", SELLER);
+    await openSignedIn(page, "/seller/products/new", SELLER);
     await page.getByRole("heading", { name: "Add product" }).waitFor();
     await page.getByLabel("Product name").fill("샘플 원피스");
     await page.getByText("Saved in Korean. The name and description are translated automatically.").waitFor();
@@ -88,13 +88,13 @@ test.describe("seller story chain: apply → approved → register → confirm �
 
   // fixme: not on main: getByLabel('Style') missing in the customer build
   test.fixme("s-reg-6 · display attributes: style is selectable", async ({ page }) => {
-    await openSignedIn(page, "/products/new", SELLER);
+    await openSignedIn(page, "/seller/products/new", SELLER);
     await page.getByLabel("Style").selectOption({ label: "Minimal" });
   });
 
   // fixme: not on main: getByRole('button', { name: 'Submit for review' }) missing in the customer build
   test.fixme("s-reg-done · submitted for review (copy from pending seller-reg-wizard-shell)", async ({ page }) => {
-    await openSignedIn(page, "/products/new", SELLER);
+    await openSignedIn(page, "/seller/products/new", SELLER);
     await page.getByRole("button", { name: "Submit for review" }).click();
     await page.getByText("Enter a product name.").waitFor();
     await page.getByLabel("Product name").fill("샘플 원피스");
@@ -107,7 +107,7 @@ test.describe("seller story chain: apply → approved → register → confirm �
     "s-orders · confirming an order moves it to preparing and blocks instant cancel",
     fixme(OVERLAP_432),
     async ({ page }) => {
-      await openSignedIn(page, "/orders", SELLER);
+      await openSignedIn(page, "/seller/orders", SELLER);
       await page.getByRole("row").first().getByRole("button", { name: "Mark preparing" }).click();
     },
   );
@@ -116,7 +116,7 @@ test.describe("seller story chain: apply → approved → register → confirm �
     "s-invoice · tracking number entry with courier marks the order shipped",
     fixme(OVERLAP_424),
     async ({ page }) => {
-      await openSignedIn(page, "/orders", SELLER);
+      await openSignedIn(page, "/seller/orders", SELLER);
       await page.getByLabel("Tracking number").first().fill("1234567890");
       await page.getByRole("button", { name: "Mark shipped" }).first().click();
     },
@@ -124,7 +124,7 @@ test.describe("seller story chain: apply → approved → register → confirm �
 
   // fixme: not on main: getByRole('heading').first() missing in the customer build
   test.fixme("s-settle · settlement view loads without an error state", async ({ page }) => {
-    await openSignedIn(page, "/money/settlement", SELLER);
+    await openSignedIn(page, "/seller/money/settlement", SELLER);
     await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
     await expect(page.getByRole("heading").first()).toBeVisible();
   });

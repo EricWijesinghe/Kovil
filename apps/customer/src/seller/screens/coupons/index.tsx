@@ -40,7 +40,7 @@ export default function SellerCoupons() {
   return (
     <Screen>
       <Txt variant="title">{t("sellerCoupons.title")}</Txt>
-      <Button label={t("sellerCoupons.create")} kind="primary" onPress={() => router.push("/(seller)/coupons/new")} />
+      <Button label={t("sellerCoupons.create")} kind="primary" onPress={() => router.push("/seller/coupons/new")} />
       {stopFailed ? <Txt variant="caption" tone={color.danger}>{t("sellerCoupons.stop.failed")}</Txt> : null}
       {view === "loading" ? <ListSkeleton rows={3} /> : null}
       {view === "error" ? <Failed text={t("sellerCoupons.loadError")} retryLabel={t("sellerCoupons.retry")} onRetry={reload} /> : null}

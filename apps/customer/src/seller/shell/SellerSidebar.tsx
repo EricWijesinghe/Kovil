@@ -20,7 +20,7 @@ export function SellerSidebar({ segments }: { readonly segments: readonly string
                 key={item.path || "home"}
                 accessibilityRole="menuitem"
                 accessibilityState={{ selected: isActive }}
-                onPress={() => router.navigate((item.path ? `/(seller)/${item.path}` : "/(seller)") as Href)}
+                onPress={() => router.navigate((item.path ? `/seller/${item.path}` : "/seller") as Href)}
                 style={[styles.item, isActive && styles.itemActive]}
               >
                 <Txt variant="body" tone={color.ink}>{t(item.labelKey)}</Txt>

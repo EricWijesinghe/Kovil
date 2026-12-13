@@ -18,7 +18,7 @@ function listWithLast(status: string, shipment: unknown = null) {
 }
 
 test("seller marks a paid order preparing, then ships it with carrier and tracking number", async ({ page }) => {
-  await openSignedIn(page, "/orders", SELLER);
+  await openSignedIn(page, "/seller/orders", SELLER);
   await expect(page.getByText("Orders to ship", { exact: true })).toBeVisible();
 
   await mockApi(page, listWithLast("PREPARING"));
@@ -39,7 +39,7 @@ test("seller marks a paid order preparing, then ships it with carrier and tracki
 });
 
 test("seller shipping rejects an invalid carrier code and tracking number", async ({ page }) => {
-  await openSignedIn(page, "/orders", SELLER);
+  await openSignedIn(page, "/seller/orders", SELLER);
   await page.getByRole("button", { name: "Mark shipped" }).first().click();
   await expect(page.getByText("Use 2–32 lowercase letters, digits or underscores.").first()).toBeVisible();
   await expect(page.getByText("Use 4–40 letters, digits or hyphens.").first()).toBeVisible();

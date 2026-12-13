@@ -17,7 +17,7 @@ export default function SellerDashboard() {
               key={item.path || "home"}
               label={t(item.labelKey)}
               kind="glass"
-              onPress={() => router.navigate((item.path ? `/(seller)/${item.path}` : "/(seller)") as Href)}
+              onPress={() => router.navigate((item.path ? `/seller/${item.path}` : "/seller") as Href)}
             />
           ))}
         </GlassCard>
