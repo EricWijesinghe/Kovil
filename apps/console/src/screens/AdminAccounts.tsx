@@ -6,6 +6,7 @@ import type { AdminUser, AuditEntry, Me } from "../api/types";
 import {
   accountRoleLabelKey,
   auditActionKey,
+  canAddAdmins,
   grantableRoleOptions,
   isAdminAccount,
   optionKey,
@@ -59,11 +60,11 @@ function AdminAccounts({ me }: { me: Me }) {
   const admins = q.data?.items.filter(isAdminAccount) ?? [];
   return (
     <>
-      <PageTitle aside={me.role === "DEVELOPER" ? <Button onClick={() => setAdding((v) => !v)}>{t("adminAccounts.addAdmin")}</Button> : undefined}>
+      <PageTitle aside={canAddAdmins(me.role) ? <Button onClick={() => setAdding((v) => !v)}>{t("adminAccounts.addAdmin")}</Button> : undefined}>
         {t("adminAccounts.title")}
       </PageTitle>
       <Muted>{t("adminAccounts.hint")}</Muted>
-      {adding && me.role === "DEVELOPER" ? (
+      {adding && canAddAdmins(me.role) ? (
         <AddAdminPanel me={me} onPick={(user, o) => setPending({ user, role: o.role, preset: o.preset, label: optionLabel(o) })} />
       ) : null}
       <div className="my-4">

@@ -139,7 +139,7 @@
   "adminAccounts.applyRole": "Apply role",
   "adminAccounts.addAdmin": "Add admin",
   "adminAccounts.addTitle": "Add admin",
-  "adminAccounts.addHint": "Only developers can add admins. Find a member, choose a role, then enter a reason to apply.",
+  "adminAccounts.addHint": "Developers and super admins can add admins. Find a member, choose a role, then enter a reason to apply.",
   "adminAccounts.addSearch": "Find member by name or contact",
   "adminAccounts.addNone": "No results.",
   "adminAccounts.addPick": "Select",

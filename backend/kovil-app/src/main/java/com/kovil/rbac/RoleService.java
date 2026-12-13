@@ -39,6 +39,7 @@ public class RoleService {
   public void grant(Actor actor, UUID targetPublicId, Role role) {
     long target = resolve(targetPublicId);
     RoleGuard.check(actor, target, role);
+    RoleGuard.checkTarget(actor, roles.rolesOf(target));
     if (roles.grant(target, role, actor.userId())) {
       record(actor, "role.granted", targetPublicId, null, roleJson(role));
     }
@@ -48,6 +49,7 @@ public class RoleService {
   public void revoke(Actor actor, UUID targetPublicId, Role role) {
     long target = resolve(targetPublicId);
     RoleGuard.check(actor, target, role);
+    RoleGuard.checkTarget(actor, roles.rolesOf(target));
     if (roles.revoke(target, role)) {
       if (role == Role.STAFF && roles.presetOf(target).isPresent()) {
         roles.setPreset(target, Optional.empty(), actor.userId());
@@ -73,8 +75,10 @@ public class RoleService {
   @Transactional
   public void replace(Actor actor, UUID targetPublicId, Role next, Optional<StaffPreset> preset) {
     long target = resolve(targetPublicId);
-    Optional<Role> previous = primary(roles.rolesOf(target));
+    List<Role> held = roles.rolesOf(target);
+    Optional<Role> previous = primary(held);
     RoleGuard.check(actor, target, next);
+    RoleGuard.checkTarget(actor, held);
     Optional<Role> strip = previous.filter(p -> p != next && p != Role.CUSTOMER);
     if (strip.isPresent()) {
       RoleGuard.check(actor, target, strip.get());

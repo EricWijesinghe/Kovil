@@ -4,6 +4,9 @@ import { isConsoleRole, mayEditUserRole, type Role } from "./policy";
 /** Admin accounts are the users holding a console role (STAFF, ADMIN, DEVELOPER). */
 export const isAdminAccount = (u: AdminUser): boolean => isConsoleRole(u.role);
 
+/** DEVELOPER and ADMIN (총괄) may add admin and staff accounts (spec default 7); the server re-checks. */
+export const canAddAdmins = (role: Role): boolean => role === "DEVELOPER" || role === "ADMIN";
+
 export type StaffPreset = "REVIEW" | "CS";
 
 /** One grant an account can be moved to: a role, plus a preset when the role is STAFF. */

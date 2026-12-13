@@ -1,4 +1,4 @@
-import { accountRoleLabelKey, auditActionKey, grantableRoleOptions, isAdminAccount, optionKey } from "./adminAccounts";
+import { accountRoleLabelKey, auditActionKey, canAddAdmins, grantableRoleOptions, isAdminAccount, optionKey } from "./adminAccounts";
 import type { AdminUser, Me } from "../api/types";
 
 const user = (over: Partial<AdminUser>): AdminUser => ({
@@ -42,8 +42,13 @@ describe("grantableRoleOptions", () => {
     expect(keys(me("DEVELOPER"), user({ role: "STAFF", staffPreset: "CS" }))).not.toContain("STAFF:CS");
   });
 
-  it("never lets ADMIN grant ADMIN or DEVELOPER, but presets and FINANCE are open", () => {
-    expect(keys(me("ADMIN"), user({ role: "STAFF" }))).toEqual(["STAFF:REVIEW", "STAFF:CS", "FINANCE"]);
+  it("lets ADMIN add admins, presets and FINANCE, but never grant DEVELOPER", () => {
+    expect(keys(me("ADMIN"), user({ role: "STAFF" }))).toEqual(["STAFF:REVIEW", "STAFF:CS", "FINANCE", "ADMIN"]);
+  });
+
+  it("never lets ADMIN change a peer ADMIN or a DEVELOPER account", () => {
+    expect(keys(me("ADMIN"), user({ role: "ADMIN" }))).toEqual([]);
+    expect(keys(me("ADMIN"), user({ role: "DEVELOPER" }))).toEqual([]);
   });
 
   it("never lets anyone change their own role", () => {
@@ -66,5 +71,14 @@ describe("auditActionKey", () => {
 
   it("never exposes an unknown raw code", () => {
     expect(auditActionKey("some.internal.code")).toBe("audit.action.other");
+  });
+});
+
+describe("canAddAdmins", () => {
+  it("lets DEVELOPER and ADMIN (총괄) add admins, nobody else", () => {
+    expect(canAddAdmins("DEVELOPER")).toBe(true);
+    expect(canAddAdmins("ADMIN")).toBe(true);
+    expect(canAddAdmins("FINANCE")).toBe(false);
+    expect(canAddAdmins("STAFF")).toBe(false);
   });
 });

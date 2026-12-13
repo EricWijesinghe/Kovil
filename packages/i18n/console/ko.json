@@ -139,7 +139,7 @@
   "adminAccounts.applyRole": "역할 적용",
   "adminAccounts.addAdmin": "관리자 추가",
   "adminAccounts.addTitle": "관리자 추가",
-  "adminAccounts.addHint": "관리자 추가는 개발자만 할 수 있어요. 회원을 찾아 역할을 고르면 사유 입력 후 적용돼요.",
+  "adminAccounts.addHint": "관리자 추가는 개발자와 총괄만 할 수 있어요. 회원을 찾아 역할을 고르면 사유 입력 후 적용돼요.",
   "adminAccounts.addSearch": "이름 또는 연락처로 회원 찾기",
   "adminAccounts.addNone": "검색 결과가 없어요.",
   "adminAccounts.addPick": "선택",

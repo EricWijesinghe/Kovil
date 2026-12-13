@@ -46,11 +46,11 @@ class RoleServiceReplaceTest {
   }
 
   @Test
-  void adminCannotReplaceWithAdminAndNothingIsWritten() {
+  void adminCannotReplaceWithDeveloperAndNothingIsWritten() {
     when(roles.rolesOf(TARGET_ID)).thenReturn(List.of(Role.STAFF));
     Actor admin = new Actor(ADMIN_ID, Set.of(Role.ADMIN));
 
-    assertThatThrownBy(() -> service.replace(admin, TARGET, Role.ADMIN))
+    assertThatThrownBy(() -> service.replace(admin, TARGET, Role.DEVELOPER))
         .isInstanceOf(ProblemException.class);
     verify(roles, never()).grant(anyLong(), any(), any());
     verify(roles, never()).revoke(anyLong(), any());
