@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chipLabel, insertReply, newReplyError, QUICK_REPLY_MAX } from "./quickReplies";
+import { chipLabel, insertReply, newReplyError, QUICK_REPLY_MAX } from "./quickReplyRules";
 
 describe("quick replies", () => {
   it("labels chips with a short first line", () => {
