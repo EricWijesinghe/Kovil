@@ -3,6 +3,8 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { useT } from "../i18n";
+import { EARN_RATES } from "../points/pointsModel";
+import { reviewRuleParams } from "../points/reviewPointsRule";
 import { confirmMyPurchase } from "./api";
 
 /**
@@ -55,9 +57,16 @@ export function PurchaseConfirmButton({
           {t("purchase.confirmBody")}
         </Txt>
         <Txt variant="bodyLg">{t("purchase.sheetWarn")}</Txt>
-        <Txt variant="caption" dim>
-          {t("purchase.reviewPoints")}
-        </Txt>
+        <View style={{ gap: space.xs }}>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", gap: space.md }}>
+            <Txt variant="body">{t("points.earnTable.review")}</Txt>
+            <Txt variant="bodyLg" style={{ flexShrink: 1 }}>{t("pointsRule.reviewShort", reviewRuleParams())}</Txt>
+          </View>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", gap: space.md }}>
+            <Txt variant="body">{t("points.earnTable.ootd")}</Txt>
+            <Txt variant="bodyLg">{t("points.earnTable.amount", { points: EARN_RATES.ootd.toLocaleString("en-US") })}</Txt>
+          </View>
+        </View>
         <View style={{ gap: space.sm }}>
           <Button label={t("purchase.notYet")} kind="glass" onPress={() => setOpen(false)} />
           <Button label={t("purchase.confirmAction")} kind="primary" busy={busy} onPress={() => void run()} />

@@ -3928,7 +3928,7 @@
   "order.delivered.on": "{date} 배송 완료",
   "purchase.autoConfirmOn": "{date}에 자동 구매확정",
   "purchase.sheetWarn": "구매확정 후에는 교환과 반품을 할 수 없어요.",
-  "purchase.reviewPoints": "구매확정 후 리뷰를 쓰면 적립: 20자 이상 100P, 사진 포함 500P, OOTD 1000P.",
+  "purchase.reviewPoints": "구매확정 후 리뷰를 쓰면 결제 금액의 5%, 최대 1,000P를 드려요.",
   "purchase.notYet": "아직이요",
   "purchase.confirmAction": "구매확정",
   "launchAd": {

@@ -8,6 +8,7 @@ import { MIN_USE_POINTS } from "../../../src/checkout/pointsMath";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
 import { EARN_RATES, filterHistory, type PointsFilter } from "../../../src/points/pointsModel";
+import { reviewRuleParams } from "../../../src/points/reviewPointsRule";
 
 type State =
   | { status: "loading" }
@@ -46,11 +47,11 @@ export default function PointsScreen() {
   if (state.status === "error") return <Screen><Failed text={t("points.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
   const { balance: b, history } = state;
   const rows = filterHistory(history, filter);
+  // Review points follow the paid amount (관-02), so the review row states the rule, not a fixed number.
   const earnRows = [
-    { key: "review", label: t("points.earnTable.review"), points: EARN_RATES.review },
-    { key: "photoReview", label: t("points.earnTable.photoReview"), points: EARN_RATES.photoReview },
-    { key: "ootd", label: t("points.earnTable.ootd"), points: EARN_RATES.ootd },
-    { key: "comment", label: t("points.earnTable.comment"), points: EARN_RATES.comment },
+    { key: "review", label: t("points.earnTable.review"), value: t("pointsRule.reviewShort", reviewRuleParams()) },
+    { key: "ootd", label: t("points.earnTable.ootd"), value: t("points.earnTable.amount", { points: EARN_RATES.ootd.toLocaleString() }) },
+    { key: "comment", label: t("points.earnTable.comment"), value: t("points.earnTable.amount", { points: EARN_RATES.comment.toLocaleString() }) },
   ];
   return (
     <Screen>
@@ -73,7 +74,7 @@ export default function PointsScreen() {
       <Txt variant="caption" dim>{t("points.earnTable.title")}</Txt>
       <GlassCard>
         {earnRows.map((row) => (
-          <Txt key={row.key}>{row.label} · {t("points.earnTable.amount", { points: row.points.toLocaleString() })}</Txt>
+          <Txt key={row.key}>{row.label} · {row.value}</Txt>
         ))}
       </GlassCard>
       <Txt variant="caption" dim>{t("points.historyTitle")}</Txt>

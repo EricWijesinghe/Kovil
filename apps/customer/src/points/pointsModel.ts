@@ -2,8 +2,11 @@ import type { PointsHistoryItem, PointsKind } from "../api/points";
 
 export type PointsFilter = "ALL" | "EARNED" | "USED" | "EXPIRED";
 
-/** Earn amounts in P. Mirrors LoyaltyPointsProperties defaults; no API exposes them yet. */
-export const EARN_RATES = { review: 100, photoReview: 500, ootd: 1000, comment: 10 } as const;
+/**
+ * Fixed earn amounts in P (points policy defaults; no API exposes them yet). Review points are not
+ * fixed: they follow the paid amount, see reviewPointsRule.ts (관-02).
+ */
+export const EARN_RATES = { ootd: 1000, comment: 10 } as const;
 
 export function matchesFilter(kind: PointsKind, filter: PointsFilter): boolean {
   switch (filter) {

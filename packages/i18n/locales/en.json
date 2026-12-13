@@ -3928,7 +3928,7 @@
   "order.delivered.on": "Delivered {date}",
   "purchase.autoConfirmOn": "Auto-confirms on {date}",
   "purchase.sheetWarn": "After you confirm, exchanges and returns are not possible.",
-  "purchase.reviewPoints": "Write a review after confirming: 100P for 20+ characters, 500P with photos, 1000P for an OOTD post.",
+  "purchase.reviewPoints": "Write a review after confirming: you earn 5% of what you paid, up to 1,000P.",
   "purchase.notYet": "Not yet",
   "purchase.confirmAction": "Confirm",
   "launchAd": {
