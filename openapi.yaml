@@ -9760,6 +9760,18 @@ components:
           enum:
           - ACTIVE
           - PAUSED
+        audience:
+          type: string
+          enum: [ALL, SURVEY_COMPLETE, SELLER]
+          description: 대상. SELLER scopes the coupon to sellerUserId's products (KOVIL-funded).
+        issuedCount:
+          type: integer
+          format: int64
+          description: Wallet copies issued (발급). Admin list only; 0 elsewhere.
+        costKrw:
+          type: integer
+          format: int64
+          description: Committed discount KRW borne by KOVIL (비용). Admin list only; 0 elsewhere.
     CreatedCoupon:
       type: object
       properties:
@@ -9810,6 +9822,11 @@ components:
           - integer
           - 'null'
           minimum: 1
+        audience:
+          type: string
+          enum: [ALL, SURVEY_COMPLETE, SELLER]
+          default: ALL
+          description: 대상. SURVEY_COMPLETE coupons are issued when the style survey is finished, never by code; SELLER needs sellerUserId.
           maximum: 100
         capKrw:
           type:

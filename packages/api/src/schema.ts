@@ -6828,6 +6828,21 @@ export interface components {
             redeemedCount?: number;
             /** @enum {string} */
             status?: "ACTIVE" | "PAUSED";
+            /**
+             * @description 대상. SELLER scopes the coupon to sellerUserId's products (KOVIL-funded).
+             * @enum {string}
+             */
+            audience?: "ALL" | "SURVEY_COMPLETE" | "SELLER";
+            /**
+             * Format: int64
+             * @description Wallet copies issued (발급). Admin list only; 0 elsewhere.
+             */
+            issuedCount?: number;
+            /**
+             * Format: int64
+             * @description Committed discount KRW borne by KOVIL (비용). Admin list only; 0 elsewhere.
+             */
+            costKrw?: number;
         };
         CreatedCoupon: {
             coupon?: components["schemas"]["CouponView"];
@@ -6847,6 +6862,12 @@ export interface components {
             /** Format: int64 */
             valueKrw?: number | null;
             percent?: number | null;
+            /**
+             * @description 대상. SURVEY_COMPLETE coupons are issued when the style survey is finished, never by code; SELLER needs sellerUserId.
+             * @default ALL
+             * @enum {string}
+             */
+            audience: "ALL" | "SURVEY_COMPLETE" | "SELLER";
             /** Format: int64 */
             capKrw?: number | null;
             /**

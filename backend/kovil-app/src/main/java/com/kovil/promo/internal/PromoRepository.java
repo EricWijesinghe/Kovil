@@ -3,7 +3,9 @@ package com.kovil.promo.internal;
 import com.kovil.shared.id.Ids;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -121,9 +123,9 @@ class PromoRepository {
     jdbc.sql(
             "INSERT INTO promo_coupon (id, code_hash, name, funding, seller_user_id, kind, value_krw,"
                 + " percent, cap_krw, min_spend_krw, starts_at, ends_at, per_user_limit, total_quota,"
-                + " created_at, issuance_mode, needs_review) VALUES (:id, :hash, :name, :funding,"
-                + " :seller, :kind, :value, :pct, :cap, :min, :starts, :ends, :perUser, :quota,"
-                + " :created, :mode, :review)")
+                + " created_at, issuance_mode, needs_review, audience) VALUES (:id, :hash, :name,"
+                + " :funding, :seller, :kind, :value, :pct, :cap, :min, :starts, :ends, :perUser,"
+                + " :quota, :created, :mode, :review, :audience)")
         .param("id", id)
         .param("hash", codeHash)
         .param("name", s.name())
@@ -141,6 +143,7 @@ class PromoRepository {
         .param("created", Timestamp.from(createdAt))
         .param("mode", s.issuanceMode())
         .param("review", s.needsReview())
+        .param("audience", s.audience())
         .update();
   }
 
@@ -193,6 +196,41 @@ class PromoRepository {
         .param("now", Timestamp.from(now))
         .query((rs, n) -> CouponRow.from(rs))
         .list();
+  }
+
+  /** Live, active coupons for one 대상 (e.g. SURVEY_COMPLETE), soonest-ending first. */
+  List<CouponRow> liveForAudience(String audience, Instant now) {
+    return jdbc.sql(
+            "SELECT "
+                + CouponRow.COLUMNS
+                + " FROM promo_coupon c WHERE c.audience = :audience AND c.status = 'ACTIVE'"
+                + " AND c.starts_at <= :now AND c.ends_at > :now ORDER BY c.ends_at")
+        .param("audience", audience)
+        .param("now", Timestamp.from(now))
+        .query((rs, n) -> CouponRow.from(rs))
+        .list();
+  }
+
+  /** 발급 (wallet count) and 비용 (committed discount KRW) per coupon, for the admin status table. */
+  Map<UUID, long[]> issuedAndCost(List<UUID> couponIds) {
+    if (couponIds.isEmpty()) {
+      return Map.of();
+    }
+    Map<UUID, long[]> out = new HashMap<>();
+    jdbc.sql(
+            "SELECT c.id,"
+                + " (SELECT count(*) FROM promo_wallet w WHERE w.coupon_id = c.id) AS issued,"
+                + " (SELECT COALESCE(sum(r.discount_krw), 0) FROM promo_redemption r"
+                + " WHERE r.coupon_id = c.id AND r.state = 'COMMITTED') AS cost"
+                + " FROM promo_coupon c WHERE c.id IN (:ids)")
+        .param("ids", couponIds)
+        .query(
+            rs -> {
+              out.put(
+                  rs.getObject("id", UUID.class),
+                  new long[] {rs.getLong("issued"), rs.getLong("cost")});
+            });
+    return out;
   }
 
   List<CouponRow> listNeedingReview(int limit) {

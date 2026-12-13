@@ -3,6 +3,8 @@ import type { ApiClient } from "./client";
 // Contract: docs/openapi-pending/promo.yaml (F05-04 / F15-02). Routes are live once that fragment merges.
 export type CouponFunding = "PLATFORM" | "SELLER";
 export type CouponKind = "FIXED" | "PERCENT";
+/** 대상: 전체 회원, 설문 완료 회원, 판매자 상품. */
+export type CouponAudience = "ALL" | "SURVEY_COMPLETE" | "SELLER";
 export type CouponStatus = "ACTIVE" | "PAUSED" | "STOPPED";
 
 export interface CouponView {
@@ -21,12 +23,18 @@ export interface CouponView {
   totalQuota: number | null;
   redeemedCount: number;
   status: CouponStatus;
+  audience: CouponAudience;
+  /** Wallet copies issued (발급); admin list only. */
+  issuedCount: number;
+  /** Committed discount KRW borne by KOVIL (비용); admin list only. */
+  costKrw: number;
 }
 
 export interface CreateCouponRequest {
   name: string;
   code?: string;
   funding: CouponFunding;
+  audience?: CouponAudience;
   sellerUserId?: number;
   kind: CouponKind;
   valueKrw?: number;

@@ -28,7 +28,52 @@ record CouponRow(
     String issuanceMode,
     boolean issuanceOpen,
     boolean needsReview,
-    List<UUID> targetProductIds) {
+    List<UUID> targetProductIds,
+    String audience) {
+
+  /** Rows built before 대상 existed (tests, seller coupons) are for everyone. */
+  CouponRow(
+      UUID id,
+      String name,
+      String funding,
+      Long sellerUserId,
+      String kind,
+      Long valueKrw,
+      Integer percent,
+      Long capKrw,
+      long minSpendKrw,
+      Instant startsAt,
+      Instant endsAt,
+      int perUserLimit,
+      Integer totalQuota,
+      int redeemedCount,
+      String status,
+      String issuanceMode,
+      boolean issuanceOpen,
+      boolean needsReview,
+      List<UUID> targetProductIds) {
+    this(
+        id,
+        name,
+        funding,
+        sellerUserId,
+        kind,
+        valueKrw,
+        percent,
+        capKrw,
+        minSpendKrw,
+        startsAt,
+        endsAt,
+        perUserLimit,
+        totalQuota,
+        redeemedCount,
+        status,
+        issuanceMode,
+        issuanceOpen,
+        needsReview,
+        targetProductIds,
+        "ALL");
+  }
 
   static final String COLUMNS = columns("c.ends_at");
 
@@ -39,6 +84,7 @@ record CouponRow(
         + endsAt
         + " AS ends_at, c.per_user_limit, c.total_quota,"
         + " c.redeemed_count, c.status, c.issuance_mode, c.issuance_open, c.needs_review,"
+        + " c.audience,"
         + " ARRAY(SELECT t.product_public_id FROM promo_coupon_product t"
         + " WHERE t.coupon_id = c.id) AS target_products";
   }
@@ -63,7 +109,8 @@ record CouponRow(
         rs.getString("issuance_mode"),
         rs.getBoolean("issuance_open"),
         rs.getBoolean("needs_review"),
-        targets(rs.getArray("target_products")));
+        targets(rs.getArray("target_products")),
+        rs.getString("audience"));
   }
 
   private static List<UUID> targets(Array array) throws SQLException {

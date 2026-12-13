@@ -24,7 +24,8 @@ record CouponSpec(
     Integer totalQuota,
     String issuanceMode,
     List<UUID> targetProductIds,
-    boolean needsReview) {
+    boolean needsReview,
+    String audience) {
 
   private static final int MAX_NAME = 120;
   private static final int MAX_PERCENT = 100;
@@ -34,6 +35,9 @@ record CouponSpec(
   static final int REVIEW_PERCENT = 70;
 
   private static final String DEFAULT_MODE = "CLAIM";
+
+  /** 대상: 전체 회원, 설문 완료 회원, or one seller's products (KOVIL-funded either way). */
+  static final List<String> AUDIENCES = List.of("ALL", "SURVEY_COMPLETE", "SELLER");
 
   static CouponSpec of(CreateCouponRequest r) {
     require(
@@ -57,7 +61,9 @@ record CouponSpec(
             r.totalQuota(),
             r.issuanceMode() == null ? DEFAULT_MODE : r.issuanceMode(),
             r.targetProductIds() == null ? List.of() : List.copyOf(r.targetProductIds()),
-            "PERCENT".equals(r.kind()) && r.percent() != null && r.percent() > REVIEW_PERCENT);
+            "PERCENT".equals(r.kind()) && r.percent() != null && r.percent() > REVIEW_PERCENT,
+            r.audience() == null ? "ALL" : r.audience());
+    require(AUDIENCES.contains(spec.audience), "audience must be ALL, SURVEY_COMPLETE or SELLER");
     spec.checkFunding();
     spec.checkDiscount();
     require(
@@ -73,8 +79,10 @@ record CouponSpec(
     require(
         "PLATFORM".equals(funding) || "SELLER".equals(funding),
         "funding must be PLATFORM or SELLER");
-    boolean seller = "SELLER".equals(funding);
-    require(seller == (sellerUserId != null), "sellerUserId is required for SELLER funding only");
+    boolean seller = "SELLER".equals(funding) || "SELLER".equals(audience);
+    require(
+        seller == (sellerUserId != null),
+        "sellerUserId is required for SELLER funding or the SELLER audience only");
   }
 
   private void checkDiscount() {

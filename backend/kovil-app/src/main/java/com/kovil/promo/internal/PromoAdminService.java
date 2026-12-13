@@ -14,6 +14,7 @@ import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DuplicateKeyException;
@@ -48,7 +49,11 @@ public class PromoAdminService {
 
   @Transactional(readOnly = true)
   public List<CouponView> list() {
-    return repo.listAll(LIST_LIMIT).stream().map(PromoAdminService::toView).toList();
+    List<CouponRow> rows = repo.listAll(LIST_LIMIT);
+    Map<UUID, long[]> stats = repo.issuedAndCost(rows.stream().map(CouponRow::id).toList());
+    return rows.stream()
+        .map(c -> toView(c, stats.getOrDefault(c.id(), new long[] {0L, 0L})))
+        .toList();
   }
 
   /** Returns the plain code once. Generated when the request carries none. */
@@ -75,7 +80,12 @@ public class PromoAdminService {
           "A coupon with this code already exists");
     }
     repo.insertTargets(id, spec.targetProductIds());
-    audit(actor, "COUPON_CREATED", id, null, "{\"funding\":\"" + spec.funding() + "\"}");
+    audit(
+        actor,
+        "COUPON_CREATED",
+        id,
+        null,
+        "{\"funding\":\"" + spec.funding() + "\",\"audience\":\"" + spec.audience() + "\"}");
     CouponView view = toView(repo.findById(id).orElseThrow());
     return new CreatedCoupon(view, code);
   }
@@ -185,6 +195,11 @@ public class PromoAdminService {
   }
 
   static CouponView toView(CouponRow c) {
+    return toView(c, new long[] {0L, 0L});
+  }
+
+  /** stats = {issued wallet count, committed discount KRW}. */
+  static CouponView toView(CouponRow c, long[] stats) {
     return new CouponView(
         c.id(),
         c.name(),
@@ -204,6 +219,9 @@ public class PromoAdminService {
         c.issuanceMode(),
         c.issuanceOpen(),
         c.needsReview(),
-        c.targetProductIds());
+        c.targetProductIds(),
+        c.audience(),
+        stats[0],
+        stats[1]);
   }
 }

@@ -1642,7 +1642,7 @@
     },
     "admin": {
       "title": "Coupons",
-      "create": "New coupon",
+      "create": "Start issuing",
       "name": "Name",
       "code": "Code (blank to generate)",
       "funding": "Funding",
@@ -1688,6 +1688,21 @@
         "dates": "End must be after start",
         "perUserLimit": "Per-user limit must be above 0",
         "totalQuota": "Total quota must be above 0"
+      },
+      "newTitle": "New coupon",
+      "statusTitle": "Issued and used",
+      "audience": "Audience",
+      "audienceLabel": {
+        "ALL": "All members",
+        "SURVEY_COMPLETE": "Members who finished the survey",
+        "SELLER": "One seller's products"
+      },
+      "audienceSurveyHint": "Issued automatically when a member finishes the style survey. Not claimable by code.",
+      "col": {
+        "coupon": "Coupon",
+        "issued": "Issued",
+        "used": "Used",
+        "cost": "Cost"
       }
     },
     "review": {

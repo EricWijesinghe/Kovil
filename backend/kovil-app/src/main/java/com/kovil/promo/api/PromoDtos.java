@@ -42,7 +42,10 @@ public final class PromoDtos {
       String issuanceMode,
       boolean issuanceOpen,
       boolean needsReview,
-      List<UUID> targetProductIds) {}
+      List<UUID> targetProductIds,
+      String audience,
+      long issuedCount,
+      long costKrw) {}
 
   /** A seller coupon shown on the store page: what a buyer can claim, follow or receive. */
   public record StoreCoupon(
@@ -86,7 +89,45 @@ public final class PromoDtos {
       Integer perUserLimit,
       Integer totalQuota,
       String issuanceMode,
-      List<UUID> targetProductIds) {}
+      List<UUID> targetProductIds,
+      String audience) {
+
+    /** Pre-audience shape: audience defaults to ALL (전체 회원). */
+    public CreateCouponRequest(
+        String name,
+        String code,
+        String funding,
+        Long sellerUserId,
+        String kind,
+        Long valueKrw,
+        Integer percent,
+        Long capKrw,
+        Long minSpendKrw,
+        Instant startsAt,
+        Instant endsAt,
+        Integer perUserLimit,
+        Integer totalQuota,
+        String issuanceMode,
+        List<UUID> targetProductIds) {
+      this(
+          name,
+          code,
+          funding,
+          sellerUserId,
+          kind,
+          valueKrw,
+          percent,
+          capKrw,
+          minSpendKrw,
+          startsAt,
+          endsAt,
+          perUserLimit,
+          totalQuota,
+          issuanceMode,
+          targetProductIds,
+          null);
+    }
+  }
 
   public record ClaimRequest(String code) {}
 

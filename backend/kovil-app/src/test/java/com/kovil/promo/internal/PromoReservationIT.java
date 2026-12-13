@@ -122,7 +122,8 @@ class PromoReservationIT extends PostgresIntegrationTest {
             quota,
             "CLAIM",
             List.of(),
-            false);
+            false,
+            "ALL");
     repo.insertCoupon(id, CouponCodes.hash(id.toString()), spec, NOW);
     return id;
   }

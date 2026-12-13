@@ -3,20 +3,22 @@ import { type ChangeEvent, useState } from "react";
 import { type CouponView, type CreatedCoupon } from "../api/promo";
 import { errorMessage } from "../api/errors";
 import { Gate } from "../ui/Gate";
-import { Button, Failed, Field, Loading, Muted, Panel, TabBar } from "../ui/primitives";
+import { Button, Failed, Field, Loading, Muted, Panel } from "../ui/primitives";
 import { t } from "../i18n/useT";
-import { type CouponForm, endsAtFromStart, parseUserIds, toCreateRequest, validateCouponForm } from "./couponRules";
+import { type CouponForm, endsAtFromStart, parseUserIds, toCreateRequest, usageLine, validateCouponForm } from "./couponRules";
 import { PROMO_QUERY_KEY as QUERY_KEY, promoApi } from "./promoClient";
-import { SellerCouponReview } from "./SellerCouponReview";
 
-type CouponTab = "all" | "seller";
+const AUDIENCES = ["ALL", "SURVEY_COMPLETE", "SELLER"] as const;
 const RELATIVE_VALIDITY_DAYS = 30;
 const EMPTY_FORM: CouponForm = {
-  name: "", code: "", funding: "PLATFORM", sellerUserId: "", kind: "FIXED", value: "", percent: "", cap: "",
+  name: "", code: "", audience: "ALL", sellerUserId: "", kind: "FIXED", value: "", percent: "", cap: "",
   minSpend: "", startsAt: "", endsAt: "", perUserLimit: "", totalQuota: "",
 };
 
-/** Coupon administration: define coupons, pause or resume, and auto-issue to users. */
+/**
+ * Prototype a-coupons: 새 쿠폰 (대상·정액/정률·최소 주문금액·기간·수량) and 발급·사용 현황. Coupons are issued by
+ * admins only and KOVIL bears the cost (seller coupons are phase 2).
+ */
 export function CouponAdminPanel() {
   return <Gate min="ADMIN">{() => <CouponAdmin />}</Gate>;
 }
@@ -24,23 +26,47 @@ export function CouponAdminPanel() {
 function CouponAdmin() {
   const list = useQuery({ queryKey: QUERY_KEY, queryFn: () => promoApi.list() });
   const [created, setCreated] = useState<CreatedCoupon | null>(null);
-  const [tab, setTab] = useState<CouponTab>("all");
   return (
-    <>
-      <TabBar label={t("promo.admin.title")} value={tab} onChange={setTab}
-        items={[{ key: "all", text: t("promo.review.tabAll") }, { key: "seller", text: t("promo.review.tabSeller") }]} />
-      {tab === "seller" ? <SellerCouponReview /> : null}
-      {tab === "all" ? (
-        <div className="flex flex-col gap-4">
-          <CouponCreateForm onCreated={setCreated} />
-          {created ? <Muted>{t("promo.admin.generatedCode", { code: created.code })}</Muted> : null}
+    <div className="flex flex-col gap-4">
+      <div className="grid gap-4 xl:grid-cols-2">
+        <CouponCreateForm onCreated={setCreated} />
+        <Panel>
+          <h2 className="mb-3 text-[15px] font-semibold text-ink">{t("promo.admin.statusTitle")}</h2>
           {list.isPending ? <Loading label={t("c.loading")} /> : null}
           {list.isError ? <Failed message={errorMessage(list.error)} retryLabel={t("c.retry")} onRetry={() => void list.refetch()} /> : null}
           {list.data?.length === 0 ? <Muted>{t("promo.admin.empty")}</Muted> : null}
-          {list.data?.map((c) => <CouponRow key={c.id} coupon={c} />)}
-        </div>
-      ) : null}
-    </>
+          {list.data && list.data.length > 0 ? <CouponStatusTable coupons={list.data} /> : null}
+        </Panel>
+      </div>
+      {created ? <Muted>{t("promo.admin.generatedCode", { code: created.code })}</Muted> : null}
+      {list.data?.map((c) => <CouponRow key={c.id} coupon={c} />)}
+    </div>
+  );
+}
+
+/** 발급·사용 현황: 쿠폰 / 발급 / 사용 / 비용. */
+function CouponStatusTable({ coupons }: { coupons: readonly CouponView[] }) {
+  return (
+    <table className="w-full text-sm">
+      <thead>
+        <tr className="border-b border-hairline text-left text-dim">
+          <th className="py-2 font-medium">{t("promo.admin.col.coupon")}</th>
+          <th className="py-2 text-right font-medium">{t("promo.admin.col.issued")}</th>
+          <th className="py-2 text-right font-medium">{t("promo.admin.col.used")}</th>
+          <th className="py-2 text-right font-medium">{t("promo.admin.col.cost")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {coupons.map((c) => (
+          <tr key={c.id} className="border-b border-hairline last:border-b-0">
+            <td className="py-2">{c.name}</td>
+            <td className="py-2 text-right tabular-nums">{c.issuedCount.toLocaleString("en-US")}</td>
+            <td className="py-2 text-right tabular-nums">{usageLine(c.redeemedCount, c.issuedCount)}</td>
+            <td className="py-2 text-right tabular-nums">₩{c.costKrw.toLocaleString("en-US")}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -67,16 +93,18 @@ function CouponCreateForm({ onCreated }: { onCreated: (c: CreatedCoupon) => void
   };
   return (
     <Panel>
+      <h2 className="mb-3 text-[15px] font-semibold text-ink">{t("promo.admin.newTitle")}</h2>
       <div className="grid grid-cols-2 gap-3">
         <Field label={t("promo.admin.name")} value={form.name} onChange={set("name")} />
         <Field label={t("promo.admin.code")} value={form.code} onChange={set("code")} />
         <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium text-ink">{t("promo.admin.funding")}</span>
-          {/* Admin-issued coupons are always Kovil-funded (A-11); seller coupons are reviewed on the seller tab. */}
-          <select className="glass min-h-11 px-3 text-ink" value="PLATFORM" disabled>
-            <option value="PLATFORM">{t("promo.admin.fundingPlatform")}</option>
+          <span className="font-medium text-ink">{t("promo.admin.audience")} <em className="not-italic text-brand">*</em></span>
+          <select className="glass min-h-11 px-3 text-ink" value={form.audience} onChange={set("audience")}>
+            {AUDIENCES.map((a) => <option key={a} value={a}>{t(`promo.admin.audienceLabel.${a}`)}</option>)}
           </select>
+          {form.audience === "SURVEY_COMPLETE" ? <Muted>{t("promo.admin.audienceSurveyHint")}</Muted> : null}
         </label>
+        {form.audience === "SELLER" ? <Field label={t("promo.admin.sellerUserId")} inputMode="numeric" value={form.sellerUserId} onChange={set("sellerUserId")} /> : null}
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium text-ink">{t("promo.admin.kind")}</span>
           <select className="glass min-h-11 px-3 text-ink" value={form.kind} onChange={set("kind")}>
@@ -101,7 +129,7 @@ function CouponCreateForm({ onCreated }: { onCreated: (c: CreatedCoupon) => void
       {errors.length > 0 ? <Muted>{errors.map((k) => t(`promo.admin.error.${k}`)).join(", ")}</Muted> : null}
       {create.isError ? <Muted>{errorMessage(create.error)}</Muted> : null}
       <div className="mt-3">
-        <Button variant="accent" onClick={submit} disabled={create.isPending}>{t("promo.admin.create")}</Button>
+        <Button onClick={submit} disabled={create.isPending}>{t("promo.admin.create")}</Button>
       </div>
     </Panel>
   );
@@ -125,7 +153,7 @@ function CouponRow({ coupon }: { coupon: CouponView }) {
     <Panel>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-medium text-ink">{coupon.name} · {t(`promo.admin.fundingLabel.${coupon.funding}`)} · {t(`promo.admin.kindLabel.${coupon.kind}`)}</p>
+          <p className="font-medium text-ink">{coupon.name} · {t(`promo.admin.audienceLabel.${coupon.audience}`)} · {t(`promo.admin.kindLabel.${coupon.kind}`)}</p>
           <Muted>{t("promo.admin.redeemed", { used: coupon.redeemedCount, quota: coupon.totalQuota ?? "∞" })} · {coupon.status}</Muted>
         </div>
         {coupon.status !== "STOPPED" ? (
