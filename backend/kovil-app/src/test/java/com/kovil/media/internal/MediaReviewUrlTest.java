@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import com.kovil.media.api.MediaApi;
 import com.kovil.media.api.MediaApi.ReviewUrl;
 import com.kovil.media.api.MediaPurpose;
+import com.kovil.media.api.OpenSellerApplicationQuery;
 import com.kovil.media.internal.MediaRepository.MediaRow;
 import com.kovil.shared.ratelimit.RateLimiter;
 import java.time.Clock;
@@ -53,7 +54,8 @@ class MediaReviewUrlTest {
             props,
             mock(RateLimiter.class),
             clock,
-            new MediaViews(storage, props, clock));
+            new MediaViews(storage, props, clock),
+            mock(OpenSellerApplicationQuery.class));
   }
 
   @Test
