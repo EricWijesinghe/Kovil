@@ -1,3 +1,5 @@
+import { SellerApiError } from "../apiError";
+import { parseWholeNumber } from "../productRules";
 import type { CategoryNode } from "./registrationApi";
 
 export interface LeafCategory {
@@ -21,6 +23,8 @@ export interface RegBasic {
   readonly categoryId: string;
   readonly categorySlug: string;
   readonly categoryPath: string;
+  /** 판매가 (prototype s-reg-1), raw input. */
+  readonly priceKrw: string;
   readonly description: string;
 }
 
@@ -42,17 +46,19 @@ export interface RegAttributeSpec {
   readonly required: boolean;
 }
 
-export const EMPTY_BASIC: RegBasic = { title: "", brand: "", categoryId: "", categorySlug: "", categoryPath: "", description: "" };
+export const EMPTY_BASIC: RegBasic = { title: "", brand: "", categoryId: "", categorySlug: "", categoryPath: "", priceKrw: "", description: "" };
 
-export type BasicProblem = "title" | "titleTooLong" | "brandTooLong" | "descriptionTooLong" | "category";
+export type BasicProblem = "title" | "titleTooLong" | "brandTooLong" | "descriptionTooLong" | "category" | "price";
 
-/** First basic-info rule the form breaks, or null. Title and category are required. */
+/** First basic-info rule the form breaks, or null. Title, category and a positive whole price are required. */
 export function basicProblem(basic: RegBasic): BasicProblem | null {
   if (basic.title.trim() === "") return "title";
   if (basic.title.trim().length > REG_TITLE_MAX) return "titleTooLong";
   if (basic.brand.trim().length > REG_BRAND_MAX) return "brandTooLong";
   if (basic.description.length > REG_DESCRIPTION_MAX) return "descriptionTooLong";
   if (basic.categoryId === "") return "category";
+  const price = parseWholeNumber(basic.priceKrw);
+  if (price === null || price <= 0) return "price";
   return null;
 }
 
@@ -120,4 +126,12 @@ function isWholeInRange(raw: string, max: number): boolean {
   if (!/^\d+$/.test(trimmed)) return false;
   const value = Number(trimmed);
   return Number.isSafeInteger(value) && value <= max;
+}
+
+/** i18n suffix for a failed registration call. Unknown codes fall back to the generic message. */
+export function submitErrorKey(error: unknown): "illegal" | "validation" | "generic" {
+  if (!(error instanceof SellerApiError)) return "generic";
+  if (error.code === "ILLEGAL_TRANSITION") return "illegal";
+  if (error.code === "VALIDATION_FAILED") return "validation";
+  return "generic";
 }

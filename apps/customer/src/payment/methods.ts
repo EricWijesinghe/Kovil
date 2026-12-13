@@ -3,7 +3,7 @@ export type EasyPayProvider = "TOSSPAY" | "KAKAOPAY" | "NAVERPAY";
 
 export type PaySelection =
   | { method: "CARD" }
-  | { method: "VIRTUAL_ACCOUNT" }
+  | { method: "ACCOUNT_TRANSFER"; bank: string | null }
   | { method: "EASY_PAY"; provider: EasyPayProvider };
 
 /** Checkout method codes from GET /v1/payments/methods (payment_method_setting). */
@@ -19,13 +19,14 @@ export type PayMethodCode =
 export const DEFAULT_PAY_SELECTION: PaySelection = { method: "CARD" };
 
 /** Both card codes charge through the standard CARD path; the overseas-card distinction is kept by paymentNotice. */
-export const toSelection = (code: PayMethodCode): PaySelection => {
+export const toSelection = (code: PayMethodCode, bank: string | null = null): PaySelection => {
   switch (code) {
     case "KOREAN_CARD":
     case "OVERSEAS_CARD":
       return { method: "CARD" };
     case "BANK_TRANSFER":
-      return { method: "VIRTUAL_ACCOUNT" };
+      // MVP bank transfer is a real-time account transfer; a virtual account is phase 2 (plan 1.3).
+      return { method: "ACCOUNT_TRANSFER", bank };
     case "KAKAO_PAY":
       return { method: "EASY_PAY", provider: "KAKAOPAY" };
     case "NAVER_PAY":
@@ -35,6 +36,31 @@ export const toSelection = (code: PayMethodCode): PaySelection => {
     case "PAYPAL":
       throw new Error("PAYPAL_NOT_AVAILABLE");
   }
+};
+
+/** Toss v2 requestPayment method fields. Account transfer is Toss "TRANSFER"; the buyer confirms the bank in the PG window. */
+export const tossMethodFields = (selection: PaySelection): Record<string, unknown> => {
+  switch (selection.method) {
+    case "CARD":
+      return { method: "CARD" };
+    case "ACCOUNT_TRANSFER":
+      return { method: "TRANSFER" };
+    case "EASY_PAY":
+      return { method: "CARD", easyPay: { provider: selection.provider } };
+  }
+};
+
+/** Methods offered in the MVP checkout (prototype payBlk). Easy pays, PayPal and virtual account are phase 2. */
+const MVP_METHODS: readonly PayMethodCode[] = ["OVERSEAS_CARD", "KOREAN_CARD", "BANK_TRANSFER"];
+
+export const mvpMethods = <T extends { method: PayMethodCode }>(methods: readonly T[]): T[] =>
+  methods.filter((m) => MVP_METHODS.includes(m.method));
+
+/** Preselection limited to MVP methods: a phase-2 last-used method falls back to the overseas card, then the first MVP method. */
+export const mvpPreselect = (methods: readonly { method: PayMethodCode }[], preselected: PayMethodCode | null): PayMethodCode | null => {
+  const offered = orderMethods(mvpMethods(methods));
+  if (preselected && offered.some((m) => m.method === preselected)) return preselected;
+  return offered[0]?.method ?? null;
 };
 
 /** Pre-payment notice under the picker: overseas cards show the KRW charge and refund box (C-41), Korean cards and bank transfer one line (C-42). */

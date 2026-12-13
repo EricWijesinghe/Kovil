@@ -16,14 +16,19 @@ describe("auth validators", () => {
     expect(isKrMobile("02-123-4567")).toBe(false);
   });
 
-  it("checks email shape, six-digit codes and password length", () => {
+  it("checks email shape, six-digit codes and the password rule (8+ characters, letters and numbers)", () => {
     expect(isEmail("a@b.co")).toBe(true);
     expect(isEmail("nope")).toBe(false);
     expect(isOtpCode("123456")).toBe(true);
     expect(isOtpCode("12345")).toBe(false);
-    expect(isPassword("abcdefghij")).toBe(true);
-    expect(isPassword("abcdefghi")).toBe(false);
-    expect(passwordRules("short")).toEqual({ minLength: false });
+    expect(isPassword("abcdef12")).toBe(true);
+    expect(isPassword("abcde12")).toBe(false);
+    expect(isPassword("abcdefghij")).toBe(false);
+    expect(isPassword("1234567890")).toBe(false);
+    expect(isPassword("비밀번호1234")).toBe(true);
+    expect(passwordRules("short")).toEqual({ minLength: false, lettersAndNumbers: false });
+    expect(passwordRules("longer-words")).toEqual({ minLength: true, lettersAndNumbers: false });
+    expect(passwordRules("ab1")).toEqual({ minLength: false, lettersAndNumbers: true });
   });
 
   it("requires a real calendar date", () => {

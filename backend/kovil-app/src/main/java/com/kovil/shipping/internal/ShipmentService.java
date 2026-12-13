@@ -11,11 +11,11 @@ import com.kovil.shipping.api.PurchaseConfirmation;
 import com.kovil.shipping.api.ShipmentApi;
 import com.kovil.shipping.api.ShipmentStatus;
 import com.kovil.shipping.api.ShipmentView;
+import com.kovil.shipping.api.TrackingNumbers;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
-import java.util.regex.Pattern;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,8 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 /** Waybill registration, tracking updates and buyer-scoped listing. */
 @Service
 class ShipmentService implements ShipmentApi {
-
-  private static final Pattern TRACKING_NO = Pattern.compile("^[A-Za-z0-9-]{4,40}$");
 
   private final ShipmentRepository repo;
   private final ApplicationEventPublisher events;
@@ -49,7 +47,7 @@ class ShipmentService implements ShipmentApi {
   @Override
   @Transactional
   public void register(UUID sellerOrderId, CarrierCode carrier, String trackingNo) {
-    if (trackingNo == null || !TRACKING_NO.matcher(trackingNo).matches()) {
+    if (!TrackingNumbers.isValid(trackingNo)) {
       throw new ApiException(
           HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "trackingNo format invalid");
     }

@@ -100,6 +100,7 @@ public class EmailLinkService {
 
   /** Checks the password before consuming the link, so a weak choice keeps the link usable. */
   public void resetPassword(String raw, String password) {
+    PasswordPolicy.requireStrong(password);
     if (breached.isBreached(password)) {
       throw new ApiException(
           HttpStatus.BAD_REQUEST, ErrorCode.PASSWORD_BREACHED, "Password is too common");

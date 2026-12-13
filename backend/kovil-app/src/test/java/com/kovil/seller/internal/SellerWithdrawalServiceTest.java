@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -14,6 +15,7 @@ import com.kovil.audit.AuditEvent;
 import com.kovil.audit.AuditWriter;
 import com.kovil.seller.api.SellerClaimQuery;
 import com.kovil.seller.api.SellerOrderQuery;
+import com.kovil.seller.api.SellerWithdrawalCompleted;
 import com.kovil.seller.api.SellerWithdrawalRequested;
 import com.kovil.seller.api.SettlementHoldQuery;
 import com.kovil.shared.security.Actor;
@@ -21,7 +23,9 @@ import com.kovil.shared.security.Role;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
@@ -100,7 +104,7 @@ class SellerWithdrawalServiceTest {
 
   @Test
   void secondOpenRequestIsRefused() {
-    when(repo.findOpenSince(SELLER)).thenReturn(java.util.Optional.of(Instant.EPOCH));
+    when(repo.findFiled(SELLER)).thenReturn(Optional.of(filed("REQUESTED")));
 
     assertThatThrownBy(() -> service.request(ACTOR))
         .isInstanceOf(ApiException.class)
@@ -119,6 +123,91 @@ class SellerWithdrawalServiceTest {
         .isInstanceOf(ApiException.class)
         .extracting("code")
         .isEqualTo(ErrorCode.WITHDRAWAL_ALREADY_REQUESTED);
+  }
+
+  @Test
+  void requestIsRefusedAfterTheRequestWasCompleted() {
+    when(repo.findFiled(SELLER)).thenReturn(Optional.of(filed("COMPLETED")));
+
+    assertThatThrownBy(() -> service.request(ACTOR))
+        .isInstanceOf(ApiException.class)
+        .extracting("code")
+        .isEqualTo(ErrorCode.WITHDRAWAL_ALREADY_REQUESTED);
+    verify(repo, never()).insertRequested(any(), anyLong());
+  }
+
+  @Test
+  void hasFiledWithdrawalReflectsAnyRequest() {
+    assertThat(service.hasFiledWithdrawal(SELLER)).isFalse();
+    when(repo.findFiled(SELLER)).thenReturn(Optional.of(filed("COMPLETED")));
+
+    assertThat(service.hasFiledWithdrawal(SELLER)).isTrue();
+  }
+
+  @Test
+  void statusReportsRequestedWhileOpen() {
+    openCounts(0, 0, 0);
+    when(repo.findFiled(SELLER)).thenReturn(Optional.of(filed("REQUESTED")));
+
+    assertThat(service.status(SELLER).status()).isEqualTo("REQUESTED");
+  }
+
+  @Test
+  void completeClosesAnOpenRequestWhenNothingIsLeft() {
+    UUID id = UUID.randomUUID();
+    openCounts(0, 0, 0);
+    when(repo.findSellerOf(id)).thenReturn(Optional.of(SELLER));
+    when(repo.markCompleted(id)).thenReturn(true);
+    when(repo.findFiled(SELLER)).thenReturn(Optional.of(filed("COMPLETED")));
+
+    var view = service.complete(id, new Actor(1L, Set.of(Role.ADMIN)));
+
+    assertThat(view.status()).isEqualTo("COMPLETED");
+    verify(events).publishEvent(new SellerWithdrawalCompleted(SELLER));
+    verify(audit).append(argThat(e -> e.action().equals("SELLER_WITHDRAWAL_COMPLETED")));
+  }
+
+  @Test
+  void completeIsRefusedWhileItemsAreOpen() {
+    UUID id = UUID.randomUUID();
+    openCounts(1, 0, 0);
+    when(repo.findSellerOf(id)).thenReturn(Optional.of(SELLER));
+
+    assertThatThrownBy(() -> service.complete(id, new Actor(1L, Set.of(Role.ADMIN))))
+        .isInstanceOf(ApiException.class)
+        .extracting("code")
+        .isEqualTo(ErrorCode.WITHDRAWAL_BLOCKED);
+    verify(repo, never()).markCompleted(any());
+    verify(events, never()).publishEvent(any(SellerWithdrawalCompleted.class));
+  }
+
+  @Test
+  void completeOfANonOpenRequestIsRefused() {
+    UUID id = UUID.randomUUID();
+    when(repo.findSellerOf(id)).thenReturn(Optional.empty());
+
+    assertThatThrownBy(() -> service.complete(id, new Actor(1L, Set.of(Role.ADMIN))))
+        .isInstanceOf(ApiException.class)
+        .extracting("code")
+        .isEqualTo(ErrorCode.WITHDRAWAL_NOT_REQUESTED);
+  }
+
+  @Test
+  void completeLosingARaceIsRefused() {
+    UUID id = UUID.randomUUID();
+    openCounts(0, 0, 0);
+    when(repo.findSellerOf(id)).thenReturn(Optional.of(SELLER));
+    when(repo.markCompleted(id)).thenReturn(false);
+
+    assertThatThrownBy(() -> service.complete(id, new Actor(1L, Set.of(Role.ADMIN))))
+        .isInstanceOf(ApiException.class)
+        .extracting("code")
+        .isEqualTo(ErrorCode.WITHDRAWAL_NOT_REQUESTED);
+    verify(events, never()).publishEvent(any(SellerWithdrawalCompleted.class));
+  }
+
+  private static SellerWithdrawalRepository.Filed filed(String status) {
+    return new SellerWithdrawalRepository.Filed(UUID.randomUUID(), status, Instant.EPOCH);
   }
 
   private void openCounts(long o, long c, long h) {

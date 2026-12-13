@@ -28,11 +28,12 @@ class OrderShippedListener {
   }
 
   private static CarrierCode carrierOf(String code) {
-    try {
-      return CarrierCode.valueOf(code);
-    } catch (IllegalArgumentException e) {
-      throw new ApiException(
-          HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "carrierCode unsupported");
-    }
+    return CarrierCode.parse(code)
+        .orElseThrow(
+            () ->
+                new ApiException(
+                    HttpStatus.UNPROCESSABLE_CONTENT,
+                    ErrorCode.CARRIER_UNSUPPORTED,
+                    "carrierCode is not a supported carrier"));
   }
 }

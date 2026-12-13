@@ -7,9 +7,12 @@ import com.kovil.catalog.api.CatalogDtos.ProductListPage;
 import com.kovil.catalog.api.CatalogDtos.SizeConversionRow;
 import com.kovil.catalog.internal.CatalogQueryService;
 import com.kovil.catalog.internal.SizeConversion;
+import com.kovil.shared.web.ApiException;
+import com.kovil.shared.web.ErrorCode;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,11 +33,18 @@ public class CatalogController {
     this.service = service;
   }
 
-  /** Korean top size to US/EU/UK/JP reference ranges, for the seller preview and the size chart. */
-  @GetMapping("/size-conversions/tops")
+  /**
+   * Korean size to US/EU/UK/JP reference sizes for one table (tops, bottoms, shoes, underwear), for
+   * the seller preview and the size chart. Unknown tables are 404.
+   */
+  @GetMapping("/size-conversions/{kind}")
   @PreAuthorize("permitAll()")
-  public List<SizeConversionRow> sizeConversionTops() {
-    return SizeConversion.tops();
+  public List<SizeConversionRow> sizeConversions(@PathVariable String kind) {
+    return SizeConversion.SizeKind.fromPath(kind)
+        .map(SizeConversion::rows)
+        .orElseThrow(
+            () ->
+                new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Unknown size table"));
   }
 
   @GetMapping("/categories")

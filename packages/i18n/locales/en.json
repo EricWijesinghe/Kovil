@@ -520,7 +520,8 @@
       "EMAIL_TAKEN": "This email is already registered. Sign in instead.",
       "AGE_RESTRICTED": "Sign-up is available from age 14. Enter a valid date of birth (YYYY-MM-DD).",
       "CONSENT_REQUIRED": "Agree to the required terms to continue.",
-      "PASSWORD_TOO_SHORT": "Passwords need at least 10 characters.",
+      "PASSWORD_TOO_SHORT": "Use 8 or more characters with letters and numbers.",
+      "PASSWORD_WEAK": "Use 8 or more characters with letters and numbers.",
       "EMAIL_TAKEN_KAKAO": "This email is registered with Kakao.",
       "EMAIL_TAKEN_EMAIL_CODE": "This email signs in with an email code.",
       "EMAIL_LINK_INVALID": "This link is invalid or has expired. Request a new one.",
@@ -543,7 +544,8 @@
       "notAvailable": "Not available yet"
     },
     "rules": {
-      "minLength": "At least 10 characters"
+      "minLength": "8+ characters",
+      "lettersAndNumbers": "Letters and numbers"
     },
     "forgot": {
       "link": "Forgot password?",
@@ -1090,6 +1092,8 @@
         "salesReg": "Mail-order sales no.",
         "salesRegNone": "Not provided",
         "docs": "Documents",
+        "openDoc": "Open document",
+        "noFile": "No file uploaded",
         "docType": {
           "BUSINESS_REG": "Business registration",
           "SALES_REG": "Mail-order sales registration",
@@ -1530,6 +1534,9 @@
     }
   },
   "payment": {
+    "bank": {
+      "choose": "Choose your bank"
+    },
     "methodTitle": "Payment method",
     "method": {
       "card": "Card (domestic or foreign)",
@@ -2545,9 +2552,9 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "productsToday": "Products registered today",
-    "trackingAnomalies": "Tracking anomalies",
-    "chatsOverdue": "Overdue seller chats",
-    "claimMediation": "Claim mediation",
+    "trackingAnomalies": "Invoice anomalies",
+    "chatsOverdue": "Overdue chats",
+    "claimMediation": "Help-request claims",
     "anomaly": {
       "breakdown": "{missing} missing · {uncollected} uncollected · {other} other"
     }
@@ -2607,6 +2614,14 @@
     },
     "requestedTitle": "Leave request received",
     "requestedBody": "Requested on {date}. Your products stay hidden until the request is processed.",
+    "completedTitle": "Leave request completed",
+    "completedBody": "Completed on {date}. Your products stay hidden.",
+    "confirm": {
+      "title": "Leave the platform?",
+      "body": "Your products become invisible to shoppers as soon as you request. Admin processes the request after orders, claims and settlements are complete.",
+      "yes": "Yes, request to leave",
+      "no": "Not now"
+    },
     "submit": "Request to leave",
     "loadFailed": "Could not load the leave status.",
     "retry": "Try again",
@@ -3679,14 +3694,46 @@
     "invoice": {
       "save": "Save tracking ({count})",
       "empty": "No orders in preparation.",
-      "colCarrier": "Carrier code",
+      "colCarrier": "Carrier",
       "colTracking": "Tracking no.",
       "colResult": "Result",
       "invalid": {
-        "carrier": "Carrier code: lowercase letters, digits or _, 2-32 characters",
+        "carrier": "Select a carrier",
         "tracking": "Tracking no.: letters, digits or hyphens, 4-40 characters"
       },
-      "rejected": "Not saved · {code}"
+      "rejected": "Not saved · {reason}",
+      "carrierPlaceholder": "Select carrier",
+      "carriersError": "Could not load the carrier list.",
+      "reason": {
+        "CARRIER_UNSUPPORTED": "This carrier is not supported. Pick one from the list",
+        "TRACKING_NO_IN_USE": "This tracking number is already used on another order",
+        "ORDER_STATE_CONFLICT": "The order changed and can no longer take this. Refresh the list",
+        "VALIDATION_FAILED": "Check the carrier and tracking number",
+        "NOT_FOUND": "Order not found",
+        "NETWORK_ERROR": "Connection lost before saving. Try again",
+        "unknown": "Could not save. Try again shortly",
+        "TRACKING_NOT_FOUND": "Carrier tracking cannot find this number",
+        "TRACKING_LOOKUP_UNAVAILABLE": "Carrier tracking is briefly unavailable. Save again shortly"
+      },
+      "colStatus": "Status",
+      "status": {
+        "found": "Found by carrier",
+        "notFound": "Carrier tracking cannot find this number",
+        "unavailable": "Cannot check right now · checked again on save",
+        "checking": "Checking",
+        "typing": "Typing",
+        "dueSoon": "Due D-1",
+        "overdue": "Past due"
+      },
+      "banner": {
+        "done": "{count} orders moved to In transit.",
+        "failedTitle": "{count} could not be saved",
+        "failedBody": "Fix them and save again. The other {count} moved to In transit.",
+        "failedBodyNone": "Fix them and save again."
+      },
+      "result": {
+        "shipped": "Moved to In transit"
+      }
     },
     "cancels": {
       "loadError": "Could not load cancel requests.",
@@ -3812,7 +3859,7 @@
       "stepsLabel": "Registration steps",
       "steps": {
         "basic": "Basic info",
-        "options": "Options",
+        "options": "Options & sizes",
         "measure": "Measurements",
         "labelling": "Required labels",
         "images": "Images",
@@ -3838,8 +3885,11 @@
           "titleTooLong": "Product name must be 200 characters or fewer.",
           "descriptionTooLong": "Description must be 10,000 characters or fewer.",
           "category": "Choose a category.",
-          "brandTooLong": "Brand must be 100 characters or fewer."
-        }
+          "brandTooLong": "Brand must be 100 characters or fewer.",
+          "price": "Enter a price of 1 KRW or more, in whole won."
+        },
+        "priceLabel": "Price (KRW)",
+        "categoryLocked": "The category is fixed once the draft is saved."
       },
       "options": {
         "title": "Options (size · colour · stock)",
@@ -3876,7 +3926,145 @@
           "false": "No"
         }
       },
-      "pending": "The image step opens in the next PR."
+      "images": {
+        "title": "Product images",
+        "help": "Up to {max} photos, JPG, PNG or WebP, 20MB or less each. The first is the cover.",
+        "uploading": "Uploading",
+        "ready": "Ready",
+        "failed": "Upload failed",
+        "add": "+ Add photos",
+        "remove": "Remove",
+        "problem": {
+          "type": "Only JPG, PNG or WebP files can be uploaded.",
+          "size": "Files must be 20MB or less."
+        },
+        "original": "Original",
+        "translated": "Translation (English)",
+        "status": {
+          "done": "Done",
+          "needsCheck": "Needs check",
+          "skipped": "Not translated",
+          "pending": "Translating"
+        },
+        "retranslate": "Translate again",
+        "skip": "Don't translate",
+        "reuseNote": "An image that was translated before reuses the saved result.",
+        "saveError": "Could not save the product.",
+        "translationError": "Could not load the image translations.",
+        "actionError": "That did not go through. Please try again."
+      },
+      "exposure": {
+        "group": {
+          "style": "Style",
+          "season": "Season",
+          "gender": "Target gender",
+          "ageGroup": "Target age group",
+          "bodyType": "Body type",
+          "material": "Material"
+        },
+        "option": {
+          "style": {
+            "minimal": "Minimal",
+            "casual": "Casual",
+            "lovely": "Lovely",
+            "street": "Street",
+            "office": "Office"
+          },
+          "season": {
+            "spring": "Spring",
+            "summer": "Summer",
+            "autumn": "Autumn",
+            "winter": "Winter"
+          },
+          "gender": {
+            "female": "Women",
+            "male": "Men",
+            "unisex": "Unisex"
+          },
+          "ageGroup": {
+            "teens": "Teens",
+            "twenties": "20s",
+            "thirties": "30s",
+            "forties": "40s+"
+          },
+          "bodyType": {
+            "slim": "Slim",
+            "regular": "Average",
+            "curvy": "Curvy",
+            "tall": "Tall",
+            "petite": "Petite"
+          },
+          "material": {
+            "wool": "Wool",
+            "cotton": "Cotton",
+            "poly": "Polyester",
+            "leather": "Leather",
+            "knit": "Knit"
+          }
+        },
+        "tags": "Tags",
+        "tagsHelp": "Also matched against English searches",
+        "tagsPlaceholder": "#shortjacket #wooljacket #boxy",
+        "tagProblem": {
+          "tooMany": "Use up to 20 tags.",
+          "tooLong": "Keep each tag to 40 characters or fewer."
+        }
+      },
+      "submit": {
+        "action": "Register",
+        "busy": "Submitting...",
+        "illegal": "The product cannot be registered in its current state.",
+        "validation": "Check the entered values.",
+        "generic": "Registration failed. Please try again."
+      },
+      "translation": {
+        "resultTitle": "Translation",
+        "titleKo": "Product name (Korean)",
+        "titleAuto": "Product name (English) · machine translation",
+        "autoPending": "Translating…",
+        "titleEdited": "Product name (English) · my edit",
+        "titleEditedHelp": "Your edit is shown to buyers instead of the machine text",
+        "descriptionPreview": "Description (English) preview",
+        "previewTitle": "Buyer preview",
+        "saveError": "Could not save your edit. Please try again.",
+        "loadError": "Could not load the translation."
+      },
+      "result": {
+        "liveTitle": "Registered. It is on sale now",
+        "toList": "Product list",
+        "viewAsBuyer": "View as buyer",
+        "rejectedTitle": "This product cannot be registered",
+        "reason": {
+          "PROHIBITED_WORD": {
+            "label": "Prohibited wording",
+            "text": "\"{detail}\" is a false or exaggerated claim"
+          },
+          "MISSING_IMAGE": {
+            "label": "Main image",
+            "text": "At least one is needed"
+          },
+          "MISSING_VARIANT": {
+            "label": "Options",
+            "text": "At least one is needed"
+          },
+          "LABEL_MISSING": {
+            "label": "Required label",
+            "text": "Fill in {detail}"
+          },
+          "OTHER": {
+            "label": "Automatic check",
+            "text": "An item did not pass"
+          }
+        },
+        "fix": {
+          "1": "Fix the description",
+          "2": "Fix the options",
+          "3": "Fix the required labels",
+          "4": "Add images",
+          "5": "Fix the translation",
+          "6": "Fix the listing info"
+        }
+      }
     }
   },
   "communityMod": {

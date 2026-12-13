@@ -13,7 +13,7 @@ const EMPTY_ROW: RegVariant = { size: "", color: "", stock: "0" };
 export function OptionsStep() {
   const { t } = useT();
   const navigate = useNavigate();
-  const { draft, setVariants } = useRegistration();
+  const { draft, update: updateDraft } = useRegistration();
   const [rows, setRows] = useState<readonly RegVariant[]>(draft.variants.length > 0 ? draft.variants : [EMPTY_ROW]);
   const [attempted, setAttempted] = useState(false);
 
@@ -27,7 +27,7 @@ export function OptionsStep() {
   const next = () => {
     setAttempted(true);
     if (problem !== null) return;
-    setVariants(rows);
+    updateDraft({ variants: rows });
     void navigate({ to: "/products/new/3" });
   };
 

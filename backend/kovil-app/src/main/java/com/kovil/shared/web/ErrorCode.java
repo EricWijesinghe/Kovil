@@ -24,6 +24,7 @@ public final class ErrorCode {
   public static final String REFRESH_INVALID = "REFRESH_INVALID";
   public static final String TURNSTILE_FAILED = "TURNSTILE_FAILED";
   public static final String PASSWORD_BREACHED = "PASSWORD_BREACHED";
+  public static final String PASSWORD_WEAK = "PASSWORD_WEAK";
   public static final String RATE_LIMITED = "RATE_LIMITED";
   public static final String SERVICE_UNAVAILABLE = "SERVICE_UNAVAILABLE";
   public static final String NOT_FOUND = "NOT_FOUND";
@@ -37,6 +38,7 @@ public final class ErrorCode {
   public static final String ORDER_STATE_CONFLICT = "ORDER_STATE_CONFLICT";
   public static final String WITHDRAWAL_BLOCKED = "WITHDRAWAL_BLOCKED";
   public static final String WITHDRAWAL_ALREADY_REQUESTED = "WITHDRAWAL_ALREADY_REQUESTED";
+  public static final String WITHDRAWAL_NOT_REQUESTED = "WITHDRAWAL_NOT_REQUESTED";
   public static final String SKU_UNAVAILABLE = "SKU_UNAVAILABLE";
 
   /**
@@ -53,6 +55,19 @@ public final class ErrorCode {
   public static final String TIME_DEAL_LIMIT_EXCEEDED = "TIME_DEAL_LIMIT_EXCEEDED";
   public static final String TIME_DEAL_CLOSED = "TIME_DEAL_CLOSED";
   public static final String PERIOD_DISCOUNT_OVERLAP = "PERIOD_DISCOUNT_OVERLAP";
+
+  /** Waybill names a carrier outside the supported list (GET /v1/seller/carriers). */
+  public static final String CARRIER_UNSUPPORTED = "CARRIER_UNSUPPORTED";
+
+  /** Tracking number already used for another buyer or address (combined packing only). */
+  public static final String TRACKING_NO_IN_USE = "TRACKING_NO_IN_USE";
+
+  /** The carrier's tracking has no such waybill; nothing ships until the number is fixed. */
+  public static final String TRACKING_NOT_FOUND = "TRACKING_NOT_FOUND";
+
+  /** The carrier tracking lookup failed; the seller retries later. */
+  public static final String TRACKING_LOOKUP_UNAVAILABLE = "TRACKING_LOOKUP_UNAVAILABLE";
+
   public static final String IDEMPOTENCY_KEY_REUSED = "IDEMPOTENCY_KEY_REUSED";
   public static final String IDEMPOTENCY_IN_PROGRESS = "IDEMPOTENCY_IN_PROGRESS";
 

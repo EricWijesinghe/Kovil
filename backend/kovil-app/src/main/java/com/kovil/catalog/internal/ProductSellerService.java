@@ -12,6 +12,7 @@ import com.kovil.catalog.api.ProductCheckInput;
 import com.kovil.catalog.api.ProductPriceChanged;
 import com.kovil.inventory.api.InventoryApi;
 import com.kovil.seller.api.SellerApi;
+import com.kovil.seller.api.SellerWithdrawalApi;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.CursorPage;
 import java.util.List;
@@ -37,6 +38,7 @@ public class ProductSellerService {
   private final InventoryApi inventory;
   private final ProductAutoApproval autoApproval;
   private final ProductTranslationService translations;
+  private final SellerWithdrawalApi withdrawals;
 
   ProductSellerService(
       ProductRepository products,
@@ -47,7 +49,8 @@ public class ProductSellerService {
       ProductCategorizer categorizer,
       InventoryApi inventory,
       ProductAutoApproval autoApproval,
-      ProductTranslationService translations) {
+      ProductTranslationService translations,
+      SellerWithdrawalApi withdrawals) {
     this.products = products;
     this.queries = queries;
     this.views = views;
@@ -57,6 +60,7 @@ public class ProductSellerService {
     this.inventory = inventory;
     this.autoApproval = autoApproval;
     this.translations = translations;
+    this.withdrawals = withdrawals;
   }
 
   @Transactional
@@ -178,6 +182,7 @@ public class ProductSellerService {
 
   @Transactional
   public SellerProduct resumeSale(long sellerUserId, UUID publicId) {
+    requireNotWithdrawing(sellerUserId);
     return moveStatus(sellerUserId, publicId, ProductStatus.LIVE);
   }
 
@@ -214,6 +219,7 @@ public class ProductSellerService {
 
   @Transactional
   public SellerProduct submit(long sellerUserId, UUID publicId) {
+    requireNotWithdrawing(sellerUserId);
     ProductRow row = owned(publicId, sellerUserId);
     ProductStatus next = row.status().moveTo(ProductStatus.PENDING_REVIEW);
     ProductDraftValidator.requireMeasurements(products.sizeChart(row.id()));
@@ -228,6 +234,13 @@ public class ProductSellerService {
     events.publishEvent(new ProductApproved(publicId, sellerUserId));
     categorizer.suggest(row.id(), row.title(), row.description());
     return views.sellerProduct(reload(publicId));
+  }
+
+  /** A seller who filed to leave keeps every product hidden (S-35). */
+  private void requireNotWithdrawing(long sellerUserId) {
+    if (withdrawals.hasFiledWithdrawal(sellerUserId)) {
+      throw CatalogErrors.withdrawalFiled();
+    }
   }
 
   private void requireSeller(long sellerUserId) {

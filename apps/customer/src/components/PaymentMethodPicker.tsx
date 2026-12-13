@@ -3,7 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, View } from "react-native";
 import { useT } from "../i18n";
 import type { CheckoutMethodOption } from "../api/paymentMethods";
-import { orderMethods, pgFeePercent, type PayMethodCode } from "../payment/methods";
+import { mvpMethods, orderMethods, pgFeePercent, type PayMethodCode } from "../payment/methods";
 
 const LABEL_KEY: Record<PayMethodCode, string> = {
   KOREAN_CARD: "payment.method.koreanCard",
@@ -29,7 +29,7 @@ const ICON: Partial<Record<PayMethodCode, keyof typeof Ionicons.glyphMap>> = {
   BANK_TRANSFER: "business-outline",
 };
 
-/** Radio list of enabled checkout methods, each with its PG fee. Server decides what is enabled. */
+/** Radio list of enabled MVP checkout methods, each with its PG fee. Server decides what is enabled; phase-2 methods never show. */
 export function PaymentMethodPicker({
   methods,
   value,
@@ -48,7 +48,7 @@ export function PaymentMethodPicker({
         <Ionicons name="shield-checkmark" size={16} color={color.trust.text} />
         <Txt variant="bodyLg">{t("payment.methodTitle")}</Txt>
       </View>
-      {orderMethods(methods).map((m) => {
+      {orderMethods(mvpMethods(methods)).map((m) => {
         const selected = value === m.method;
         const lineIcon = LINE_ICON[m.method];
         const ionIcon = ICON[m.method];

@@ -19,7 +19,11 @@ import { DiscountScreen } from "./screens/products/DiscountScreen";
 import { ProductListScreen } from "./screens/products/ProductListScreen";
 import { BasicInfoStep } from "./screens/products/registration/BasicInfoStep";
 import { OptionsStep } from "./screens/products/registration/OptionsStep";
-import { PendingStepScreen, RegistrationRoute } from "./screens/products/registration/RegistrationLayout";
+import { RegistrationRoute } from "./screens/products/registration/RegistrationLayout";
+import { ImagesStep } from "./screens/products/registration/ImagesStep";
+import { TranslationStep } from "./screens/products/registration/TranslationStep";
+import { ResultScreen } from "./screens/products/registration/ResultScreen";
+import { ExposureStep } from "./screens/products/registration/ExposureStep";
 import { StepThreeScreen } from "./screens/products/registration/StepThreeScreen";
 import { SellerShell } from "./ui/SellerShell";
 
@@ -79,7 +83,10 @@ const registrationRoute = createRoute({ getParentRoute: () => shellRoute, id: "r
 const regBasicRoute = createRoute({ getParentRoute: () => registrationRoute, path: "/products/new", component: BasicInfoStep });
 const regOptionsRoute = createRoute({ getParentRoute: () => registrationRoute, path: "/products/new/2", component: OptionsStep });
 const regMeasureRoute = createRoute({ getParentRoute: () => registrationRoute, path: "/products/new/3", component: StepThreeScreen });
-const regPendingRoute = createRoute({ getParentRoute: () => registrationRoute, path: "/products/new/4", component: PendingStepScreen });
+const regImagesRoute = createRoute({ getParentRoute: () => registrationRoute, path: "/products/new/4", component: ImagesStep });
+const regTranslationRoute = createRoute({ getParentRoute: () => registrationRoute, path: "/products/new/5", component: TranslationStep });
+const regExposureRoute = createRoute({ getParentRoute: () => registrationRoute, path: "/products/new/6", component: ExposureStep });
+const regResultRoute = createRoute({ getParentRoute: () => registrationRoute, path: "/products/new/done", component: ResultScreen });
 
 /** Chat and claims share one workspace; the claim steps are sub-paths of the thread (prototype s-claim*, s-return-confirm). */
 const chatRoute = createRoute({ getParentRoute: () => shellRoute, path: "/chat", component: ChatScreen });
@@ -124,7 +131,7 @@ const routeTree = rootRoute.addChildren([
     claimRejectRoute,
     claimApproveRoute,
     claimConfirmRoute,
-    registrationRoute.addChildren([regBasicRoute, regOptionsRoute, regMeasureRoute, regPendingRoute]),
+    registrationRoute.addChildren([regBasicRoute, regOptionsRoute, regMeasureRoute, regImagesRoute, regTranslationRoute, regExposureRoute, regResultRoute]),
   ]),
 ]);
 
