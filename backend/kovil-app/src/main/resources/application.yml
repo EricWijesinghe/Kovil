@@ -109,6 +109,12 @@ kovil:
       # Web ISR purge on product change (F14-02). Empty = skipped, pages expire by revalidate=300.
       url: ${KOVIL_WEB_REVALIDATE_URL:}
       secret: ${KOVIL_WEB_REVALIDATE_SECRET:}
+  notify:
+    webpush:
+      # Installed-PWA web push (C-15). Empty = off, alerts fall through to email. P-256 VAPID pair, base64url.
+      vapid-public-key: ${KOVIL_WEBPUSH_VAPID_PUBLIC_KEY:}
+      vapid-private-key: ${KOVIL_WEBPUSH_VAPID_PRIVATE_KEY:}
+      subject: ${KOVIL_WEBPUSH_SUBJECT:mailto:support@kovilstyle.com}
   juso:
     base-url: ${JUSO_BASE_URL:https://business.juso.go.kr}
     confm-key: ${JUSO_CONFM_KEY:}

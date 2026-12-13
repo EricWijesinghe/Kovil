@@ -1,0 +1,13 @@
+{
+  "webPush": {
+    "title": "Alerts on this device",
+    "state": {
+      "off": "Get order and chat alerts on this phone.",
+      "on": "On. Alerts arrive on this phone.",
+      "blocked": "Notifications are blocked. Allow them for Kovil in your phone settings."
+    },
+    "turnOn": "Turn on alerts",
+    "failed": "Couldn't turn on alerts. Try again.",
+    "emailNote": "Using Kovil in the browser without adding it to your home screen? We send these by email instead."
+  }
+}

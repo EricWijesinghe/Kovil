@@ -3,6 +3,7 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { apiRequest } from "../api/client";
 import { useSession } from "../session/SessionProvider";
+import { disableWebPush, enableWebPush } from "./webPush";
 
 /** EAS project id from build env; getExpoPushTokenAsync needs it outside Expo Go. */
 const PROJECT_ID = process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
@@ -43,8 +44,10 @@ export function usePushRegistration(): void {
   useEffect(() => {
     if (!token || !locale) return undefined;
     let id: number | undefined;
+    const web = Platform.OS === "web";
     // No OS prompt at app start: the permission ask happens after the first order (checkout success).
-    registerPushDevice(token, locale, { prompt: false }).then(
+    // On web only the installed app with an existing grant re-registers; a plain tab stays on email.
+    (web ? enableWebPush(token, locale, { prompt: false }) : registerPushDevice(token, locale, { prompt: false })).then(
       (value) => {
         id = value;
       },
@@ -52,7 +55,7 @@ export function usePushRegistration(): void {
     );
     return () => {
       if (id === undefined) return;
-      unregisterPushDevice(token, id).catch((e: unknown) => console.warn("push unregister failed", e));
+      (web ? disableWebPush(token, id) : unregisterPushDevice(token, id)).catch((e: unknown) => console.warn("push unregister failed", e));
     };
   }, [token, locale]);
 }

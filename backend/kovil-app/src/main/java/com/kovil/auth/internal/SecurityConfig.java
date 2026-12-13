@@ -84,6 +84,7 @@ class SecurityConfig {
     "/v1/payments/fail",
     "/v1/recently-viewed/products",
     "/v1/feed/home",
+    "/v1/web-push/key",
     "/v1/me/privacy/documents/current",
     "/v1/me/privacy/exports/*/download"
   };
