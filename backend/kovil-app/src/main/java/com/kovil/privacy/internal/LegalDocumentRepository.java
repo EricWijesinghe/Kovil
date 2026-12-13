@@ -2,6 +2,7 @@ package com.kovil.privacy.internal;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.jdbc.core.RowMapper;
@@ -47,14 +48,15 @@ class LegalDocumentRepository {
         .update();
   }
 
-  /** Latest effective version per kind as of {@code now}. */
-  List<LegalDocument> current(Instant now) {
+  /** Latest effective version per kind in {@code kinds} as of {@code now}. */
+  List<LegalDocument> current(Instant now, Collection<String> kinds) {
     return jdbc.sql(
             "SELECT DISTINCT ON (kind) "
                 + COLUMNS
-                + " FROM legal_document WHERE effective_at <= :now"
+                + " FROM legal_document WHERE effective_at <= :now AND kind IN (:kinds)"
                 + " ORDER BY kind, effective_at DESC")
         .param("now", Timestamp.from(now))
+        .param("kinds", List.copyOf(kinds))
         .query(ROW)
         .list();
   }

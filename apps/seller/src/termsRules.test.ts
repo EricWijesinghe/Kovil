@@ -1,6 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { SellerApiError } from "./apiError";
-import { EMPTY_CHECKS, consentDraft, decideSellerGate, isAuthFailure, parseSellerTermsConsent, requiredChecked, toggleCheck } from "./termsRules";
+import { EMPTY_CHECKS, consentDraft, decideSellerGate, isAuthFailure, parseSellerTermsConsent, requiredChecked, toggleCheck, documentForRow } from "./termsRules";
+
+describe("documentForRow", () => {
+  const docs = [
+    { kind: "SELLER_TERMS", version: "1", title: "판매자 이용약관", body: "제1조" },
+    { kind: "SELLER_MARKETING", version: "1", title: "수신 동의", body: "..." },
+  ];
+  it("maps rows to their published kind", () => {
+    expect(documentForRow(docs, "sellerTerms")?.title).toBe("판매자 이용약관");
+    expect(documentForRow(docs, "marketing")?.kind).toBe("SELLER_MARKETING");
+  });
+  it("is null for the fee notice, unpublished kinds and while loading", () => {
+    expect(documentForRow(docs, "feeNotice")).toBeNull();
+    expect(documentForRow(docs, "personalData")).toBeNull();
+    expect(documentForRow(undefined, "sellerTerms")).toBeNull();
+  });
+});
 
 describe("parseSellerTermsConsent", () => {
   it("accepts a body that matches the contract", () => {

@@ -1,3 +1,4 @@
+import type { LegalDocument } from "./termsRules";
 import { API_BASE } from "./config";
 import { SellerApiError } from "./apiError";
 import type { SellerSession } from "./session";
@@ -75,6 +76,11 @@ export interface WaybillCheckResult {
 
 export function checkSellerWaybill(session: SellerSession, input: ShipmentInput): Promise<WaybillCheckResult> {
   return sellerRequest<WaybillCheckResult>(session, "/v1/seller/waybill-checks", { method: "POST", body: input });
+}
+
+/** Public seller legal texts behind the terms screen's 보기 links. */
+export function listSellerLegalDocuments(): Promise<readonly LegalDocument[]> {
+  return request<readonly LegalDocument[]>("/v1/legal/documents/current?audience=seller");
 }
 
 export async function signIn(email: string, password: string): Promise<SellerSession> {

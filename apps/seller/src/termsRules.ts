@@ -78,3 +78,25 @@ export function consentDraft(termsVersion: string, checks: TermsChecks): SellerT
 export function requiredChecked(checks: TermsChecks): boolean {
   return TERMS_ROWS.every((row) => !row.required || checks[row.key]);
 }
+
+/** Published seller legal text (GET /v1/legal/documents/current?audience=seller). */
+export interface LegalDocument {
+  readonly kind: string;
+  readonly version: string;
+  readonly title: string;
+  readonly body: string;
+}
+
+/** Which legal_document kind a row's 보기 link opens; the fee notice is fully stated in its label. */
+const ROW_DOCUMENT_KIND: Readonly<Partial<Record<TermsRowKey, string>>> = {
+  sellerTerms: "SELLER_TERMS",
+  personalData: "SELLER_PERSONAL_DATA",
+  marketing: "SELLER_MARKETING",
+};
+
+/** The published document for a row, or null when the row has none or staff have not published it. */
+export function documentForRow(docs: readonly LegalDocument[] | undefined, key: TermsRowKey): LegalDocument | null {
+  const kind = ROW_DOCUMENT_KIND[key];
+  if (kind === undefined || docs === undefined) return null;
+  return docs.find((doc) => doc.kind === kind) ?? null;
+}

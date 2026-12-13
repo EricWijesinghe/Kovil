@@ -85,6 +85,7 @@ class SecurityConfig {
     "/v1/recently-viewed/products",
     "/v1/feed/home",
     "/v1/me/privacy/documents/current",
+    "/v1/legal/documents/current",
     "/v1/me/privacy/exports/*/download"
   };
 

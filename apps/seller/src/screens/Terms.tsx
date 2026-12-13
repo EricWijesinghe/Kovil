@@ -3,7 +3,17 @@ import { Navigate, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "../auth";
 import { useT } from "../i18n";
 import { isSeller } from "../session";
-import { EMPTY_CHECKS, TERMS_ROWS, consentDraft, requiredChecked, toggleCheck, type TermsChecks } from "../termsRules";
+import { useQuery } from "@tanstack/react-query";
+import { listSellerLegalDocuments } from "../api";
+import {
+  EMPTY_CHECKS,
+  TERMS_ROWS,
+  consentDraft,
+  documentForRow,
+  requiredChecked,
+  toggleCheck,
+  type TermsChecks,
+} from "../termsRules";
 import { useAcceptTermsConsent, useTermsConsent } from "../useTermsConsent";
 import { Button } from "../ui/Button";
 import { Logo } from "../ui/Logo";
@@ -17,6 +27,7 @@ export function TermsScreen() {
   const consent = useTermsConsent();
   const accept = useAcceptTermsConsent();
   const [checks, setChecks] = useState<TermsChecks>(EMPTY_CHECKS);
+  const documents = useQuery({ queryKey: ["legal", "seller"], queryFn: listSellerLegalDocuments, staleTime: 10 * 60_000 });
 
   if (session === null || !isSeller(session)) return <Navigate to="/login" />;
   if (consent.isError) {
@@ -46,11 +57,14 @@ export function TermsScreen() {
               label={t(`terms.rows.${row.key}`)}
               checked={checks[row.key]}
               viewLabel={t("terms.viewTerms")}
+              document={documentForRow(documents.data, row.key)}
               onToggle={() => setChecks((current) => toggleCheck(current, row.key))}
             />
           ))}
         </div>
-        <p className="m-0 text-xs text-dim">{t("terms.viewUnavailable")}</p>
+        {documents.data !== undefined && TERMS_ROWS.every((row) => documentForRow(documents.data, row.key) === null) && (
+          <p className="m-0 text-xs text-dim">{t("terms.viewUnavailable")}</p>
+        )}
         {accept.isError && (
           <p role="alert" className="m-0 text-sm text-red-600">
             {t("terms.saveError")}
