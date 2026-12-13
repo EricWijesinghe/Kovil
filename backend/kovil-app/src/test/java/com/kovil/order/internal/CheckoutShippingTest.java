@@ -106,8 +106,8 @@ class CheckoutShippingTest {
             eq(93_000L),
             any(),
             any());
-    verify(repo).insertSellerOrder(any(), any(), eq(SELLER_A), eq(30_000L));
-    verify(repo).insertSellerOrder(any(), any(), eq(SELLER_B), eq(60_000L));
+    verify(repo).insertSellerOrder(any(), any(), eq(SELLER_A), eq(30_000L), eq(3_000L));
+    verify(repo).insertSellerOrder(any(), any(), eq(SELLER_B), eq(60_000L), eq(0L));
   }
 
   private static SkuSnapshot sku(long skuId, long seller, long price) {
