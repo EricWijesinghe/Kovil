@@ -2,6 +2,7 @@ package com.kovil.catalog.internal;
 
 import com.kovil.catalog.api.CatalogDtos;
 import com.kovil.catalog.api.CatalogDtos.ProductSummary;
+import com.kovil.catalog.api.ExposureBlockSql;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -109,8 +110,9 @@ class CatalogQueryRepository {
             FROM products p,
                  LATERAL regexp_split_to_table(lower(coalesce(p.title, '')), '[^a-z]+') AS w
             WHERE p.status = 'LIVE' AND length(w) >= :minLength
-            LIMIT :limit
-            """)
+            """
+                + ExposureBlockSql.notHidden("p")
+                + " LIMIT :limit")
         .param("minLength", SearchTypoCorrector.MIN_WORD_LENGTH)
         .param("limit", limit)
         .query(String.class)
