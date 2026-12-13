@@ -36,7 +36,7 @@ export function ConfirmDialog({ title, children, confirmLabel, busy = false, onC
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 fade-in motion-reduce:animate-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 fade-in motion-reduce:animate-none">
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={trap} className="pop-in motion-reduce:animate-none w-full max-w-lg">
         <Panel strong className="flex flex-col gap-4">
           <h2 id={titleId} className="text-lg font-semibold">{title}</h2>

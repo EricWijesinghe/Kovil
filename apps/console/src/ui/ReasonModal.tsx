@@ -68,7 +68,7 @@ export function ReasonModal({ title, body, details, confirmLabel, presets = [], 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4  fade-in motion-reduce:animate-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4  fade-in motion-reduce:animate-none">
       <form
         ref={dialogRef}
         role="dialog"

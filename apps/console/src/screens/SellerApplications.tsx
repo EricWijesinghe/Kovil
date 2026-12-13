@@ -10,10 +10,17 @@ import { CursorList } from "../ui/CursorList";
 import { ReasonModal, type ReasonPreset } from "../ui/ReasonModal";
 import { Badge, Button, Muted, Panel, PageTitle, TabBar } from "../ui/primitives";
 import { t } from "../i18n/useT";
-import { documentLinkMsLeft, REJECT_REASON_PRESET_KEYS, safeDocumentUrl } from "../ops/opsRules";
+import {
+  canApprove,
+  documentLinkMsLeft,
+  REJECT_REASON_PRESET_KEYS,
+  REVIEW_CHECKLIST_KEYS,
+  safeDocumentUrl,
+  type ReviewCheck,
+} from "../ops/opsRules";
 
 const APPLICATIONS_KEY = ["ops-seller-applications"];
-const DOC_TYPES = ["BUSINESS_REG", "SALES_REG"] as const;
+const DOC_TYPES = ["BUSINESS_REG", "SALES_REG", "BANK_BOOK"] as const;
 type DocType = (typeof DOC_TYPES)[number];
 
 /** Prototype a-sellers split pane: application list on the left, the selected application's documents and decision on the right. */
@@ -95,6 +102,7 @@ function ApplicationDetail({ app, onDone }: { app: SellerApplication; onDone: ()
   const [link, setLink] = useState<KycDocumentLink | null>(null);
   const [viewError, setViewError] = useState<string>();
   const [rejecting, setRejecting] = useState(false);
+  const [checked, setChecked] = useState<ReadonlySet<ReviewCheck>>(new Set());
   const m = useMutation({
     mutationFn: (job: () => Promise<unknown>) => job(),
     onSuccess: () => {
@@ -157,9 +165,10 @@ function ApplicationDetail({ app, onDone }: { app: SellerApplication; onDone: ()
       )}
       {viewError ? <p role="alert" className="text-sm text-danger">{viewError}</p> : null}
       <KycBlock kyc={app.kyc} />
+      <ReviewChecklist checked={checked} onChange={setChecked} />
       {m.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(m.error)}</p> : null}
       <div className="flex flex-wrap gap-2">
-        <Button disabled={busy} onClick={() => m.mutate(() => opsApi.approveApplication(app.id))}>{t("ops.apps.approve")}</Button>
+        <Button disabled={busy || !canApprove(checked)} onClick={() => m.mutate(() => opsApi.approveApplication(app.id))}>{t("ops.apps.approve")}</Button>
         <Button variant="danger" disabled={busy} onClick={() => setRejecting(true)}>{t("ops.apps.reject")}</Button>
       </div>
       {rejecting ? (
@@ -197,5 +206,27 @@ export function KycBlock({ kyc }: { kyc: KycSummary }) {
         ))}
       </dd>
     </dl>
+  );
+}
+
+/** IR 관-06: staff confirm each onboarding check before 승인 unlocks. */
+function ReviewChecklist({ checked, onChange }: { checked: ReadonlySet<ReviewCheck>; onChange: (next: ReadonlySet<ReviewCheck>) => void }) {
+  const toggle = (key: ReviewCheck, on: boolean) => {
+    const next = new Set(checked);
+    if (on) next.add(key);
+    else next.delete(key);
+    onChange(next);
+  };
+  return (
+    <fieldset className="flex flex-col gap-1.5 rounded-xl border border-hairline p-3 text-sm">
+      <legend className="px-1 text-xs font-semibold text-dim">{t("ops.apps.check.title")}</legend>
+      {REVIEW_CHECKLIST_KEYS.map((key) => (
+        <label key={key} className="flex items-center gap-2">
+          <input type="checkbox" checked={checked.has(key)} onChange={(e) => toggle(key, e.target.checked)} />
+          {t(`ops.apps.check.${key}`)}
+        </label>
+      ))}
+      {canApprove(checked) ? null : <Muted>{t("ops.apps.check.hint")}</Muted>}
+    </fieldset>
   );
 }

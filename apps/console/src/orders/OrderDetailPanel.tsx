@@ -15,7 +15,7 @@ export function OrderDetailPanel({ orderId, onClose }: { orderId: string; onClos
   const payments = useQuery({ queryKey: ["order-payments", orderId], queryFn: () => api.orderPayments(orderId) });
   return (
     <>
-      <div aria-hidden="true" onClick={onClose} className="fixed inset-0 z-30 bg-black/30" />
+      <div aria-hidden="true" onClick={onClose} className="fixed inset-0 z-30 bg-black/40" />
     <aside role="dialog" aria-label={t("ao.detail.drawer")} className="fixed inset-y-0 right-0 z-40 flex w-full max-w-md flex-col gap-5 overflow-y-auto border-l border-hairline bg-white p-6">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-lg font-semibold tabular-nums">{q.data?.orderNo ?? ""}</h2>

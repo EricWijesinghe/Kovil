@@ -10,6 +10,21 @@ export const canSubmitReason = (reason: string): boolean => {
 /** Preset seller-rejection reasons; each key has `ops.apps.reasonPreset.<key>.{label,text}` in i18n. */
 export const REJECT_REASON_PRESET_KEYS = ["missingDocs", "nameMismatch", "bannedCategory", "other"] as const;
 
+/** Onboarding checks staff tick before approving; each key has `ops.apps.check.<key>` in i18n. */
+export const REVIEW_CHECKLIST_KEYS = [
+  "docsComplete",
+  "nameMatches",
+  "bizNoMatches",
+  "accountHolderMatches",
+  "categoryAllowed",
+] as const;
+
+export type ReviewCheck = (typeof REVIEW_CHECKLIST_KEYS)[number];
+
+/** Approval stays disabled until every onboarding check is ticked. */
+export const canApprove = (checked: ReadonlySet<ReviewCheck>): boolean =>
+  REVIEW_CHECKLIST_KEYS.every((key) => checked.has(key));
+
 /** KYC document links render only as https URLs; anything else (javascript:, data:, http:) is refused. */
 export const safeDocumentUrl = (url: string): string | null => {
   try {
