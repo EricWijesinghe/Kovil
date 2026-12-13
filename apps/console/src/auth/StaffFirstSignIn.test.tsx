@@ -98,7 +98,7 @@ describe("staff first-time 2FA enrollment", () => {
     expect(mocks.verifyCode).toHaveBeenCalledWith("finance@kovil.example", "123456", "");
     expect(mocks.totpSetup).toHaveBeenCalledWith("enroll-jwt");
     expect(getAccessToken()).toBeNull();
-    expect(host.querySelector("img")?.getAttribute("alt")).toBe("QR code for your authenticator app");
+    expect(host.textContent).toContain("MANUALKEY");
     type(input("6-digit code"), "654321");
     await click(button("Verify"));
     expect(host.textContent).toContain("rc-2");
