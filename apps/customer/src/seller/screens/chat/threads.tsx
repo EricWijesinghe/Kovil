@@ -33,7 +33,7 @@ export default function SellerChatThreadsScreen() {
       <Txt variant="title">{t("sellerChat.threads")}</Txt>
       {state.items.length === 0 ? <Empty text={t("sellerChat.threadsEmpty")} /> : null}
       {state.items.map((thread) => (
-        <Pressable key={thread.id} accessibilityRole="button" onPress={() => router.push({ pathname: "/(seller)/chat/[threadId]", params: { threadId: thread.id } })}>
+        <Pressable key={thread.id} accessibilityRole="button" onPress={() => router.push({ pathname: "/seller/chat/[threadId]", params: { threadId: thread.id } })}>
           <GlassCard>
             <Txt>{thread.counterpartName ?? t("sellerChat.unknownBuyer")}</Txt>
             <Txt variant="caption">{thread.lastMessage ?? t("sellerChat.threadEmpty")}</Txt>

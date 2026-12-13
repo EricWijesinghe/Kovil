@@ -12,7 +12,7 @@ export function RegistrationDone({ productId }: { productId: string }) {
         <Txt variant="title">{t("seller.reg.done.title")}</Txt>
         <Txt dim>{t("seller.reg.done.body")}</Txt>
         <View style={styles.actions}>
-          <Button label={t("seller.reg.done.toProducts")} kind="glass" onPress={() => router.replace("/(seller)/products")} />
+          <Button label={t("seller.reg.done.toProducts")} kind="glass" onPress={() => router.replace("/seller/products")} />
           <Button label={t("seller.reg.done.viewConsumer")} onPress={() => router.push(`/product/${productId}`)} />
         </View>
       </View>

@@ -15,7 +15,7 @@ export default function PayoutAccountScreen() {
   const { token } = useSession();
   const { returnStep } = useLocalSearchParams<{ returnStep?: string }>();
   const { state, reload } = useAsyncData(getPayoutAccount, token);
-  const onSaved = () => (returnStep ? router.replace({ pathname: "/(seller)/onboarding/status", params: { step: returnStep } }) : reload());
+  const onSaved = () => (returnStep ? router.replace({ pathname: "/seller/onboarding/status", params: { step: returnStep } }) : reload());
   return (
     <Screen>
       <Txt variant="title">{t("sellerMoney.account.title")}</Txt>

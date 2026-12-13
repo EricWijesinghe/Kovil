@@ -97,7 +97,7 @@ export function ProductRow({ p, describeError, onSavePrice, onSaveStock, onToggl
         ) : null}
         <Button label={t("soldOut.title")} kind="glass" onPress={onOpenOptions} />
         {p.status === "TAKEN_DOWN" ? (
-          <Button label={t("sellerDeleted.viewReason")} kind="glass" onPress={() => router.push(`/(seller)/products/deleted/${encodeURIComponent(p.id)}`)} />
+          <Button label={t("sellerDeleted.viewReason")} kind="glass" onPress={() => router.push(`/seller/products/deleted/${encodeURIComponent(p.id)}`)} />
         ) : null}
       </View>
     </View>

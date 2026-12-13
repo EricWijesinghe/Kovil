@@ -105,7 +105,7 @@ export type TodayTileKey = "newOrders" | "invoiceMissing" | "questions" | "lowSt
 export interface TodayTile {
   key: TodayTileKey;
   count: number;
-  route: "/(seller)/orders" | "/(seller)/qna" | "/(seller)/products";
+  route: "/seller/orders" | "/seller/qna" | "/seller/products";
   /** Pink only when the number is work the seller has to clear now. */
   actionable: boolean;
 }
@@ -119,14 +119,14 @@ export function todayTiles(
   const newOrders = orders.filter((o) => o.status === "PAID").length;
   const invoiceMissing = orders.filter((o) => o.status === "PREPARING" && !o.shipment).length;
   return [
-    { key: "newOrders", count: newOrders, route: "/(seller)/orders", actionable: newOrders > 0 },
+    { key: "newOrders", count: newOrders, route: "/seller/orders", actionable: newOrders > 0 },
     {
       key: "invoiceMissing",
       count: invoiceMissing,
-      route: "/(seller)/orders",
+      route: "/seller/orders",
       actionable: invoiceMissing > 0,
     },
-    { key: "questions", count: questions, route: "/(seller)/qna", actionable: questions > 0 },
-    { key: "lowStock", count: lowStock, route: "/(seller)/products", actionable: false },
+    { key: "questions", count: questions, route: "/seller/qna", actionable: questions > 0 },
+    { key: "lowStock", count: lowStock, route: "/seller/products", actionable: false },
   ];
 }
