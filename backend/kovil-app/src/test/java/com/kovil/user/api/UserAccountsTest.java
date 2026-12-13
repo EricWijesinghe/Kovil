@@ -73,6 +73,17 @@ class UserAccountsTest {
   }
 
   @Test
+  void adminCannotUnsuspendTheKovilOperatorAccount() {
+    UUID operator = SystemAccounts.KOVIL_OPERATOR_PUBLIC_ID;
+
+    assertThatThrownBy(
+            () -> accounts.changeStatus(UUID.randomUUID(), true, operator, UserStatus.ACTIVE))
+        .isInstanceOf(ApiException.class)
+        .satisfies(e -> assertThat(((ApiException) e).code()).isEqualTo(ErrorCode.AUTH_FORBIDDEN));
+    verify(repository, never()).updateStatus(anyLong(), anyString());
+  }
+
+  @Test
   void lockingCustomerUpdatesRowAndPublishesEvent() {
     UUID target = stubAccount(List.of("CUSTOMER"));
 

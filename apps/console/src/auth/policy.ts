@@ -31,8 +31,12 @@ export function mayAssignRole(actor: Role, current: Role, next: Role): boolean {
 }
 
 /** Nobody edits their own role (ADR-012). */
-export const mayEditUserRole = (actor: Role, actorId: string, target: { id: string; role: Role }, next: Role): boolean =>
-  actorId !== target.id && mayAssignRole(actor, target.role, next);
+export const mayEditUserRole = (
+  actor: Role,
+  actorId: string,
+  target: { id: string; role: Role },
+  next: Role,
+): boolean => actorId !== target.id && mayAssignRole(actor, target.role, next);
 
 export const canReadAudit = (role: Role): boolean => atLeast(role, "ADMIN");
 
@@ -48,6 +52,7 @@ export const SCREEN_MIN_ROLE = {
   points: "STAFF",
   community: "STAFF",
   cms: "STAFF",
+  notices: "STAFF",
   reviewReports: "STAFF",
   sellerApplications: "STAFF",
   returns: "STAFF",

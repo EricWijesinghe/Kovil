@@ -47,6 +47,7 @@ export default function SupportHomeScreen() {
         <Button label={t("support.sellerSilent.action")} kind="glass" onPress={() => router.push("/(shop)/orders")} />
       </GlassCard>
       <Button label={t("support.openNew")} onPress={() => router.push("/(shop)/support/new")} />
+      <Button label={t("notices.title")} kind="glass" onPress={() => router.push("/(shop)/notices")} />
       {hasContact ? (
         <GlassCard>
           <Txt>{t("support.contact.title")}</Txt>

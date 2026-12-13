@@ -1,0 +1,8 @@
+{
+  "notices": {
+    "title": "Notices",
+    "empty": "No notices yet.",
+    "error": "Could not load notices. Please try again.",
+    "open": "Open notice: {title}"
+  }
+}

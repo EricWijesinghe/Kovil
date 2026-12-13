@@ -24,6 +24,7 @@ class MediaPolicyTest {
 
   private static final Actor CUSTOMER = new Actor(1L, EnumSet.of(Role.CUSTOMER));
   private static final Actor SELLER = new Actor(2L, EnumSet.of(Role.SELLER));
+  private static final Actor STAFF_ACTOR = new Actor(3L, EnumSet.of(Role.STAFF));
   private static final UUID ID = UUID.fromString("0190a000-0000-7000-8000-000000000001");
   private static final BooleanSupplier OPEN = () -> true;
   private static final BooleanSupplier CLOSED = () -> false;
@@ -85,6 +86,20 @@ class MediaPolicyTest {
     assertThatCode(() -> MediaPolicy.requireUpload(SELLER, product, spy))
         .doesNotThrowAnyException();
     assertThat(asked).isFalse();
+  }
+
+  @Test
+  void customerUploadsCommunityPhotosForOotdPosts() {
+    UploadRequest request = new UploadRequest(MediaPurpose.COMMUNITY, "image/jpeg", 1024);
+    assertThatCode(() -> MediaPolicy.requireUpload(CUSTOMER, request, CLOSED))
+        .doesNotThrowAnyException();
+  }
+
+  @Test
+  void staffUploadsCommunityPhotos() {
+    UploadRequest request = new UploadRequest(MediaPurpose.COMMUNITY, "image/jpeg", 1024);
+    assertThatCode(() -> MediaPolicy.requireUpload(STAFF_ACTOR, request, CLOSED))
+        .doesNotThrowAnyException();
   }
 
   @Test

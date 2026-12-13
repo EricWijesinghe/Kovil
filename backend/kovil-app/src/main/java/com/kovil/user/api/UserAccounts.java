@@ -146,6 +146,10 @@ public class UserAccounts {
       throw new ApiException(
           HttpStatus.FORBIDDEN, ErrorCode.AUTH_FORBIDDEN, "Cannot change own status");
     }
+    if (SystemAccounts.KOVIL_OPERATOR_PUBLIC_ID.equals(targetId)) {
+      throw new ApiException(
+          HttpStatus.FORBIDDEN, ErrorCode.AUTH_FORBIDDEN, "System account cannot change status");
+    }
     UserAccount target = require(targetId);
     boolean protectedTarget =
         target.roles().contains(Role.ADMIN) || target.roles().contains(Role.DEVELOPER);
