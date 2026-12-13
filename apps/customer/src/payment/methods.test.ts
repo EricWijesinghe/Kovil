@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { orderMethods, overseasNoticeKeys, paymentNotice, pgFeePercent, toSelection, type PayMethodCode } from "./methods";
+import { mvpMethods, mvpPreselect, orderMethods, overseasNoticeKeys, paymentNotice, pgFeePercent, toSelection, tossMethodFields, type PayMethodCode } from "./methods";
 
 describe("toSelection", () => {
   it("maps both card codes to the standard CARD path", () => {
@@ -7,8 +7,12 @@ describe("toSelection", () => {
     expect(toSelection("OVERSEAS_CARD")).toEqual({ method: "CARD" });
   });
 
-  it("maps bank transfer to virtual account and easy pays to their provider", () => {
-    expect(toSelection("BANK_TRANSFER")).toEqual({ method: "VIRTUAL_ACCOUNT" });
+  it("maps bank transfer to account transfer with the picked bank, never a virtual account", () => {
+    expect(toSelection("BANK_TRANSFER", "KOOKMIN")).toEqual({ method: "ACCOUNT_TRANSFER", bank: "KOOKMIN" });
+    expect(toSelection("BANK_TRANSFER")).toEqual({ method: "ACCOUNT_TRANSFER", bank: null });
+  });
+
+  it("maps easy pays to their provider (phase 2, hidden in MVP)", () => {
     expect(toSelection("KAKAO_PAY")).toEqual({ method: "EASY_PAY", provider: "KAKAOPAY" });
     expect(toSelection("NAVER_PAY")).toEqual({ method: "EASY_PAY", provider: "NAVERPAY" });
     expect(toSelection("TOSS_PAY")).toEqual({ method: "EASY_PAY", provider: "TOSSPAY" });
@@ -70,5 +74,36 @@ describe("overseasNoticeKeys", () => {
       "payment.notice.refundDays",
       "payment.notice.threeDs",
     ]);
+  });
+});
+
+describe("mvpMethods", () => {
+  it("keeps only overseas card, Korean card and bank transfer (easy pays and PayPal are phase 2)", () => {
+    const codes: PayMethodCode[] = ["KAKAO_PAY", "BANK_TRANSFER", "NAVER_PAY", "KOREAN_CARD", "TOSS_PAY", "OVERSEAS_CARD", "PAYPAL"];
+    expect(mvpMethods(codes.map((method) => ({ method }))).map((m) => m.method)).toEqual(["BANK_TRANSFER", "KOREAN_CARD", "OVERSEAS_CARD"]);
+  });
+});
+
+describe("tossMethodFields", () => {
+  it("sends card selections as CARD", () => {
+    expect(tossMethodFields({ method: "CARD" })).toEqual({ method: "CARD" });
+  });
+
+  it("sends account transfer as the Toss TRANSFER method, not VIRTUAL_ACCOUNT", () => {
+    expect(tossMethodFields({ method: "ACCOUNT_TRANSFER", bank: "KOOKMIN" })).toEqual({ method: "TRANSFER" });
+  });
+});
+
+describe("mvpPreselect", () => {
+  const list = (codes: PayMethodCode[]) => codes.map((method) => ({ method }));
+
+  it("keeps the server preselection when it is an MVP method", () => {
+    expect(mvpPreselect(list(["OVERSEAS_CARD", "BANK_TRANSFER"]), "BANK_TRANSFER")).toBe("BANK_TRANSFER");
+  });
+
+  it("replaces a phase-2 last-used method with the overseas card, else the first MVP method", () => {
+    expect(mvpPreselect(list(["KAKAO_PAY", "OVERSEAS_CARD"]), "KAKAO_PAY")).toBe("OVERSEAS_CARD");
+    expect(mvpPreselect(list(["KAKAO_PAY", "KOREAN_CARD"]), "KAKAO_PAY")).toBe("KOREAN_CARD");
+    expect(mvpPreselect(list(["KAKAO_PAY"]), "KAKAO_PAY")).toBeNull();
   });
 });

@@ -1519,6 +1519,9 @@
     }
   },
   "payment": {
+    "bank": {
+      "choose": "Choose your bank"
+    },
     "methodTitle": "Payment method",
     "method": {
       "card": "Card (domestic or foreign)",

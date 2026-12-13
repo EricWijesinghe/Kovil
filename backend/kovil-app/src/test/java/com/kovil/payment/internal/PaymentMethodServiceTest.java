@@ -47,9 +47,9 @@ class PaymentMethodServiceTest {
     assertThat(PaymentMethodService.preselect(List.of(), "KAKAO_PAY")).isNull();
   }
 
-  private static FeatureFlags flagsWithVirtualAccount(boolean on) {
+  private static FeatureFlags flagsWithPhase2(boolean on) {
     var flags = mock(FeatureFlags.class);
-    when(flags.isEnabled(eq(PaymentMethodService.VIRTUAL_ACCOUNT_FLAG), any())).thenReturn(on);
+    when(flags.isEnabled(eq(PaymentMethodService.PHASE2_METHODS_FLAG), any())).thenReturn(on);
     return flags;
   }
 
@@ -63,7 +63,7 @@ class PaymentMethodServiceTest {
                 new PaymentMethodRepository.Option("KAKAO_PAY", null)));
     when(repo.lastUsed(7L)).thenReturn(Optional.of("KAKAO_PAY"));
 
-    var list = new PaymentMethodService(repo, flagsWithVirtualAccount(false)).listFor(7L);
+    var list = new PaymentMethodService(repo, flagsWithPhase2(true)).listFor(7L);
 
     assertThat(list.methods()).containsExactly(OPTIONS.get(0), OPTIONS.get(1));
     assertThat(list.preselected()).isEqualTo("KAKAO_PAY");
@@ -73,7 +73,7 @@ class PaymentMethodServiceTest {
   void rejectsDisabledMethodWithoutSaving() {
     var repo = mock(PaymentMethodRepository.class);
     when(repo.isEnabled("PAYPAL")).thenReturn(false);
-    var service = new PaymentMethodService(repo, flagsWithVirtualAccount(false));
+    var service = new PaymentMethodService(repo, flagsWithPhase2(false));
 
     assertThatThrownBy(() -> service.rememberLastUsed(7L, "PAYPAL"))
         .isInstanceOf(ApiException.class);
@@ -85,14 +85,13 @@ class PaymentMethodServiceTest {
     var repo = mock(PaymentMethodRepository.class);
     when(repo.isEnabled("KAKAO_PAY")).thenReturn(true);
 
-    new PaymentMethodService(repo, flagsWithVirtualAccount(false))
-        .rememberLastUsed(7L, "KAKAO_PAY");
+    new PaymentMethodService(repo, flagsWithPhase2(true)).rememberLastUsed(7L, "KAKAO_PAY");
 
     verify(repo).saveLastUsed(7L, "KAKAO_PAY");
   }
 
   @Test
-  void hidesVirtualAccountFromPickerWhileFlagIsOff() {
+  void offersBankTransferInMvpAsAccountTransfer() {
     var repo = mock(PaymentMethodRepository.class);
     when(repo.enabledOptions())
         .thenReturn(
@@ -100,30 +99,50 @@ class PaymentMethodServiceTest {
                 new PaymentMethodRepository.Option("KOREAN_CARD", 300),
                 new PaymentMethodRepository.Option("BANK_TRANSFER", null)));
 
-    var list = new PaymentMethodService(repo, flagsWithVirtualAccount(false)).listFor(7L);
+    var list = new PaymentMethodService(repo, flagsWithPhase2(false)).listFor(7L);
 
-    assertThat(list.methods()).extracting(MethodOption::method).containsExactly("KOREAN_CARD");
+    assertThat(list.methods())
+        .extracting(MethodOption::method)
+        .containsExactly("KOREAN_CARD", "BANK_TRANSFER");
   }
 
   @Test
-  void showsVirtualAccountWhenFlagIsOn() {
+  void hidesPhase2MethodsWhileFlagIsOff() {
     var repo = mock(PaymentMethodRepository.class);
     when(repo.enabledOptions())
-        .thenReturn(List.of(new PaymentMethodRepository.Option("BANK_TRANSFER", null)));
+        .thenReturn(
+            List.of(
+                new PaymentMethodRepository.Option("OVERSEAS_CARD", 300),
+                new PaymentMethodRepository.Option("KAKAO_PAY", null),
+                new PaymentMethodRepository.Option("NAVER_PAY", null),
+                new PaymentMethodRepository.Option("TOSS_PAY", null),
+                new PaymentMethodRepository.Option("PAYPAL", null)));
+    when(repo.lastUsed(7L)).thenReturn(Optional.of("KAKAO_PAY"));
 
-    var list = new PaymentMethodService(repo, flagsWithVirtualAccount(true)).listFor(7L);
+    var list = new PaymentMethodService(repo, flagsWithPhase2(false)).listFor(7L);
 
-    assertThat(list.methods()).extracting(MethodOption::method).containsExactly("BANK_TRANSFER");
+    assertThat(list.methods()).extracting(MethodOption::method).containsExactly("OVERSEAS_CARD");
+    assertThat(list.preselected()).isEqualTo("OVERSEAS_CARD");
   }
 
   @Test
-  void rejectsVirtualAccountAsLastUsedWhileFlagIsOff() {
+  void rejectsPhase2MethodAsLastUsedWhileFlagIsOff() {
+    var repo = mock(PaymentMethodRepository.class);
+    when(repo.isEnabled("KAKAO_PAY")).thenReturn(true);
+    var service = new PaymentMethodService(repo, flagsWithPhase2(false));
+
+    assertThatThrownBy(() -> service.rememberLastUsed(7L, "KAKAO_PAY"))
+        .isInstanceOf(ApiException.class);
+    verify(repo, never()).saveLastUsed(7L, "KAKAO_PAY");
+  }
+
+  @Test
+  void remembersBankTransferInMvp() {
     var repo = mock(PaymentMethodRepository.class);
     when(repo.isEnabled("BANK_TRANSFER")).thenReturn(true);
-    var service = new PaymentMethodService(repo, flagsWithVirtualAccount(false));
 
-    assertThatThrownBy(() -> service.rememberLastUsed(7L, "BANK_TRANSFER"))
-        .isInstanceOf(ApiException.class);
-    verify(repo, never()).saveLastUsed(7L, "BANK_TRANSFER");
+    new PaymentMethodService(repo, flagsWithPhase2(false)).rememberLastUsed(7L, "BANK_TRANSFER");
+
+    verify(repo).saveLastUsed(7L, "BANK_TRANSFER");
   }
 }
