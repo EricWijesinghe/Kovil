@@ -7,5 +7,5 @@ export const API_BASE_URL = trim(process.env.EXPO_PUBLIC_API_URL);
 /** Public web origin hosting the Turnstile bridge page (`/en/turnstile`), shared with the customer app. */
 export const WEB_ORIGIN = trim(process.env.EXPO_PUBLIC_WEB_ORIGIN);
 
-/** EAS project id of the Manager app; push registration stays off until `eas init` sets it. */
-export const EAS_PROJECT_ID = (process.env.EXPO_PUBLIC_MANAGER_EAS_PROJECT_ID ?? "").trim();
+/** EAS project id of the Manager app; push registration stays off until it is set (EAS env of the Manager's own project). */
+export const EAS_PROJECT_ID = (process.env.EXPO_PUBLIC_EAS_PROJECT_ID ?? "").trim();

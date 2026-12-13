@@ -5,7 +5,7 @@ Play account. Values marked _placeholder_ are set by the owner after the steps i
 
 | | KOVIL (customer + seller) | KOVIL Manager (admin + staff) |
 |---|---|---|
-| Directory | `apps/customer` | `apps/manager` (being built by another agent) |
+| Directory | `apps/customer` | `apps/manager` |
 | Expo slug | `kovil` | `kovil-manager` |
 | Display name | KOVIL | KOVIL Manager |
 | Bundle id / package | `com.kovilstyle.app` | `com.kovilstyle.manager` _placeholder_ |
@@ -14,7 +14,7 @@ Play account. Values marked _placeholder_ are set by the owner after the steps i
 | iOS distribution | App Store (public) | App Store **Unlisted** (or Apple Business Manager custom app); TestFlight internal until approved |
 | Android distribution | Play: internal → closed → production | Signed **APK** (`preview` profile, `buildType: apk`) for staff devices; optional Play internal/private track |
 | Default language | English | Korean |
-| Icon | `apps/customer/assets/icon.png` (logo board, locked) | same logo-board mark; when `apps/manager` lands, add its icon, adaptive icon and splash to `scripts/logo-lock/manifest.json` |
+| Icon | `apps/customer/assets/icon.png` (logo board, locked) | same logo-board mark: `apps/manager/app.config.ts` points at the locked `apps/customer/assets` files (no copies to pin) |
 
 ## EAS build profiles (both apps use the same names)
 
