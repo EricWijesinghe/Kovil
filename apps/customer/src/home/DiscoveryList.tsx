@@ -21,10 +21,14 @@ interface Props {
   feed: FeedState;
   onOpen: (p: ProductSummary) => void;
   onScroll?: ReturnType<typeof useScrollOffset>["onScroll"];
+  /** Tiles to show (defaults to the whole feed); the home screen passes the feed after its top grid. */
+  items?: readonly ProductSummary[];
+  /** When false the list does not page the feed (guests' New this week is one page). */
+  paged?: boolean;
 }
 
 /** Infinite two/four-column product grid with pull-to-refresh, skeletons and reduced-motion-aware entrance. */
-export function DiscoveryList({ header, feed, onOpen, onScroll }: Props) {
+export function DiscoveryList({ header, feed, onOpen, onScroll, items, paged = true }: Props) {
   const { t } = useT();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -43,14 +47,14 @@ export function DiscoveryList({ header, feed, onOpen, onScroll }: Props) {
     <Animated.FlatList
       key={cols}
       numColumns={cols}
-      data={feed.loading || feed.error ? [] : feed.items}
+      data={feed.loading || feed.error ? [] : (items ?? feed.items)}
       keyExtractor={(p) => p.id}
       renderItem={({ item, index }) => <FeedTile p={item} index={index} width={tile} onOpen={onOpen} />}
       columnWrapperStyle={styles.wrapper}
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
-      ListFooterComponent={feed.loadingMore ? <SkeletonGrid count={NEXT_PAGE_SKELETONS} width={tile} /> : undefined}
-      onEndReached={feed.loadMore}
+      ListFooterComponent={paged && feed.loadingMore ? <SkeletonGrid count={NEXT_PAGE_SKELETONS} width={tile} /> : undefined}
+      onEndReached={paged ? feed.loadMore : undefined}
       onEndReachedThreshold={0.5}
       refreshControl={<RefreshControl refreshing={feed.refreshing} onRefresh={feed.refresh} tintColor={color.warning.bg} />}
       contentContainerStyle={[styles.content, { paddingBottom: BOTTOM_CLEARANCE + insets.bottom }]}
