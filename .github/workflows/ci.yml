@@ -249,7 +249,6 @@ jobs:
           err-ignore: packages/api/oasdiff-ignore.txt
 
   migration-order:
-    if: github.event_name == 'pull_request'
     runs-on: ${{ github.event_name == 'pull_request' && vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions:
@@ -259,7 +258,11 @@ jobs:
         with: { persist-credentials: false, fetch-depth: 0 }
       - name: Unit test the version guard
         run: node --test scripts/check-migration-versions.test.mjs
-      - name: New migrations must sit above the base branch max version (outOfOrder is off)
+      - name: No two migrations share a version (push to main; PRs check this on the merge result below)
+        if: github.event_name != 'pull_request'
+        run: node scripts/check-migration-versions.mjs --duplicates-only
+      - name: New migrations sit above the base max and no version is duplicated (outOfOrder is off)
+        if: github.event_name == 'pull_request'
         env: { BASE_REF: "${{ github.base_ref }}" }
         run: |
           git fetch --no-tags origin "$BASE_REF"  # full history: the guard diffs base...HEAD, which needs a merge base
