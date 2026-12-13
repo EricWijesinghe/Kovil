@@ -42,6 +42,7 @@ class OrderViews {
         o.status().name(),
         o.itemsKrw(),
         o.discountKrw(),
+        repo.pointsKrw(o.id()),
         o.shippingKrw(),
         o.totalKrw(),
         o.createdAt(),
@@ -56,8 +57,19 @@ class OrderViews {
     return seller(s, repo.lines(s.orderId()));
   }
 
-  OrderSummary summary(OrderRow o) {
-    return new OrderSummary(o.id(), o.orderNo(), o.status().name(), o.totalKrw(), o.createdAt());
+  OrderSummary summary(OrderRow o, OrderRepository.ListPreview preview) {
+    OrderRepository.ListPreview p =
+        preview == null ? new OrderRepository.ListPreview(o.id(), null, null, 0, false) : preview;
+    return new OrderSummary(
+        o.id(),
+        o.orderNo(),
+        o.status().name(),
+        o.totalKrw(),
+        o.createdAt(),
+        p.firstItemTitle(),
+        p.thumbnailUrl(),
+        p.itemCount(),
+        p.preparing());
   }
 
   private static SellerOrder seller(SellerOrderRow s, List<LineRow> lines) {

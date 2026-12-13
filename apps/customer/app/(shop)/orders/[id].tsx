@@ -1,6 +1,7 @@
 import { Badge, Button, Failed, GlassCard, Loading, Screen, Txt, formatKrw } from "@kovil/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { Fragment, useEffect, useState } from "react";
+import { View } from "react-native";
 import { getMyOrder } from "../../../src/api/commerce";
 import type { Order } from "../../../src/api/commerceTypes";
 import { useT } from "../../../src/i18n";
@@ -9,7 +10,7 @@ import { useSession } from "../../../src/session/SessionProvider";
 import { OrderTimeline } from "../../../src/shipping/OrderTimeline";
 import { ReturnEntryButton } from "../../../src/returns/ReturnEntryButton";
 import { ReviewEntryButton } from "../../../src/reviews/ReviewEntryButton";
-import { cancelMode, cancelRequestPending, canStartClaim, isSoldOut, paidPhase, shipmentLabel } from "../../../src/orders/status";
+import { cancelMode, cancelRequestPending, canStartClaim, isSoldOut, paidPhase, priceRows, shipmentLabel } from "../../../src/orders/status";
 import { RefundDoneNotice } from "../../../src/orders/RefundDoneNotice";
 import { SoldOutNotice } from "../../../src/orders/SoldOutNotice";
 import { PurchaseConfirmButton } from "../../../src/purchase/PurchaseConfirmButton";
@@ -25,7 +26,7 @@ type State = { status: "loading" } | { status: "error" } | { status: "ready"; or
 /** Order detail with per-seller split, shipment info and pre-shipment cancel (FR-CUS-016). */
 export default function OrderDetailScreen() {
   const { t, locale } = useT();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, action } = useLocalSearchParams<{ id: string; action?: string }>();
   const { token } = useSession();
   const [state, setState] = useState<State>({ status: "loading" });
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -38,6 +39,11 @@ export default function OrderDetailScreen() {
       .catch(() => setState({ status: "error" }));
   };
   useEffect(load, [token, id]);
+  // Order list row actions (c-orders): "Cancel" opens the cancel sheet once the order is loaded.
+  const ready = state.status === "ready" ? state.order : null;
+  useEffect(() => {
+    if (action === "cancel" && ready && cancelMode(ready) && !cancelRequestPending(ready)) setCancelOpen(true);
+  }, [action, ready]);
 
   if (state.status === "loading")
     return (
@@ -85,9 +91,16 @@ export default function OrderDetailScreen() {
         </GlassCard>
       ))}
       <GlassCard strong>
-        <Txt>
-          {t("order.total")}: {formatKrw(order.totalKrw)}
-        </Txt>
+        {priceRows(order).map((row) => (
+          <View key={row.key} style={{ flexDirection: "row", justifyContent: "space-between" }}>
+            <Txt variant="caption" dim>{t(`order.breakdown.${row.key}`)}</Txt>
+            <Txt variant="caption">{row.krw < 0 ? `-${formatKrw(-row.krw)}` : formatKrw(row.krw)}</Txt>
+          </View>
+        ))}
+        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+          <Txt>{t("order.breakdown.paid")}</Txt>
+          <Txt>{formatKrw(order.totalKrw)}</Txt>
+        </View>
       </GlassCard>
       {isSoldOut(order) ? (
         <SoldOutNotice
@@ -103,6 +116,9 @@ export default function OrderDetailScreen() {
         <GlassCard>
           <Txt variant="caption" dim>{t("c2.cancel.pendingHint")}</Txt>
         </GlassCard>
+      ) : null}
+      {order.status === "PAID" ? (
+        <Button label={t("order.askSeller")} kind="glass" onPress={() => router.push("/(shop)/chat")} />
       ) : null}
       {mode && !requestPending ? (
         <Button label={t(mode === "request" ? "c2.cancel.requestEntry" : "order.cancel")} kind="danger" onPress={() => setCancelOpen(true)} />
@@ -143,6 +159,7 @@ export default function OrderDetailScreen() {
             token={token}
             orderId={order.id}
             productId={firstProductId(order)}
+            initiallyOpen={action === "confirm"}
             onConfirmed={load}
           />
         </>

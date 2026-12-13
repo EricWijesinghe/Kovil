@@ -1,0 +1,65 @@
+{
+  "order": {
+    "filter": {
+      "ALL": "All",
+      "PAID": "Paid",
+      "PREPARING": "Preparing",
+      "SHIPPED": "Shipped",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    },
+    "filterLabel": "Filter orders by status",
+    "row": {
+      "cancel": "Cancel",
+      "details": "Details",
+      "track": "Track",
+      "confirm": "Confirm purchase",
+      "problem": "Problem with order",
+      "refundDetails": "Refund details",
+      "more": "and {count} more"
+    },
+    "askSeller": "Ask seller",
+    "breakdown": {
+      "items": "Items",
+      "shipping": "Shipping",
+      "coupon": "Coupon",
+      "points": "Points",
+      "paid": "Paid"
+    }
+  },
+  "points": {
+    "available": "Available",
+    "worth": "= {amount} · use from {min}P",
+    "expiring30": "{points}P expires within 30 days ({date})",
+    "filter": {
+      "ALL": "All",
+      "EARNED": "Earned",
+      "USED": "Used",
+      "EXPIRED": "Expired"
+    },
+    "kind": {
+      "REVERSE_EARN": "Returned",
+      "RESTORE_SPEND": "Points restored"
+    }
+  },
+  "promo": {
+    "wallet": {
+      "stateTabs": {
+        "availableCount": "Available {count}",
+        "used": "Used",
+        "expired": "Expired"
+      },
+      "claimLabel": "Enter coupon code",
+      "claimButton": "Add",
+      "use": "Use"
+    },
+    "errors": {
+      "GENERIC": "Could not add this coupon. Please try again."
+    }
+  },
+  "c2": {
+    "cancel": {
+      "restoreNotice": "Coupons used on this order are returned, and points used are restored."
+    }
+  }
+}

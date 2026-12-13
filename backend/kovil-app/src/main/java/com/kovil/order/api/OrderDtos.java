@@ -100,12 +100,14 @@ public final class OrderDtos {
   public record SellerOrder(
       UUID id, String status, long subtotalKrw, List<OrderItem> items, Shipment shipment) {}
 
+  /** discountKrw is the coupon discount; pointsKrw is the points spent on this order. */
   public record Order(
       UUID id,
       String orderNo,
       String status,
       long itemsKrw,
       long discountKrw,
+      long pointsKrw,
       long shippingKrw,
       long totalKrw,
       Instant createdAt,
@@ -115,8 +117,20 @@ public final class OrderDtos {
       Instant cancelledAt,
       String refundApprovalNo) {}
 
+  /**
+   * Order list row (c-orders): first item title and thumbnail, item count, and whether a seller has
+   * started preparing (the Preparing chip and its row actions).
+   */
   public record OrderSummary(
-      UUID id, String orderNo, String status, long totalKrw, Instant createdAt) {}
+      UUID id,
+      String orderNo,
+      String status,
+      long totalKrw,
+      Instant createdAt,
+      String firstItemTitle,
+      String thumbnailUrl,
+      int itemCount,
+      boolean preparing) {}
 
   public record OrderCancelRequest(String reasonCode, RefundAccountBody refundAccount) {}
 
