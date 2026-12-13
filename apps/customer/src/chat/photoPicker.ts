@@ -29,3 +29,15 @@ export const PICK_PHOTOS: PickPhotos = async (max) => {
     };
   });
 };
+
+/** Camera capture for chat photos (c-chat-photo). A denied permission or a cancel returns no photo. */
+export const TAKE_PHOTO = async (): Promise<PickedFile[]> => {
+  const permission = await ImagePicker.requestCameraPermissionsAsync();
+  if (!permission.granted) return [];
+  const result = await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], quality: 0.9 });
+  if (result.canceled) return [];
+  return result.assets.map((asset, index) => {
+    if (asset.fileSize === undefined) throw new Error("photo size unknown");
+    return { uri: asset.uri, name: asset.fileName ?? `camera-${index + 1}.jpg`, mimeType: asset.mimeType ?? JPEG, size: asset.fileSize };
+  });
+};
