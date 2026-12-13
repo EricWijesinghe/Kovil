@@ -1,4 +1,4 @@
-import { Button, Chip, Empty, Failed, Field, GlassCard, ListSkeleton, Screen, space, Txt, color } from "@kovil/ui";
+import { Badge, Button, Chip, Empty, Failed, Field, GlassCard, ListSkeleton, Screen, space, Txt, color } from "@kovil/ui";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
@@ -59,12 +59,15 @@ export default function SellerChatScreen() {
   return (
     <Screen>
       <Txt variant="title">{t("sellerChat.title")}</Txt>
+      {/* Prototype s-admin-joined: a KOVIL admin in the thread is announced above the messages and labels each bubble. */}
+      {state.items.some((m) => m.fromAdmin) ? <Badge label={t("sellerMode.chat.adminJoined")} /> : null}
       {state.items.length === 0 ? <Empty text={t("sellerChat.empty")} /> : null}
       {state.items.map((m) => {
         const showOriginal = originals.has(m.id);
         return (
           <View key={m.id} style={{ alignSelf: bubbleSide(m, me?.id ?? "") === "own" ? "flex-end" : "flex-start" }}>
             <GlassCard>
+              {m.fromAdmin ? <Txt variant="caption" style={{ fontWeight: "700" }}>{t("sellerMode.chat.adminLabel")}</Txt> : null}
               <Txt>{bubbleText(m, showOriginal)}</Txt>
               {m.originalBody ? (
                 <Button label={t(showOriginal ? "sellerChat.showTranslated" : "sellerChat.showOriginal")} kind="glass" onPress={() => toggleOriginal(m.id)} />

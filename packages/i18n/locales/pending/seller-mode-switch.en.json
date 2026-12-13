@@ -52,6 +52,10 @@
       "saveFailed": "We could not save your consent. Please try again.",
       "loadFailed": "We could not load your terms status.",
       "retry": "Try again"
+    },
+    "chat": {
+      "adminLabel": "KOVIL admin",
+      "adminJoined": "A KOVIL admin joined this chat"
     }
   }
 }
