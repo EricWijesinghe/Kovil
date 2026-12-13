@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { memoryVault } from "../auth/refreshVault";
 import { createTokenStore } from "../auth/tokenStore";
 import { createApiClient, withQuery } from "./client";
 import { ApiError, errorKey } from "./errors";
@@ -19,9 +20,9 @@ describe("withQuery", () => {
 });
 
 describe("createApiClient", () => {
-  it("sends the bearer token, language and cookies", async () => {
+  it("sends the bearer token, language and native-client header, never cookies", async () => {
     const fetchFn = vi.fn(async () => json(200, { ok: true }));
-    const tokens = createTokenStore("https://api", fetchFn as unknown as typeof fetch);
+    const tokens = createTokenStore("https://api", fetchFn as unknown as typeof fetch, memoryVault("r1"));
     tokens.set("t1");
     const api = createApiClient({
       apiBase: "https://api",
@@ -32,17 +33,21 @@ describe("createApiClient", () => {
     await expect(api.get("/v1/admin/me")).resolves.toEqual({ ok: true });
     const [url, init] = fetchFn.mock.calls[0] as unknown as Call;
     expect(url).toBe("https://api/v1/admin/me");
-    expect(init.credentials).toBe("include");
-    expect(init.headers).toMatchObject({ Authorization: "Bearer t1", "Accept-Language": "ko" });
+    expect(init.credentials).toBe("omit");
+    expect(init.headers).toMatchObject({
+      Authorization: "Bearer t1",
+      "Accept-Language": "ko",
+      "X-Kovil-Client": "native",
+    });
   });
 
   it("renews once on 401 and retries with the new token", async () => {
     const fetchFn = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
       .mockResolvedValueOnce(json(401, { code: "AUTH_REQUIRED" }))
-      .mockResolvedValueOnce(json(200, { accessToken: "t2" }))
+      .mockResolvedValueOnce(json(200, { accessToken: "t2", refreshToken: "r2" }))
       .mockResolvedValueOnce(json(200, { id: "1" }));
-    const tokens = createTokenStore("https://api", fetchFn as unknown as typeof fetch);
+    const tokens = createTokenStore("https://api", fetchFn as unknown as typeof fetch, memoryVault("r1"));
     const api = createApiClient({
       apiBase: "https://api",
       tokens,
@@ -60,7 +65,7 @@ describe("createApiClient", () => {
       .mockResolvedValueOnce(json(401, { code: "AUTH_REQUIRED" }))
       .mockResolvedValueOnce(json(401, { code: "REFRESH_INVALID" }));
     const onSignedOut = vi.fn();
-    const tokens = createTokenStore("https://api", fetchFn as unknown as typeof fetch);
+    const tokens = createTokenStore("https://api", fetchFn as unknown as typeof fetch, memoryVault("r1"));
     const api = createApiClient({
       apiBase: "https://api",
       tokens,
@@ -74,7 +79,7 @@ describe("createApiClient", () => {
 
   it("never renews on auth routes", async () => {
     const fetchFn = vi.fn(async () => json(401, { code: "INVALID_CREDENTIALS" }));
-    const tokens = createTokenStore("https://api", fetchFn as unknown as typeof fetch);
+    const tokens = createTokenStore("https://api", fetchFn as unknown as typeof fetch, memoryVault("r1"));
     const api = createApiClient({
       apiBase: "https://api",
       tokens,
@@ -92,7 +97,7 @@ describe("createApiClient", () => {
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
       .mockResolvedValueOnce(json(412, { code: "STEP_UP_REQUIRED", detail: "x" }));
-    const tokens = createTokenStore("https://api", fetchFn as unknown as typeof fetch);
+    const tokens = createTokenStore("https://api", fetchFn as unknown as typeof fetch, memoryVault("r1"));
     const api = createApiClient({
       apiBase: "https://api",
       tokens,
@@ -106,7 +111,7 @@ describe("createApiClient", () => {
   });
 
   it("refuses to call without an API base", async () => {
-    const tokens = createTokenStore("", fetch);
+    const tokens = createTokenStore("", fetch, memoryVault());
     const api = createApiClient({ apiBase: "", tokens, lang: () => "ko" });
     await expect(api.get("/v1/admin/me")).rejects.toThrow("EXPO_PUBLIC_API_URL");
   });
@@ -129,7 +134,7 @@ describe("createApiClient renewal edge cases", () => {
       .mockResolvedValueOnce(json(401, { code: "AUTH_REQUIRED" }))
       .mockRejectedValueOnce(new TypeError("Network request failed"));
     const onSignedOut = vi.fn();
-    const tokens = createTokenStore("https://api", fetchFn as unknown as typeof fetch);
+    const tokens = createTokenStore("https://api", fetchFn as unknown as typeof fetch, memoryVault("r1"));
     const api = createApiClient({
       apiBase: "https://api",
       tokens,
@@ -142,7 +147,7 @@ describe("createApiClient renewal edge cases", () => {
   });
 
   it("retries with a token another call already renewed, without rotating again", async () => {
-    const tokens = createTokenStore("https://api", vi.fn() as unknown as typeof fetch);
+    const tokens = createTokenStore("https://api", vi.fn() as unknown as typeof fetch, memoryVault());
     tokens.set("old");
     const fetchFn = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async (_url, init) => {
       const auth = (init.headers as Record<string, string>).Authorization;

@@ -42,7 +42,7 @@ const Ctx = createContext<Session | null>(null);
 /** Nothing of the old session may survive: an open step-up sheet, in-flight queries or cached staff data. */
 function dropSessionState(qc: QueryClient) {
   stepUpPrompts.get()?.cancel();
-  tokens.set(null);
+  void tokens.end().catch(() => undefined);
   void qc.cancelQueries();
   qc.clear();
 }

@@ -60,19 +60,23 @@ export const toMe = (m: AdminMeDto): Me => ({
   mfaEnrolled: m.mfaEnrolled,
 });
 
-/** Staff sign-in, session and step-up. The access token is kept in memory; the refresh cookie stays native. */
+/** Staff sign-in, session and step-up. Access token in memory; refresh token in the device keystore (TokenStore). */
 export const createStaffApi = (api: ApiClient, tokens: TokenStore) => ({
   me: () => api.get<AdminMeDto>("/v1/admin/me").then(toMe),
   challenge: (email: string, turnstileToken: string) =>
     api.send<LoginChallenge>("POST", "/v1/admin/auth/challenge", { email, turnstileToken }),
   totpVerify: async (challengeId: string, code: string): Promise<void> => {
-    const session = await api.send<{ accessToken: string }>("POST", "/v1/admin/auth/totp", {
-      challengeId,
-      code,
-    });
-    tokens.set(session.accessToken);
+    const session = await api.send<{ accessToken?: unknown; refreshToken?: unknown }>(
+      "POST",
+      "/v1/admin/auth/totp",
+      { challengeId, code },
+    );
+    if (typeof session.accessToken !== "string" || typeof session.refreshToken !== "string") {
+      throw new Error("sign-in reply has no native session");
+    }
+    await tokens.begin({ accessToken: session.accessToken, refreshToken: session.refreshToken });
   },
-  logout: () => api.send<void>("POST", "/v1/admin/auth/logout").finally(() => tokens.set(null)),
+  logout: () => api.send<void>("POST", "/v1/admin/auth/logout").finally(() => tokens.end()),
   /** Exchanges a TOTP code for a 5 min step-up token (POST /v1/auth/step-up). */
   stepUp: (code: string) => api.send<StepUpIssued>("POST", "/v1/auth/step-up", { code }),
   /** Publishable Turnstile site key from the public runtime config (never the secret); null when unset. */

@@ -1,4 +1,4 @@
-import type { TokenStore } from "../auth/tokenStore";
+import { NATIVE_CLIENT_HEADERS, type TokenStore } from "../auth/tokenStore";
 import { toApiError } from "./errors";
 
 export type Query = Record<string, string | undefined>;
@@ -33,7 +33,7 @@ export interface ClientOptions {
 }
 
 /**
- * Bearer access token from memory on every call; `credentials: include` carries the refresh cookie on auth routes.
+ * Bearer access token from memory on every call, no cookies; the native-client header makes auth routes use the body.
  * A 401 on a session route renews once and retries; a refused renewal ends the session, a network failure does not.
  */
 export function createApiClient({
@@ -47,9 +47,10 @@ export function createApiClient({
     const token = tokens.get();
     return fetchFn(`${apiBase}${path}`, {
       method,
-      credentials: "include",
+      credentials: "omit",
       headers: {
         Accept: "application/json",
+        ...NATIVE_CLIENT_HEADERS,
         "Accept-Language": lang(),
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),

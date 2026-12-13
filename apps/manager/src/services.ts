@@ -6,6 +6,7 @@ import { createStaffApi } from "./api/staff";
 import { createTrustApi } from "./api/trust";
 import { withStepUp } from "./auth/stepUp";
 import { stepUpPrompts } from "./auth/stepUpPrompt";
+import { secureVault } from "./auth/secureVault";
 import { createTokenStore } from "./auth/tokenStore";
 import { API_BASE_URL } from "./config/env";
 import { DEFAULT_LOCALE, type Locale } from "./i18n/translate";
@@ -24,7 +25,7 @@ export const onSignedOut = (listener: () => void): (() => void) => {
   };
 };
 
-export const tokens = createTokenStore(API_BASE_URL, fetch);
+export const tokens = createTokenStore(API_BASE_URL, fetch, secureVault);
 const client = createApiClient({
   apiBase: API_BASE_URL,
   tokens,
