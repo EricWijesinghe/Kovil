@@ -1,10 +1,12 @@
 package com.kovil.order.internal;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.kovil.order.internal.OrderRows.PackingKey;
 import com.kovil.shared.web.ApiException;
+import com.kovil.shared.web.ErrorCode;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -28,10 +30,11 @@ class CombinedPackingTest {
   }
 
   @Test
-  void otherBuyerIsRejected() {
+  void otherBuyerIsRejectedAsTrackingNumberInUse() {
     List<PackingKey> others = List.of(new PackingKey(2L, ADDRESS));
     assertThatThrownBy(() -> CombinedPacking.require(new PackingKey(1L, ADDRESS), others))
-        .isInstanceOf(ApiException.class);
+        .isInstanceOfSatisfying(
+            ApiException.class, e -> assertThat(e.code()).isEqualTo(ErrorCode.TRACKING_NO_IN_USE));
   }
 
   @Test

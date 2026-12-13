@@ -53,6 +53,13 @@ public final class ErrorCode {
   public static final String TIME_DEAL_LIMIT_EXCEEDED = "TIME_DEAL_LIMIT_EXCEEDED";
   public static final String TIME_DEAL_CLOSED = "TIME_DEAL_CLOSED";
   public static final String PERIOD_DISCOUNT_OVERLAP = "PERIOD_DISCOUNT_OVERLAP";
+
+  /** Waybill names a carrier outside the supported list (GET /v1/seller/carriers). */
+  public static final String CARRIER_UNSUPPORTED = "CARRIER_UNSUPPORTED";
+
+  /** Tracking number already used for another buyer or address (combined packing only). */
+  public static final String TRACKING_NO_IN_USE = "TRACKING_NO_IN_USE";
+
   public static final String IDEMPOTENCY_KEY_REUSED = "IDEMPOTENCY_KEY_REUSED";
   public static final String IDEMPOTENCY_IN_PROGRESS = "IDEMPOTENCY_IN_PROGRESS";
 

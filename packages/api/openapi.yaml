@@ -2297,7 +2297,13 @@ paths:
         '404':
           $ref: '#/components/responses/Problem'
         '409':
-          description: Invalid transition (SELLER_ORDER_INVALID_TRANSITION)
+          description: Invalid transition (ORDER_STATE_CONFLICT) or tracking number already used for another buyer or address (TRACKING_NO_IN_USE)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); carrierCode or trackingNo missing (VALIDATION_FAILED)
           content:
             application/problem+json:
               schema:
@@ -2334,11 +2340,36 @@ paths:
         '404':
           $ref: '#/components/responses/Problem'
         '409':
-          description: Invalid transition (ORDER_STATE_CONFLICT)
+          description: Invalid transition (ORDER_STATE_CONFLICT) or tracking number already used for another buyer or address (TRACKING_NO_IN_USE)
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '422':
+          description: carrierCode is not a supported carrier (CARRIER_UNSUPPORTED); carrierCode or trackingNo missing (VALIDATION_FAILED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/carriers:
+    get:
+      operationId: listSellerCarriers
+      summary: Supported carriers for waybill entry, in display order
+      description: Ship calls accept only these codes (aliases such as `cj` are normalised); anything else is 422 CARRIER_UNSUPPORTED.
+      x-permission: seller:order:read
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Carrier list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CarrierOption'
         default:
           $ref: '#/components/responses/Problem'
   /v1/admin/returns:
@@ -9609,10 +9640,31 @@ components:
         carrierCode:
           type: string
           pattern: ^[a-z0-9_]{2,32}$
-          description: Carrier registry code (registry open item)
+          description: Carrier code from GET /v1/seller/carriers (e.g. cj_logistics). Responses carry the stored upper-case name (CJ_LOGISTICS).
         trackingNo:
           type: string
           pattern: ^[A-Za-z0-9-]{4,40}$
+    CarrierOption:
+      type: object
+      required:
+      - code
+      - labelKo
+      - labelEn
+      properties:
+        code:
+          type: string
+          pattern: ^[a-z0-9_]{2,32}$
+          description: Value to send as ShipmentRequest.carrierCode
+          examples:
+          - cj_logistics
+        labelKo:
+          type: string
+          examples:
+          - CJ대한통운
+        labelEn:
+          type: string
+          examples:
+          - CJ Logistics
     SoldOutRequest:
       type: object
       required:
