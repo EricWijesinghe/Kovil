@@ -35,7 +35,7 @@ export interface KycDocument {
   status: string;
 }
 
-/** bizRegNoMasked shows only the last three characters. salesRegNo is null when not provided. */
+/** bizRegNoMasked keeps only the office and type codes (214-86-•••••). salesRegNo is null when not provided. */
 export interface KycSummary {
   level: KycLevel;
   bizRegNoMasked: string;

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { opsApi, type KycDocumentLink, type KycSummary, type SellerApplication } from "../api/ops";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
@@ -10,7 +10,7 @@ import { CursorList } from "../ui/CursorList";
 import { ReasonModal, type ReasonPreset } from "../ui/ReasonModal";
 import { Badge, Button, Muted, Panel, PageTitle, TabBar } from "../ui/primitives";
 import { t } from "../i18n/useT";
-import { REJECT_REASON_PRESET_KEYS } from "../ops/opsRules";
+import { documentLinkMsLeft, REJECT_REASON_PRESET_KEYS, safeDocumentUrl } from "../ops/opsRules";
 
 const APPLICATIONS_KEY = ["ops-seller-applications"];
 const DOC_TYPES = ["BUSINESS_REG", "SALES_REG"] as const;
@@ -108,10 +108,18 @@ function ApplicationDetail({ app, onDone }: { app: SellerApplication; onDone: ()
     setLink(null);
     setViewError(undefined);
   };
+  // The presigned link stops working at expiresAt; drop it then so staff ask for a fresh one.
+  useEffect(() => {
+    if (!link) return;
+    const timer = setTimeout(() => setLink(null), documentLinkMsLeft(link.expiresAt, Date.now()));
+    return () => clearTimeout(timer);
+  }, [link]);
   const view = async () => {
     setViewError(undefined);
     try {
-      setLink(await withStepUp((token) => opsApi.applicationDocument(app.id, docType, token), prompt, api.stepUp));
+      const next = await withStepUp((token) => opsApi.applicationDocument(app.id, docType, token), prompt, api.stepUp);
+      if (safeDocumentUrl(next.url)) setLink(next);
+      else setViewError(t("ops.apps.kyc.failed"));
     } catch (e) {
       setViewError(errorMessage(e));
     }

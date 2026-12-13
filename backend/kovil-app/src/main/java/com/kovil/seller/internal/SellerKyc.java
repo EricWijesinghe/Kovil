@@ -9,6 +9,8 @@ final class SellerKyc {
 
   static final String APPLICANT_LEVEL = "L0";
   private static final int VISIBLE_TAIL = 3;
+  private static final int BIZ_REG_DIGITS = 10;
+  private static final String MASKED_SERIAL = "•••••";
 
   private SellerKyc() {}
 
@@ -16,7 +18,7 @@ final class SellerKyc {
       String level, String kycStatus, String bizDocStatus, String regNo, String salesRegNo) {
     return new KycSummary(
         level,
-        maskTail(regNo),
+        maskBizRegNo(regNo),
         maskTail(salesRegNo),
         List.of(
             new KycDocument("BUSINESS_REG", bizDocStatus),
@@ -42,7 +44,23 @@ final class SellerKyc {
     };
   }
 
-  /** Hides all but the last three characters of a business registration number. */
+  /**
+   * Business registration number as the prototype shows it (214-86-•••••): the office and type
+   * codes stay, the serial and check digits are hidden. Values that are not ten digits fall back to
+   * {@link #maskTail}.
+   */
+  static String maskBizRegNo(String value) {
+    if (value == null) {
+      return null;
+    }
+    String digits = value.replace("-", "");
+    if (digits.length() != BIZ_REG_DIGITS || !digits.chars().allMatch(Character::isDigit)) {
+      return maskTail(value);
+    }
+    return digits.substring(0, 3) + "-" + digits.substring(3, 5) + "-" + MASKED_SERIAL;
+  }
+
+  /** Hides all but the last three characters of a registration number. */
   static String maskTail(String value) {
     if (value == null) {
       return null;

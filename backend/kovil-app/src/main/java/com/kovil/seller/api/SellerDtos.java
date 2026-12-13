@@ -67,7 +67,10 @@ public final class SellerDtos {
    */
   public record KycDocument(String type, String status) {}
 
-  /** level = tier (L0 applicant, L1, L2); bizRegNoMasked shows only the last three characters. */
+  /**
+   * level = tier (L0 applicant, L1, L2); bizRegNoMasked keeps only the office and type codes
+   * (214-86-•••••).
+   */
   public record KycSummary(
       String level, String bizRegNoMasked, String salesRegNo, List<KycDocument> documents) {}
 
