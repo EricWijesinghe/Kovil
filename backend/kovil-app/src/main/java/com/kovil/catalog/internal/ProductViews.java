@@ -9,6 +9,7 @@ import com.kovil.catalog.api.CatalogDtos.Variant;
 import com.kovil.seller.api.SellerApi;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /** Maps product rows to seller and staff response shapes. Child rows are loaded per product. */
@@ -57,6 +58,11 @@ class ProductViews {
         products.openDiscount(r.publicId()).orElse(null));
   }
 
+  /** Seller user id for a seller profile public id (a-today 판매자 filter). */
+  Optional<Long> sellerUserIdOf(UUID sellerProfileId) {
+    return sellers.userIdOfProfile(sellerProfileId);
+  }
+
   ReviewItem reviewItem(ProductRow r) {
     String shop = sellers.shopNameOf(r.sellerUserId()).orElse("");
     String thumb = products.images(r.id()).stream().findFirst().orElse(null);
@@ -72,7 +78,13 @@ class ProductViews {
         thumb,
         category,
         r.sourceLocale(),
-        sizeConversions(queries.sizeKind(r.categoryId()), products.variants(r.id())));
+        sizeConversions(queries.sizeKind(r.categoryId()), products.variants(r.id())),
+        products.translatedTitle(r.id(), translationLang(r.sourceLocale())).orElse(null));
+  }
+
+  /** The card pairs the original title with its translation: Korean listings show English. */
+  static String translationLang(String sourceLocale) {
+    return "en".equals(sourceLocale) ? "ko" : "en";
   }
 
   /** One reference row per distinct KR size the category's table knows; other sizes are skipped. */

@@ -13,6 +13,9 @@ public interface SellerApi {
   /** Shop name for list views, without decrypting identity fields. */
   Optional<String> shopNameOf(long userId);
 
+  /** User id behind a seller profile public id (admin filters address sellers by public id). */
+  Optional<Long> userIdOfProfile(java.util.UUID profilePublicId);
+
   /**
    * Seller identity fields shown on product pages (E-Commerce Act art. 20), masked where required.
    */

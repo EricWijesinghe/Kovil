@@ -64,8 +64,10 @@ export const createAdminApi = (api: ApiClient) => ({
     api.send<void>("POST", "/v1/auth/passkeys", { challengeId, credential }),
 
   /** `day` (YYYY-MM-DD, Asia/Seoul) switches to the registered-that-day list; `edited` to the edited-that-day list. */
-  reviewQueue: (cursor?: string, day?: string, edited?: boolean) =>
-    api.get<Page<ReviewItem>>("/v1/admin/products/review", { cursor, day, edited: edited ? "true" : undefined }),
+  reviewQueue: (cursor?: string, day?: string, edited?: boolean, filters: { category?: string; seller?: string } = {}) =>
+    api.get<Page<ReviewItem>>("/v1/admin/products/review", { cursor, day, edited: edited ? "true" : undefined, ...filters }),
+  /** Category tree (public catalog endpoint) for the a-today 카테고리 filter. */
+  categories: () => api.get<{ items: { id: string; slug: string; name: string }[] }>("/v1/categories", { lang: "ko" }),
   reviewDetail: (id: string) => api.get<ReviewDetail>(`/v1/admin/products/${id}`),
   reviewCounts: (day?: string) => api.get<ReviewTabCounts>("/v1/admin/products/review/counts", { day }),
   /** `version` is the optimistic-lock token from the review row (updatedAt-based); stale = 409 VERSION_CONFLICT. */

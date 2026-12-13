@@ -26,6 +26,9 @@ public class ProductReviewService {
   private static final int MAX_REASON = 500;
   private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
+  /** No user has this id, so an unknown seller filter matches nothing instead of everything. */
+  private static final long UNKNOWN_SELLER = -1L;
+
   private final ProductRepository products;
   private final ProductViews views;
   private final ApplicationEventPublisher events;
@@ -48,10 +51,27 @@ public class ProductReviewService {
    */
   @Transactional(readOnly = true)
   public CursorPage<ReviewItem> queue(String cursor, int size, LocalDate day, boolean edited) {
+    return queue(cursor, size, day, edited, ReviewFilter.NONE);
+  }
+
+  /** {@link #queue} narrowed by category subtree and/or seller (a-today filters). */
+  @Transactional(readOnly = true)
+  public CursorPage<ReviewItem> queue(
+      String cursor, int size, LocalDate day, boolean edited, String categorySlug, UUID seller) {
+    Long sellerUserId = null;
+    if (seller != null) {
+      sellerUserId = views.sellerUserIdOf(seller).orElse(UNKNOWN_SELLER);
+    }
+    return queue(
+        cursor, size, day, edited, new ReviewFilter(blankToNull(categorySlug), sellerUserId));
+  }
+
+  private CursorPage<ReviewItem> queue(
+      String cursor, int size, LocalDate day, boolean edited, ReviewFilter filter) {
     Instant from = day == null ? null : day.atStartOfDay(SEOUL).toInstant();
     Instant to = day == null ? null : day.plusDays(1).atStartOfDay(SEOUL).toInstant();
     List<ProductRow> rows =
-        products.pageReview(CatalogCursor.decode(cursor), size + 1, from, to, edited);
+        products.pageReview(CatalogCursor.decode(cursor), size + 1, from, to, edited, filter);
     CursorPage<ProductRow> page =
         CursorPage.of(
             rows, size, r -> new CatalogCursor(r.submittedAt().toString(), r.id()).position());
@@ -78,7 +98,8 @@ public class ProductReviewService {
     Instant from = seoulDay.atStartOfDay(SEOUL).toInstant();
     Instant to = seoulDay.plusDays(1).atStartOfDay(SEOUL).toInstant();
     List<ProductRow> rows =
-        products.pageReview(CatalogCursor.decode(cursor), size + 1, from, to, false);
+        products.pageReview(
+            CatalogCursor.decode(cursor), size + 1, from, to, false, ReviewFilter.NONE);
     CursorPage<ProductRow> page =
         CursorPage.of(
             rows, size, r -> new CatalogCursor(r.submittedAt().toString(), r.id()).position());
@@ -151,5 +172,9 @@ public class ProductReviewService {
 
   private ProductRow find(UUID publicId, boolean lock) {
     return products.findByPublicId(publicId, lock).orElseThrow(CatalogErrors::notFound);
+  }
+
+  private static String blankToNull(String s) {
+    return s == null || s.isBlank() ? null : s.trim();
   }
 }

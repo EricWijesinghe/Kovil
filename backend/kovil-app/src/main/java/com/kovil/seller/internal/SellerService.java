@@ -76,6 +76,11 @@ public class SellerService implements SellerApi {
   }
 
   @Override
+  public Optional<Long> userIdOfProfile(UUID profilePublicId) {
+    return repo.findProfileByPublicId(profilePublicId).map(ProfileRow::userId);
+  }
+
+  @Override
   public Optional<String> shopNameOf(long userId) {
     return repo.findProfileByUser(userId).map(ProfileRow::shopName);
   }

@@ -34,6 +34,8 @@ export interface ReviewItem {
   /** Seller's language code; the title is shown in the admin's language. */
   sourceLocale: string;
   sizeConversions: SizeReference[];
+  /** Translation paired with the original title on the a-today card; null until translated. */
+  translatedTitle?: string | null;
 }
 
 export interface CategorySuggestion {

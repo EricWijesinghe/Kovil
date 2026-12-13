@@ -12,6 +12,7 @@ import { Badge, PageTitle, Panel, TabBar } from "../ui/primitives";
 import { t } from "../i18n/useT";
 import { formatKrw } from "../i18n/format";
 import { isIsoDay, seoulToday } from "../ops/todayRules";
+import { shopTimeLine, todayFilterParams } from "../ops/todayCardRules";
 
 type TodayTab = "registered" | "edited" | "reported";
 const TODAY_TABS: TodayTab[] = ["registered", "edited", "reported"];
@@ -55,6 +56,11 @@ function TodayProducts() {
 }
 
 function TodayList({ day, setDay, tab }: { day: string; setDay: (day: string) => void; tab: "registered" | "edited" }) {
+  const [category, setCategory] = useState("");
+  const [seller, setSeller] = useState("");
+  const categories = useQuery({ queryKey: ["categories", "ko"], queryFn: () => api.categories(), staleTime: Infinity });
+  const sellers = useQuery({ queryKey: ["sellers", "active"], queryFn: () => api.sellers(undefined, "ACTIVE") });
+  const filters = todayFilterParams({ category, seller });
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
@@ -74,11 +80,21 @@ function TodayList({ day, setDay, tab }: { day: string; setDay: (day: string) =>
         <button type="button" className="text-action-text underline" onClick={() => setDay(seoulToday())}>
           {t("today.jumpToday")}
         </button>
+        <select aria-label={t("today.filter.category")} className="glass min-h-10 px-3 text-ink" value={category} onChange={(e) => setCategory(e.target.value)}>
+          <option value="">{t("today.filter.allCategories")}</option>
+          {(categories.data?.items ?? []).map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+        </select>
+        <select aria-label={t("today.filter.seller")} className="glass min-h-10 px-3 text-ink" value={seller} onChange={(e) => setSeller(e.target.value)}>
+          <option value="">{t("today.filter.allSellers")}</option>
+          {(sellers.data?.items ?? []).map((s) => <option key={s.id} value={s.id}>{s.shopName}</option>)}
+        </select>
+        <span className="flex-1" />
+        <small className="text-[13px] text-dim">{t("today.autoCheckNote")}</small>
       </div>
       <CursorList
-        key={`${tab}:${day}`}
-        queryKey={["products-registered", day, tab]}
-        fetchPage={(cursor) => api.reviewQueue(cursor, day, tab === "edited")}
+        key={`${tab}:${day}:${category}:${seller}`}
+        queryKey={["products-registered", day, tab, category, seller]}
+        fetchPage={(cursor) => api.reviewQueue(cursor, day, tab === "edited", filters)}
         emptyLabel={t("today.empty")}
         listClassName="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
         renderItem={(item) => <TodayCard item={item} />}
@@ -98,8 +114,9 @@ function TodayCard({ item }: { item: ReviewItem }) {
         <span className="block aspect-[3/4] w-full overflow-hidden rounded-lg bg-black/[0.05]">
           {item.thumbnailUrl ? <img src={item.thumbnailUrl} alt="" className="size-full object-cover" /> : null}
         </span>
+        <small className="text-xs text-dim">{shopTimeLine(item.shopName, item.submittedAt)}</small>
         <span className="font-medium">{item.title}</span>
-        <span className="text-sm text-dim">{item.shopName}</span>
+        {item.translatedTitle ? <span className="text-sm text-dim">{item.translatedTitle}</span> : null}
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="tabular-nums text-action-text">{formatKrw(item.priceKrw)}</span>
