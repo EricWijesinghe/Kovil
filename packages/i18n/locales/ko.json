@@ -2550,9 +2550,9 @@
     "moveUp": "위로",
     "moveDown": "아래로",
     "productsToday": "오늘 등록 상품",
-    "trackingAnomalies": "배송 추적 이상",
-    "chatsOverdue": "응답 지연 판매자 채팅",
-    "claimMediation": "클레임 중재",
+    "trackingAnomalies": "송장 이상",
+    "chatsOverdue": "기한 초과 채팅",
+    "claimMediation": "도움 요청 클레임",
     "anomaly": {
       "breakdown": "미입력 {missing} · 미집하 {uncollected} · 기타 {other}"
     }

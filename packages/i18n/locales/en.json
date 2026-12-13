@@ -2550,9 +2550,9 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "productsToday": "Products registered today",
-    "trackingAnomalies": "Tracking anomalies",
-    "chatsOverdue": "Overdue seller chats",
-    "claimMediation": "Claim mediation",
+    "trackingAnomalies": "Invoice anomalies",
+    "chatsOverdue": "Overdue chats",
+    "claimMediation": "Help-request claims",
     "anomaly": {
       "breakdown": "{missing} missing · {uncollected} uncollected · {other} other"
     }
