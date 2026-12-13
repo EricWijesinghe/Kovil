@@ -54,7 +54,7 @@ class SellerIdentityIT extends PostgresIntegrationTest {
             repo,
             crypto,
             event -> {},
-            mock(StoreSettingsRepository.class),
+            new StoreSettingsRepository(jdbc),
             mock(com.kovil.audit.AuditWriter.class));
   }
 

@@ -85,6 +85,14 @@ public class StoreSettingsService implements SellerShippingFees {
         .orElse(new ShippingQuote(0L, null));
   }
 
+  @Override
+  public int dispatchDays(long sellerId) {
+    return store
+        .find(sellerId)
+        .map(StoreSettingsView::dispatchDeadlineDays)
+        .orElse(DEFAULT_DISPATCH_DAYS);
+  }
+
   /**
    * Records the seller's delisting request. Only one may be open at a time. Order, claim and
    * settlement gating (S-35) is not applied here yet.

@@ -28,7 +28,9 @@ test.fixme("step 01 · c-pwa-product · shared link opens product in mobile web 
 // fixme: guest login bottom sheet (c-login-sheet) does not exist on main; guests hit /sign-in directly.
 test.fixme("step 02 · c-login-sheet · guest tapping Buy now gets a login sheet", async ({ page }) => {
   await openApp(page, PRODUCT_PATH);
+  // Buy now opens the option sheet (c-option); its own Buy now asks a guest to log in.
   await page.getByRole("button", { name: "Buy now" }).click();
+  await page.getByRole("button", { name: "Buy now" }).last().click();
   const sheet = page.getByRole("dialog", { name: "Log in to continue" });
   await expect(sheet).toBeVisible();
   await expect(sheet.getByRole("button", { name: "Continue with email" })).toBeVisible();

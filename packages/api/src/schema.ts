@@ -5427,6 +5427,8 @@ export interface components {
             mailOrderNo: string;
             businessNo: string;
             contact: string;
+            /** @description Seller phone from store settings; empty when not on file (E-Commerce Act art. 20) */
+            phone?: string;
             /** @description Road address plus detail; empty when not on file (E-Commerce Act art. 13) */
             address?: string;
         };
@@ -5460,6 +5462,8 @@ export interface components {
             /** @description Reference sizes in US/EU/UK/JP for the Korean sizes this product sells (for reference only) */
             sizeReference?: components["schemas"]["SizeReference"][];
             seller: components["schemas"]["SellerIdentity"];
+            /** @description Seller-entered model height and worn size; null or empty when not given */
+            modelInfo?: string;
             /** @description Buyer shipping fee to this seller at the product price (server quote) */
             shippingKrw: components["schemas"]["Money"];
             /**
@@ -5468,6 +5472,11 @@ export interface components {
              */
             freeShippingMinKrw?: number | null;
             cosmetics?: components["schemas"]["Cosmetics"];
+            /**
+             * Format: int32
+             * @description Business days after payment within which the seller ships (ships-by date on the product page)
+             */
+            dispatchDays?: number;
         };
         /** @description Cosmetics labelling (beauty tree products with labelling attributes only) */
         Cosmetics: {
@@ -5495,6 +5504,7 @@ export interface components {
             }[];
             sizeChart?: components["schemas"]["SizeRow"][];
             images?: string[];
+            modelInfo?: string;
         };
         /** @description Standard colour link. Both null clears the colour; a free name needs a standard code. */
         ColorChoice: {
@@ -5538,6 +5548,7 @@ export interface components {
             description?: string;
             priceKrw?: components["schemas"]["Money"];
             compareAtKrw?: components["schemas"]["Money"];
+            modelInfo?: string;
             brand?: string;
             fit?: components["schemas"]["Fit"];
             sizeChart?: components["schemas"]["SizeRow"][];

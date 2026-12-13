@@ -1,0 +1,56 @@
+{
+  "pdpx": {
+    "cartA11y": "장바구니, {count}개",
+    "seller": "{name}",
+    "reviewCount": "리뷰 {count}",
+    "ootdCount": "OOTD {count}",
+    "ask": "문의",
+    "alsoLike": "함께 보면 좋은 상품",
+    "soldOutNotify": "품절 · 재입고 알림 받기",
+    "soldOutNotified": "품절 · 재입고 시 알려드릴게요",
+    "tabs": { "details": "상세", "ingredients": "전성분", "size": "사이즈", "reviews": "리뷰", "ootd": "OOTD", "qna": "Q&A" },
+    "info": {
+      "size": "사이즈",
+      "sizeGuide": "사이즈 가이드",
+      "payment": "결제",
+      "paymentValue": "Visa, Master, JCB, UnionPay 가능",
+      "shipping": "배송",
+      "shippingValue": "{fee} · {days}일 내 출고 ({date}까지)",
+      "shipFree": "무료",
+      "points": "포인트",
+      "pointsValue": "리뷰 최대 {review}P · OOTD {ootd}P"
+    },
+    "option": {
+      "color": "색상",
+      "size": "사이즈 ({system})",
+      "sizePlain": "사이즈",
+      "note": "한국 사이즈 기준 환산, 참고용",
+      "qtyDec": "수량 줄이기",
+      "qtyInc": "수량 늘리기",
+      "total": "총 금액 (쿠폰 적용)",
+      "totalPlain": "총 금액",
+      "addToCart": "장바구니 담기"
+    },
+    "size": {
+      "chart": "사이즈표",
+      "empty": "판매자가 아직 실측 사이즈를 등록하지 않았어요.",
+      "note": "한국 사이즈 기준 환산, 참고용",
+      "howTo": "측정 방법",
+      "chestHow": "가슴: 옷을 펼쳐 겨드랑이 끝에서 끝까지.",
+      "waistHow": "허리: 옷을 펼쳐 허리 밴드 끝에서 끝까지.",
+      "lengthHow": "총장: 어깨 가장 높은 곳에서 밑단까지.",
+      "shoulder": "어깨",
+      "sleeve": "소매"
+    },
+    "cos": {
+      "useBy": "사용기한",
+      "madeBy": "제조사",
+      "noReturn": "개봉한 화장품은 반품할 수 없어요."
+    },
+    "gone": {
+      "title": "더 이상 판매하지 않는 상품이에요",
+      "body": "판매자가 삭제했거나 판매가 중지되었어요.",
+      "similar": "비슷한 상품 보기"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { Icon, Press, Txt, color, space } from "@kovil/ui";
+import { Button, Icon, Press, Txt, color, space } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
 import { useLoginGate } from "../auth/LoginGate";
@@ -9,7 +9,11 @@ import { getStockAlert, setStockAlert } from "./likesApi";
  * Back-in-stock toggle for a sold-out product. Guests get the sign-in sheet. Optimistic toggle,
  * reverts on failure. The server sends the alert once and clears the subscription.
  */
-export function StockAlertButton({ productId, token }: { productId: string; token: string | undefined }) {
+export function StockAlertButton({ productId, token, bar = false }: {
+  productId: string; token: string | undefined;
+  /** Bottom-bar form (c-product-soldout): black "Sold out · Notify me when restocked" action. */
+  bar?: boolean;
+}) {
   const { t } = useT();
   const [subscribed, setSubscribed] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
@@ -26,6 +30,25 @@ export function StockAlertButton({ productId, token }: { productId: string; toke
     };
   }, [token, productId]);
 
+  const toggle = async () => {
+    if (busy || !token || subscribed === null) return;
+    const next = !subscribed;
+    setSubscribed(next);
+    setBusy(true);
+    try {
+      await setStockAlert(token, productId, next);
+    } catch {
+      setSubscribed(!next);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (bar) {
+    const on = !!token && subscribed === true;
+    const press = token ? () => void toggle() : () => openLoginSheet(`/(shop)/product/${productId}`);
+    return <Button label={on ? t("pdpx.soldOutNotified") : t("pdpx.soldOutNotify")} onPress={press} disabled={busy || (!!token && subscribed === null)} />;
+  }
   if (!token) {
     return (
       <>
@@ -43,19 +66,6 @@ export function StockAlertButton({ productId, token }: { productId: string; toke
   }
   if (subscribed === null) return null;
 
-  const toggle = async () => {
-    if (busy) return;
-    const next = !subscribed;
-    setSubscribed(next);
-    setBusy(true);
-    try {
-      await setStockAlert(token, productId, next);
-    } catch {
-      setSubscribed(!next);
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <Press

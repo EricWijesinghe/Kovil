@@ -24,6 +24,7 @@ import com.kovil.seller.api.SellerDtos.WarningEntry;
 import com.kovil.seller.api.SellerIdentityView;
 import com.kovil.seller.api.SellerRequestSubmitted;
 import com.kovil.seller.api.SellerReturnTerms;
+import com.kovil.seller.api.SellerStoreDtos.StoreSettingsView;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.CursorCodec;
 import com.kovil.shared.web.CursorPage;
@@ -344,6 +345,7 @@ public class SellerService implements SellerApi {
         sales,
         mask(regNo),
         crypto.open(p.identity().contact()),
+        store.find(p.userId()).map(StoreSettingsView::alimtalkPhone).orElse(""),
         address(p.identity()));
   }
 

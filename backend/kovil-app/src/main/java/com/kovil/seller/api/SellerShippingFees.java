@@ -12,6 +12,9 @@ public interface SellerShippingFees {
    */
   ShippingQuote quote(long sellerId, long subtotalKrw);
 
+  /** Business days after payment within which the seller ships (store setting; default 2). */
+  int dispatchDays(long sellerId);
+
   /**
    * Whole KRW fee, and the sub-total at which it becomes free (null when the seller offers no free
    * shipping).

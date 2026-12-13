@@ -16,6 +16,7 @@ import sellerShellEn from "@kovil/i18n/locales/pending/seller-pc-shell.en.json";
 import sellerBarcodeEn from "@kovil/i18n/locales/pending/p2-seller-mobile-barcode-soldout-quickreg.en.json";
 import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
 import categoryEn from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.en.json";
+import custPdpEn from "@kovil/i18n/locales/pending/cust-pdp.en.json";
 import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
 import pointsModelEn from "@kovil/i18n/locales/pending/c3-points-model-mismatch.en.json";
 import chatUiEn from "@kovil/i18n/locales/pending/chat-ui-translated.en.json";
@@ -43,6 +44,7 @@ export const BUILTIN: Partial<Record<Locale, Dict>> = {
   en: flattenAll([
     en,
     categoryEn,
+    custPdpEn,
     homeFeedEn,
     pendingEn,
     cancelRefundEn,
@@ -103,6 +105,7 @@ const bundle = (parts: Part[]): Part => async () => ({
 const KO_PARTS: Part[] = [
   () => import("@kovil/i18n/locales/ko.json"),
   () => import("@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.ko.json"),
+  () => import("@kovil/i18n/locales/pending/cust-pdp.ko.json"),
   () => import("@kovil/i18n/locales/pending/c1-browse-pdp-01-home-feed.ko.json"),
   () => import("@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json"),
   () => import("@kovil/i18n/locales/pending/c2-orders-t6-cancel-refund-e2e.ko.json"),
