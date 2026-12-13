@@ -322,5 +322,22 @@
   "claim.q.buyer": "Buyer",
   "claim.q.inquiry": "Inquiry time",
   "claim.judge.askSent": "The seller has been asked for an opinion.",
-  "claim.judge.askFailed": "Could not send the opinion request. Try again."
+  "claim.judge.askFailed": "Could not send the opinion request. Try again.",
+  "aNav.dash": "Dashboard",
+  "aNav.today": "Today's listings",
+  "aNav.sellers": "Sellers",
+  "aNav.fee": "Fees",
+  "aNav.coupons": "Coupons & points",
+  "aNav.invoice": "Order & tracking watch",
+  "aNav.chats": "Chat & claims",
+  "aNav.refunds": "Refunds & settlement",
+  "aNav.community": "Community",
+  "aNav.members": "Members",
+  "aNav.reco": "Recommendation settings",
+  "aNav.notices": "Notices",
+  "aNav.admins": "Admin accounts",
+  "aNav.tools": "Ops tools",
+  "aNav.mfaDone": "2-step verification on",
+  "aNav.notifications": "Notifications",
+  "aNav.pending": "{count} waiting"
 }

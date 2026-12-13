@@ -322,5 +322,22 @@
   "claim.q.buyer": "구매자",
   "claim.q.inquiry": "문의 시각",
   "claim.judge.askSent": "판매자에게 의견을 요청했어요.",
-  "claim.judge.askFailed": "의견 요청을 보내지 못했어요. 다시 시도해 주세요."
+  "claim.judge.askFailed": "의견 요청을 보내지 못했어요. 다시 시도해 주세요.",
+  "aNav.dash": "대시보드",
+  "aNav.today": "오늘 등록 상품",
+  "aNav.sellers": "판매자",
+  "aNav.fee": "수수료",
+  "aNav.coupons": "쿠폰·포인트",
+  "aNav.invoice": "주문·송장 감시",
+  "aNav.chats": "채팅·클레임",
+  "aNav.refunds": "환불·정산",
+  "aNav.community": "커뮤니티",
+  "aNav.members": "회원",
+  "aNav.reco": "추천 설정",
+  "aNav.notices": "공지",
+  "aNav.admins": "관리자 계정",
+  "aNav.tools": "운영 도구",
+  "aNav.mfaDone": "2단계 인증 완료",
+  "aNav.notifications": "알림",
+  "aNav.pending": "대기 {count}건"
 }
