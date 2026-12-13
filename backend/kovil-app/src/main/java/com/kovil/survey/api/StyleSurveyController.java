@@ -8,12 +8,14 @@ import com.kovil.survey.api.SurveyDtos.StyleSurveyStatus;
 import com.kovil.survey.api.SurveyDtos.SubmitResult;
 import com.kovil.survey.internal.SurveyService;
 import java.time.Duration;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /** The caller's own style survey. Only the caller's data is reachable. */
@@ -45,5 +47,15 @@ public class StyleSurveyController {
     long userId = Actor.from(authentication).userId();
     limiter.consume("survey.submit:" + userId, SUBMIT_RULE);
     return surveys.submit(userId, body);
+  }
+
+  /** The member chose Skip. Home and My keep the quiz band until the survey is completed (C-14). */
+  @PostMapping("/skip")
+  @PreAuthorize(USE_AUTHORITY)
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void skip(Authentication authentication) {
+    long userId = Actor.from(authentication).userId();
+    limiter.consume("survey.skip:" + userId, SUBMIT_RULE);
+    surveys.skip(userId);
   }
 }

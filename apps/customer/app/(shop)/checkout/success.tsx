@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { confirmPayment, getMyOrder } from "../../../src/api/commerce";
 import { addBusinessDays, DISPATCH_BUSINESS_DAYS } from "../../../src/orders/status";
 import { registerPushDevice } from "../../../src/notifications/pushRegistration";
+import { useOrderAlertOffer } from "../../../src/notifications/useOrderAlertOffer";
 import { useCart } from "../../../src/cart/CartProvider";
 import { useT } from "../../../src/i18n";
 import { parseConfirmQuery } from "../../../src/payment/redirect";
@@ -21,6 +22,8 @@ export default function CheckoutSuccessScreen() {
   const [failed, setFailed] = useState(false);
   const [placed, setPlaced] = useState<Placed | null>(null);
   const [pushAsked, setPushAsked] = useState(false);
+  // C-15: the alert card (then the OS prompt) shows only after the member's first order.
+  const offerAlerts = useOrderAlertOffer(token, placed?.orderId ?? null);
 
   useEffect(() => {
     const query = parseConfirmQuery(params as Record<string, string | string[] | undefined>);
@@ -68,7 +71,7 @@ export default function CheckoutSuccessScreen() {
         <Txt variant="bodyLg">{t("orderDone.total", { amount: formatKrw(placed.amountKrw) })}</Txt>
         <Txt variant="bodyLg">{t("orderDone.shipBy", { date: shipBy })}</Txt>
         <Txt variant="caption" dim>{t("orderDone.receiptSent")}</Txt>
-        {pushAsked ? null : (
+        {pushAsked || !offerAlerts ? null : (
           <>
             <Txt variant="headline">{t("orderDone.pushTitle")}</Txt>
             <Txt variant="caption" dim>{t("orderDone.pushBody")}</Txt>

@@ -31,12 +31,53 @@ class StyleSurveyRulesTest {
   }
 
   @Test
+  void acceptsPantsWaistAndOptionalHeight() {
+    var request = new StyleSurveyRequest(TWO_STYLES, null, "US", "4-6", null, null, "26", 165);
+
+    var view = StyleSurveyRules.validate(request);
+
+    assertThat(view.waist()).isEqualTo("26");
+    assertThat(view.heightCm()).isEqualTo(165);
+  }
+
+  @Test
+  void waistNeedsASizeSystemAndAShortCode() {
+    assertThatThrownBy(
+            () ->
+                StyleSurveyRules.validate(
+                    new StyleSurveyRequest(TWO_STYLES, null, null, null, null, null, "26", null)))
+        .isInstanceOf(ApiException.class);
+    assertThatThrownBy(
+            () ->
+                StyleSurveyRules.validate(
+                    new StyleSurveyRequest(
+                        TWO_STYLES, null, "US", null, null, null, "x".repeat(13), null)))
+        .isInstanceOf(ApiException.class);
+  }
+
+  @Test
+  void heightMustBeARealisticCentimetreValue() {
+    assertThatThrownBy(
+            () ->
+                StyleSurveyRules.validate(
+                    new StyleSurveyRequest(TWO_STYLES, null, null, null, null, null, null, 99)))
+        .isInstanceOf(ApiException.class);
+    assertThatThrownBy(
+            () ->
+                StyleSurveyRules.validate(
+                    new StyleSurveyRequest(TWO_STYLES, null, null, null, null, null, null, 251)))
+        .isInstanceOf(ApiException.class);
+  }
+
+  @Test
   void skippedStepsAreNullOrEmpty() {
     var view = StyleSurveyRules.validate(styles(List.of("street", "casual")));
 
     assertThat(view.categories()).isEmpty();
     assertThat(view.sizeSystem()).isNull();
     assertThat(view.budgetMinKrw()).isNull();
+    assertThat(view.waist()).isNull();
+    assertThat(view.heightCm()).isNull();
   }
 
   @Test

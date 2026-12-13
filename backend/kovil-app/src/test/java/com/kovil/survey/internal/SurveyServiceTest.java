@@ -69,6 +69,22 @@ class SurveyServiceTest {
 
     assertThat(status.completed()).isFalse();
     assertThat(status.answers()).isNull();
+    assertThat(status.skipped()).isFalse();
+  }
+
+  @Test
+  void skipIsRecordedAndReportedUntilCompleted() {
+    SurveyRepository repo = mock(SurveyRepository.class);
+    when(repo.find(7L)).thenReturn(Optional.empty());
+    when(repo.isSkipped(7L)).thenReturn(true);
+    var service = new SurveyService(repo, mock(PromoApi.class));
+
+    service.skip(7L);
+    var status = service.status(7L);
+
+    verify(repo).recordSkip(7L);
+    assertThat(status.completed()).isFalse();
+    assertThat(status.skipped()).isTrue();
   }
 
   @Test

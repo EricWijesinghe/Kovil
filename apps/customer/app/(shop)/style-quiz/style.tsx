@@ -5,6 +5,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../../../src/i18n";
 import { QuizStep } from "../../../src/quiz/QuizStep";
+import { useQuizSkip } from "../../../src/quiz/useQuizSkip";
 import { MIN_STYLES, canContinueFromStyles, getStyleQuizDraft, updateStyleQuizDraft } from "../../../src/quiz/styleQuizDraft";
 
 const STYLES = ["minimal", "street", "lovely", "casual", "office", "vintage"] as const;
@@ -12,6 +13,7 @@ const STYLES = ["minimal", "street", "lovely", "casual", "office", "vintage"] as
 /** Quiz 1 of 4: pick at least two styles. */
 export default function StyleQuizStyleScreen() {
   const { t } = useT();
+  const skipQuiz = useQuizSkip();
   const [styles, setStyles] = useState<string[]>(getStyleQuizDraft().styles);
   const toggle = (code: string) =>
     setStyles((prev) => (prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]));
@@ -27,7 +29,7 @@ export default function StyleQuizStyleScreen() {
         updateStyleQuizDraft({ styles });
         router.push("/(shop)/style-quiz/category");
       }}
-      onSkip={() => router.replace("/(shop)/(tabs)")}
+      onSkip={skipQuiz}
     >
       <View style={styles2.grid}>
         {STYLES.map((code) => {
