@@ -10,7 +10,7 @@ import { Logo } from "./Logo";
 // Prototype SNAV order and icons (js/core.js). Items without a screen yet link to the placeholder route.
 const NAV: readonly { readonly key: string; readonly to: string; readonly icon: IconName; readonly badge?: NavBadgeKey }[] = [
   { key: "today", to: "/", icon: "grid" },
-  { key: "products", to: "/soon/products", icon: "tag" },
+  { key: "products", to: "/products", icon: "tag" },
   { key: "orders", to: "/orders/paid", icon: "box", badge: "orders" },
   { key: "chat", to: "/chat", icon: "chat", badge: "chat" },
   { key: "settlement", to: "/sales", icon: "chart" },

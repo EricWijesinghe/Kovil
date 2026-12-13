@@ -727,11 +727,17 @@ paths:
   /v1/seller/products:
     get:
       operationId: listMySellerProducts
-      summary: My products (all statuses), cursor paged
+      summary: My products (all statuses, or one status with the optional filter), cursor paged
       x-permission: seller:product:write (own rows only)
       tags:
       - seller
       parameters:
+      - name: status
+        in: query
+        required: false
+        description: Only products in this status. Omit for every status.
+        schema:
+          $ref: '#/components/schemas/ProductStatus'
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -766,6 +772,25 @@ paths:
           $ref: '#/components/responses/Problem'
         '403':
           $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/products/status-counts:
+    get:
+      operationId: sellerProductStatusCounts
+      summary: My product count per status, for the list tabs (absent statuses are omitted)
+      x-permission: seller:product:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Count per ProductStatus name
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: integer
+                  format: int64
         default:
           $ref: '#/components/responses/Problem'
   /v1/seller/products/{id}:

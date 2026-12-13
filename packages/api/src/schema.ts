@@ -443,11 +443,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** My products (all statuses), cursor paged */
+        /** My products (all statuses, or one status with the optional filter), cursor paged */
         get: operations["listMySellerProducts"];
         put?: never;
         /** Create a DRAFT product */
         post: operations["createSellerProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/products/status-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My product count per status, for the list tabs (absent statuses are omitted) */
+        get: operations["sellerProductStatusCounts"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8153,6 +8170,8 @@ export interface operations {
     listMySellerProducts: {
         parameters: {
             query?: {
+                /** @description Only products in this status. Omit for every status. */
+                status?: components["schemas"]["ProductStatus"];
                 /** @description Opaque cursor from the previous page's nextCursor. */
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
@@ -8199,6 +8218,29 @@ export interface operations {
             };
             400: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    sellerProductStatusCounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Count per ProductStatus name */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };
