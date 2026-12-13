@@ -37,6 +37,14 @@ describe("admin sidebar nav", () => {
     }
   });
 
+  it("shows the developer section to DEVELOPER only, branding to ADMIN too", () => {
+    const keys = (role: "ADMIN" | "DEVELOPER") => visibleNav(role).map((n) => n.key);
+    expect(keys("DEVELOPER")).toEqual(expect.arrayContaining(["devIntegrations", "branding", "devAudit"]));
+    expect(keys("ADMIN")).toContain("branding");
+    expect(keys("ADMIN")).not.toContain("devIntegrations");
+    expect(keys("ADMIN")).not.toContain("devAudit");
+  });
+
   it("hides items the role may not open", () => {
     expect(visibleNav("STAFF").some((n) => n.key === "adminAccounts")).toBe(false);
     expect(visibleNav("ADMIN").some((n) => n.key === "adminAccounts")).toBe(true);

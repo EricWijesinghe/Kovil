@@ -57,6 +57,8 @@ const UserLookupScreen = lazyScreen(() => import("./userLookup/UserLookupScreen"
 const IntegrationsScreen = lazyScreen(() => import("./settings/integrations/IntegrationsScreen"), "IntegrationsScreen");
 const ChatEscalationScreen = lazyScreen(() => import("./chat/ChatEscalationScreen"), "ChatEscalationScreen");
 const ChatThreadScreen = lazyScreen(() => import("./chat/ChatThreadScreen"), "ChatThreadScreen");
+const BrandingScreen = lazyScreen(() => import("./developer/BrandingScreen"), "BrandingScreen");
+const DeveloperAuditScreen = lazyScreen(() => import("./developer/DeveloperAuditScreen"), "DeveloperAuditScreen");
 const ClaimScreen = lazyScreen(() => import("./claims/ClaimScreen"), "ClaimScreen");
 
 function Root() {
@@ -171,6 +173,9 @@ const routeTree = rootRoute.addChildren([
   route("/chat/escalations/$threadId", ChatThreadScreen, "chatJoin"),
   route("/claims/$id", ClaimScreen, "claims"),
   route("/health", HealthScreen, "health"),
+  route("/developer/integrations", IntegrationsScreen, "devIntegrations"),
+  route("/developer/branding", BrandingScreen, "branding"),
+  route("/developer/audit", DeveloperAuditScreen, "devAudit"),
   settingsRoute,
   settingsIntegrationsRoute,
   settingsCategoryRoute,

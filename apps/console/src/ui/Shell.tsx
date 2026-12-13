@@ -10,9 +10,11 @@ import { Icon } from "./icons";
 import { Loading } from "./primitives";
 import { visibleNav } from "./navItems";
 import { COPYRIGHT_NOTICE } from "@kovil/config/copyright";
+import { useAppConfig } from "@kovil/config/app-config";
 
 export function Shell({ me }: { me: Me }) {
   const qc = useQueryClient();
+  const appConfig = useAppConfig();
   // Keyed on path so every route change replays the fade/slide entrance.
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [locale, setLocale] = useState(LOCALE);
@@ -33,7 +35,11 @@ export function Shell({ me }: { me: Me }) {
       </a>
       <aside className="flex flex-col gap-3 bg-console-side px-2.5 py-[18px] text-console-side-text md:sticky md:top-0 md:h-dvh md:w-[220px] md:shrink-0">
         <div className="flex items-center gap-2 px-2 pb-[18px] pt-0">
-          <KovilWordmark onDark />
+          {appConfig.logo.custom && appConfig.logo.url ? (
+            <img src={appConfig.logo.url} alt={appConfig.appName} className="h-8 max-w-[120px] object-contain" />
+          ) : (
+            <KovilWordmark onDark />
+          )}
           <AdminChip />
         </div>
         <nav aria-label={t("cn.nav")} className="-mx-1 flex gap-1 overflow-x-auto px-1 md:mx-0 md:flex-1 md:flex-col md:gap-0 md:overflow-y-auto md:px-0">

@@ -64,6 +64,10 @@ export const SCREEN_MIN_ROLE = {
   flags: "DEVELOPER",
   /** API keys and setup cards: DEVELOPER only, even masked (server enforces). */
   integrations: "DEVELOPER",
+  /** Developer section: setup cards, branding editor (ADMIN may edit branding), change audit. */
+  devIntegrations: "DEVELOPER",
+  branding: "ADMIN",
+  devAudit: "DEVELOPER",
   deals: "ADMIN",
   reco: "ADMIN",
   support: "STAFF",

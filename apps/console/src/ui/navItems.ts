@@ -35,6 +35,9 @@ export const NAV = [
   { key: "settings", icon: "settings", to: "/settings", label: "o.settings" },
   { key: "health", icon: "health", to: "/health", label: "health.title" },
   { key: "security", icon: "shield", to: "/security", label: "security.title" },
+  { key: "devIntegrations", icon: "settings", to: "/developer/integrations", label: "dev.nav.integrations" },
+  { key: "branding", icon: "image", to: "/developer/branding", label: "dev.nav.branding" },
+  { key: "devAudit", icon: "doc", to: "/developer/audit", label: "dev.nav.audit" },
 ] as const satisfies readonly { key: ScreenKey; to: string; label: string; icon: IconName }[];
 
 /** Nav items the role may open; hidden items are also blocked by Gate. */

@@ -90,7 +90,20 @@ export const proposedDisplay = (kind: FieldKind, proposed: unknown): ProposedDis
 };
 
 /** Problem codes with dedicated copy; everything else falls back to the generic error mapper. */
-export const KNOWN_ERROR_CODES = ["COOLDOWN_ACTIVE", "AUTH_FORBIDDEN", "VALIDATION_FAILED", "ILLEGAL_TRANSITION", "STEP_UP_REQUIRED"] as const;
+export const KNOWN_ERROR_CODES = [
+  "COOLDOWN_ACTIVE", "AUTH_FORBIDDEN", "VALIDATION_FAILED", "ILLEGAL_TRANSITION", "STEP_UP_REQUIRED", "ALREADY_CONFIGURED",
+] as const;
+
+/**
+ * Setup card: an empty secret or text field can be saved once without the 24 h cooldown
+ * (PUT /v1/admin/integrations/{vendor}/fields/{field}). Toggles, choices, JSON and stored values
+ * stay on the change-request path. The server re-checks (409 ALREADY_CONFIGURED, e.g. env-backed).
+ */
+export const canSetupDirectly = (field: Pick<IntegrationField, "kind" | "name" | "set" | "value">): boolean => {
+  if (field.kind === "SECRET") return !field.set;
+  if (field.kind !== "VALUE" || isJsonField(field)) return false;
+  return valueText(field.value).trim() === "";
+};
 
 export const errorKeyFor = (code: string | undefined): string | null =>
   code && (KNOWN_ERROR_CODES as readonly string[]).includes(code) ? `cc.integrations.err.${code}` : null;

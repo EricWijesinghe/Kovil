@@ -9,8 +9,8 @@ import { Gate } from "../../ui/Gate";
 import { Failed, Loading, Muted, PageTitle } from "../../ui/primitives";
 import { t } from "../../i18n/useT";
 import { settingsApi } from "../api/instance";
-import { canWrite, errorKeyFor } from "./integrations";
-import { createIntegrationsApi, type IntegrationVendor, type LastTest } from "./integrationsApi";
+import { canSetupDirectly, canWrite, errorKeyFor } from "./integrations";
+import { createIntegrationsApi, type IntegrationField, type IntegrationVendor, type LastTest } from "./integrationsApi";
 import { VendorCard, type ProposeFn } from "./VendorCard";
 
 const integrationsApi = createIntegrationsApi(client);
@@ -26,9 +26,14 @@ const friendlyError = (e: unknown): string => {
   return key ? t(key) : errorMessage(e);
 };
 
-/** Entry for `/settings/integrations` (Control Center > Integrations). */
+const isAlreadyConfigured = (e: unknown): boolean => e instanceof ApiError && e.code === "ALREADY_CONFIGURED";
+
+/** `integrations.<vendor>.<field>` -> vendor id. */
+const vendorOf = (key: string): IntegrationVendor => key.split(".")[1] as IntegrationVendor;
+
+/** Entry for `/developer/integrations` and `/settings/integrations`. Keys are DEVELOPER-only. */
 export function IntegrationsScreen() {
-  return <Gate min="ADMIN">{() => <Integrations />}</Gate>;
+  return <Gate min="DEVELOPER">{() => <Integrations />}</Gate>;
 }
 
 function Integrations() {
@@ -74,11 +79,25 @@ function Integrations() {
     }
   };
 
+  const requestChange = async (field: IntegrationField, value: unknown, idempotencyKey: string) => {
+    await withStepUp((token) => integrationsApi.requestChange(field.key, value, idempotencyKey, token), prompt, api.stepUp);
+    return t("cc.integrations.notice.requested");
+  };
+
+  // Setup card: an empty field saves at once; anything already set (or env-backed) needs a change request.
   const onPropose: ProposeFn = (field, value) => {
     const idempotencyKey = crypto.randomUUID(); // one per click; reused by the step-up retry
     return run(async () => {
-      await withStepUp((token) => integrationsApi.requestChange(field.key, value, idempotencyKey, token), prompt, api.stepUp);
-      return t("cc.integrations.notice.requested");
+      if (!canSetupDirectly(field) || typeof value !== "string" || value === "") {
+        return requestChange(field, value, idempotencyKey);
+      }
+      try {
+        await withStepUp((token) => integrationsApi.setup(vendorOf(field.key), field.name, value, token), prompt, api.stepUp);
+        return t("cc.integrations.notice.saved");
+      } catch (e) {
+        if (!isAlreadyConfigured(e)) throw e;
+        return requestChange(field, value, idempotencyKey);
+      }
     });
   };
 
