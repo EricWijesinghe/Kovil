@@ -11,7 +11,10 @@ import { Field, TextInput } from "../../../ui/Field";
 import { Panel } from "../../../ui/Panel";
 import { RegFooter, RegPage } from "./RegistrationLayout";
 
-/** Prototype s-reg-1: Korean-only basic info. Title and category are required; the server translates on save. */
+/**
+ * Prototype s-reg-1: Korean-only basic info (category, name, 판매가, brand, description). Title, category and
+ * price are required; the server translates on save. The draft PATCH has no category, so it locks once saved.
+ */
 export function BasicInfoStep() {
   const { t } = useT();
   const { session } = useAuth();
@@ -36,6 +39,8 @@ export function BasicInfoStep() {
   const problem = basicProblem(form);
   const titleError = attempted && (problem === "title" || problem === "titleTooLong") ? t(`registration.basic.problem.${problem}`) : undefined;
   const categoryError = attempted && problem === "category" ? t("registration.basic.problem.category") : undefined;
+  const priceError = attempted && problem === "price" ? t("registration.basic.problem.price") : undefined;
+  const categoryLocked = draft.productId !== null;
 
   const next = () => {
     setAttempted(true);
@@ -47,19 +52,7 @@ export function BasicInfoStep() {
   return (
     <RegPage step={0}>
       <Panel>
-        <Field label={`${t("registration.basic.titleLabel")} *`} error={titleError} hint={t("registration.basic.titleHelp")}>
-          <TextInput
-            value={form.title}
-            maxLength={REG_TITLE_MAX}
-            placeholder={t("registration.basic.titlePlaceholder")}
-            invalid={titleError !== undefined}
-            onChange={(e) => set({ title: e.target.value })}
-          />
-        </Field>
-        <Field label={t("registration.basic.brandLabel")}>
-          <TextInput value={form.brand} maxLength={REG_BRAND_MAX} onChange={(e) => set({ brand: e.target.value })} />
-        </Field>
-        <Field label={`${t("registration.basic.categoryLabel")} *`} error={categoryError}>
+        <Field label={`${t("registration.basic.categoryLabel")} *`} error={categoryError} hint={categoryLocked ? t("registration.basic.categoryLocked") : undefined}>
           {categories.isError ? (
             <div role="alert" className="flex items-center gap-3 text-sm text-red-600">
               {t("registration.categoryError")}
@@ -71,7 +64,7 @@ export function BasicInfoStep() {
             <select
               className="h-10 w-full rounded-[10px] border border-[#dddddd] bg-canvas px-3 text-sm"
               value={form.categoryId}
-              disabled={categories.isPending}
+              disabled={categories.isPending || categoryLocked}
               onChange={onCategory}
             >
               <option value="">{categories.isPending ? t("common.loading") : t("registration.basic.categoryPlaceholder")}</option>
@@ -82,6 +75,21 @@ export function BasicInfoStep() {
               ))}
             </select>
           )}
+        </Field>
+        <Field label={`${t("registration.basic.titleLabel")} *`} error={titleError} hint={t("registration.basic.titleHelp")}>
+          <TextInput
+            value={form.title}
+            maxLength={REG_TITLE_MAX}
+            placeholder={t("registration.basic.titlePlaceholder")}
+            invalid={titleError !== undefined}
+            onChange={(e) => set({ title: e.target.value })}
+          />
+        </Field>
+        <Field label={`${t("registration.basic.priceLabel")} *`} error={priceError}>
+          <TextInput inputMode="numeric" value={form.priceKrw} invalid={priceError !== undefined} onChange={(e) => set({ priceKrw: e.target.value })} />
+        </Field>
+        <Field label={t("registration.basic.brandLabel")}>
+          <TextInput value={form.brand} maxLength={REG_BRAND_MAX} onChange={(e) => set({ brand: e.target.value })} />
         </Field>
         <Field label={t("registration.basic.descriptionLabel")} error={attempted && problem === "descriptionTooLong" ? t("registration.basic.problem.descriptionTooLong") : undefined}>
           <textarea

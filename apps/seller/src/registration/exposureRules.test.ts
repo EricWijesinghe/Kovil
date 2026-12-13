@@ -1,30 +1,70 @@
 import { describe, expect, it } from "vitest";
-import { attributeBody, buildDraftBody, exposureProblem, measurementRows, type RegExposure } from "./exposureRules";
-import type { RegDraft } from "./RegistrationContext";
-import { EMPTY_DRAFT } from "./RegistrationContext";
+import {
+  attributeBody,
+  buildDraftBody,
+  EMPTY_EXPOSURE,
+  exposureAttributes,
+  labellingSpecs,
+  measurementRows,
+  parseTags,
+  tagProblem,
+  togglePick,
+} from "./exposureRules";
+import { EMPTY_DRAFT, type RegDraft } from "./RegistrationContext";
 
-const ok: RegExposure = { priceKrw: "52800", compareAtKrw: "", fit: "regular", originCountry: "KR" };
+describe("togglePick", () => {
+  it("adds then removes a value without touching the input", () => {
+    const on = togglePick(EMPTY_EXPOSURE, "style", "minimal");
+    expect(on.picks.style).toEqual(["minimal"]);
+    expect(EMPTY_EXPOSURE.picks.style).toEqual([]);
+    expect(togglePick(on, "style", "minimal").picks.style).toEqual([]);
+  });
+});
 
-describe("exposureProblem", () => {
-  it("passes a complete listing", () => {
-    expect(exposureProblem(ok)).toBeNull();
+describe("parseTags", () => {
+  it("splits the prototype hashtag input and drops repeats", () => {
+    expect(parseTags("#숏자켓 #울자켓 #겨울아우터 #boxy, #Boxy")).toEqual(["숏자켓", "울자켓", "겨울아우터", "boxy"]);
   });
-  it("needs a positive whole price", () => {
-    expect(exposureProblem({ ...ok, priceKrw: "" })).toBe("price");
-    expect(exposureProblem({ ...ok, priceKrw: "0" })).toBe("price");
-    expect(exposureProblem({ ...ok, priceKrw: "1.5" })).toBe("price");
+  it("is empty for blank input", () => {
+    expect(parseTags("  # , ")).toEqual([]);
   });
-  it("keeps compare-at at or above price when set", () => {
-    expect(exposureProblem({ ...ok, compareAtKrw: "50000" })).toBe("compareAt");
-    expect(exposureProblem({ ...ok, compareAtKrw: "52800" })).toBeNull();
+});
+
+describe("tagProblem", () => {
+  it("limits the count and the length", () => {
+    expect(tagProblem("#a #b")).toBeNull();
+    expect(tagProblem(Array.from({ length: 21 }, (_, i) => `t${i}`).join(" "))).toBe("tooMany");
+    expect(tagProblem("x".repeat(41))).toBe("tooLong");
   });
-  it("accepts only the four fits", () => {
-    expect(exposureProblem({ ...ok, fit: "" })).toBe("fit");
-    expect(exposureProblem({ ...ok, fit: "tight" })).toBe("fit");
+});
+
+describe("exposureAttributes", () => {
+  it("maps groups to the stored attribute keys and leaves empty groups out", () => {
+    const exposure = { picks: { ...EMPTY_EXPOSURE.picks, style: ["minimal", "casual"], material: ["wool"], ageGroup: ["twenties"] }, tags: "#울자켓" };
+    expect(exposureAttributes(exposure)).toEqual({ style: ["minimal", "casual"], materials: ["wool"], age_group: ["twenties"], tags: ["울자켓"] });
   });
-  it("allows an empty origin, otherwise two capital letters", () => {
-    expect(exposureProblem({ ...ok, originCountry: "" })).toBeNull();
-    expect(exposureProblem({ ...ok, originCountry: "kr" })).toBe("originCountry");
+});
+
+describe("labellingSpecs", () => {
+  it("drops the exposure keys every root category carries", () => {
+    const specs = [{ key: "style" }, { key: "tags" }, { key: "materials" }, { key: "ingredients" }, { key: "material" }];
+    expect(labellingSpecs(specs).map((s) => s.key)).toEqual(["ingredients", "material"]);
+  });
+});
+
+describe("attributeBody", () => {
+  it("sends booleans for BOOL, lists for TEXT_LIST and drops blank keys", () => {
+    const specs = [
+      { key: "ingredients", valueType: "LONG_TEXT" },
+      { key: "vegan", valueType: "BOOL" },
+      { key: "skin_type", valueType: "TEXT_LIST" },
+      { key: "volume", valueType: "TEXT" },
+    ] as const;
+    expect(attributeBody(specs, { ingredients: " 정제수 ", vegan: "true", skin_type: "dry, oily", volume: " " })).toEqual({
+      ingredients: "정제수",
+      vegan: true,
+      skin_type: ["dry", "oily"],
+    });
   });
 });
 
@@ -44,36 +84,23 @@ describe("measurementRows", () => {
 describe("buildDraftBody", () => {
   const draft: RegDraft = {
     ...EMPTY_DRAFT,
-    basic: { title: " 울 자켓 ", brand: "", categoryId: "c3", categorySlug: "jacket", categoryPath: "", description: "" },
+    basic: { title: " 울 자켓 ", brand: "", categoryId: "c3", categorySlug: "jacket", categoryPath: "", priceKrw: "64400", description: "" },
     variants: [{ size: "55", color: "블랙", stock: "12" }],
     images: ["https://cdn.example/a.jpg"],
   };
-  it("maps the draft to SellerProductDraft, omitting blank optionals", () => {
-    const body = buildDraftBody(draft, { ...ok, originCountry: "" }, []);
-    expect(body).toEqual({
+  it("maps the draft to SellerProductDraft with the step 1 price and the default fit", () => {
+    expect(buildDraftBody(draft, [])).toEqual({
       title: "울 자켓",
       brand: "",
       categoryId: "c3",
-      priceKrw: 52800,
+      priceKrw: 64400,
       fit: "regular",
       variants: [{ size: "55", color: "블랙", stock: 12 }],
       sizeChart: [],
       images: ["https://cdn.example/a.jpg"],
     });
   });
-  it("includes compare-at and origin when entered", () => {
-    const body = buildDraftBody(draft, { ...ok, compareAtKrw: "60000" }, []);
-    expect(body).toMatchObject({ compareAtKrw: 60000, originCountry: "KR" });
-  });
-});
-
-describe("attributeBody", () => {
-  it("sends booleans for BOOL and drops blank optional keys", () => {
-    const specs = [
-      { key: "ingredients", valueType: "LONG_TEXT" },
-      { key: "vegan", valueType: "BOOL" },
-      { key: "volume", valueType: "TEXT" },
-    ] as const;
-    expect(attributeBody(specs, { ingredients: " 정제수 ", vegan: "true", volume: " " })).toEqual({ ingredients: "정제수", vegan: true });
+  it("sends no compare-at price (s-discount pins the previous price instead)", () => {
+    expect(buildDraftBody(draft, [])).not.toHaveProperty("compareAtKrw");
   });
 });

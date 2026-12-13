@@ -1,12 +1,14 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useAuth } from "../../../auth";
 import { uploadProductImage } from "../../../registration/mediaApi";
 import { imageProblem, MAX_PRODUCT_IMAGES, type ImageProblem } from "../../../registration/mediaRules";
-import { useRegistration } from "../../../registration/RegistrationContext";
+import { useRegistration, type RegDraft } from "../../../registration/RegistrationContext";
+import { useSaveDraft } from "../../../registration/useRegSave";
 import { useT } from "../../../i18n";
 import { Button } from "../../../ui/Button";
 import { Panel } from "../../../ui/Panel";
+import { ImageTranslationList } from "./ImageTranslationList";
 import { RegFooter, RegPage } from "./RegistrationLayout";
 
 interface Tile {
@@ -16,26 +18,64 @@ interface Tile {
   readonly problem?: ImageProblem;
 }
 
-/** Prototype s-reg-4. Upload runs per file; only READY images go onto the draft. Translated image text is not returned before save, so only the original is shown. */
+type SaveState = "saving" | "saved" | "error";
+
+const readyUrls = (tiles: readonly Tile[]): readonly string[] =>
+  tiles.flatMap((tile) => (tile.status === "ready" && tile.url !== undefined ? [tile.url] : []));
+
+/**
+ * Prototype s-reg-4: upload the photos, then compare each original with its English translation side by
+ * side and retranslate or keep the original. Entering the step saves the draft (create once, PATCH after)
+ * because the server translates on save; every change to the photo set saves again.
+ */
 export function ImagesStep() {
   const { t } = useT();
   const { session } = useAuth();
   const navigate = useNavigate();
   const { draft, update } = useRegistration();
+  const { save, ready } = useSaveDraft();
   const [tiles, setTiles] = useState<readonly Tile[]>(() => draft.images.map((url) => ({ id: url, status: "ready", url })));
   const [nextId, setNextId] = useState(0);
+  const [saveState, setSaveState] = useState<SaveState>("saving");
+  const [savedImages, setSavedImages] = useState<readonly string[] | null>(null);
+  // Saves run one after another so the first create finishes before any PATCH, and never twice.
+  const idRef = useRef<string | null>(draft.productId);
+  const queueRef = useRef<Promise<unknown>>(Promise.resolve());
 
-  const busy = tiles.some((tile) => tile.status === "uploading");
-  const full = tiles.length >= MAX_PRODUCT_IMAGES;
+  const persist = useCallback(
+    (snapshot: RegDraft) => {
+      setSaveState("saving");
+      const run = queueRef.current.then(async () => {
+        try {
+          idRef.current = await save({ ...snapshot, productId: idRef.current });
+          setSavedImages(snapshot.images);
+          setSaveState("saved");
+        } catch {
+          setSaveState("error");
+        }
+      });
+      queueRef.current = run;
+      return run;
+    },
+    [save],
+  );
+
+  const urls = readyUrls(tiles);
+  const urlsKey = urls.join("\n");
+  const uploading = tiles.some((tile) => tile.status === "uploading");
+
+  // Save on entry and whenever the finished photo set changes (not while an upload is running).
+  useEffect(() => {
+    if (!ready || uploading) return;
+    const images = urlsKey === "" ? [] : urlsKey.split("\n");
+    update({ images });
+    void persist({ ...draft, images });
+    // draft is read as of this photo set; later steps save again with their own changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, uploading, urlsKey, persist, update]);
 
   const patchTile = (id: string, patch: Partial<Tile>) =>
     setTiles((prev) => prev.map((tile) => (tile.id === id ? { ...tile, ...patch } : tile)));
-
-  const startUpload = (file: File, id: string) => {
-    uploadProductImage(session!, file)
-      .then((url) => patchTile(id, { status: "ready", url }))
-      .catch(() => patchTile(id, { status: "failed" }));
-  };
 
   const onFiles = (e: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []).slice(0, MAX_PRODUCT_IMAGES - tiles.length);
@@ -49,24 +89,22 @@ export function ImagesStep() {
         return;
       }
       setTiles((prev) => [...prev, { id, status: "uploading" }]);
-      startUpload(file, id);
+      uploadProductImage(session, file)
+        .then((url) => patchTile(id, { status: "ready", url }))
+        .catch(() => patchTile(id, { status: "failed" }));
     });
     setNextId((n) => n + files.length);
   };
 
   const remove = (id: string) => setTiles((prev) => prev.filter((tile) => tile.id !== id));
-
-  const next = () => {
-    if (busy) return;
-    update({ images: tiles.flatMap((tile) => (tile.status === "ready" && tile.url !== undefined ? [tile.url] : [])) });
-    void navigate({ to: "/products/new/5" });
-  };
+  const synced = saveState === "saved" && savedImages !== null && savedImages.join("\n") === urlsKey;
+  const full = tiles.length >= MAX_PRODUCT_IMAGES;
 
   return (
     <RegPage step={3}>
       <Panel title={t("registration.images.title")}>
         <p className="mb-3 text-xs text-[#888888]">{t("registration.images.help", { max: MAX_PRODUCT_IMAGES })}</p>
-        <div className="grid grid-cols-4 gap-3">
+        <div className="grid grid-cols-6 gap-3">
           {tiles.map((tile) => (
             <div key={tile.id} className="rounded-lg border border-rule p-2 text-xs">
               <div className="flex aspect-[3/4] items-center justify-center overflow-hidden rounded bg-[#f2f2f2]">
@@ -86,13 +124,18 @@ export function ImagesStep() {
             </label>
           )}
         </div>
-        <p className="mt-3 text-xs text-[#888888]">{t("registration.images.translationLater")}</p>
       </Panel>
-      <RegFooter
-        onPrev={() => void navigate({ to: "/products/new/3" })}
-        onNext={next}
-        nextDisabled={busy}
-      />
+      {saveState === "error" && (
+        <div role="alert" className="mb-4 flex items-center gap-3 text-sm text-[#D92D20]">
+          {t("registration.images.saveError")}
+          <Button variant="outline" size="sm" onClick={() => void persist({ ...draft, images: urls })}>
+            {t("common.retry")}
+          </Button>
+        </div>
+      )}
+      {draft.productId !== null && synced && urls.length > 0 && <ImageTranslationList productId={draft.productId} imagesKey={urlsKey} />}
+      <p className="text-[13px] text-dim">{t("registration.images.reuseNote")}</p>
+      <RegFooter onPrev={() => void navigate({ to: "/products/new/3" })} onNext={() => void navigate({ to: "/products/new/5" })} nextDisabled={uploading || !synced} />
     </RegPage>
   );
 }

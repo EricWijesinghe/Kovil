@@ -1,6 +1,7 @@
 import { sellerRequest } from "../api";
 import type { SellerProduct } from "../productApi";
 import type { SellerSession } from "../session";
+import type { AttributeValue } from "./exposureRules";
 import type { RegAttributeSpec } from "./registrationRules";
 
 /** Mirrors catalog Category; `name` is resolved for the request locale. */
@@ -46,15 +47,16 @@ export function createSellerProduct(session: SellerSession, body: unknown): Prom
   return sellerRequest<SellerProduct>(session, "/v1/seller/products", { method: "POST", body });
 }
 
+/** SellerProductPatch: the variant list is replaced as a whole, which is what a draft edit wants. */
+export function patchSellerProduct(session: SellerSession, id: string, body: unknown): Promise<SellerProduct> {
+  return sellerRequest<SellerProduct>(session, `/v1/seller/products/${encodeURIComponent(id)}`, { method: "PATCH", body });
+}
+
 /** The body is the raw attribute map (no wrapper); the server validates it against the category schema. */
-export function putSellerProductAttributes(session: SellerSession, id: string, attributes: Record<string, string | boolean>): Promise<unknown> {
+export function putSellerProductAttributes(session: SellerSession, id: string, attributes: Record<string, AttributeValue>): Promise<unknown> {
   return sellerRequest<unknown>(session, `/v1/seller/products/${encodeURIComponent(id)}/attributes`, { method: "PUT", body: attributes });
 }
 
 export function submitSellerProduct(session: SellerSession, id: string): Promise<SellerProduct> {
   return sellerRequest<SellerProduct>(session, `/v1/seller/products/${encodeURIComponent(id)}/submit`, { method: "POST" });
-}
-
-export function getSellerProductForResult(session: SellerSession, id: string): Promise<SellerProduct> {
-  return sellerRequest<SellerProduct>(session, `/v1/seller/products/${encodeURIComponent(id)}`);
 }

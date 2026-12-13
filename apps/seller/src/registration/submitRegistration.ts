@@ -1,30 +1,60 @@
 import type { SellerSession } from "../session";
-import { attributeBody, buildDraftBody, measurementRows } from "./exposureRules";
-import { createSellerProduct, putSellerProductAttributes, submitSellerProduct, type AttributeSpec } from "./registrationApi";
+import { attributeBody, buildDraftBody, exposureAttributes, labellingSpecs, measurementRows } from "./exposureRules";
+import { createSellerProduct, patchSellerProduct, putSellerProductAttributes, submitSellerProduct, type AttributeSpec } from "./registrationApi";
 import type { RegDraft } from "./RegistrationContext";
 import { uniqueSizes } from "./registrationRules";
+import { rejectionFrom, type RegOutcome } from "./resultRules";
 
-export interface RegisterInput {
+export interface SaveInput {
   readonly session: SellerSession;
-  /** Draft with `exposure` already set to the values being submitted. */
   readonly draft: RegDraft;
-  /** Labelling attributes of the category; non-empty means a cosmetics-style category with no size chart. */
+  /** Category attribute schema; labelling categories (cosmetics) carry no size chart. */
   readonly specs: readonly AttributeSpec[];
   /** Called as soon as the draft exists, so a later failure retries without creating a second draft. */
   readonly onCreated: (productId: string) => void;
 }
 
-/** Create the draft (once), write labelling attributes if any, then submit. Errors propagate to the caller. */
-export async function registerProduct({ session, draft, specs, onCreated }: RegisterInput): Promise<string> {
-  const cosmetic = specs.length > 0;
+/** Draft body for the current inputs. The PATCH contract has no categoryId, so it is sent on create only. */
+function draftBody(draft: RegDraft, specs: readonly AttributeSpec[]) {
+  const cosmetic = labellingSpecs(specs).length > 0;
   const sizeChart = cosmetic ? [] : measurementRows(uniqueSizes(draft.variants), draft.measures);
-  let productId = draft.productId;
-  if (productId === null) {
-    const created = await createSellerProduct(session, buildDraftBody(draft, draft.exposure, sizeChart));
-    productId = created.id;
-    onCreated(productId);
+  return buildDraftBody(draft, sizeChart);
+}
+
+function withoutCategory<T extends { readonly categoryId: string }>(body: T): Omit<T, "categoryId"> {
+  return Object.fromEntries(Object.entries(body).filter(([key]) => key !== "categoryId")) as Omit<T, "categoryId">;
+}
+
+/**
+ * Saves the in-memory draft to the catalog: creates the DRAFT once, PATCHes it afterwards. The server
+ * translates title, description and images on save, which steps 4 and 5 then show. Returns the id.
+ */
+export async function saveDraft({ session, draft, specs, onCreated }: SaveInput): Promise<string> {
+  const body = draftBody(draft, specs);
+  if (draft.productId !== null) {
+    await patchSellerProduct(session, draft.productId, withoutCategory(body));
+    return draft.productId;
   }
-  if (cosmetic) await putSellerProductAttributes(session, productId, attributeBody(specs, draft.attributes));
-  await submitSellerProduct(session, productId);
-  return productId;
+  const created = await createSellerProduct(session, body);
+  onCreated(created.id);
+  return created.id;
+}
+
+/**
+ * Final step: save the draft, write exposure and labelling attributes in one PUT (it replaces the map),
+ * then submit. A refusal by the automatic check comes back as a rejected outcome; other errors propagate.
+ */
+export async function registerProduct(input: SaveInput): Promise<RegOutcome> {
+  const { session, draft, specs } = input;
+  const productId = await saveDraft(input);
+  const attributes = { ...attributeBody(labellingSpecs(specs), draft.attributes), ...exposureAttributes(draft.exposure) };
+  await putSellerProductAttributes(session, productId, attributes);
+  try {
+    const product = await submitSellerProduct(session, productId);
+    return { kind: "live", productId, title: product.title };
+  } catch (error) {
+    const reasons = rejectionFrom(error);
+    if (reasons === null) throw error;
+    return { kind: "rejected", reasons };
+  }
 }

@@ -6,7 +6,6 @@ import {
   leafCategories,
   missingRequiredAttributes,
   parseCm,
-  registrationOutcome,
   submitErrorKey,
   sizesMissingMeasure,
   uniqueSizes,
@@ -15,7 +14,7 @@ import {
   type RegVariant,
 } from "./registrationRules";
 
-const basic: RegBasic = { ...EMPTY_BASIC, title: "울 자켓", categoryId: "c1", categorySlug: "jacket", categoryPath: "여성 › 자켓" };
+const basic: RegBasic = { ...EMPTY_BASIC, title: "울 자켓", categoryId: "c1", categorySlug: "jacket", categoryPath: "여성 › 자켓", priceKrw: "64400" };
 const v = (size: string, color = "블랙", stock = "3"): RegVariant => ({ size, color, stock });
 
 describe("basicProblem", () => {
@@ -25,6 +24,9 @@ describe("basicProblem", () => {
   it("flags a blank title and a missing category", () => {
     expect(basicProblem({ ...basic, title: "   " })).toBe("title");
     expect(basicProblem({ ...basic, categoryId: "" })).toBe("category");
+    expect(basicProblem({ ...basic, priceKrw: "" })).toBe("price");
+    expect(basicProblem({ ...basic, priceKrw: "0" })).toBe("price");
+    expect(basicProblem({ ...basic, priceKrw: "1.5" })).toBe("price");
   });
   it("flags a title over 200 characters", () => {
     expect(basicProblem({ ...basic, title: "가".repeat(201) })).toBe("titleTooLong");
@@ -114,15 +116,6 @@ describe("leafCategories", () => {
   ];
   it("returns only leaves with a full path label", () => {
     expect(leafCategories(tree)).toEqual([{ id: "3", slug: "jacket", label: "여성 › 아우터 › 자켓" }]);
-  });
-});
-
-describe("registrationOutcome", () => {
-  it("treats review and live as accepted, everything else as failed", () => {
-    expect(registrationOutcome("PENDING_REVIEW")).toBe("review");
-    expect(registrationOutcome("LIVE")).toBe("review");
-    expect(registrationOutcome("REJECTED")).toBe("failed");
-    expect(registrationOutcome("DRAFT")).toBe("failed");
   });
 });
 

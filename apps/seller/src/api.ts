@@ -158,8 +158,12 @@ async function send(path: string, init: RequestInit): Promise<Response> {
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
   });
   if (!res.ok) {
-    const problem = (await res.json().catch(() => ({}))) as { code?: unknown };
-    throw new SellerApiError(res.status, typeof problem.code === "string" ? problem.code : `HTTP_${res.status}`);
+    const problem = (await res.json().catch(() => ({}))) as { code?: unknown; detail?: unknown };
+    throw new SellerApiError(
+      res.status,
+      typeof problem.code === "string" ? problem.code : `HTTP_${res.status}`,
+      typeof problem.detail === "string" ? problem.detail : "",
+    );
   }
   return res;
 }
