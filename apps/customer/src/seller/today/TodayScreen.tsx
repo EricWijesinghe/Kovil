@@ -1,12 +1,15 @@
 import { Failed, Loading, Press, Screen, Txt, color, space } from "@kovil/ui";
 import { router, type Href } from "expo-router";
+import { lazy, Suspense } from "react";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../../i18n";
 import { useSession } from "../../session/SessionProvider";
 import { useAsyncData } from "../money/useAsyncData";
-import { SellerMenu } from "./SellerMenu";
 import { getDashboardSummary } from "./todayApi";
 import { effectiveTone, openTaskCount, todayTiles, type TileTone, type TodayTile } from "./todayModel";
+
+// Loaded with import() only (see SellerNavViews), so the nav labels never land in the shared web chunk.
+const SellerMenu = lazy(() => import("../shell/SellerNavViews").then((m) => ({ default: m.SellerMenu })));
 
 const TONE: Record<TileTone, string> = { default: color.ink, pink: color.brand.textLarge, amber: color.warning.text };
 
@@ -35,7 +38,9 @@ export default function TodayScreen() {
           {todayTiles(state.data).map((tile) => <Tile key={tile.key} tile={tile} label={t(`sellerMode.today.kpi.${tile.key}`)} />)}
         </View>
       ) : null}
-      <SellerMenu />
+      <Suspense fallback={null}>
+        <SellerMenu />
+      </Suspense>
     </Screen>
   );
 }

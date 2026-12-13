@@ -18,7 +18,7 @@ export function SellerModeBar() {
     router.replace("/(shop)/(tabs)/profile");
   };
   return (
-    <View style={styles.bar} accessibilityRole="header">
+    <View style={styles.bar}>
       <KovilLogo width={72} />
       <View style={styles.chip}>
         <Txt variant="caption" tone={color.light.bg} style={styles.chipText}>{t("sellerMode.chip")}</Txt>

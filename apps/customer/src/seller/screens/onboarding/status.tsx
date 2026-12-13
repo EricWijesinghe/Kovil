@@ -33,8 +33,15 @@ export default function SellerOnboardingScreen() {
   const { state, reload } = useAsyncData(loadApplication, token);
   const [wizardStep, setWizardStep] = useState<OnboardingStep | null>(initialStep ?? null);
 
-  const view: ApplyView | null = state.status === "ready" ? applyView(state.data, hasRole("SELLER")) : null;
+  const isSeller = hasRole("SELLER");
+  const view: ApplyView | null = state.status === "ready" ? applyView(state.data, isSeller) : null;
   const showWizard = wizardStep !== null || view?.kind === "form";
+
+  // The single navigation into seller mode: once the session carries SELLER (now or after the refresh below).
+  const approvedSeller = view?.kind === "approved" && isSeller;
+  useEffect(() => {
+    if (approvedSeller) router.replace("/seller");
+  }, [approvedSeller]);
 
   return (
     <Screen>
@@ -63,7 +70,8 @@ export default function SellerOnboardingScreen() {
 
 function ReviewCard({ submittedAt, onDocuments }: { readonly submittedAt: string; readonly onDocuments: () => void }) {
   const { t, locale } = useT();
-  const date = new Date(submittedAt).toLocaleString(locale === "ko" ? "ko-KR" : "en-US");
+  const parsed = new Date(submittedAt);
+  const date = Number.isNaN(parsed.getTime()) ? submittedAt : parsed.toLocaleString(locale === "ko" ? "ko-KR" : "en-US");
   return (
     <GlassCard>
       <Txt variant="bodyLg">{t("sellerMode.apply.reviewTitle")}</Txt>
@@ -86,7 +94,10 @@ function RejectedCard({ reason, onReapply }: { readonly reason: string | null; r
   );
 }
 
-/** Approval adds the SELLER role on the server; the session is re-issued so seller mode opens (terms come next). */
+/**
+ * Approval adds the SELLER role on the server; the session is re-issued so it reaches this client. The screen
+ * navigates once the role is present; a refresh that fails, or still lacks the role, offers a retry.
+ */
 function Approved({ needsRoleRefresh }: { readonly needsRoleRefresh: boolean }) {
   const { t } = useT();
   const { refresh } = useSession();
@@ -94,15 +105,10 @@ function Approved({ needsRoleRefresh }: { readonly needsRoleRefresh: boolean }) 
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!needsRoleRefresh) {
-      router.replace("/seller");
-      return;
-    }
+    if (!needsRoleRefresh) return;
     let live = true;
-    void refresh().then((ok) => {
-      if (!live) return;
-      if (ok) router.replace("/seller");
-      else setFailed(true);
+    void refresh().then((next) => {
+      if (live && !next?.me.roles.includes("SELLER")) setFailed(true);
     });
     return () => {
       live = false;

@@ -24,11 +24,15 @@ export function SellerModeScope({ children }: { readonly children: ReactNode }) 
     void Promise.all([
       import("@kovil/i18n/locales/pending/seller-mode-switch.en.json"),
       import("@kovil/i18n/locales/pending/seller-mode-switch.ko.json"),
-    ]).then(([en, ko]) => {
-      if (!live) return;
-      addMessages([en.default], [ko.default]);
-      setReady(true);
-    });
+    ])
+      .then(([en, ko]) => {
+        if (live) addMessages([en.default], [ko.default]);
+      })
+      // A failed chunk must not blank seller mode (and its way back to shopping): render with the fallback text.
+      .catch(() => undefined)
+      .finally(() => {
+        if (live) setReady(true);
+      });
     return () => {
       live = false;
     };

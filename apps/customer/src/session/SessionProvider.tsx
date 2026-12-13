@@ -11,8 +11,8 @@ interface SessionApi {
   hasRole: (role: Role) => boolean;
   start: (session: Session) => void;
   end: () => void;
-  /** Re-issues the session so server-side role changes (seller approval) show up. Resolves false on failure. */
-  refresh: () => Promise<boolean>;
+  /** Re-issues the session so server-side role changes (seller approval) show up. Resolves null on failure. */
+  refresh: () => Promise<Session | null>;
   setName: (name: string) => void;
   setNationality: (code: string | null) => void;
 }
@@ -48,12 +48,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setSession(null);
     void refreshStore.clear();
   }, []);
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<Session | null> => {
     try {
-      setSession(await refreshNow(refreshStore, refreshSession));
-      return true;
+      const next = await refreshNow(refreshStore, refreshSession);
+      setSession(next);
+      return next;
     } catch {
-      return false;
+      // The caller shows the failure and offers a retry; the current session stays as it was.
+      return null;
     }
   }, []);
   const setName = useCallback((name: string) => setSession((s) => (s ? { ...s, me: { ...s.me, name } } : s)), []);

@@ -40,6 +40,7 @@ export function TermsConsentScreen({ termsVersion, onAccepted }: { readonly term
             key={row.key}
             onPress={() => setChecks((c) => toggleCheck(c, row.key))}
             accessibilityRole="checkbox"
+            accessibilityLabel={t(`sellerMode.terms.rows.${row.key}`)}
             accessibilityState={{ checked: checks[row.key] }}
             style={styles.row}
           >

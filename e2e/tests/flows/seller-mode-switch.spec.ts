@@ -67,14 +67,20 @@ test("a newly approved seller agrees to the seller terms before seller mode open
 });
 
 test("a customer sees Become a seller, not seller mode, and opens the application", async ({ page }) => {
+  // A customer's seller-mode screens must not call seller APIs (the server would answer 403 anyway).
+  const sellerCalls: string[] = [];
+  page.on("request", (r) => {
+    const path = new URL(r.url()).pathname;
+    if (path.startsWith("/v1/seller/")) sellerCalls.push(`${r.method()} ${path}`);
+  });
   await openSignedIn(page, "/profile", CUSTOMER);
   await expect(page.getByRole("button", { name: "Seller mode", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Become a seller", exact: true }).click();
 
   await expect(page).toHaveURL((url) => url.pathname === "/seller/onboarding/status");
   await expect(header(page, "코빌 입점 신청")).toBeVisible();
-  // No seller data is requested for a customer: the terms gate and the to-do counts stay closed.
-  await expect(page.getByRole("link", { name: /신규 주문/ })).toHaveCount(0);
+  await page.waitForLoadState("networkidle");
+  expect(sellerCalls).toEqual([]);
 });
 
 test("once the application is approved, the session is re-issued with the SELLER role and seller mode opens", async ({ page }) => {

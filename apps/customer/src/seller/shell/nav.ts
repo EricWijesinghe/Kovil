@@ -1,10 +1,8 @@
 /** Seller center navigation model. Pure data and logic: no React, so it is unit-testable. */
 
-/** Sidebar appears at this width and up; below it the seller screens render full width. */
-export const SELLER_SHELL_BREAKPOINT = 1280;
+import { sellerSubPath } from "./navLayout";
 
-/** Onboarding routes (S-01 apply, done, rejected, approved): shown without the sidebar. */
-const BARE_SEGMENTS: readonly string[] = ["register", "onboarding", "payout-account"];
+export { SELLER_SHELL_BREAKPOINT, isBareSellerRoute, sellerSubPath, showSellerSidebar } from "./navLayout";
 
 export interface SellerNavItem {
   /** Path under the seller segment, "" for the seller home. */
@@ -71,16 +69,6 @@ export const SELLER_NAV: readonly SellerNavGroup[] = [
   },
 ];
 
-/** True when the route's segments (including the "seller" segment) belong to an onboarding screen. */
-export function isBareSellerRoute(segments: readonly string[]): boolean {
-  return segments.some((segment) => BARE_SEGMENTS.includes(segment));
-}
-
-/** Path below "seller", e.g. ["seller", "money", "status"] -> "money/status". */
-export function sellerSubPath(segments: readonly string[]): string {
-  return segments.slice(1).join("/");
-}
-
 /**
  * The single nav path to highlight: the longest item path that equals the current path or is its parent,
  * so "money/status" lights up instead of "money" too. Returns null when nothing matches.
@@ -95,9 +83,4 @@ export function activeSellerNavPath(segments: readonly string[], nav: readonly S
     }
   }
   return best;
-}
-
-/** Sidebar is shown on wide screens, but never on onboarding routes. */
-export function showSellerSidebar(width: number, segments: readonly string[]): boolean {
-  return width >= SELLER_SHELL_BREAKPOINT && !isBareSellerRoute(segments);
 }

@@ -11,10 +11,10 @@ import { TermsConsentScreen } from "./TermsConsentScreen";
  * Sellers accept the current seller terms before any other seller screen (S-03). Applicants pass straight
  * through to the application screens. Fails closed: a consent that cannot be loaded blocks seller mode.
  */
-export function SellerTermsGate({ children }: { readonly children: ReactNode }) {
+export function SellerTermsGate({ skip, children }: { readonly skip: boolean; readonly children: ReactNode }) {
   const { t } = useT();
   const { token, hasRole } = useSession();
-  const isSeller = hasRole("SELLER");
+  const isSeller = hasRole("SELLER") && !skip;
   const { state, reload } = useAsyncData(isSeller ? getTermsConsent : null, token);
   const consent: ConsentState = state.status === "ready" ? { status: "ready", consent: state.data } : state;
   switch (decideSellerGate(isSeller, consent)) {
