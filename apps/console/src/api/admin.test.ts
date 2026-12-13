@@ -7,14 +7,21 @@ describe("admin.setRole", () => {
     const api = createAdminApi({ send, get: vi.fn() } as unknown as ApiClient);
     await api.setRole("42", "SELLER");
     expect(send).toHaveBeenCalledTimes(1);
-    expect(send).toHaveBeenCalledWith("PUT", "/v1/admin/users/42/role", { role: "SELLER" });
+    expect(send).toHaveBeenCalledWith("PUT", "/v1/admin/users/42/role", { role: "SELLER", staffPreset: null });
+  });
+
+  it("sends the staff preset only with role STAFF", async () => {
+    const send = vi.fn(async () => undefined);
+    const api = createAdminApi({ send, get: vi.fn() } as unknown as ApiClient);
+    await api.setRole("42", "STAFF", undefined, "CS");
+    expect(send).toHaveBeenCalledWith("PUT", "/v1/admin/users/42/role", { role: "STAFF", staffPreset: "CS" });
   });
 
   it("forwards the reason for a permission change", async () => {
     const send = vi.fn(async () => undefined);
     const api = createAdminApi({ send, get: vi.fn() } as unknown as ApiClient);
     await api.setRole("42", "ADMIN", "Quarterly review");
-    expect(send).toHaveBeenCalledWith("PUT", "/v1/admin/users/42/role", { role: "ADMIN", reason: "Quarterly review" });
+    expect(send).toHaveBeenCalledWith("PUT", "/v1/admin/users/42/role", { role: "ADMIN", staffPreset: null, reason: "Quarterly review" });
   });
 });
 

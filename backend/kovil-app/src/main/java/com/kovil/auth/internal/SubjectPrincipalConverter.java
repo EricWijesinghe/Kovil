@@ -38,7 +38,7 @@ class SubjectPrincipalConverter implements Converter<Jwt, AbstractAuthentication
   public AbstractAuthenticationToken convert(Jwt jwt) {
     long internalId = internalId(publicIdOf(jwt.getSubject()));
     return new JwtAuthenticationToken(
-        jwt, SecurityConfig.authorities(jwt, perms), String.valueOf(internalId));
+        jwt, SecurityConfig.authorities(jwt, perms, internalId), String.valueOf(internalId));
   }
 
   private long internalId(UUID publicId) {

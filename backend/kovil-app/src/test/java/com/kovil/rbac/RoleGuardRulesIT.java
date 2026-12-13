@@ -50,7 +50,8 @@ class RoleGuardRulesIT extends PostgresIntegrationTest {
         new RoleService(
             roles,
             new AuditWriter(new AuditRepository(jdbc), Clock.systemUTC()),
-            mock(ApplicationEventPublisher.class));
+            mock(ApplicationEventPublisher.class),
+            new RolePermissionService(jdbc, roles));
   }
 
   @Test
@@ -65,15 +66,32 @@ class RoleGuardRulesIT extends PostgresIntegrationTest {
   }
 
   @Test
-  void adminCannotGrantAdminOrDeveloper() {
+  void adminCannotGrantDeveloper() {
     Actor admin = new Actor(newUser().id(), Set.of(Role.ADMIN));
-    for (Role forbidden : new Role[] {Role.ADMIN, Role.DEVELOPER}) {
-      User target = newUser();
-      assertThatThrownBy(() -> grant(admin, target.publicId(), forbidden))
-          .isInstanceOf(ProblemException.class);
-      assertThat(roleRows(target.id())).isZero();
-      assertThat(grantAudits(target.publicId())).isZero();
-    }
+    User target = newUser();
+    assertThatThrownBy(() -> grant(admin, target.publicId(), Role.DEVELOPER))
+        .isInstanceOf(ProblemException.class);
+    assertThat(roleRows(target.id())).isZero();
+    assertThat(grantAudits(target.publicId())).isZero();
+  }
+
+  @Test
+  void adminMayAddAnAdminAndItIsAudited() {
+    Actor admin = new Actor(newUser().id(), Set.of(Role.ADMIN));
+    User target = newUser();
+    grant(admin, target.publicId(), Role.ADMIN);
+    assertThat(roleRows(target.id())).isOne();
+    assertThat(grantAudits(target.publicId())).isOne();
+  }
+
+  @Test
+  void adminCannotDemoteAPeerAdmin() {
+    Actor admin = new Actor(newUser().id(), Set.of(Role.ADMIN));
+    User peer = newUser();
+    seedRole(peer.id(), "ADMIN");
+    assertThatThrownBy(() -> replace(admin, peer.publicId(), Role.STAFF))
+        .isInstanceOf(ProblemException.class);
+    assertThat(roleNames(peer.id())).containsExactly("ADMIN");
   }
 
   @Test
@@ -110,7 +128,7 @@ class RoleGuardRulesIT extends PostgresIntegrationTest {
     Actor admin = new Actor(newUser().id(), Set.of(Role.ADMIN));
     User target = newUser();
     seedRole(target.id(), "STAFF");
-    assertThatThrownBy(() -> replace(admin, target.publicId(), Role.ADMIN))
+    assertThatThrownBy(() -> replace(admin, target.publicId(), Role.DEVELOPER))
         .isInstanceOf(ProblemException.class);
     assertThat(roleNames(target.id())).containsExactly("STAFF");
     assertThat(auditCount("role.replaced", target.publicId())).isZero();

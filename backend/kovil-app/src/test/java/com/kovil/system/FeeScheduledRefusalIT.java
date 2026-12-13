@@ -2,6 +2,7 @@ package com.kovil.system;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -68,7 +69,7 @@ class FeeScheduledRefusalIT extends PostgresIntegrationTest {
             settings, new SettingHistoryRepository(jdbc), audit, mock(ConfigEpoch.class));
     users = mock(UserAccounts.class);
     RolePermissionService rolePermissions = mock(RolePermissionService.class);
-    when(rolePermissions.permissionsFor(any())).thenReturn(Set.of());
+    when(rolePermissions.permissionsFor(any(), anyLong())).thenReturn(Set.of());
     service =
         new SettingScheduleService(
             Clock.systemUTC(),

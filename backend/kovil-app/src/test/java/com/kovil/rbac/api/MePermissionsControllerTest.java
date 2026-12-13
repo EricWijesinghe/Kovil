@@ -2,6 +2,7 @@ package com.kovil.rbac.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -18,7 +19,8 @@ class MePermissionsControllerTest {
   @Test
   void returnsSortedRolesAndExpandedPermissionsForCaller() {
     RolePermissionService perms = mock(RolePermissionService.class);
-    when(perms.permissionsFor(anyCollection())).thenReturn(Set.of("setting:read", "flag:read"));
+    when(perms.permissionsFor(anyCollection(), anyLong()))
+        .thenReturn(Set.of("setting:read", "flag:read"));
     Authentication caller =
         new UsernamePasswordAuthenticationToken(
             "5", null, AuthorityUtils.createAuthorityList("ROLE_SELLER", "ROLE_CUSTOMER"));
