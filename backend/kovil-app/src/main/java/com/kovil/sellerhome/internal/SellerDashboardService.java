@@ -1,5 +1,6 @@
 package com.kovil.sellerhome.internal;
 
+import com.kovil.catalog.api.SellerProductCountQuery;
 import com.kovil.chat.api.SellerChatQuery;
 import com.kovil.order.api.SellerOrderTodoQuery;
 import com.kovil.seller.api.SellerClaimQuery;
@@ -14,12 +15,17 @@ public class SellerDashboardService {
   private final SellerOrderTodoQuery orders;
   private final SellerClaimQuery claims;
   private final SellerChatQuery chats;
+  private final SellerProductCountQuery products;
 
   SellerDashboardService(
-      SellerOrderTodoQuery orders, SellerClaimQuery claims, SellerChatQuery chats) {
+      SellerOrderTodoQuery orders,
+      SellerClaimQuery claims,
+      SellerChatQuery chats,
+      SellerProductCountQuery products) {
     this.orders = orders;
     this.claims = claims;
     this.chats = chats;
+    this.products = products;
   }
 
   @Transactional(readOnly = true)
@@ -31,6 +37,7 @@ public class SellerDashboardService {
         todo.invoiceMissing(),
         todo.cancelRequests(),
         claims.openCount(sellerId),
-        chats.awaitingReplyCount(sellerId));
+        chats.awaitingReplyCount(sellerId),
+        products.takenDownCount(sellerId));
   }
 }

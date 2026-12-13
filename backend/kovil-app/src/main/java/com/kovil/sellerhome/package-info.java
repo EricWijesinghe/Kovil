@@ -1,6 +1,6 @@
 /**
- * Seller center home: aggregates to-do counts from order, seller and chat. Nothing depends on this
- * module, so it can read all three without creating a module cycle.
+ * Seller center home: aggregates to-do counts from order, seller, chat and catalog. Nothing depends
+ * on this module, so it can read them all without creating a module cycle.
  */
 @ApplicationModule
 package com.kovil.sellerhome;

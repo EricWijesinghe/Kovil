@@ -1429,7 +1429,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Own seller to-do counts (new orders, ship due, invoice missing, cancel requests, open claims, chats awaiting reply). No due-soon list: the ship deadline is not stored. */
+        /** Own seller to-do counts (new orders, ship due, invoice missing, cancel requests, open claims, chats awaiting reply, admin-deleted products). No due-soon list: the ship deadline is not stored. */
         get: operations["getSellerDashboardSummary"];
         put?: never;
         post?: never;
@@ -5902,6 +5902,11 @@ export interface components {
              * @description Chat threads whose latest buyer message has no seller reply yet
              */
             chatAwaitingReply: number;
+            /**
+             * Format: int64
+             * @description Own products taken down by an admin (status TAKEN_DOWN); same rows as the deleted-products list (GET /v1/seller/products?status=TAKEN_DOWN)
+             */
+            deletedProducts: number;
         };
         ShipmentRequest: {
             /** @description Carrier registry code (registry open item) */

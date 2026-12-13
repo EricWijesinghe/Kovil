@@ -2344,7 +2344,7 @@ paths:
   /v1/seller/dashboard/summary:
     get:
       operationId: getSellerDashboardSummary
-      summary: "Own seller to-do counts (new orders, ship due, invoice missing, cancel requests, open claims, chats awaiting reply). No due-soon list: the ship deadline is not stored."
+      summary: "Own seller to-do counts (new orders, ship due, invoice missing, cancel requests, open claims, chats awaiting reply, admin-deleted products). No due-soon list: the ship deadline is not stored."
       x-permission: seller:order:read (own rows only)
       tags:
       - seller
@@ -9771,6 +9771,7 @@ components:
       - cancelRequests
       - claims
       - chatAwaitingReply
+      - deletedProducts
       properties:
         newOrders:
           type: integer
@@ -9796,6 +9797,10 @@ components:
           type: integer
           format: int64
           description: Chat threads whose latest buyer message has no seller reply yet
+        deletedProducts:
+          type: integer
+          format: int64
+          description: Own products taken down by an admin (status TAKEN_DOWN); same rows as the deleted-products list (GET /v1/seller/products?status=TAKEN_DOWN)
     ShipmentRequest:
       type: object
       required:
