@@ -642,6 +642,7 @@
       "doc": {
         "BUSINESS_REG": "Business registration certificate",
         "SALES_REG": "Mail-order sales registration certificate",
+        "BANK_BOOK": "Bank account copy",
         "EKYC_L2": "Identity verification (L2, optional)",
         "uploadPending": "Upload opens later",
         "upload": "Upload",
@@ -1097,6 +1098,7 @@
         "docType": {
           "BUSINESS_REG": "Business registration",
           "SALES_REG": "Mail-order sales registration",
+          "BANK_BOOK": "Bank account copy",
           "EKYC_L2": "L2 eKYC"
         },
         "docStatus": {
@@ -3826,12 +3828,13 @@
       "start": "Start in the seller center",
       "documents": {
         "title": "Business documents",
-        "body": "Upload your business registration certificate and mail-order sales registration. We need them for review.",
+        "body": "Upload your business registration certificate, mail-order sales registration and a copy of your bank account. We need them for review.",
         "hint": "PDF, JPG or PNG · up to 20 MB",
         "choose": "Choose file",
         "slot": {
           "BUSINESS_REG": "Business registration certificate",
-          "SALES_REG": "Mail-order sales registration"
+          "SALES_REG": "Mail-order sales registration",
+          "BANK_BOOK": "Bank account copy"
         },
         "uploading": "Uploading {percent}%",
         "processing": "Checking the file.",

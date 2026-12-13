@@ -1,5 +1,5 @@
-/** Seller registration documents. The two slots an applicant must fill before review. */
-export const DOC_TYPES = ["BUSINESS_REG", "SALES_REG"] as const;
+/** Seller registration documents: the three slots an applicant fills before review (사업자등록증, 통신판매업 신고증, 통장 사본). */
+export const DOC_TYPES = ["BUSINESS_REG", "SALES_REG", "BANK_BOOK"] as const;
 export type DocType = (typeof DOC_TYPES)[number];
 
 /** Client mirror of the upload contract: extension decides the contentType sent to POST /v1/media/uploads. */
