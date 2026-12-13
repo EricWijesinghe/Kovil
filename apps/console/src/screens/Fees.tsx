@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { MonthCalendar } from "../ui/MonthCalendar";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
 import { useStepUp } from "../auth/StepUpModal";
@@ -236,6 +237,7 @@ function FeeLines({
           ))}
         </tbody>
       </table>
+      {payment ? null : <small className="mt-3 block text-[13px] text-dim">{t("fees.orderTimeNote")}</small>}
     </Panel>
   );
 }
@@ -314,14 +316,12 @@ function FeeLineRow({
         </td>
         <td>
           {increase ? (
-            <input
-              type="date"
-              aria-label={t("fees.effectiveDate")}
-              min={earliestIncreaseDate(now)}
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="rounded bg-black/[0.05] p-2"
-            />
+            <details className="relative">
+              <summary className="cursor-pointer rounded bg-black/[0.05] p-2 tabular-nums">{date || t("fees.pickDate")}</summary>
+              <div className="absolute z-10 mt-1">
+                <MonthCalendar label={t("fees.effectiveDate")} min={earliestIncreaseDate(now)} value={date} onChange={setDate} />
+              </div>
+            </details>
           ) : (
             <span className="text-dim">{t("fees.now")}</span>
           )}

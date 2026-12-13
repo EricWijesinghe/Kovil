@@ -3051,7 +3051,12 @@
       "sum": "weights must sum to 1.00",
       "exploreEvery": "exploration ratio must be a whole number from 2 to 20",
       "newExposureDays": "exposure days must be a whole number from 1 to 30"
-    }
+    },
+    "sameSeller": "Same seller",
+    "sameSellerValue": "2 in a row · 4 in 20",
+    "popularityCap": "Popularity cap",
+    "popularityCapValue": "Top 5% value",
+    "fixedNote": "Same-seller and popularity caps are fixed rules."
   },
   "signupFlow": {
     "terms": {
