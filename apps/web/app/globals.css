@@ -116,25 +116,11 @@ a {
   background: var(--k-color-light-bg);
   border: 1px solid var(--k-color-glassBorder);
   border-radius: var(--k-radius-lg);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    0 1px 2px rgb(0 0 0 / 0.04),
-    0 8px 24px -12px rgb(0 0 0 / 0.1);
-  -webkit-backdrop-filter: blur(0px) saturate(140%);
-  backdrop-filter: blur(0px) saturate(140%);
-}
-
-@supports not (backdrop-filter: blur(1px)) {
-  .k-glass {
-    background: var(--k-color-glassStrong);
-  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .k-glass {
     background: var(--k-color-glassStrong);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }
 
@@ -175,13 +161,6 @@ a {
   position: sticky;
   inset-block-start: 0;
   z-index: 10;
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-  transition: box-shadow 300ms var(--k-ease-out);
-}
-
-html[data-scrolled="true"] .k-header {
-  box-shadow: 0 6px 24px -16px rgb(0 0 0 / 0.18);
 }
 
 .k-brand {
@@ -284,7 +263,7 @@ html[data-scrolled="true"] .k-header {
 
 /* Hero */
 
-/* Hero sits on the aqua backdrop: sky washes and drifting blobs give the glass something to refract. */
+/* Hero: flat white panel with a hairline border (no glass, blur or shadow, DF P3). */
 .k-hero {
   position: relative;
   display: grid;
@@ -295,27 +274,10 @@ html[data-scrolled="true"] .k-header {
   margin-block-start: 0;
   isolation: isolate;
   padding-inline: clamp(1.25rem, 4vw, 3rem);
-  border: 1px solid rgb(255 255 255 / 0.8);
+  border: 1px solid var(--k-color-glassBorder);
   border-radius: var(--k-radius-lg);
-  background: linear-gradient(160deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.34));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.95),
-    inset 0 0 0 1px rgb(255 255 255 / 0.45),
-    0 24px 60px -28px rgb(37 99 235 / 0.4);
-  -webkit-backdrop-filter: blur(calc(0px * 1.5)) saturate(180%);
-  backdrop-filter: blur(calc(0px * 1.5)) saturate(180%);
+  background: var(--k-color-light-bg);
   overflow: hidden;
-}
-
-/* Specular sheen on the hero glass: top-left highlight, sits under the content. */
-.k-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: inherit;
-  background: radial-gradient(120% 90% at 12% 0%, rgb(255 255 255 / 0.8) 0%, rgb(255 255 255 / 0) 55%);
 }
 
 .k-hero-copy > * {
@@ -364,7 +326,6 @@ html[data-scrolled="true"] .k-header {
   object-fit: cover;
   border-radius: var(--k-radius-lg);
   border: 0;
-  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.28);
   animation: k-float 7s ease-in-out infinite alternate;
 }
 
@@ -443,8 +404,6 @@ html[data-scrolled="true"] .k-header {
 
 .k-primary {
   background-color: var(--k-color-action-bg);
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0) 55%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 10px 22px -12px rgb(37 99 235 / 0.7);
   color: var(--k-color-action-onBg);
   border-color: transparent;
 }
@@ -502,9 +461,7 @@ html[data-scrolled="true"] .k-header {
   display: block;
   inline-size: 3.5rem;
   block-size: 3.5rem;
-  filter: drop-shadow(0 6px 10px rgb(37 99 235 / 0.35));
 }
-
 
 /* Product rails and grids */
 
@@ -542,14 +499,9 @@ html[data-scrolled="true"] .k-header {
 
 .k-card {
   padding: 0.625rem;
-  border: 1px solid rgb(255 255 255 / 0.8);
+  border: 1px solid var(--k-color-glassBorder);
   border-radius: var(--k-radius-lg);
-  background: rgb(255 255 255 / 0.55);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.95),
-    0 10px 28px -18px rgb(37 99 235 / 0.35);
-  -webkit-backdrop-filter: blur(0px) saturate(160%);
-  backdrop-filter: blur(0px) saturate(160%);
+  background: var(--k-color-light-bg);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -557,21 +509,14 @@ html[data-scrolled="true"] .k-header {
   transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Liquid hover: jelly scale, then the media ripples through the water displacement filter. */
+/* Hover: a light scale only. */
 .k-card:hover {
   transform: scale(1.02);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 1),
-    0 18px 36px -16px rgb(37 99 235 / 0.45);
 }
 
 .k-card:active {
   transform: scale(0.97);
   transition-duration: 120ms;
-}
-
-.k-card:hover .k-card-media {
-  filter: url(#k-water);
 }
 
 .k-card-link {
@@ -1065,8 +1010,6 @@ html[dir="rtl"] .k-tile-arrow {
   border-block-start: 1px solid var(--k-color-glassBorder);
   border-radius: 0;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 .k-footer-nav {
@@ -1132,73 +1075,6 @@ html[dir="rtl"] .k-tile-arrow {
 .k-motion .k-tiles > li,
 .k-motion .k-trust-item {
   transition-delay: calc(var(--k-i, 0) * 70ms);
-}
-
-/* Aqua backdrop: fixed sky wash with drifting blobs behind every page (AquaBackdrop.tsx). */
-.k-aqua {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  background: linear-gradient(180deg, var(--k-color-light-paper) 0%, var(--k-color-light-bg) 45%, var(--k-color-surface-calm-bg) 100%);
-}
-
-.k-aqua-blob {
-  position: absolute;
-  border-radius: 50%;
-  opacity: 0.85;
-  filter: blur(60px);
-  will-change: transform;
-  animation: k-drift 18s ease-in-out infinite alternate;
-}
-
-.k-aqua-blob:nth-child(1) {
-  top: -14vmax;
-  inset-inline-start: -10vmax;
-  width: 50vmax;
-  height: 50vmax;
-  background: var(--k-color-light-bg);
-}
-
-.k-aqua-blob:nth-child(2) {
-  top: 8vh;
-  inset-inline-end: -12vmax;
-  width: 42vmax;
-  height: 42vmax;
-  background: var(--k-color-light-bg);
-  animation-duration: 22s;
-  animation-delay: -6s;
-}
-
-.k-aqua-blob:nth-child(3) {
-  bottom: -16vmax;
-  inset-inline-start: 18vw;
-  width: 44vmax;
-  height: 44vmax;
-  background: var(--k-color-light-bg);
-  animation-duration: 26s;
-  animation-delay: -12s;
-}
-
-.k-aqua-blob:nth-child(4) {
-  top: 40vh;
-  inset-inline-end: 6vw;
-  width: 24vmax;
-  height: 24vmax;
-  background: var(--k-color-light-bg);
-  opacity: 0.6;
-  animation-duration: 20s;
-  animation-delay: -3s;
-}
-
-@keyframes k-drift {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(3vmax, 2vmax, 0) scale(1.06);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1347,16 +1223,6 @@ html[dir="rtl"] .k-tile-arrow {
 .k-gallery-thumb img { display: block; width: 100%; height: auto; }
 @media (prefers-reduced-motion: reduce) {
   .k-gallery-stage > img { transition: none; }
-}
-
-/* Reduced transparency: hero and cards drop the blur and use the solid glass fill. */
-@media (prefers-reduced-transparency: reduce) {
-  .k-hero,
-  .k-card {
-    background: var(--k-color-glassStrong);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 
 /* Mobile-web open-in-app banner (C-01): mobile only, pinned under the header. */
