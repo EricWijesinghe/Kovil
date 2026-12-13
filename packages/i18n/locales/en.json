@@ -3154,6 +3154,17 @@
       "noHistory": "No status changes yet.",
       "payments": "Payments and refunds",
       "noPayments": "No payments for this order."
+    },
+    "searchBox": "Order no. · member · seller · waybill",
+    "carrier": {
+      "CJ_LOGISTICS": "CJ",
+      "HANJIN": "Hanjin",
+      "LOTTE": "Lotte",
+      "EPOST": "ePost",
+      "LOGEN": "Logen",
+      "KDEXP": "Kyungdong",
+      "DAESIN": "Daesin",
+      "ILYANG": "Ilyang"
     }
   },
   "pts": {

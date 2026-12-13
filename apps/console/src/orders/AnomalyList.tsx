@@ -45,8 +45,8 @@ function AnomalyRow({ row, type, nowMs }: { row: TrackingAnomalyItem; type: Trac
   return (
     <tr className="border-b border-hairline align-middle">
       <td className="py-3 pr-3 tabular-nums">{row.orderNo}</td>
-      <td className="py-3 pr-3 tabular-nums">#{row.sellerId}</td>
-      <td className="py-3 pr-3 tabular-nums">{row.trackingNo ?? DASH}</td>
+      <td className="py-3 pr-3">{row.shopName ?? `#${row.sellerId}`}</td>
+      <td className="py-3 pr-3 tabular-nums">{waybillLabel(row.carrierCode, row.trackingNo) ?? DASH}</td>
       <td className="py-3 pr-3 tabular-nums">{enteredAt}</td>
       <td className="py-3 pr-3 tabular-nums">
         {hours === null ? DASH : <span className={isOverDeadline(hours) ? "font-semibold text-[#b54708]" : ""}>{t("ao.hours", { hours })}</span>}
@@ -62,4 +62,10 @@ function AnomalyRow({ row, type, nowMs }: { row: TrackingAnomalyItem; type: Trac
       </td>
     </tr>
   );
+}
+
+/** Prototype 송장 cell "한진 512003318842": carrier name, then the waybill. */
+function waybillLabel(carrier: string | null | undefined, trackingNo: string | null): string | null {
+  if (!trackingNo) return null;
+  return carrier ? `${t(`ao.carrier.${carrier}`)} ${trackingNo}` : trackingNo;
 }

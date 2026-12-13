@@ -197,7 +197,14 @@ public final class OrderDtos {
       String status,
       String trackingNo,
       TrackingAnomalyType type,
-      Instant since) {}
+      Instant since,
+      /** Seller shop name (판매자 column); null when the profile is gone. */
+      String shopName,
+      /**
+       * Carrier code (CJ_LOGISTICS, HANJIN, ...) shown before the tracking number; null before
+       * entry.
+       */
+      String carrierCode) {}
 
   /** Buyer cancel request awaiting the seller's approve or reject. */
   /** shipped: the seller already shipped, so the request can be rejected (S-24), not approved. */

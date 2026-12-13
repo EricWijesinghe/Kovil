@@ -60,6 +60,8 @@ public class TrackingAnomalyService {
         f.status().name(),
         f.trackingNo(),
         type,
-        TrackingAnomaly.referenceAt(type, f));
+        TrackingAnomaly.referenceAt(type, f),
+        f.shopName(),
+        f.carrierCode());
   }
 }
