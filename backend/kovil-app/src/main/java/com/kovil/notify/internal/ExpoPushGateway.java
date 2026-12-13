@@ -53,8 +53,14 @@ class ExpoPushGateway implements DeliveryGateway {
 
   @Override
   public String send(Outbound message) {
-    Map<String, Object> body =
-        Map.of("to", message.to(), "title", message.title(), "body", message.body());
+    Map<String, Object> body = new java.util.LinkedHashMap<>();
+    body.put("to", message.to());
+    body.put("title", message.title());
+    body.put("body", message.body());
+    // For PUSH, Outbound.variables is the app payload (e.g. the screen a tap opens).
+    if (message.variables() != null && !message.variables().isEmpty()) {
+      body.put("data", message.variables());
+    }
     try {
       Ticket ticket =
           http.post()

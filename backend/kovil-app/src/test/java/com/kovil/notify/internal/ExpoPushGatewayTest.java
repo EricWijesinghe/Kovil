@@ -41,6 +41,35 @@ class ExpoPushGatewayTest {
   }
 
   @Test
+  void pushDataRidesInThePayloadOnlyWhenPresent() {
+    RestClient.Builder builder = RestClient.builder();
+    MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+    server
+        .expect(requestTo(BASE + "/--/api/v2/push/send"))
+        .andExpect(
+            content()
+                .string(org.hamcrest.Matchers.containsString("\"data\":{\"route\":\"/chats\"}")))
+        .andRespond(
+            withSuccess(
+                "{\"data\":{\"status\":\"ok\",\"id\":\"ticket-1\"}}", MediaType.APPLICATION_JSON));
+    server
+        .expect(requestTo(BASE + "/--/api/v2/push/send"))
+        .andExpect(
+            content()
+                .string(
+                    org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("\"data\""))))
+        .andRespond(
+            withSuccess(
+                "{\"data\":{\"status\":\"ok\",\"id\":\"ticket-2\"}}", MediaType.APPLICATION_JSON));
+    ExpoPushGateway gateway = new ExpoPushGateway(builder, BASE);
+
+    gateway.send(
+        new Outbound(NotifyChannel.PUSH, TOKEN, "t", "b", null, Map.of("route", "/chats")));
+    gateway.send(Outbound.plain(NotifyChannel.PUSH, TOKEN, "t", "b"));
+    server.verify();
+  }
+
+  @Test
   void errorTicketBecomesDeliveryException() {
     RestClient.Builder builder = RestClient.builder();
     MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
