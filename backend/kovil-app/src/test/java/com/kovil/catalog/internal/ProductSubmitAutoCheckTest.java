@@ -133,6 +133,7 @@ class ProductSubmitAutoCheckTest {
             null,
             Instant.EPOCH,
             null,
+            null,
             Instant.EPOCH,
             null);
     when(products.findOwned(eq(PUBLIC_ID), eq(SELLER))).thenReturn(Optional.of(draft));

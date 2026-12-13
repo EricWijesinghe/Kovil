@@ -147,7 +147,9 @@ public class CatalogQueryService {
         core.originalDescription(),
         images.stream().map(CatalogQueryRepository.ImageView::url).toList(),
         core.textTranslated() || imagesTranslated,
-        core.cosmetics());
+        core.modelInfo(),
+        core.cosmetics(),
+        shipping.dispatchDays(core.sellerUserId()));
   }
 
   private ProductListPage page(Long root, ListRequest req) {

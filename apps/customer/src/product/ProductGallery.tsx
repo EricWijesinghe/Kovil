@@ -1,4 +1,4 @@
-import { cardToDetail, Txt, color, radius, space } from "@kovil/ui";
+import { cardToDetail, color, space } from "@kovil/ui";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { Image } from "expo-image";
 import { useState } from "react";
@@ -7,6 +7,10 @@ import { productHeroTag } from "../components/ProductTile";
 import { useT } from "../i18n";
 import { pageAt } from "./gallery";
 import { MIN_ZOOM, pinchScale, settleZoom, touchDistance } from "./zoom";
+
+/** Product photos are 3:4 portrait, full width (prototype c-product). */
+const PORTRAIT = 4 / 3;
+const DOT_IDLE = "rgba(255,255,255,0.6)";
 
 interface Pinch { startDist: number; startScale: number }
 
@@ -20,6 +24,7 @@ export function ProductGallery({ images, width, title, heroId }: { images: reado
   const [zoom, setZoom] = useState(MIN_ZOOM);
   const [pinch, setPinch] = useState<Pinch | null>(null);
   const zoomed = zoom > MIN_ZOOM;
+  const height = Math.round(width * PORTRAIT);
 
   const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const next = pageAt(e.nativeEvent.contentOffset.x, width, images.length);
@@ -46,7 +51,7 @@ export function ProductGallery({ images, width, title, heroId }: { images: reado
     setZoom((z) => settleZoom(z));
   };
 
-  if (images.length === 0) return <View style={[styles.media, { width, height: width }]} />;
+  if (images.length === 0) return <View style={[styles.media, { width, height }]} />;
 
   return (
     <View style={{ width, alignSelf: "center" }}>
@@ -63,7 +68,7 @@ export function ProductGallery({ images, width, title, heroId }: { images: reado
           <Animated.View
             {...(heroId && i === 0 ? { sharedTransitionTag: productHeroTag(heroId) } : {})}
             sharedTransitionStyle={sharedTransitionStyle}
-            style={[styles.media, { width, height: width }]}
+            style={[styles.media, { width, height }]}
             onTouchStart={(e) => onTouchStart(e.nativeEvent.touches)}
             onTouchMove={(e) => onTouchMove(e.nativeEvent.touches)}
             onTouchEnd={(e) => onTouchEnd(e.nativeEvent.touches.length)}
@@ -75,7 +80,7 @@ export function ProductGallery({ images, width, title, heroId }: { images: reado
           >
             <Image
               source={item}
-              style={[styles.image, { width, height: width, transform: [{ scale: i === index ? zoom : 1 }] }]}
+              style={[styles.image, { width, height, transform: [{ scale: i === index ? zoom : 1 }] }]}
               contentFit="cover"
               transition={300}
             />
@@ -89,16 +94,14 @@ export function ProductGallery({ images, width, title, heroId }: { images: reado
           ))}
         </View>
       ) : null}
-      <Txt variant="caption" faint style={styles.counter}>{`${index + 1} / ${images.length}`}</Txt>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  media: { borderRadius: radius.xl, overflow: "hidden" },
-  image: { borderRadius: radius.xl },
-  dots: { flexDirection: "row", justifyContent: "center", gap: space.xs, marginTop: space.sm },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.line },
-  dotOn: { backgroundColor: color.text, width: 18 },
-  counter: { textAlign: "center" },
+  media: { overflow: "hidden", backgroundColor: color.light.paper },
+  image: {},
+  dots: { position: "absolute", bottom: space.md, start: 0, end: 0, flexDirection: "row", justifyContent: "center", gap: space.xs },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: DOT_IDLE },
+  dotOn: { backgroundColor: color.light.bg, width: 18 },
 });

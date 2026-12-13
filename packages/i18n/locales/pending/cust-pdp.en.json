@@ -1,0 +1,56 @@
+{
+  "pdpx": {
+    "cartA11y": "Cart, {count} items",
+    "seller": "{name}",
+    "reviewCount": "{count} reviews",
+    "ootdCount": "OOTD {count}",
+    "ask": "Ask",
+    "alsoLike": "You may also like",
+    "soldOutNotify": "Sold out · Notify me when restocked",
+    "soldOutNotified": "Sold out · We'll notify you",
+    "tabs": { "details": "Details", "ingredients": "Ingredients", "size": "Size", "reviews": "Reviews", "ootd": "OOTD", "qna": "Q&A" },
+    "info": {
+      "size": "Size",
+      "sizeGuide": "Size guide",
+      "payment": "Payment",
+      "paymentValue": "Visa, Master, JCB, UnionPay OK",
+      "shipping": "Shipping",
+      "shippingValue": "{fee} · ships in {days} days (by {date})",
+      "shipFree": "Free",
+      "points": "Points",
+      "pointsValue": "Review up to {review}P · OOTD {ootd}P"
+    },
+    "option": {
+      "color": "Colour",
+      "size": "Size ({system})",
+      "sizePlain": "Size",
+      "note": "Converted from Korean sizes, for reference",
+      "qtyDec": "Decrease quantity",
+      "qtyInc": "Increase quantity",
+      "total": "Total (coupon applied)",
+      "totalPlain": "Total",
+      "addToCart": "Add to cart"
+    },
+    "size": {
+      "chart": "Size chart",
+      "empty": "The seller hasn't added measurements yet.",
+      "note": "Converted from Korean sizes, for reference",
+      "howTo": "How to measure",
+      "chestHow": "Chest: across the garment, armpit to armpit, laid flat.",
+      "waistHow": "Waist: straight across the waistband, laid flat.",
+      "lengthHow": "Length: from the highest shoulder point to the hem.",
+      "shoulder": "Shoulder",
+      "sleeve": "Sleeve"
+    },
+    "cos": {
+      "useBy": "Use by",
+      "madeBy": "Made by",
+      "noReturn": "Opened cosmetics can't be returned."
+    },
+    "gone": {
+      "title": "This item is no longer available",
+      "body": "The seller removed it or it was taken down.",
+      "similar": "See similar items"
+    }
+  }
+}
