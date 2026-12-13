@@ -23,7 +23,8 @@ import org.springframework.web.bind.annotation.RestController;
  */
 final class SellerRoutes {
 
-  static final String PREFIX = "/v1/seller/";
+  static final String BASE = "/v1/seller";
+  static final String PREFIX = BASE + "/";
 
   private static final Pattern AUTHORITY = Pattern.compile("has(?:Any)?Authority\\(([^)]*)\\)");
   private static final Pattern QUOTED = Pattern.compile("'([^']+)'");
@@ -82,7 +83,7 @@ final class SellerRoutes {
       for (String prefix : prefixes) {
         for (String suffix : suffixes) {
           String path = prefix + suffix;
-          if (path.startsWith(PREFIX)) {
+          if (path.startsWith(PREFIX) || path.equals(BASE)) {
             out.add(new Route(type, method, path, guard == null ? null : guard.value()));
           }
         }

@@ -31,6 +31,8 @@ class SellerRouteAuthorizationTest {
           // grants.
           "com.kovil.chat.api.QuickReplyController", "SellerAccessGuard",
           // Approved applicants accept the seller terms on first sign-in (prototype s-approved).
+          // Added by
+          // PR #813; listed ahead so either merge order keeps main green.
           "com.kovil.seller.api.SellerTermsController", "applicant terms consent");
 
   @Test
