@@ -2,7 +2,7 @@ import { API_BASE } from "./config";
 import { SellerApiError } from "./apiError";
 import type { SellerSession } from "./session";
 import type { SoldOutReason } from "./cancelRules";
-import { parseSellerTermsConsent, type SellerTermsConsent } from "./termsRules";
+import { parseSellerTermsConsent, type SellerTermsConsent, type SellerTermsConsentDraft } from "./termsRules";
 
 export { SellerApiError };
 
@@ -134,11 +134,8 @@ export async function getSellerTermsConsent(session: SellerSession): Promise<Sel
 }
 
 /** Stale version or requiredAccepted=false is refused with 400 VALIDATION_FAILED; repeat calls are no-ops. */
-export function acceptSellerTermsConsent(session: SellerSession, termsVersion: string): Promise<void> {
-  return sellerRequest<void>(session, "/v1/seller/terms/consent", {
-    method: "POST",
-    body: { termsVersion, requiredAccepted: true },
-  });
+export function acceptSellerTermsConsent(session: SellerSession, draft: SellerTermsConsentDraft): Promise<void> {
+  return sellerRequest<void>(session, "/v1/seller/terms/consent", { method: "POST", body: draft });
 }
 
 export interface RequestInit {

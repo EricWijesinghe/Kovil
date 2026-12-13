@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SellerApiError } from "./apiError";
-import { EMPTY_CHECKS, decideSellerGate, isAuthFailure, parseSellerTermsConsent, requiredChecked, toggleCheck } from "./termsRules";
+import { EMPTY_CHECKS, consentDraft, decideSellerGate, isAuthFailure, parseSellerTermsConsent, requiredChecked, toggleCheck } from "./termsRules";
 
 describe("parseSellerTermsConsent", () => {
   it("accepts a body that matches the contract", () => {
@@ -65,5 +65,21 @@ describe("toggleCheck", () => {
     expect(next.marketing).toBe(true);
     expect(EMPTY_CHECKS.marketing).toBe(false);
     expect(toggleCheck(next, "marketing").marketing).toBe(false);
+  });
+});
+
+describe("consentDraft", () => {
+  it("sends the optional marketing choice with the required acceptance", () => {
+    const all = { sellerTerms: true, feeNotice: true, personalData: true, marketing: true };
+    expect(consentDraft("v1", all)).toEqual({ termsVersion: "v1", requiredAccepted: true, marketingOptIn: true });
+  });
+
+  it("reports marketing as false when the optional row is unchecked", () => {
+    const required = { ...EMPTY_CHECKS, sellerTerms: true, feeNotice: true, personalData: true };
+    expect(consentDraft("v1", required)).toEqual({ termsVersion: "v1", requiredAccepted: true, marketingOptIn: false });
+  });
+
+  it("never claims required acceptance the seller did not give", () => {
+    expect(consentDraft("v1", { ...EMPTY_CHECKS, marketing: true }).requiredAccepted).toBe(false);
   });
 });

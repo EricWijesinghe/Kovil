@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "../auth";
 import { useT } from "../i18n";
 import { isSeller } from "../session";
-import { EMPTY_CHECKS, TERMS_ROWS, requiredChecked, toggleCheck, type TermsChecks } from "../termsRules";
+import { EMPTY_CHECKS, TERMS_ROWS, consentDraft, requiredChecked, toggleCheck, type TermsChecks } from "../termsRules";
 import { useAcceptTermsConsent, useTermsConsent } from "../useTermsConsent";
 import { Button } from "../ui/Button";
 import { Logo } from "../ui/Logo";
@@ -31,7 +31,7 @@ export function TermsScreen() {
   }
 
   const ready = requiredChecked(checks);
-  const onStart = () => accept.mutate(termsVersion, { onSuccess: goHome });
+  const onStart = () => accept.mutate(consentDraft(termsVersion, checks), { onSuccess: goHome });
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-white p-8">

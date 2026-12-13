@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { acceptSellerTermsConsent, getSellerTermsConsent } from "./api";
 import { useAuth } from "./auth";
 import { isSeller, type SellerSession } from "./session";
-import { isAuthFailure, type ConsentState, type SellerTermsConsent } from "./termsRules";
+import { isAuthFailure, type ConsentState, type SellerTermsConsent, type SellerTermsConsentDraft } from "./termsRules";
 
 const consentKey = (session: SellerSession | null) => ["seller", "terms", "consent", session?.me.id] as const;
 
@@ -35,9 +35,9 @@ export function useAcceptTermsConsent() {
   const queryClient = useQueryClient();
   const key = consentKey(session);
   return useMutation({
-    mutationFn: (termsVersion: string) => acceptSellerTermsConsent(session!, termsVersion),
-    onSuccess: (_result, termsVersion) => {
-      queryClient.setQueryData<SellerTermsConsent>(key, { termsVersion, accepted: true });
+    mutationFn: (draft: SellerTermsConsentDraft) => acceptSellerTermsConsent(session!, draft),
+    onSuccess: (_result, draft) => {
+      queryClient.setQueryData<SellerTermsConsent>(key, { termsVersion: draft.termsVersion, accepted: true });
     },
     onError: () => queryClient.invalidateQueries({ queryKey: key }),
   });

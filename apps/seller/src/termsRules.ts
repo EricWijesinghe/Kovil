@@ -62,6 +62,18 @@ export function toggleCheck(checks: TermsChecks, key: TermsRowKey): TermsChecks 
   return { ...checks, [key]: !checks[key] };
 }
 
+/** openapi SellerTermsConsentDraft: the POST body for the consent. */
+export interface SellerTermsConsentDraft {
+  readonly termsVersion: string;
+  readonly requiredAccepted: boolean;
+  readonly marketingOptIn: boolean;
+}
+
+/** Builds the consent body from the checkboxes; the optional marketing row is sent as the seller left it. */
+export function consentDraft(termsVersion: string, checks: TermsChecks): SellerTermsConsentDraft {
+  return { termsVersion, requiredAccepted: requiredChecked(checks), marketingOptIn: checks.marketing };
+}
+
 /** Optional rows never block the start button. */
 export function requiredChecked(checks: TermsChecks): boolean {
   return TERMS_ROWS.every((row) => !row.required || checks[row.key]);
