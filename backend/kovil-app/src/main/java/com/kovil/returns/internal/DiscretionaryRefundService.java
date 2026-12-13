@@ -5,18 +5,23 @@ import com.kovil.returns.api.ReturnDtos.DiscretionaryRefundView;
 import com.kovil.returns.api.ReturnRefundRequested;
 import com.kovil.returns.api.ReturnStatus;
 import com.kovil.shared.crypto.FieldCipher;
+import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.id.Ids;
+import com.kovil.shared.security.Actor;
+import com.kovil.shared.security.StepUpVerifier;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Discretionary (직권) refund for a help-requested, rejected claim. CS requests; a different finance
  * user approves. Approval publishes the same refund event a completed return does, so the payment
- * and settlement steps are the shared ones. A failed refund rolls the approval back.
+ * and settlement steps are the shared ones. A failed refund rolls the approval back. Approval moves
+ * money, so it needs a fresh step-up token like every other admin refund.
  */
 @Service
 public class DiscretionaryRefundService {
@@ -31,6 +36,7 @@ public class DiscretionaryRefundService {
   private final ReturnRepository returns;
   private final ApplicationEventPublisher events;
   private final FieldCipher cipher;
+  private final StepUpVerifier stepUp;
   private final Clock clock;
 
   DiscretionaryRefundService(
@@ -38,11 +44,13 @@ public class DiscretionaryRefundService {
       ReturnRepository returns,
       ApplicationEventPublisher events,
       FieldCipher cipher,
+      StepUpVerifier stepUp,
       Clock clock) {
     this.repo = repo;
     this.returns = returns;
     this.events = events;
     this.cipher = cipher;
+    this.stepUp = stepUp;
     this.clock = clock;
   }
 
@@ -66,7 +74,12 @@ public class DiscretionaryRefundService {
   }
 
   @Transactional
-  public DiscretionaryRefundView approve(long approverId, UUID id, String note) {
+  public DiscretionaryRefundView approve(Actor approver, UUID id, String note, String stepUpToken) {
+    if (!stepUp.consume(approver, stepUpToken)) {
+      throw new ProblemException(
+          HttpStatus.PRECONDITION_FAILED, ProblemException.STEP_UP_REQUIRED, "step-up required");
+    }
+    long approverId = approver.userId();
     DiscretionaryRefundView request = pendingLocked(id, approverId);
     ReturnRow row = returns.findById(request.returnId()).orElseThrow(ReturnErrors::notFound);
     repo.decide(id, APPROVED, approverId, note, clock.instant());
