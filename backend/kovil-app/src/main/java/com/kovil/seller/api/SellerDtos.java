@@ -37,14 +37,40 @@ public final class SellerDtos {
       String tier,
       String payoutStatus) {}
 
-  public record AdminSellerItem(UUID id, String shopName, String kyc, Instant createdAt) {}
+  /**
+   * Seller list row. solutionName is the connected ERP (null: none); sellerStatus is the derived
+   * state.
+   */
+  public record AdminSellerItem(
+      UUID id,
+      String shopName,
+      String kyc,
+      Instant createdAt,
+      String solutionName,
+      SellerStatus sellerStatus) {}
+
+  /**
+   * ACTIVE sells normally; RESTRICTED has an unexpired exposure block; SUSPENDED has an active
+   * suspension.
+   */
+  public enum SellerStatus {
+    ACTIVE,
+    RESTRICTED,
+    SUSPENDED
+  }
+
+  /** Tab counts for the seller screen: applications still open, and sellers by derived status. */
+  public record SellerCounts(long applications, long active, long restricted, long suspended) {}
 
   /**
    * One KYC document: type BUSINESS_REG | SALES_REG | EKYC_L2, status derived from seller state.
    */
   public record KycDocument(String type, String status) {}
 
-  /** level = tier (L0 applicant, L1, L2); bizRegNoMasked shows only the last three characters. */
+  /**
+   * level = tier (L0 applicant, L1, L2); bizRegNoMasked keeps only the office and type codes
+   * (214-86-•••••).
+   */
   public record KycSummary(
       String level, String bizRegNoMasked, String salesRegNo, List<KycDocument> documents) {}
 
@@ -79,8 +105,10 @@ public final class SellerDtos {
       Instant exposureBlockedUntil,
       List<WarningEntry> warnings) {}
 
+  /** shopName is the applicant's display name (the shop name on the application). */
   public record AdminApplicationView(
       UUID id,
+      String shopName,
       String status,
       String reviewNote,
       Instant submittedAt,
