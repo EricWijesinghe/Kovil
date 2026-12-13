@@ -3,6 +3,7 @@ package com.kovil.promo.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -36,7 +37,21 @@ class PromoSellerServiceTest {
   private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
   private final PromoAdminService admin =
       new PromoAdminService(repo, mock(ApplicationEventPublisher.class), audit, clock);
-  private final PromoSellerService sellers = new PromoSellerService(admin, repo, audit);
+  private final PromoSellerService sellers =
+      new PromoSellerService(admin, repo, audit, new SellerCouponsFlag(() -> true));
+
+  @Test
+  void mvpRefusesEverySellerCouponAction() {
+    PromoSellerService mvp =
+        new PromoSellerService(admin, repo, audit, new SellerCouponsFlag(() -> false));
+    UUID id = UUID.randomUUID();
+
+    assertThatThrownBy(() -> mvp.list(SELLER)).isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> mvp.stop(ACTOR, id)).isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> mvp.distribute(ACTOR, id, List.of(1L)))
+        .isInstanceOf(ApiException.class);
+    verify(repo, never()).setIssuanceOpen(any(), anyBoolean());
+  }
 
   @Test
   void percentAboveSeventyGoesToReviewQueue() {

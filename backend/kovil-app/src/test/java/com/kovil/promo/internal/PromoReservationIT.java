@@ -50,7 +50,8 @@ class PromoReservationIT extends PostgresIntegrationTest {
             repo,
             mock(ApplicationEventPublisher.class),
             Clock.fixed(NOW, ZoneOffset.UTC),
-            mock(SettingsService.class));
+            mock(SettingsService.class),
+            new SellerCouponsFlag(() -> true));
   }
 
   @Test
