@@ -2435,6 +2435,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Seller 공지 feed - upcoming fee changes (platform-wide) and the caller's own WARN sanctions with the exposure-block threshold */
+        get: operations["getSellerNotices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/analytics/funnel": {
         parameters: {
             query?: never;
@@ -11941,6 +11958,57 @@ export interface operations {
                 };
             };
             400: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+        };
+    };
+    getSellerNotices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description SellerNotices */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description fee_policy rows with effective_from in the future, soonest first (max 20) */
+                        feeChanges: {
+                            /**
+                             * Format: int64
+                             * @description null for the platform-wide default
+                             */
+                            categoryId?: number | null;
+                            rateBp: number;
+                            pgPassThroughBp: number;
+                            /** Format: date-time */
+                            effectiveFrom: string;
+                        }[];
+                        /** @description newest first (max 50) */
+                        warnings: {
+                            /** Format: uuid */
+                            id: string;
+                            reason: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "LIFTED";
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        /**
+                         * Format: int64
+                         * @description cumulative WARN sanctions
+                         */
+                        warningCount: number;
+                        /** @description warningCount at which new product exposure is restricted for 14 days */
+                        exposureBlockThreshold: number;
+                    };
+                };
+            };
             403: components["responses"]["Problem"];
         };
     };
