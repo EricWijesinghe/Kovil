@@ -11,6 +11,7 @@ final class ReturnErrors {
   static final String NOT_ELIGIBLE = "RETURN_NOT_ELIGIBLE";
   static final String ALREADY_OPEN = "RETURN_ALREADY_OPEN";
   static final String ILLEGAL_TRANSITION = "ILLEGAL_TRANSITION";
+  static final String WAYBILL_IN_USE = "WAYBILL_IN_USE";
 
   private ReturnErrors() {}
 

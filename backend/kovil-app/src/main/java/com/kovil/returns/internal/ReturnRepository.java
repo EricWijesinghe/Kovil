@@ -25,7 +25,8 @@ class ReturnRepository {
       r.reason_code, r.qty, r.exchange_sku_id, r.status, r.pickup_carrier_code,
       r.pickup_tracking_no, r.refund_amount_krw, r.replacement_line_id, r.requested_at,
       r.refund_account_enc, r.reject_reason, r.help_requested_at, r.return_address,
-      r.return_fee_krw, r.reason_note
+      r.return_fee_krw, r.reason_note, r.exchange_carrier_code, r.exchange_tracking_no,
+      r.exchange_shipped_at
       """;
 
   private final JdbcClient jdbc;
@@ -254,6 +255,48 @@ class ReturnRepository {
         .update();
   }
 
+  /**
+   * True when this waybill already carries something else: an order shipment, a return pickup or
+   * another exchange. A waybill ships one parcel, so any earlier use is a duplicate, including the
+   * buyer's pickup waybill on the same claim.
+   */
+  boolean waybillInUse(CarrierCode carrier, String trackingNo, UUID exceptReturnId) {
+    return jdbc.sql(
+            """
+            SELECT EXISTS (
+              SELECT 1 FROM order_lines WHERE carrier_code = :carrier AND tracking_no = :tracking
+            ) OR EXISTS (
+              SELECT 1 FROM return_request
+              WHERE pickup_carrier_code = :carrier AND pickup_tracking_no = :tracking
+            ) OR EXISTS (
+              SELECT 1 FROM return_request
+              WHERE id <> :id AND exchange_carrier_code = :carrier AND exchange_tracking_no = :tracking
+            )
+            """)
+        .param("carrier", carrier.name())
+        .param("tracking", trackingNo)
+        .param("id", exceptReturnId)
+        .query(Boolean.class)
+        .single();
+  }
+
+  /** Records the replacement waybill once; a second call matches no row and returns false. */
+  boolean markExchangeShipped(UUID id, CarrierCode carrier, String trackingNo, Instant at) {
+    return jdbc.sql(
+                """
+                UPDATE return_request SET exchange_carrier_code = :carrier,
+                  exchange_tracking_no = :tracking, exchange_shipped_at = :at,
+                  updated_at = now(), version = version + 1
+                WHERE id = :id AND kind = 'EXCHANGE' AND exchange_shipped_at IS NULL
+                """)
+            .param("id", id)
+            .param("carrier", carrier.name())
+            .param("tracking", trackingNo)
+            .param("at", Timestamp.from(at))
+            .update()
+        == 1;
+  }
+
   /** SKU and ordered quantity of a line, for the full-return checks. */
   record LineFact(long skuId, int qty) {}
 
@@ -300,7 +343,6 @@ class ReturnRepository {
   }
 
   static ReturnRow map(ResultSet rs, int rowNum) throws SQLException {
-    String carrier = rs.getString("pickup_carrier_code");
     return new ReturnRow(
         rs.getObject("id", UUID.class),
         rs.getObject("order_id", UUID.class),
@@ -313,7 +355,7 @@ class ReturnRepository {
         rs.getInt("qty"),
         rs.getObject("exchange_sku_id", Long.class),
         ReturnStatus.valueOf(rs.getString("status")),
-        carrier == null ? null : CarrierCode.valueOf(carrier),
+        carrier(rs.getString("pickup_carrier_code")),
         rs.getString("pickup_tracking_no"),
         rs.getObject("refund_amount_krw", Long.class),
         rs.getObject("replacement_line_id", UUID.class),
@@ -323,7 +365,14 @@ class ReturnRepository {
         instant(rs, "help_requested_at"),
         rs.getString("return_address"),
         rs.getObject("return_fee_krw", Long.class),
-        rs.getString("reason_note"));
+        rs.getString("reason_note"),
+        carrier(rs.getString("exchange_carrier_code")),
+        rs.getString("exchange_tracking_no"),
+        instant(rs, "exchange_shipped_at"));
+  }
+
+  private static CarrierCode carrier(String code) {
+    return code == null ? null : CarrierCode.valueOf(code);
   }
 
   /** Sets the help request once; a repeated request keeps the first timestamp. */

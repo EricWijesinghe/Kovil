@@ -2011,6 +2011,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/returns/{id}/exchange-shipment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** S-29 replacement waybill for an EXCHANGE that passed inspection (COMPLETED). Notifies the buyer (EXCHANGE_SHIPPED). 409 for a RETURN, before inspection passed, when already shipped, or when the waybill is already used (WAYBILL_IN_USE) */
+        post: operations["shipReturnExchange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/products/{productId}/reviews": {
         parameters: {
             query?: never;
@@ -6315,7 +6332,7 @@ export interface components {
         /** @enum {string} */
         ReturnStatus: "REQUESTED" | "REJECTED" | "APPROVED" | "PICKUP_SCHEDULED" | "RECEIVED" | "COMPLETED" | "INSPECTION_FAILED";
         /** @enum {string} */
-        CarrierCode: "CJ_LOGISTICS" | "HANJIN" | "LOTTE" | "EPOST" | "LOGEN";
+        CarrierCode: "CJ_LOGISTICS" | "HANJIN" | "LOTTE" | "EPOST" | "LOGEN" | "KDEXP" | "DAESIN" | "ILYANG";
         /** @enum {string} */
         ShipmentStatus: "REGISTERED" | "IN_TRANSIT" | "OUT_FOR_DELIVERY" | "DELIVERED" | "EXCEPTION";
         ReturnQuoteView: {
@@ -6446,6 +6463,11 @@ export interface components {
             photoCount?: number | null;
             /** @description Buyer display name with all but the first character masked. Detail view only. */
             buyerNameMasked?: string | null;
+            /** @description Replacement waybill carrier, set once the seller ships an EXCHANGE (S-29) */
+            exchangeCarrier?: components["schemas"]["CarrierCode"] | null;
+            exchangeTrackingNo?: string | null;
+            /** Format: date-time */
+            exchangeShippedAt?: string | null;
         };
         ReturnPickupInfo: {
             /** @description Korean text to paste into the courier collection form */
@@ -6455,6 +6477,10 @@ export interface components {
         };
         PickupRequest: {
             carrier: components["schemas"]["CarrierCode"];
+            trackingNo: string;
+        };
+        ExchangeShipmentRequest: {
+            carrierCode: components["schemas"]["CarrierCode"];
             trackingNo: string;
         };
         InspectionRequest: {
@@ -11445,6 +11471,35 @@ export interface operations {
                     "application/json": components["schemas"]["ReturnView"];
                 };
             };
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+        };
+    };
+    shipReturnExchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExchangeShipmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnView"];
+                };
+            };
+            400: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
             409: components["responses"]["Problem"];
         };

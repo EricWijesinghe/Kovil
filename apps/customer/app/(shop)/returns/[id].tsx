@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { getMyReturn, type ReturnView } from "../../../src/api/returns";
 import { ClaimRejectedPanel } from "../../../src/returns/ClaimRejectedPanel";
 import { ReturnAddressCard } from "../../../src/returns/ReturnAddressCard";
-import { exchangeShipmentOf } from "../../../src/returns/approvedTerms";
+import { ExchangeShippedCard } from "../../../src/returns/ExchangeShippedCard";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
 
@@ -36,6 +36,7 @@ export default function ReturnDetailScreen() {
       {token && r.status === "REJECTED" ? (
         <ClaimRejectedPanel token={token} item={r} onUpdated={(item) => setState({ status: "ready", item })} />
       ) : null}
+      <ExchangeShippedCard item={r} />
       <ReturnAddressCard item={r} />
       <GlassCard>
         <Txt variant="caption" dim>{t("returns.detail.reason")}</Txt>
@@ -43,7 +44,7 @@ export default function ReturnDetailScreen() {
         <Txt variant="caption" dim>{t("returns.detail.requested")}: {r.requestedAt.slice(0, 10)}</Txt>
       </GlassCard>
       <GlassCard>
-        <Txt variant="caption" dim>{t(exchangeShipmentOf(r) ? "claim.exchangeShipped.title" : "returns.detail.pickup")}</Txt>
+        <Txt variant="caption" dim>{t("returns.detail.pickup")}</Txt>
         <Txt>
           {r.pickupCarrier && r.pickupTrackingNo
             ? t("order.tracking", { carrier: r.pickupCarrier, trackingNo: r.pickupTrackingNo })

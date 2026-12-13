@@ -11,5 +11,7 @@
   "claim.approved.how": "상품을 포장한 뒤 추적 가능한 택배로 위 주소에 보내 주세요.",
   "claim.approved.fee": "반송 배송비: {amount}",
   "claim.exchangeShipped.title": "교환 상품 발송 완료",
+  "claim.exchangeShipped.courier": "택배사",
+  "claim.exchangeShipped.tracking": "송장번호",
   "purchase.confirmNotice": "확정 후에는 반품·교환이 불가합니다. 리뷰를 쓰면 {textPoints}P, 사진을 함께 올리면 {photoPoints}P가 적립됩니다."
 }

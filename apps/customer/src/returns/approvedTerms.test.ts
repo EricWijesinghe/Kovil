@@ -22,6 +22,9 @@ const base: ReturnView = {
   helpEscalationDueAt: null,
   returnAddress: null,
   returnFeeKrw: null,
+  exchangeCarrier: null,
+  exchangeTrackingNo: null,
+  exchangeShippedAt: null,
 };
 
 describe("returnTermsOf", () => {
@@ -46,17 +49,27 @@ describe("returnTermsOf", () => {
 });
 
 describe("exchangeShipmentOf", () => {
-  it("is null for a return even with tracking", () => {
-    expect(exchangeShipmentOf({ ...base, pickupCarrier: "CJ", pickupTrackingNo: "123" })).toBeNull();
+  const shipped = {
+    exchangeCarrier: "CJ_LOGISTICS",
+    exchangeTrackingNo: "689312047710",
+    exchangeShippedAt: "2026-12-06T02:00:00Z",
+  };
+
+  it("is null for a return", () => {
+    expect(exchangeShipmentOf({ ...base, ...shipped })).toBeNull();
   });
 
-  it("is null for an exchange without tracking", () => {
-    expect(exchangeShipmentOf({ ...base, kind: "EXCHANGE", pickupCarrier: "CJ" })).toBeNull();
-  });
-
-  it("returns carrier and tracking for a shipped exchange", () => {
+  it("ignores the buyer's return pickup waybill", () => {
     expect(
-      exchangeShipmentOf({ ...base, kind: "EXCHANGE", pickupCarrier: "CJ", pickupTrackingNo: "123" }),
-    ).toEqual({ carrier: "CJ", trackingNo: "123" });
+      exchangeShipmentOf({ ...base, kind: "EXCHANGE", status: "COMPLETED", pickupCarrier: "HANJIN", pickupTrackingNo: "123456" }),
+    ).toBeNull();
+  });
+
+  it("returns the replacement waybill once the seller shipped it", () => {
+    expect(exchangeShipmentOf({ ...base, kind: "EXCHANGE", status: "COMPLETED", ...shipped })).toEqual({
+      carrier: "CJ_LOGISTICS",
+      trackingNo: "689312047710",
+      shippedAt: "2026-12-06T02:00:00Z",
+    });
   });
 });

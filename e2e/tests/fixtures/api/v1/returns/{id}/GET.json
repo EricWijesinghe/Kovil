@@ -1,0 +1,29 @@
+{
+  "body": {
+    "id": "01938a00-0000-7000-8000-0000000000e7",
+    "orderId": "01938a00-0000-7000-8000-0000000000f2",
+    "sellerOrderId": "01938a00-0000-7000-8000-0000000000f3",
+    "orderLineId": "01938a00-0000-7000-8000-0000000000f4",
+    "kind": "EXCHANGE",
+    "reasonCode": "SIZE_MISMATCH",
+    "qty": 1,
+    "status": "COMPLETED",
+    "refundAmountKrw": null,
+    "replacementLineId": "01938a00-0000-7000-8000-0000000000f5",
+    "pickupCarrier": "CJ_LOGISTICS",
+    "pickupTrackingNo": "689312046630",
+    "requestedAt": "2026-12-02T02:30:00Z",
+    "sellerId": 7,
+    "rejectReason": null,
+    "helpRequestedAt": null,
+    "helpEscalationDueAt": null,
+    "returnAddress": "서울 성동구 성수로 77 3층 디어민 반품팀",
+    "returnFeeKrw": 6000,
+    "reasonNote": "",
+    "photoCount": null,
+    "buyerNameMasked": null,
+    "exchangeCarrier": "CJ_LOGISTICS",
+    "exchangeTrackingNo": "689312047710",
+    "exchangeShippedAt": "2026-12-06T05:00:00Z"
+  }
+}

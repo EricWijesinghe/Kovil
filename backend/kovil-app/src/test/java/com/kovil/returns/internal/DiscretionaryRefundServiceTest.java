@@ -78,6 +78,9 @@ class DiscretionaryRefundServiceTest {
         helpRequestedAt,
         null,
         null,
+        null,
+        null,
+        null,
         null);
   }
 

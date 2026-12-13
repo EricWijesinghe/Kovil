@@ -3522,6 +3522,41 @@ paths:
           $ref: '#/components/responses/Problem'
         '409':
           $ref: '#/components/responses/Problem'
+  /v1/seller/returns/{id}/exchange-shipment:
+    post:
+      operationId: shipReturnExchange
+      summary: S-29 replacement waybill for an EXCHANGE that passed inspection (COMPLETED). Notifies the buyer (EXCHANGE_SHIPPED). 409 for a RETURN, before inspection passed, when already shipped, or when the waybill is already used (WAYBILL_IN_USE)
+      tags:
+      - returns
+      x-permission: seller:return:write
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExchangeShipmentRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnView'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
   /v1/products/{productId}/reviews:
     parameters:
     - name: productId
@@ -10718,6 +10753,9 @@ components:
       - LOTTE
       - EPOST
       - LOGEN
+      - KDEXP
+      - DAESIN
+      - ILYANG
     ShipmentStatus:
       type: string
       enum:
@@ -10978,6 +11016,20 @@ components:
           - string
           - 'null'
           description: Buyer display name with all but the first character masked. Detail view only.
+        exchangeCarrier:
+          oneOf:
+          - $ref: '#/components/schemas/CarrierCode'
+          - type: 'null'
+          description: Replacement waybill carrier, set once the seller ships an EXCHANGE (S-29)
+        exchangeTrackingNo:
+          type:
+          - string
+          - 'null'
+        exchangeShippedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
     ReturnPickupInfo:
       type: object
       required:
@@ -10997,6 +11049,17 @@ components:
       - trackingNo
       properties:
         carrier:
+          $ref: '#/components/schemas/CarrierCode'
+        trackingNo:
+          type: string
+          pattern: ^[A-Za-z0-9-]{4,40}$
+    ExchangeShipmentRequest:
+      type: object
+      required:
+      - carrierCode
+      - trackingNo
+      properties:
+        carrierCode:
           $ref: '#/components/schemas/CarrierCode'
         trackingNo:
           type: string

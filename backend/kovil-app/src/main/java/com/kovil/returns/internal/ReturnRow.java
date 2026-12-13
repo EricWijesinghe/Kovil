@@ -30,4 +30,8 @@ record ReturnRow(
     Instant helpRequestedAt,
     String returnAddress,
     Long returnFeeKrw,
-    String reasonNote) {}
+    String reasonNote,
+    /** Replacement waybill (S-29); all three are null until the seller ships the exchange. */
+    CarrierCode exchangeCarrier,
+    String exchangeTrackingNo,
+    Instant exchangeShippedAt) {}
