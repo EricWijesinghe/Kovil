@@ -94,14 +94,14 @@ class SellerStaffRouteAccessIT extends PostgresIntegrationTest {
     long user = newUser();
     jdbc.sql("INSERT INTO seller_profiles (user_id, shop_name, status) VALUES (:u, :s, 'APPROVED')")
         .param("u", user)
-        .param("s", "shop-" + SEQ.incrementAndGet())
+        .param("s", "staff-route-shop-" + SEQ.incrementAndGet())
         .update();
     return user;
   }
 
   private static long newUser() {
     return jdbc.sql("INSERT INTO users (phone) VALUES (:p) RETURNING id")
-        .param("p", String.format("+82109%08d", SEQ.incrementAndGet()))
+        .param("p", String.format("+821074%06d", SEQ.incrementAndGet()))
         .query(Long.class)
         .single();
   }
