@@ -1,18 +1,12 @@
 package com.kovil.order.internal;
 
-import com.kovil.chat.api.SellerChatQuery;
-import com.kovil.order.api.SellerDashboardSummary;
-import com.kovil.seller.api.SellerClaimQuery;
+import com.kovil.order.api.SellerOrderTodoQuery;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Counts only what the seller's own rows say. The ship deadline is not stored, so there is no
- * due-soon list.
- */
 @Service
-public class SellerDashboardService {
+class SellerOrderTodoCounter implements SellerOrderTodoQuery {
 
   private static final String ORDER_COUNTS =
       "SELECT COUNT(*) FILTER (WHERE status = 'PAID' AND tracking_no IS NULL),"
@@ -26,17 +20,14 @@ public class SellerDashboardService {
           + " WHERE so.order_id = r.order_id AND so.seller_id = :seller)";
 
   private final JdbcClient jdbc;
-  private final SellerClaimQuery claims;
-  private final SellerChatQuery chats;
 
-  SellerDashboardService(JdbcClient jdbc, SellerClaimQuery claims, SellerChatQuery chats) {
+  SellerOrderTodoCounter(JdbcClient jdbc) {
     this.jdbc = jdbc;
-    this.claims = claims;
-    this.chats = chats;
   }
 
+  @Override
   @Transactional(readOnly = true)
-  public SellerDashboardSummary summary(long sellerId) {
+  public Counts counts(long sellerId) {
     var orders =
         jdbc.sql(ORDER_COUNTS)
             .param("seller", sellerId)
@@ -44,12 +35,6 @@ public class SellerDashboardService {
             .single();
     long cancelRequests =
         jdbc.sql(CANCEL_REQUEST_COUNT).param("seller", sellerId).query(Long.class).single();
-    return new SellerDashboardSummary(
-        orders[0],
-        orders[1],
-        orders[2],
-        cancelRequests,
-        claims.openCount(sellerId),
-        chats.awaitingReplyCount(sellerId));
+    return new Counts(orders[0], orders[1], orders[2], cancelRequests);
   }
 }

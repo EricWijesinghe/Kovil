@@ -1,4 +1,4 @@
-package com.kovil.order.api;
+package com.kovil.sellerhome.api;
 
 /** Seller to-do counts for the seller center home and sidebar badges. All scoped to the caller. */
 public record SellerDashboardSummary(

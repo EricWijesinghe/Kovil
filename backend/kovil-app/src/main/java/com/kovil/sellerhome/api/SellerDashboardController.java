@@ -1,8 +1,8 @@
-package com.kovil.order.api;
+package com.kovil.sellerhome.api;
 
 import static com.kovil.order.api.OrderPermissions.SELLER_ORDER_READ;
 
-import com.kovil.order.internal.SellerDashboardService;
+import com.kovil.sellerhome.internal.SellerDashboardService;
 import com.kovil.shared.security.Actor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
