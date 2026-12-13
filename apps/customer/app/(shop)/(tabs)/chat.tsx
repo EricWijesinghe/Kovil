@@ -1,1 +1,1 @@
-export { default } from "../chat/index";
+export { default } from "../../../src/chat/BuyerChatList";

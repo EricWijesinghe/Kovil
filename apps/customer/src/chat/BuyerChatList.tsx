@@ -3,10 +3,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { listChatThreads, type ChatThreadView } from "../../../src/api/sellerChat";
-import { counterpartInitial, isEscalated } from "../../../src/chat/buyerChat";
-import { useT } from "../../../src/i18n";
-import { useSession } from "../../../src/session/SessionProvider";
+import { listChatThreads, type ChatThreadView } from "../api/sellerChat";
+import { counterpartInitial, isEscalated } from "./buyerChat";
+import { useT } from "../i18n";
+import { useSession } from "../session/SessionProvider";
 
 type ListState = { status: "loading" } | { status: "error" } | { status: "ready"; items: ChatThreadView[] };
 type Filter = "all" | "questions" | "orderIssues";

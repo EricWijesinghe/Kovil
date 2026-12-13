@@ -9,7 +9,7 @@ export function AgeBlock() {
     <GlassCard strong style={{ padding: space.xl, gap: space.md }}>
       <Txt variant="title">{t("auth.age.title")}</Txt>
       <Txt dim>{t("auth.age.body")}</Txt>
-      <Button label={t("auth.age.keepBrowsing")} onPress={() => router.replace("/(shop)/(tabs)")} />
+      <Button label={t("auth.age.keepBrowsing")} onPress={() => router.replace("/(shop)/(tabs)/home")} />
     </GlassCard>
   );
 }

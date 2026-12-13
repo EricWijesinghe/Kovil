@@ -27,7 +27,7 @@ export default function CartScreen() {
       <Screen>
         <View style={{ alignItems: "center", gap: space.md, paddingVertical: space.xxl }}>
           <Txt variant="bodyLg">{t("shop.emptyCart")}</Txt>
-          <Button label={t("recent.keepShopping")} onPress={() => router.replace("/(shop)/(tabs)")} />
+          <Button label={t("recent.keepShopping")} onPress={() => router.replace("/(shop)/(tabs)/home")} />
         </View>
         <RecentRail />
       </Screen>

@@ -54,7 +54,7 @@ export default function StyleQuizBudgetScreen() {
       nextLabel={t("onboarding.quiz.finish")}
       busy={busy}
       onNext={finish}
-      onSkip={() => router.replace("/(shop)/(tabs)")}
+      onSkip={() => router.replace("/(shop)/(tabs)/home")}
     >
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
         {BUDGETS.map((b) => (

@@ -20,7 +20,7 @@ export function LikesList({ token }: { token: string }) {
     return (
       <View style={{ gap: space.md }}>
         <Empty icon="heart" text={t("wishlist.empty")} />
-        <Button label={t("wishlist.browse")} kind="glass" onPress={() => router.push("/")} />
+        <Button label={t("wishlist.browse")} kind="glass" onPress={() => router.push("/(shop)/(tabs)/home")} />
       </View>
     );
   }

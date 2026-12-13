@@ -24,7 +24,7 @@ export default function StyleQuizCategoryScreen() {
         updateStyleQuizDraft({ categories });
         router.push("/(shop)/style-quiz/size");
       }}
-      onSkip={() => router.replace("/(shop)/(tabs)")}
+      onSkip={() => router.replace("/(shop)/(tabs)/home")}
     >
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
         {CATEGORIES.map((code) => (

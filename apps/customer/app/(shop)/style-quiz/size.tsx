@@ -24,7 +24,7 @@ export default function StyleQuizSizeScreen() {
         updateStyleQuizDraft({ sizeSystem: complete ? system : null, size: complete ? size : null });
         router.push("/(shop)/style-quiz/budget");
       }}
-      onSkip={() => router.replace("/(shop)/(tabs)")}
+      onSkip={() => router.replace("/(shop)/(tabs)/home")}
     >
       <Txt variant="caption" dim>{t("onboarding.quiz.sizeSystem")}</Txt>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>

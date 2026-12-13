@@ -3,7 +3,7 @@ import { Tabs } from "expo-router";
 import { useT } from "../../../src/i18n";
 
 const ICONS = {
-  index: "home",
+  home: "home",
   browse: "grid",
   community: "heart",
   cart: "bag",
@@ -22,7 +22,7 @@ export default function TabsLayout() {
       }}
       tabBar={(p) => <LiquidTabBar {...(p as unknown as LiquidTabBarProps)} icons={ICONS} />}
     >
-      <Tabs.Screen name="index" options={{ title: t("shop.home") }} />
+      <Tabs.Screen name="home" options={{ title: t("shop.home") }} />
       <Tabs.Screen name="browse" options={{ title: t("category.title") }} />
       <Tabs.Screen name="community" options={{ title: t("community.tab") }} />
       <Tabs.Screen name="chat" options={{ title: t("chat.tab") }} />

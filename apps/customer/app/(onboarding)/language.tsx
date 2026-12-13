@@ -15,7 +15,7 @@ export default function LanguageFirstScreen() {
   const [selected, setSelected] = useState<Locale>(locale);
   const next = () => {
     setLocale(selected);
-    router.replace("/(shop)/(tabs)");
+    router.replace("/(shop)/(tabs)/home");
   };
   return (
     <Screen>
