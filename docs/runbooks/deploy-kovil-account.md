@@ -10,9 +10,9 @@ Status: code-only. Nothing is created until the owner approves the cost table be
 
 ```
 client ──HTTPS──> Cloudflare (proxy, WAF, TLS) ──Tunnel (outbound from AWS)──> ECS Fargate task
-                                                                                ├─ api        Spring Boot: HTTP + worker
-                                                                                ├─ health     busybox, probes /actuator/health/readiness
-                                                                                └─ cloudflared tunnel connector
+                                                                                ├─ api         Spring Boot: HTTP + worker
+                                                                                ├─ edge-tools  init: copies static busybox to a task volume, exits
+                                                                                └─ cloudflared waits for app readiness, then joins the tunnel
                                                     task ──5432──> RDS PostgreSQL db.t4g.micro (private subnets)
                                                     task ──443───> SQS, S3 (gateway endpoint), Secrets Manager, Toss, SOLAPI ...
 ```
@@ -22,8 +22,8 @@ client ──HTTPS──> Cloudflare (proxy, WAF, TLS) ──Tunnel (outbound fr
 | Compute | ONE ECS Fargate service, ARM64 (Graviton), 0.5 vCPU / 1 GB | ARM is the cheapest Fargate price. 0.5 vCPU is the smallest size that starts this Spring Boot image (40 scheduled jobs + HTTP) inside the health-check window; at 0.25 vCPU startup takes minutes and the CPU target keeps a second task running, which costs more than it saves. |
 | Scaling | CPU target tracking 60%, min 1 / max 2 | Auto scaling with the lowest floor. Second task only while busy. |
 | Worker | Runs **inside** the API task (`KOVIL_EVENTS_SQS_WORKER_ENABLED=true`) | The worker is the same image with `kovil.events.sqs.worker-enabled`. Every background job (outbox relay, payout/export/promo sweeps) claims rows with `FOR UPDATE SKIP LOCKED` plus a lease, so 1 or 2 copies are safe. Saves a second task, its public IP and its log key (~$13/mo). Split it out again (`application-worker.yml`) when queue volume needs it. |
-| Ingress | Cloudflare Tunnel, no ALB | The ALB was ~$34/mo (hour + LCU + 2 public IPv4) for one small service. The tunnel is free, needs no inbound port at all (task security group has **no** ingress rule), and Cloudflare already terminated TLS. `CF-Connecting-IP` still carries the client IP (Tomcat trusts it from localhost only). |
-| Health | `health` sidecar probes readiness every 15 s; essential | Without an ALB, ECS uses the container health check: a hung app gets its task replaced, a bad image trips the deployment circuit breaker (auto rollback). `cloudflared` starts only after `health` is HEALTHY, so a new task gets traffic only when ready and stops first on scale-in/deploy (30 s drain). |
+| Ingress | Cloudflare Tunnel, no ALB (egress 7844 TCP/UDP to the Cloudflare edge) | The ALB was ~$34/mo (hour + LCU + 2 public IPv4) for one small service. The tunnel is free, needs no inbound port at all (task security group has **no** ingress rule), and Cloudflare already terminated TLS. `CF-Connecting-IP` still carries the client IP (Tomcat trusts it from localhost only). |
+| Health | `cloudflared` health check probes app readiness every 15 s (300 s start period) | Without an ALB, ECS uses the container health check: a hung app gets its task replaced, a bad image trips the deployment circuit breaker (auto rollback). The connector joins the tunnel only after readiness answers (a shell loop, not an ECS dependency: Fargate caps dependency waits at 120 s, less than a cold JVM start), so a new task gets traffic only when ready. On scale-in/deploy it stops first and drains for 20 s, then the app shuts down gracefully. The cloudflared image is distroless, so it borrows a static busybox copied in by the `edge-tools` init container. |
 | Network | Public subnets, public IPv4 per task (egress only), no NAT gateway | A NAT gateway is ~$43/mo before traffic. S3 goes through the free gateway endpoint. |
 | DB | RDS PostgreSQL 17 `db.t4g.micro`, single-AZ, 20 GB gp3 (auto-grow to 50), 7-day backups, deletion protection | Smallest RDS. Single-AZ is the main availability trade-off (below). |
 | Cache | None (`KOVIL_SCALE_VALKEY_ENABLED=false`) | App falls back to the DB; ElastiCache is ~$12+/mo. |
@@ -114,5 +114,7 @@ In every console that has an account or organization switcher (AWS, Apple, Googl
 6. Push to `main` builds and signs the image into ECR (`build.yml`; build only, never deploys). Set `KOVIL_DEPLOY_ENABLED=true`, then Actions > `deploy-kovil-account` > Run workflow with the image digest, approve on `production`. It verifies the cosign signature + SBOM, checks ci and codeql passed on that commit, rolls the service (circuit breaker) and smoke-tests `https://api.<domain>/actuator/health/readiness` and `/v1/categories`, rolling back on failure.
 7. Point the web apps' `KOVIL_API_BASE_URL` at `https://api.<domain>` (web-deploy) and check the budget email arrives.
 8. Mobile store builds are a separate approval (`docs/store/`).
+
+Terraform changes to the task definition (env vars, sidecar images, memory) register a new revision but do not roll the service (`ignore_changes`); the next `deploy-kovil-account` run starts from the newest revision of the family and swaps only the `api` image, so it ships them.
 
 Rollback: re-run `deploy-kovil-account` with the previous digest (`deploy-rollback.md`). DB restore: `db-restore.md`.

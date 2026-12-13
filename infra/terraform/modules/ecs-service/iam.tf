@@ -20,12 +20,12 @@ resource "aws_iam_role_policy_attachment" "exec" {
 }
 
 locals {
-  exec_secret_arns = concat(values(var.secret_arns), var.tunnel_token_secret_arn == null ? [] : [var.tunnel_token_secret_arn])
+  exec_secret_arns = concat(values(var.secret_arns), var.cloudflare_tunnel ? [var.tunnel_token_secret_arn] : [])
 }
 
 # IAM matches the bare secret ARN. ECS valueFrom may add ":jsonKey::" suffixes, so keep the first 7 ARN fields.
 resource "aws_iam_role_policy" "exec_secrets" {
-  count = length(local.exec_secret_arns) > 0 ? 1 : 0
+  count = length(var.secret_arns) > 0 || var.cloudflare_tunnel ? 1 : 0
   role  = aws_iam_role.exec.id
   policy = jsonencode({
     Version = "2012-10-17"

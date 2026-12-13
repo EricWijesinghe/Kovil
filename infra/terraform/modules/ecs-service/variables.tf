@@ -203,30 +203,34 @@ variable "autoscale_on_cpu" {
   description = "CPU target tracking for a service without an ALB (load_balanced = false). Load-balanced services always get it."
 }
 
-# Cloudflare Tunnel ingress (no ALB). When set, two sidecars join the task:
-#   health:      busybox polling health_check_path on localhost; essential, so a hung app gets the task replaced.
-#   cloudflared: outbound-only tunnel connector; starts after health is HEALTHY, so a new task gets traffic only when ready,
-#                and stops first on scale-in or deploy, so in-flight requests drain before the app shuts down.
+# Cloudflare Tunnel ingress (no ALB, no inbound port). Adds an init container (edge-tools: copies a static busybox
+# into a task volume) and a cloudflared connector that waits for app readiness before joining the tunnel.
+variable "cloudflare_tunnel" {
+  type        = bool
+  default     = false
+  description = "Run the Cloudflare Tunnel sidecars. A known bool (not derived from the secret ARN, which is unknown on first plan)."
+}
+
 variable "tunnel_token_secret_arn" {
   type        = string
   default     = null
-  description = "Secrets Manager ARN holding the Cloudflare Tunnel token. Null = no tunnel sidecars."
+  description = "Secrets Manager ARN holding the Cloudflare Tunnel token. Required when cloudflare_tunnel = true."
 }
 
 variable "cloudflared_image" {
   type        = string
   default     = "docker.io/cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254"
-  description = "cloudflared image, pinned by multi-arch index digest."
+  description = "cloudflared image, pinned by multi-arch index digest (arm64 included). Distroless, user 65532."
 }
 
-variable "health_check_image" {
+variable "tools_image" {
   type        = string
-  default     = "public.ecr.aws/docker/library/busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec"
-  description = "Health sidecar image (needs sh + wget), pinned by multi-arch index digest."
+  default     = "public.ecr.aws/docker/library/busybox:1.37-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478"
+  description = "Init image whose /bin/busybox is static (musl variant), so it runs inside the distroless cloudflared image."
 }
 
 variable "sidecar_memory" {
   type        = map(number)
-  default     = { cloudflared = 96, health = 16 }
-  description = "Hard memory limits (MiB) for the tunnel sidecars; the app container gets the rest of the task memory."
+  default     = { cloudflared = 96, tools = 16 }
+  description = "Hard memory limits (MiB) for the tunnel containers; the app container gets the rest of the task memory."
 }

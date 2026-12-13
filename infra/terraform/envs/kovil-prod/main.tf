@@ -2,9 +2,9 @@
 #   - ONE ECS Fargate service, ARM64, 0.5 vCPU / 1 GB: HTTP API and background worker (outbox relay, SQS consumer,
 #     schedulers) in the same JVM. CPU target tracking, min 1 / max 2. Every background job claims rows with
 #     FOR UPDATE SKIP LOCKED + a lease, so two tasks never double-process.
-#   - No ALB, no NAT: Cloudflare Tunnel. A cloudflared sidecar dials out to Cloudflare; the task has a public IPv4 for
-#     egress only and its security group has NO ingress rule. A busybox sidecar health-checks the app so ECS replaces a
-#     hung task and the deployment circuit breaker rolls back a bad image.
+#   - No ALB, no NAT: Cloudflare Tunnel. A cloudflared sidecar dials out to Cloudflare (7844) once the app is ready;
+#     the task has a public IPv4 for egress only and its security group has NO ingress rule. The connector's health
+#     check probes app readiness, so ECS replaces a hung task and the circuit breaker rolls back a bad image.
 #   - RDS PostgreSQL db.t4g.micro, single-AZ, private subnets, no replica; no ElastiCache (Valkey flag off).
 #   - One customer-managed KMS key for the whole stack (logs, RDS, S3, SQS, secrets).
 # Config contract is identical to envs/prod (same env var and secret names as backend application-prod.yml).
@@ -92,6 +92,7 @@ module "api" {
   private_subnet_ids         = module.network.private_subnet_ids
   assign_public_ip           = true
   load_balanced              = false
+  cloudflare_tunnel          = true
   tunnel_token_secret_arn    = module.edge_tunnel.token_secret_arn
   kms_key_arn                = aws_kms_key.stack.arn
   database_security_group_id = module.db.security_group_id

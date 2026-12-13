@@ -21,7 +21,7 @@ variables {
   desired_count              = 1
 }
 
-run "tunnel_adds_health_and_cloudflared_sidecars" {
+run "tunnel_adds_edge_tools_and_cloudflared" {
   command = plan
 
   variables {
@@ -30,13 +30,14 @@ run "tunnel_adds_health_and_cloudflared_sidecars" {
     autoscale_on_cpu        = true
     autoscaling_min         = 1
     autoscaling_max         = 2
+    cloudflare_tunnel       = true
     tunnel_token_secret_arn = "arn:aws:secretsmanager:ap-northeast-2:123456789012:secret:kovil/test/tunnel-token-AbCdEf"
     kms_key_arn             = "arn:aws:kms:ap-northeast-2:123456789012:key/11111111-2222-3333-4444-555555555555"
   }
 
   assert {
-    condition     = [for c in jsondecode(aws_ecs_task_definition.this.container_definitions) : c.name] == ["api", "health", "cloudflared"]
-    error_message = "tunnel mode must run api, health and cloudflared containers"
+    condition     = [for c in jsondecode(aws_ecs_task_definition.this.container_definitions) : c.name] == ["api", "edge-tools", "cloudflared"]
+    error_message = "tunnel mode must run api, edge-tools and cloudflared containers"
   }
 
   assert {
@@ -45,8 +46,26 @@ run "tunnel_adds_health_and_cloudflared_sidecars" {
   }
 
   assert {
-    condition     = jsondecode(aws_ecs_task_definition.this.container_definitions)[2].dependsOn[0] == { containerName = "health", condition = "HEALTHY" }
-    error_message = "cloudflared must wait for a healthy app so a new task only gets traffic when ready"
+    condition     = jsondecode(aws_ecs_task_definition.this.container_definitions)[1].essential == false
+    error_message = "edge-tools is a run-once init container"
+  }
+
+  assert {
+    condition = jsondecode(aws_ecs_task_definition.this.container_definitions)[2].dependsOn == [
+      { containerName = "edge-tools", condition = "SUCCESS" },
+      { containerName = "api", condition = "START" },
+    ]
+    error_message = "cloudflared waits only for the init copy and app start (no HEALTHY dependency: Fargate caps that wait at 120 s)"
+  }
+
+  assert {
+    condition     = strcontains(jsondecode(aws_ecs_task_definition.this.container_definitions)[2].command[0], "until /edge-tools/busybox wget -q -T 3 -O /dev/null http://127.0.0.1:8080/actuator/health/readiness")
+    error_message = "cloudflared must wait for app readiness before joining the tunnel"
+  }
+
+  assert {
+    condition     = contains(jsondecode(aws_ecs_task_definition.this.container_definitions)[2].healthCheck.command, "http://127.0.0.1:8080/actuator/health/readiness")
+    error_message = "the connector health check must probe app readiness so a hung app gets the task replaced"
   }
 
   assert {
@@ -55,8 +74,13 @@ run "tunnel_adds_health_and_cloudflared_sidecars" {
   }
 
   assert {
-    condition     = strcontains(jsondecode(aws_ecs_task_definition.this.container_definitions)[1].healthCheck.command[1], "http://127.0.0.1:8080/actuator/health/readiness")
-    error_message = "health sidecar must probe readiness on localhost"
+    condition     = length(aws_vpc_security_group_egress_rule.task_tunnel) == 2
+    error_message = "cloudflared needs egress on 7844 TCP and UDP"
+  }
+
+  assert {
+    condition     = one(aws_ecs_task_definition.this.volume[*].name) == "edge-tools"
+    error_message = "edge-tools volume must exist"
   }
 
   assert {
@@ -92,4 +116,23 @@ run "default_has_single_container" {
     condition     = length(aws_kms_key.logs) == 1
     error_message = "without kms_key_arn the module creates its own log key"
   }
+
+  assert {
+    condition     = length(aws_vpc_security_group_egress_rule.task_tunnel) == 0 && length(aws_ecs_task_definition.this.volume) == 0
+    error_message = "without a tunnel there is no 7844 egress and no tools volume"
+  }
+}
+
+run "tunnel_rejects_too_little_app_memory" {
+  command = plan
+
+  variables {
+    load_balanced           = false
+    cloudflare_tunnel       = true
+    tunnel_token_secret_arn = "arn:aws:secretsmanager:ap-northeast-2:123456789012:secret:kovil/test/tunnel-token-AbCdEf"
+    cpu                     = 256
+    memory                  = 512
+  }
+
+  expect_failures = [aws_ecs_task_definition.this]
 }
