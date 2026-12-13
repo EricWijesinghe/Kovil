@@ -53,6 +53,7 @@
   "dash.kpi.productsToday": "오늘 등록 상품",
   "dash.kpi.productsTodaySub": "수정 포함 {touched} · 검수 {pct}%",
   "dash.kpi.chatsOverdueSub": "영업일 24시간 초과",
+  "dash.kpi.rejectionAppealsSub": "판매자 거절 이의 {count}",
   "dash.kpi.trackingSub": "미입력 {missing} · 미집하 {notCollected} · 기타 {other}",
   "dash.kpi.reportedPosts": "신고 게시글",
   "dash.kpi.autoHiddenSub": "자동 숨김 {count}",

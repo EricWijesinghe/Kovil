@@ -26,7 +26,8 @@ export function alertTileSpecs(kpis: Kpis, visible: Visible): TileSpec[] {
           sub: { key: "dash.kpi.chatsOverdueSub" } }
       : null,
     visible.claims
-      ? { id: "claims", labelKey: "dash.claimMediation", to: "/chat/escalations", count: kpis.helpRequests, tone: "pink" }
+      ? { id: "claims", labelKey: "dash.claimMediation", to: "/chat/escalations", count: kpis.helpRequests, tone: "pink",
+          sub: { key: "dash.kpi.rejectionAppealsSub", params: { count: kpis.rejectionAppeals } } }
       : null,
     visible.invoices
       ? { id: "invoices", labelKey: "dash.trackingAnomalies", to: "/orders", count: kpis.trackingAnomalies, tone: "amber",

@@ -88,6 +88,7 @@ class AdminDashboardServiceIT extends PostgresIntegrationTest {
     assertThat(kpis.trackingNotCollected()).isZero();
     assertThat(kpis.trackingOther()).isZero();
     assertThat(kpis.autoHiddenPosts() - baseline.kpis().autoHiddenPosts()).isEqualTo(1);
+    assertThat(kpis.rejectionAppeals()).isEqualTo(baseline.kpis().rejectionAppeals());
     assertThat(kpis.productsReviewedPct()).isBetween(0, 100);
     assertThat(kpis.productsTouchedToday()).isGreaterThanOrEqualTo(kpis.productsToday());
 

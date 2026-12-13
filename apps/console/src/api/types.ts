@@ -211,6 +211,7 @@ export interface AdminDashboard {
     trackingMissingEntry: number;
     trackingNotCollected: number;
     trackingOther: number;
+    rejectionAppeals: number;
   };
   commerce: {
     sales: { date: string; totalKrw: number }[];

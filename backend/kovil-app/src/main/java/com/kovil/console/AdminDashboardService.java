@@ -88,7 +88,10 @@ public class AdminDashboardService {
         items.getOrDefault(TrackingAnomalyType.MISSING_ENTRY, 0L),
         items.getOrDefault(TrackingAnomalyType.NOT_COLLECTED_48H, 0L),
         items.getOrDefault(TrackingAnomalyType.DELIVERED_NO_COLLECTION, 0L)
-            + items.getOrDefault(TrackingAnomalyType.DUPLICATE_TRACKING, 0L));
+            + items.getOrDefault(TrackingAnomalyType.DUPLICATE_TRACKING, 0L),
+        count(
+            "SELECT count(*) FROM return_request"
+                + " WHERE status = 'REJECTED' AND help_requested_at IS NOT NULL"));
   }
 
   private long count(String sql) {
