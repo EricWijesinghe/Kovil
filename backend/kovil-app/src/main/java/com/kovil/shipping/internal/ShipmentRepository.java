@@ -1,6 +1,7 @@
 package com.kovil.shipping.internal;
 
 import com.kovil.integration.carrier.api.CarrierCode;
+import com.kovil.order.api.CollectionHoldSql;
 import com.kovil.shipping.api.ShipmentStatus;
 import com.kovil.shipping.api.ShipmentView;
 import java.sql.Timestamp;
@@ -180,6 +181,13 @@ class ShipmentRepository {
   }
 
   /**
+   * BR-22: the automatic run (cutoff set) skips deliveries held for a missing carrier pickup; a
+   * buyer confirming their own order is not held, since the buyer attests receipt.
+   */
+  private static final String AUTO_CONFIRM_NOT_HELD =
+      " AND (CAST(:cutoff AS timestamptz) IS NULL OR NOT " + CollectionHoldSql.held("so.id") + ")";
+
+  /**
    * 구매확정 for DELIVERED seller orders with no open return. orderId scopes it to one buyer order
    * (manual); a null orderId with a cutoff is the auto run over every order delivered before it.
    * The status guard makes each seller order transition once, so each returned row is one event.
@@ -197,6 +205,9 @@ class ShipmentRepository {
                   SELECT 1 FROM return_request r
                   WHERE r.seller_order_id = so.id
                     AND r.status IN ('REQUESTED','APPROVED','PICKUP_SCHEDULED','RECEIVED'))
+            """
+                + AUTO_CONFIRM_NOT_HELD
+                + """
               ORDER BY so.delivered_at
               LIMIT :limit
               FOR UPDATE SKIP LOCKED)

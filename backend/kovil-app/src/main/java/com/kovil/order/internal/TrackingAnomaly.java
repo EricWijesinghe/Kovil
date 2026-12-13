@@ -87,8 +87,9 @@ final class TrackingAnomaly {
         && !now.isBefore(f.shippedAt().plus(COLLECTION_DEADLINE));
   }
 
+  /** Also holds 구매확정 and settlement (BR-22) until staff release it; released rows drop out. */
   static boolean deliveredWithoutCollection(TrackingFacts f) {
-    return DELIVERED.equals(f.shipmentStatus()) && !f.collected();
+    return DELIVERED.equals(f.shipmentStatus()) && !f.collected() && !f.holdReleased();
   }
 
   static boolean duplicateTracking(TrackingFacts f) {

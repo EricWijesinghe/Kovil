@@ -32,7 +32,8 @@ class TrackingAnomalyTest {
         shipment,
         collected,
         uses,
-        UUID.randomUUID());
+        UUID.randomUUID(),
+        false);
   }
 
   private static TrackingFacts shipped(Instant shippedAt, String shipment, boolean collected) {
@@ -103,6 +104,27 @@ class TrackingAnomalyTest {
 
     assertThat(TrackingAnomaly.classify(delivered, NOW))
         .containsExactly(TrackingAnomalyType.DELIVERED_NO_COLLECTION);
+  }
+
+  @Test
+  void releasedDeliveredWithoutCollectionIsClean() {
+    TrackingFacts f = shipped(NOW.minus(Duration.ofHours(1)), "DELIVERED", false);
+    TrackingFacts released =
+        new TrackingFacts(
+            f.sellerOrderId(),
+            f.orderNo(),
+            f.sellerId(),
+            f.status(),
+            f.paidAt(),
+            f.shippedAt(),
+            f.trackingNo(),
+            f.shipmentStatus(),
+            false,
+            1,
+            f.sellerPublicId(),
+            true);
+
+    assertThat(TrackingAnomaly.classify(released, NOW)).isEmpty();
   }
 
   @Test

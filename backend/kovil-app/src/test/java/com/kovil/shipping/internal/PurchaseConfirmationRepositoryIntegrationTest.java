@@ -62,6 +62,62 @@ class PurchaseConfirmationRepositoryIntegrationTest extends PostgresIntegrationT
     assertThat(repo.confirmDelivered(null, cutoff, NOW, 100)).isEmpty();
   }
 
+  @Test
+  void autoRunHoldsDeliveryWithoutPickupUntilStaffRelease() {
+    long buyer = newUser();
+    long seller = newUser();
+    UUID held = order(buyer, seller, NOW.minus(Duration.ofDays(10)));
+    UUID collected = order(buyer, seller, NOW.minus(Duration.ofDays(10)));
+    shipment(held, false);
+    shipment(collected, true);
+    Instant cutoff = NOW.minus(Duration.ofDays(7));
+
+    repo.confirmDelivered(null, cutoff, NOW, 100);
+
+    assertThat(statusOf(held)).isEqualTo("DELIVERED");
+    assertThat(statusOf(collected)).isEqualTo("PURCHASE_CONFIRMED");
+
+    jdbc.sql(
+            "UPDATE seller_orders SET collection_hold_released_at = now(),"
+                + " collection_hold_note = 'courier receipt' WHERE order_id = :o")
+        .param("o", held)
+        .update();
+    repo.confirmDelivered(null, cutoff, NOW, 100);
+
+    assertThat(statusOf(held)).isEqualTo("PURCHASE_CONFIRMED");
+  }
+
+  @Test
+  void buyerMayConfirmAHeldDeliveryThemselves() {
+    long buyer = newUser();
+    long seller = newUser();
+    UUID held = order(buyer, seller, NOW.minus(Duration.ofDays(1)));
+    shipment(held, false);
+
+    assertThat(repo.confirmDelivered(held, null, NOW, 100)).hasSize(1);
+  }
+
+  private static void shipment(UUID orderId, boolean collected) {
+    UUID shipmentId = UUID.randomUUID();
+    jdbc.sql(
+            """
+            INSERT INTO shipment (id, seller_order_id, carrier_code, tracking_no, status, delivered_at)
+            SELECT :id, so.id, 'CJ_LOGISTICS', :no, 'DELIVERED', so.delivered_at
+              FROM seller_orders so WHERE so.order_id = :o
+            """)
+        .param("id", shipmentId)
+        .param("no", "IT" + Math.floorMod(System.nanoTime(), 1_000_000_000L))
+        .param("o", orderId)
+        .update();
+    if (collected) {
+      jdbc.sql(
+              "INSERT INTO shipment_event (shipment_id, occurred_at, status)"
+                  + " VALUES (:id, now(), 'IN_TRANSIT')")
+          .param("id", shipmentId)
+          .update();
+    }
+  }
+
   private String statusOf(UUID orderId) {
     return jdbc.sql("SELECT status FROM seller_orders WHERE order_id = :o")
         .param("o", orderId)

@@ -11,6 +11,7 @@ import java.util.UUID;
  * @param shipmentStatus latest shipment status, null when no shipment row exists
  * @param collected true when the carrier reported a pickup or transit event
  * @param trackingUses number of seller orders sharing this tracking number (0 when none)
+ * @param holdReleased staff cleared the delivered-without-pickup hold after the seller explained
  */
 record TrackingFacts(
     UUID sellerOrderId,
@@ -23,4 +24,5 @@ record TrackingFacts(
     String shipmentStatus,
     boolean collected,
     int trackingUses,
-    java.util.UUID sellerPublicId) {}
+    java.util.UUID sellerPublicId,
+    boolean holdReleased) {}

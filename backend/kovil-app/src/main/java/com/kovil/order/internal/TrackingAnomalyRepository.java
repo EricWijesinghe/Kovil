@@ -22,7 +22,8 @@ class TrackingAnomalyRepository {
           + " AND e.status IN ('IN_TRANSIT', 'OUT_FOR_DELIVERY')) AS collected,"
           + " CASE WHEN so.tracking_no IS NULL THEN 0 ELSE"
           + " (SELECT count(DISTINCT (o2.buyer_id, o2.address_id)) FROM seller_orders d JOIN orders o2 ON o2.id = d.order_id WHERE d.tracking_no = so.tracking_no) END"
-          + " AS tracking_uses, sp.public_id AS seller_public_id"
+          + " AS tracking_uses, sp.public_id AS seller_public_id,"
+          + " so.collection_hold_released_at IS NOT NULL AS hold_released"
           + " FROM seller_orders so"
           + " JOIN orders o ON o.id = so.order_id"
           + " LEFT JOIN seller_profiles sp ON sp.user_id = so.seller_id"
@@ -53,7 +54,8 @@ class TrackingAnomalyRepository {
         rs.getString("shipment_status"),
         rs.getBoolean("collected"),
         rs.getInt("tracking_uses"),
-        rs.getObject("seller_public_id", UUID.class));
+        rs.getObject("seller_public_id", UUID.class),
+        rs.getBoolean("hold_released"));
   }
 
   private static Instant instant(ResultSet rs, String column) throws SQLException {
