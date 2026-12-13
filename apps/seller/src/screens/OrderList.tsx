@@ -1,6 +1,8 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { markSellerOrderPreparing, markSellerOrderSoldOut } from "../api";
+import { getSellerQuality, markSellerOrderPreparing, markSellerOrderSoldOut } from "../api";
 import { useAuth } from "../auth";
+import { SOLD_OUT_REASONS, soldOutRateLine, type SoldOutReason } from "../cancelRules";
 import { useT } from "../i18n";
 import { runPerOrder, type RowResult } from "../orderActions";
 import { canConfirm, canSoldOut, shortId, statusForTab, toggleSelection } from "../orderRules";
@@ -21,6 +23,13 @@ export function OrderListScreen({ tab }: { readonly tab: string }) {
   const refresh = useRefreshSellerData();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [soldOutOpen, setSoldOutOpen] = useState(false);
+  const [soldOutReason, setSoldOutReason] = useState<SoldOutReason>("OUT_OF_STOCK");
+  const quality = useQuery({
+    queryKey: ["seller", "quality", session?.me.id],
+    queryFn: () => getSellerQuality(session!),
+    enabled: session !== null && soldOutOpen,
+  });
+  const rateLine = soldOutRateLine(quality.data);
   const [report, setReport] = useState<readonly RowResult[] | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -39,7 +48,7 @@ export function OrderListScreen({ tab }: { readonly tab: string }) {
   };
 
   const onConfirm = () => session && void runBulk(confirmIds, (id) => markSellerOrderPreparing(session, id));
-  const onSoldOut = () => session && void runBulk(soldOutIds, (id) => markSellerOrderSoldOut(session, id));
+  const onSoldOut = () => session && void runBulk(soldOutIds, (id) => markSellerOrderSoldOut(session, id, soldOutReason));
 
   return (
     <PageFrame title={t("nav.orders")}>
@@ -61,11 +70,31 @@ export function OrderListScreen({ tab }: { readonly tab: string }) {
         <Panel title={t("orders.soldOutTitle")} className="border-[#111111]">
           <p className="mb-2 text-sm">{t("orders.soldOutBody", { count: soldOutIds.length })}</p>
           <p className="mb-3 text-xs text-dim">{soldOutIds.map((id) => shortId(id)).join(", ")}</p>
+          <fieldset className="mb-3">
+            <legend className="mb-1.5 text-[13px] font-semibold">{t("orders.soldOutReasonLabel")}</legend>
+            {SOLD_OUT_REASONS.map((reason) => (
+              <label key={reason} className="flex h-9 cursor-pointer items-center gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="soldOutReason"
+                  value={reason}
+                  checked={soldOutReason === reason}
+                  onChange={() => setSoldOutReason(reason)}
+                  className="accent-[#111111]"
+                />
+                {t(`orders.soldOutReason.${reason}`)}
+              </label>
+            ))}
+          </fieldset>
+          <p className="mb-3 rounded-[10px] bg-[#FFF6E6] px-3 py-2.5 text-xs leading-5 text-[#7A4A00]">
+            {t("orders.soldOutWarning", { limit: rateLine?.limit ?? "10" })}
+            {rateLine && <b className="ml-1">{t("orders.soldOutCurrentRate", { rate: rateLine.rate })}</b>}
+          </p>
           <div className="flex justify-end gap-2">
             <Button variant="outline" size="sm" onClick={() => setSoldOutOpen(false)}>
               {t("orders.close")}
             </Button>
-            <Button size="sm" disabled={busy} onClick={onSoldOut}>
+            <Button variant="danger" size="sm" disabled={busy} onClick={onSoldOut}>
               {t("orders.soldOutConfirm")}
             </Button>
           </div>

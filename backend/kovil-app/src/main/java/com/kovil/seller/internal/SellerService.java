@@ -185,10 +185,20 @@ public class SellerService implements SellerApi {
   @Transactional(readOnly = true)
   public SellerQualityMetrics qualityMetrics(UUID publicId) {
     ProfileRow p = repo.findProfileByPublicId(publicId).orElseThrow(SellerErrors::notFound);
+    return metricsFor(p.userId());
+  }
+
+  /** The caller's own metrics (seller center sold-out panel). */
+  @Transactional(readOnly = true)
+  public SellerQualityMetrics qualityMetricsForUser(long sellerUserId) {
+    return metricsFor(sellerUserId);
+  }
+
+  private SellerQualityMetrics metricsFor(long sellerUserId) {
     Instant since = Instant.now().minus(QUALITY_WINDOW);
-    SellerRepository.QualityCounts counts = repo.qualityCounts(p.userId(), since);
+    SellerRepository.QualityCounts counts = repo.qualityCounts(sellerUserId, since);
     List<WarningEntry> warnings =
-        repo.recentWarnings(p.userId(), WARNING_HISTORY_LIMIT).stream()
+        repo.recentWarnings(sellerUserId, WARNING_HISTORY_LIMIT).stream()
             .map(w -> new WarningEntry(w.kind(), w.createdAt()))
             .toList();
     return new SellerQualityMetrics(
@@ -198,9 +208,9 @@ public class SellerService implements SellerApi {
         counts.orders(),
         SellerPenaltyPolicy.ratePercent(counts.claims(), counts.orders()),
         counts.claims(),
-        repo.warningCount(p.userId()),
+        repo.warningCount(sellerUserId),
         SellerPenaltyPolicy.WARNINGS_BEFORE_EXPOSURE_BLOCK,
-        repo.exposureBlockedUntil(p.userId()).orElse(null),
+        repo.exposureBlockedUntil(sellerUserId).orElse(null),
         warnings);
   }
 
