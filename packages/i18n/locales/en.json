@@ -3650,7 +3650,16 @@
       "loadError": "Could not load orders.",
       "retry": "Retry",
       "empty": "No orders here.",
-      "more": "Load more"
+      "more": "Load more",
+      "soldOutReasonLabel": "Sold-out reason",
+      "soldOutReason": {
+        "OUT_OF_STOCK": "Out of stock",
+        "RESTOCK_DELAY": "Restock delayed",
+        "DEFECT_FOUND": "Defect found",
+        "OTHER": "Other"
+      },
+      "soldOutWarning": "Buyers get a full refund right away, and used coupons and points are restored. This counts toward your sold-out rate; above {limit}% of orders in the last 30 days you receive a warning.",
+      "soldOutCurrentRate": "Now {rate}%"
     },
     "invoice": {
       "save": "Save tracking ({count})",
@@ -3668,9 +3677,26 @@
       "loadError": "Could not load cancel requests.",
       "empty": "No cancel requests to handle.",
       "colRequestedAt": "Requested",
-      "colReason": "Reason code",
+      "colReason": "Reason",
       "approve": "Approve (refund)",
-      "reject": "Reject"
+      "reject": "Reject",
+      "colStatus": "Status",
+      "statusPreparing": "Preparing",
+      "statusShipped": "Shipped",
+      "reason": {
+        "CHANGE_OF_MIND": "Changed my mind",
+        "WRONG_OPTION": "Wrong option",
+        "FOUND_BETTER_PRICE": "Found a better price",
+        "OTHER": "Other",
+        "BUYER_CANCELLED": "Buyer cancelled"
+      },
+      "rejectNeedsShipment": "You can only reject after shipping. Approve it instead.",
+      "rejectTitle": "Reject request",
+      "rejectReason": "Reject reason",
+      "rejectReasonShipped": "Already shipped",
+      "trackingNo": "Tracking number",
+      "trackingHelp": "A shipped order needs its tracking number to reject. The buyer is shown how to return it",
+      "rejectConfirm": "Reject"
     },
     "batch": {
       "done": "{count} done.",

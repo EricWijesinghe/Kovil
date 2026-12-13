@@ -3650,7 +3650,16 @@
       "loadError": "주문을 불러오지 못했어요.",
       "retry": "다시 시도",
       "empty": "해당하는 주문이 없어요.",
-      "more": "더 보기"
+      "more": "더 보기",
+      "soldOutReasonLabel": "품절 사유",
+      "soldOutReason": {
+        "OUT_OF_STOCK": "재고 부족",
+        "RESTOCK_DELAY": "입고 지연",
+        "DEFECT_FOUND": "불량 발견",
+        "OTHER": "기타"
+      },
+      "soldOutWarning": "구매자에게 즉시 전액 환불되고 사용한 쿠폰·포인트도 돌려줘요. 품절률에 기록되고, 최근 30일 품절 취소가 주문의 {limit}%를 넘으면 경고를 받아요.",
+      "soldOutCurrentRate": "현재 {rate}%"
     },
     "invoice": {
       "save": "송장 저장 ({count})",
@@ -3668,9 +3677,26 @@
       "loadError": "취소 요청을 불러오지 못했어요.",
       "empty": "처리할 취소 요청이 없어요.",
       "colRequestedAt": "요청 시각",
-      "colReason": "사유 코드",
+      "colReason": "사유",
       "approve": "승인 (환불)",
-      "reject": "거절"
+      "reject": "거절",
+      "colStatus": "상태",
+      "statusPreparing": "배송준비",
+      "statusShipped": "발송 완료",
+      "reason": {
+        "CHANGE_OF_MIND": "단순 변심",
+        "WRONG_OPTION": "옵션 잘못 선택",
+        "FOUND_BETTER_PRICE": "더 싼 곳을 찾음",
+        "OTHER": "기타",
+        "BUYER_CANCELLED": "구매자 취소"
+      },
+      "rejectNeedsShipment": "발송 전에는 거절할 수 없어요. 승인해 주세요.",
+      "rejectTitle": "거절할 때",
+      "rejectReason": "거절 사유",
+      "rejectReasonShipped": "이미 발송함",
+      "trackingNo": "송장번호",
+      "trackingHelp": "발송했다면 송장이 있어야 거절할 수 있어요. 구매자에게는 반품 방법이 안내돼요",
+      "rejectConfirm": "거절하기"
     },
     "batch": {
       "done": "{count}건 처리했어요.",

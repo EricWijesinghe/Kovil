@@ -1,6 +1,7 @@
 import { API_BASE } from "./config";
 import { SellerApiError } from "./apiError";
 import type { SellerSession } from "./session";
+import type { SoldOutReason } from "./cancelRules";
 
 export { SellerApiError };
 
@@ -40,6 +41,8 @@ export interface SellerCancelRequest {
   readonly orderId: string;
   readonly reasonCode: string;
   readonly requestedAt: string;
+  /** True once this seller's group has a tracking number; only then can the request be rejected. */
+  readonly shipped: boolean;
 }
 
 export interface ShipmentInput {
@@ -77,8 +80,18 @@ export function markSellerOrderShipped(session: SellerSession, id: string, input
   return sellerRequest<SellerOrder>(session, `/v1/seller/orders/${id}/shipment`, { method: "POST", body: input });
 }
 
-export function markSellerOrderSoldOut(session: SellerSession, id: string): Promise<SellerOrder> {
-  return sellerRequest<SellerOrder>(session, `/v1/seller/orders/${id}/sold-out`, { method: "POST" });
+export function markSellerOrderSoldOut(session: SellerSession, id: string, reasonCode: SoldOutReason): Promise<SellerOrder> {
+  return sellerRequest<SellerOrder>(session, `/v1/seller/orders/${id}/sold-out`, { method: "POST", body: { reasonCode } });
+}
+
+/** GET /v1/seller/quality: the caller's last-30-day sold-out rate against the 10% warning limit. */
+export interface SellerQualityMetrics {
+  readonly soldOutRatePercent: number;
+  readonly soldOutLimitPercent: number;
+}
+
+export function getSellerQuality(session: SellerSession): Promise<SellerQualityMetrics> {
+  return sellerRequest<SellerQualityMetrics>(session, "/v1/seller/quality");
 }
 
 export function listSellerCancelRequests(session: SellerSession): Promise<readonly SellerCancelRequest[]> {
@@ -89,8 +102,12 @@ export function approveSellerCancelRequest(session: SellerSession, id: string): 
   return sellerRequest<void>(session, `/v1/seller/orders/cancel-requests/${id}/approve`, { method: "POST" });
 }
 
-export function rejectSellerCancelRequest(session: SellerSession, id: string): Promise<void> {
-  return sellerRequest<void>(session, `/v1/seller/orders/cancel-requests/${id}/reject`, { method: "POST" });
+/** Reject after shipment only; the server checks the tracking number against the one on record. */
+export function rejectSellerCancelRequest(session: SellerSession, id: string, trackingNo: string): Promise<void> {
+  return sellerRequest<void>(session, `/v1/seller/orders/cancel-requests/${id}/reject`, {
+    method: "POST",
+    body: { trackingNo: trackingNo.trim() },
+  });
 }
 
 /** GET /v1/seller/dashboard/summary (backend PR #756). Counts only; the ship deadline is not stored, so there is no due-soon list. */

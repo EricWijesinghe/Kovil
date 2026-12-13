@@ -1,13 +1,14 @@
 import type { ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "outline" | "pink";
+type Variant = "primary" | "outline" | "pink" | "danger";
 type Size = "sm" | "md" | "block";
 
-/** Prototype `.pb`: one height per size, text centred, black primary. Pink is reserved for pay/discount actions. */
+/** Prototype `.pb`: one height per size, text centred, black primary. Pink is reserved for pay/discount actions; danger (red-500) for irreversible actions such as 품절 취소. */
 const VARIANT: Record<Variant, string> = {
   primary: "bg-ink text-white",
   outline: "border border-[#cccccc] bg-white text-ink",
   pink: "bg-brand text-white",
+  danger: "bg-[#F04438] text-white",
 };
 
 const SIZE: Record<Size, string> = {
