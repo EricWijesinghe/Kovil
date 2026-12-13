@@ -130,8 +130,8 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
   const title = intent === "up" ? t("auth.signUp") : t("auth.signIn");
   const isPasswordUp = intent === "up" && method === "password";
   return (
-    <GlassCard strong style={{ padding: space.xl }}>
-      <Txt variant="title">{title}</Txt>
+    <View style={{ padding: space.lg, gap: space.md }}>
+      {intent === "up" ? <Txt variant="title">{title}</Txt> : null}
       {intent === "in" ? (
         <SocialSignIn
           providers={providers}
@@ -172,7 +172,7 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
         <Button label={t("auth.sendCode")} onPress={sendCode} busy={busy} />
       )}
       <TurnstileHost />
-    </GlassCard>
+    </View>
   );
 }
 

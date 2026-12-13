@@ -11,8 +11,9 @@ export function Field({ label, icon, error, style, ...rest }: TextInputProps & {
   const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: space.xs }}>
-      {label ? <Txt variant="caption" dim>{label}</Txt> : null}
-      <Glass radius={radius.md} style={[styles.box, focused ? styles.focus : null, error ? { borderColor: color.danger } : null]}>
+      {/* Prototype v1.3 .fld: 13px bold label, 48px box with a 1px #DDD border and 10px radius. */}
+      {label ? <Txt variant="caption" tone={color.text} style={styles.label}>{label}</Txt> : null}
+      <Glass radius={radius.lg} style={[styles.box, focused ? styles.focus : null, error ? { borderColor: color.danger } : null]}>
         {icon ? <Ionicons name={icon} size={18} color={color.textDim} /> : null}
         <TextInput
           placeholderTextColor={color.textFaint}
@@ -30,7 +31,8 @@ export function Field({ label, icon, error, style, ...rest }: TextInputProps & {
 }
 
 const styles = StyleSheet.create({
-  box: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.lg },
+  label: { fontSize: 13, fontWeight: "700" },
+  box: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.lg, minHeight: 48, borderColor: color.lineStrong },
   // The brand rim is the focus indicator (3:1 on white); the browser default outline is replaced, not just removed.
   focus: { borderColor: color.brand.text, borderWidth: 1.5 },
   input: { flex: 1, position: "relative", ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null), color: color.text, fontSize: font.bodyLg, paddingVertical: space.md + 2 },
