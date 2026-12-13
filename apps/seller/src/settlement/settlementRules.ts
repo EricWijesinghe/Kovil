@@ -1,3 +1,4 @@
+import type { Tone } from "../ui/StatusDot";
 import type { SalesDay } from "./settlementApi";
 
 export type Granularity = "day" | "week" | "month";
@@ -78,3 +79,29 @@ export const scheduledKrw = (expectedKrw: number, completedKrw: number): number 
 
 /** Seller share of one line after refunds clawed back (payable = gross - commission - pgFee at order time). */
 export const netLinePayable = (payableKrw: number, refundedPayableKrw: number): number => Math.max(0, payableKrw - refundedPayableKrw);
+
+export type PayoutLabelKey = "settle.payoutPaid" | "settle.payoutSending" | "settle.payoutPending" | "settle.payoutFailed" | "settle.payoutRejected";
+
+export interface PayoutLabel {
+  readonly key: PayoutLabelKey;
+  readonly tone: Tone;
+}
+
+/**
+ * Payout row label from the backend status (PROPOSED, APPROVED, SENT, COMPLETED, FAILED, REJECTED).
+ * COMPLETED is bank-confirmed; SENT is in flight. Both count toward the paid-out total.
+ */
+export function payoutLabel(status: string): PayoutLabel {
+  switch (status) {
+    case "COMPLETED":
+      return { key: "settle.payoutPaid", tone: "green" };
+    case "SENT":
+      return { key: "settle.payoutSending", tone: "blue" };
+    case "FAILED":
+      return { key: "settle.payoutFailed", tone: "amber" };
+    case "REJECTED":
+      return { key: "settle.payoutRejected", tone: "grey" };
+    default:
+      return { key: "settle.payoutPending", tone: "default" };
+  }
+}

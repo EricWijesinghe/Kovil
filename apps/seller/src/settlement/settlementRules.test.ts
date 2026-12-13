@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SalesDay } from "./settlementApi";
-import { addDays, barHeights, bucketKey, bucketSeries, formatRateBp, netLinePayable, rangeEndingOn, salesWindow, scheduledKrw } from "./settlementRules";
+import { addDays, barHeights, bucketKey, bucketSeries, formatRateBp, netLinePayable, payoutLabel, rangeEndingOn, salesWindow, scheduledKrw } from "./settlementRules";
 
 const day = (d: string, gmvKrw: number, orders = 1): SalesDay => ({ day: d, gmvKrw, orders, productViews: 0, addToCarts: 0 });
 
@@ -72,5 +72,29 @@ describe("settlement money", () => {
     expect(formatRateBp(300)).toBe("3");
     expect(formatRateBp(340)).toBe("3.4");
     expect(formatRateBp(150)).toBe("1.5");
+  });
+});
+
+describe("payoutLabel", () => {
+  it("shows a bank-confirmed payout as paid", () => {
+    expect(payoutLabel("COMPLETED")).toEqual({ key: "settle.payoutPaid", tone: "green" });
+  });
+
+  it("shows a sent transfer as in flight, not pending", () => {
+    expect(payoutLabel("SENT")).toEqual({ key: "settle.payoutSending", tone: "blue" });
+  });
+
+  it("keeps proposed and approved payouts scheduled", () => {
+    expect(payoutLabel("PROPOSED").key).toBe("settle.payoutPending");
+    expect(payoutLabel("APPROVED").key).toBe("settle.payoutPending");
+  });
+
+  it("flags failed and rejected payouts", () => {
+    expect(payoutLabel("FAILED")).toEqual({ key: "settle.payoutFailed", tone: "amber" });
+    expect(payoutLabel("REJECTED")).toEqual({ key: "settle.payoutRejected", tone: "grey" });
+  });
+
+  it("never treats the non-existent PAID status as paid", () => {
+    expect(payoutLabel("PAID").key).toBe("settle.payoutPending");
   });
 });
