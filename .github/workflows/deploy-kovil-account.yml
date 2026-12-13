@@ -1,0 +1,87 @@
+name: deploy-kovil-account
+
+# Manual deploy of the API and worker to the KOVIL company account (envs/kovil-prod). DISABLED until the owner
+# approves the cost list and runs the go-live steps in docs/runbooks/deploy-kovil-account.md.
+#
+# - Trigger: workflow_dispatch only. No push, no schedule, no workflow_call from build.yml.
+# - Gate: the `production` GitHub environment (required reviewers = owner). Job does not start without approval.
+# - Skip: runs only when repo var KOVIL_DEPLOY_ENABLED is 'true'. Unset = no-op, so merging this file deploys nothing.
+# - Config: AWS role and names come from repo vars, nothing account-specific is hardcoded here.
+#   AWS_DEPLOY_ROLE_ARN (deploy role from bootstrap output), AWS_REGION, ECR_REPOSITORY, ECS_CLUSTER_KOVIL,
+#   KOVIL_API_BASE_URL (https://api.<domain>).
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_digest:
+        description: "ECR image digest to deploy (sha256:<64 hex>), built and signed by build.yml"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-kovil-account
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.KOVIL_DEPLOY_ENABLED == 'true' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CLUSTER: ${{ vars.ECS_CLUSTER_KOVIL }}
+      REPO: ${{ vars.ECR_REPOSITORY || 'kovil-api' }}
+      DIGEST: ${{ inputs.image_digest }}
+      REGION: ${{ vars.AWS_REGION || 'ap-northeast-2' }}
+    steps:
+      - name: Validate digest format
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]] || { echo "::error::image_digest must be sha256:<64 hex>"; exit 1; }
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.REGION }}
+          role-session-name: kovil-deploy
+      - name: Confirm image exists in ECR
+        run: |
+          set -euo pipefail
+          aws ecr describe-images --repository-name "$REPO" --image-ids imageDigest="$DIGEST" \
+            --query 'imageDetails[0].imageDigest' --output text
+      - name: Register task definitions with the new digest and roll services
+        run: |
+          set -euo pipefail
+          image_base="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.${REGION}.amazonaws.com/${REPO}"
+          for svc in kovil-prod-api kovil-prod-worker; do
+            td=$(aws ecs describe-services --cluster "$CLUSTER" --services "$svc" \
+              --query 'services[0].taskDefinition' --output text)
+            aws ecs describe-task-definition --task-definition "$td" --query taskDefinition > "$RUNNER_TEMP/td.json"
+            jq --arg img "${image_base}@${DIGEST}" \
+              '{family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions: (.containerDefinitions | map(.image = $img)),
+                volumes, requiresCompatibilities, cpu, memory, runtimePlatform}' "$RUNNER_TEMP/td.json" > "$RUNNER_TEMP/new.json"
+            new_td=$(aws ecs register-task-definition --cli-input-json "file://$RUNNER_TEMP/new.json" \
+              --query 'taskDefinition.taskDefinitionArn' --output text)
+            # API first: it applies Flyway migrations on startup before the worker is rolled.
+            aws ecs update-service --cluster "$CLUSTER" --service "$svc" --task-definition "$new_td" >/dev/null
+            aws ecs wait services-stable --cluster "$CLUSTER" --services "$svc"
+            echo "rolled $svc -> $new_td"
+          done
+      - name: Smoke test readiness
+        env:
+          BASE_URL: ${{ vars.KOVIL_API_BASE_URL }}
+        run: |
+          set -euo pipefail
+          [ -n "$BASE_URL" ] || { echo "::error::KOVIL_API_BASE_URL is not set"; exit 1; }
+          for _ in $(seq 1 20); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/actuator/health/readiness" || true)
+            [ "$code" = "200" ] && { echo "readiness 200"; exit 0; }
+            sleep 15
+          done
+          echo "::error::readiness did not return 200 (last: $code). Roll back: docs/runbooks/deploy-rollback.md"
+          exit 1

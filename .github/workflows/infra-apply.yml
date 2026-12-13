@@ -15,7 +15,7 @@ on:
         description: Environment to apply
         type: choice
         required: true
-        options: [dev, stg, uat, prod]
+        options: [dev, stg, uat, prod, kovil-prod]
 
 permissions:
   contents: read
@@ -26,7 +26,8 @@ concurrency:
 
 jobs:
   apply:
-    if: vars.AWS_APPLY_ROLE_ARN != ''
+    # Push-to-main apply is opt-in (AWS_APPLY_ON_PUSH) so the company account is never applied by a push.
+    if: vars.AWS_APPLY_ROLE_ARN != '' && (github.event_name == 'workflow_dispatch' || vars.AWS_APPLY_ON_PUSH == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -47,21 +48,26 @@ jobs:
           aws-region: ${{ vars.AWS_REGION || 'ap-northeast-2' }}
           role-session-name: kovil-apply-${{ env.ENV_NAME }}
       - name: Owner values for prod and stg (gitignored files in CI)
-        if: env.ENV_NAME == 'prod' || env.ENV_NAME == 'stg'
+        if: env.ENV_NAME == 'prod' || env.ENV_NAME == 'stg' || env.ENV_NAME == 'kovil-prod'
         env:
           PROD_LOCAL_TFVARS: ${{ secrets.PROD_LOCAL_TFVARS }}
           STG_LOCAL_TFVARS: ${{ secrets.STG_LOCAL_TFVARS }}
+          KOVIL_PROD_LOCAL_TFVARS: ${{ secrets.KOVIL_PROD_LOCAL_TFVARS }}
         run: |
           set -euo pipefail
-          if [ "$ENV_NAME" = "stg" ]; then v="$STG_LOCAL_TFVARS"; n=STG_LOCAL_TFVARS; else v="$PROD_LOCAL_TFVARS"; n=PROD_LOCAL_TFVARS; fi
+          case "$ENV_NAME" in
+            stg) v="$STG_LOCAL_TFVARS"; n=STG_LOCAL_TFVARS ;;
+            kovil-prod) v="$KOVIL_PROD_LOCAL_TFVARS"; n=KOVIL_PROD_LOCAL_TFVARS ;;
+            *) v="$PROD_LOCAL_TFVARS"; n=PROD_LOCAL_TFVARS ;;
+          esac
           [ -n "$v" ] || { echo "::error::secret $n is empty"; exit 1; }
           printf '%s\n' "$v" > "${ENV_NAME}.local.tfvars"
       - name: Current prod image (keeps the running digest)
         id: image
-        if: env.ENV_NAME == 'prod'
+        if: env.ENV_NAME == 'prod' || env.ENV_NAME == 'kovil-prod'
         env:
-          CLUSTER: ${{ vars.ECS_CLUSTER_PROD }}
-          SERVICE: ${{ vars.ECS_SERVICE_PROD || 'kovil-prod-api' }}
+          CLUSTER: ${{ env.ENV_NAME == 'kovil-prod' && vars.ECS_CLUSTER_KOVIL || vars.ECS_CLUSTER_PROD }}
+          SERVICE: ${{ env.ENV_NAME == 'kovil-prod' && 'kovil-prod-api' || vars.ECS_SERVICE_PROD || 'kovil-prod-api' }}
         run: |
           set -euo pipefail
           td=$(aws ecs describe-services --cluster "$CLUSTER" --services "$SERVICE" \
@@ -82,7 +88,7 @@ jobs:
         run: |
           set -euo pipefail
           extra=()
-          if [ "$ENV_NAME" = "prod" ] && [[ "$RUNNING_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+          if { [ "$ENV_NAME" = "prod" ] || [ "$ENV_NAME" = "kovil-prod" ]; } && [[ "$RUNNING_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
             extra+=(-var "api_image=${RUNNING_DIGEST}")
           fi
           terraform init -input=false -no-color -backend-config="bucket=${{ vars.TFSTATE_BUCKET }}"
