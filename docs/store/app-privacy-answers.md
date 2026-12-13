@@ -1,41 +1,67 @@
-# App Privacy (App Store) and Data safety (Google Play): draft answers
+# App Privacy (App Store) and Data safety (Google Play) answers
 
-Draft from the product features in `docs/store/listing-en.md`. Each line must be checked against the code and the live privacy policy before it is entered in a console. Where the data flow is uncertain it is marked **verify**.
+Checked against the code on 2026-12-13 (`apps/customer`, backend modules). Re-check if an SDK or data flow changes.
+No third-party analytics, crash or ad SDK is in either app; tracking = **No** for both.
 
-## Data types collected (customer app)
+## 1. KOVIL (customer + seller)
 
-| Data | Why | Linked to user | Used for tracking | Source in product | Stores' category |
-|---|---|---|---|---|---|
-| Name, email | account, order emails, OTP delivery | Yes | No | sign-up / profile | Contact info |
-| Phone number | SMS verification, delivery | Yes | No | sign-up / checkout | Contact info |
-| Shipping address | delivery | Yes | No | checkout (juso address search) | Contact info / Location (coarse only if stored) |
-| Purchase history, orders, returns | order tracking, support | Yes | No | orders, returns | Purchases |
-| Payment details | Toss Payments handles card data (**verify**: KOVIL stores only transaction ids) | Yes | No | checkout | Financial info (payment info, if stored) |
-| Chat messages with sellers | seller support | Yes | No | chat | User content / Messages |
-| Community posts, photos | outfits, reviews | Yes | No | community | User content (photos) |
-| Push token (Expo) | order and shipping notifications | Yes | No | notification permission | Device or other IDs |
-| Crash and performance diagnostics | stability | No (**verify** Sentry or similar in use) | No | app | Diagnostics |
-| Identifiers (user id) | account | Yes | No | backend | Identifiers |
+### Data collected
 
-Not collected as far as the repo shows (**verify** each): precise location, contacts, health, browsing history across other apps, advertising id. Turnstile (Cloudflare) runs on web forms; if the app shows it, list Cloudflare under data processors.
+| Data (App Store type / Play type) | Purpose | Linked | Tracking | Where in the code |
+|---|---|---|---|---|
+| Name, email (Contact info) | account, sign-in (Google, Apple, email OTP), receipts | Yes | No | auth, user |
+| Phone number (Contact info) | delivery contact, seller notifications (알림톡/SMS) | Yes | No | checkout, seller |
+| Physical address (Contact info) | delivery | Yes | No | checkout (juso search) |
+| Purchase history (Purchases) | orders, refunds, claims, points | Yes | No | order, payment, claim |
+| Payment info (Financial info) | KOVIL stores only Toss payment keys and amounts, never card numbers | Yes | No | payment (Toss widget) |
+| Bank account for refunds/payouts (Financial info) | bank-transfer refunds; seller payouts | Yes | No | payment, settlement (encrypted) |
+| Messages (User content: emails or text messages / Messages) | buyer–seller chat, claims | Yes | No | chat |
+| Photos (User content: photos) | chat photos, claim evidence, reviews, OOTD posts | Yes | No | `expo-image-picker` (library only) |
+| Other user content | reviews, comments, size profile (height, usual size) | Yes | No | review, community, style quiz |
+| User ID (Identifiers) | account | Yes | No | backend |
+| Device ID: push token (Identifiers / Device or other IDs) | order, chat, delivery notifications | Yes | No | `expo-notifications` |
+| Product interaction (Usage data / App interactions) | first-party recommendations and "recently viewed" | Yes | No | catalog, reco (no third party) |
+| Seller business info (Other) | seller applications only: business registration, representative name | Yes | No | seller (encrypted at rest) |
 
-## App Store answers
+Not collected: precise or coarse location, contacts, health, browsing history outside the app, advertising id,
+audio (`RECORD_AUDIO` is blocked in `app.config.ts`), camera capture (picker uses the library only).
 
-- Data used to track you: **No** (no third-party ad SDK; **verify** no analytics SDK shares data with ad networks).
-- Data linked to you: the rows marked Yes above.
-- Privacy policy URL: https://kovilstyle.com/en/legal/privacy (draft, see company-account-blockers.md).
-- Age rating: Shopping, no mature content; answer the questionnaire honestly (user-generated content: community and chat, so mark "User generated content: Yes").
+### App Store
+- Data used to track you: **No**.
+- Data linked to you: every row above. Data not linked to you: none.
+- Age rating questionnaire: user-generated content **Yes** (chat, reviews, OOTD, with report/block and moderation);
+  unrestricted web access No; gambling/contests No. Result: 12+.
+- Sign in with Apple is offered with Google (guideline 4.8) — already in the app.
+- Account deletion in the app (guideline 5.1.1(v)): Settings > Privacy > Delete account (`DeleteAccountSection`) → `/v1/me/privacy/deletion`; open orders or claims are listed as blockers first.
 
-## Google Play Data safety answers
+### Google Play Data safety
+- Collected: rows above. **Shared** (Play definition, transfer to a third party): none for advertising; service
+  providers that process on KOVIL's behalf are not "sharing": Toss Payments (payment), SOLAPI (SMS/알림톡), juso
+  (address search), Expo/Apple/Google push, Cloudflare (Turnstile, CDN), AWS (hosting), the translation vendor
+  once chosen (blocker in `company-account-blockers.md`).
+- Encrypted in transit: **Yes** (HTTPS only).
+- Deletion: **Yes**, in-app (above) and by request to the support email; URL for the Play form:
+  https://kovilstyle.com/en/legal/privacy#delete (publish with the policy).
+- Target audience: **16–17 and 18+**. The service allows 14+ (plan C-07/C-08); choosing "13–15" would put the app
+  under Play's Families policy. Owner/counsel decide whether 14–15 year olds may use it at launch.
+- Ads: **No**.
 
-- Data collected: the rows above. Data shared with third parties: payment processor (Toss), SMS (SOLAPI), address lookup (juso), push (Expo). These are service providers, so "shared" only where Play's definition applies (**verify**).
-- Data encrypted in transit: Yes (HTTPS only).
-- Users can request deletion: Yes, via account deletion (**verify** the in-app path exists; if not, add it before submission).
-- Target audience: adults (18+). Not designed for children.
-- Ads: No ads declared.
+### Permissions and purpose strings
+- Photo library (iOS `NSPhotoLibraryUsageDescription`): "Attach photos to chats, claims, reviews and posts."
+- Notifications: asked after the first order (plan: 첫 주문 직후 알림 권한 요청).
+- No location, contacts, camera or microphone permission.
 
-## Content rating and permissions to declare
+## 2. KOVIL Manager (admin + staff)
 
-- Camera and photo library (community photos, return evidence): declare with a purpose string on iOS (`NSPhotoLibraryUsageDescription`, `NSCameraUsageDescription`, check `app.config.ts` plugins).
-- Notifications: declare.
-- Location: **not requested** (confirm). Do not request it just for address input; juso lookup is text-based.
+| Data | Purpose | Linked | Tracking |
+|---|---|---|---|
+| Name, work email (Contact info) | staff account | Yes | No |
+| User ID, role (Identifiers) | access control, audit log | Yes | No |
+| Push token (Device ID) | queue alerts (chats, claims) | Yes | No |
+| Audit actions (Usage data) | every admin action is logged (security requirement) | Yes | No |
+| Customer data viewed (not collected from the staff member) | support work, masked by role | — | — |
+
+- Tracking: **No**. Ads: **No**. Encrypted in transit: **Yes**. Deletion: staff accounts are deactivated by an admin;
+  audit logs are retained per the privacy policy.
+- Staff sign-in follows the console policy (TOTP step-up for sensitive actions). No camera, location, contacts or microphone.
+- Target audience: 18+ (employees). App Store age rating 4+.

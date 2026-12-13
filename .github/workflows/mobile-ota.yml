@@ -1,16 +1,16 @@
 name: mobile-ota
 
-# EAS Update (OTA) for apps/customer after a green `ci` run on main. Runtime policy is `fingerprint`
+# EAS Update (OTA) for apps/customer, manual dispatch only (no longer after every green `ci` on main).
+# Store/EAS actions run only by manual dispatch, only when repo var KOVIL_MOBILE_RELEASE_ENABLED is 'true', and only for the
+# KOVIL Expo organization / Apple team / Play account (owner, 2026-12-13). The DODA-era EXPO/ASC/Play secrets must be
+# replaced with KOVIL's before enabling (docs/store/company-account-blockers.md).
+# Runtime policy is `fingerprint`
 # (apps/customer/app.config.ts): a native change yields a new runtime, so OTA never reaches an incompatible build.
 # Skipped until repo variable EAS_PROJECT_ID is set (after `eas init`) and EXPO_TOKEN exists.
 # Rollback: see docs/DEPLOY-notes.md (mobile OTA rollback).
 
 on:
-  workflow_run:
-    workflows: [ci]
-    types: [completed]
-    branches: [main]
-  workflow_dispatch: # manual publish to prod, runs even when no customer files changed
+  workflow_dispatch: # manual publish to prod
 
 permissions:
   contents: read
@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   ota:
-    if: (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') && vars.EAS_PROJECT_ID != ''
+    if: github.event_name == 'workflow_dispatch' && vars.KOVIL_MOBILE_RELEASE_ENABLED == 'true' && vars.EAS_PROJECT_ID != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -29,6 +29,7 @@ jobs:
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       KOVIL_EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+      KOVIL_EXPO_OWNER: ${{ vars.KOVIL_EXPO_OWNER }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

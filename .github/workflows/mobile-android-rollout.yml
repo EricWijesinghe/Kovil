@@ -1,12 +1,11 @@
 name: mobile-android-rollout
 
 # Play production rollout for apps/customer (see .github/scripts/play-rollout.sh).
-# Scheduled: advances an in-progress rollout one stage per day (10% -> 50% -> 100%); does nothing when no rollout is active.
-# Manual: start (10% from newest internal build), advance, halt, resume, status. Halt = stop the rollout; Play cannot roll back a version, so ship a fixed build.
+# Manual only (the daily schedule is removed, owner 2026-12-13): start (10% from newest internal build), advance, halt, resume, status. Halt = stop the rollout; Play cannot roll back a version, so ship a fixed build.
+
+# Runs only when repo var KOVIL_MOBILE_RELEASE_ENABLED is 'true' and the Play service account is KOVIL's.
 
 on:
-  schedule:
-    - cron: "15 2 * * *" # daily 02:15 UTC (11:15 KST)
   workflow_dispatch:
     inputs:
       action:
@@ -32,9 +31,10 @@ jobs:
     steps:
       - id: check
         env:
+          ENABLED: ${{ vars.KOVIL_MOBILE_RELEASE_ENABLED }}
           PLAY: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
-          if [ -n "$PLAY" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "enabled=false" >> "$GITHUB_OUTPUT"; fi
+          if [ "$ENABLED" = "true" ] && [ -n "$PLAY" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "enabled=false" >> "$GITHUB_OUTPUT"; fi
 
   rollout:
     needs: gate
