@@ -31,6 +31,13 @@ final class AuthRateLimits {
   static final RateRule REFRESH = new RateRule("auth.refresh", 30, Duration.ofMinutes(1));
   static final RateRule STAFF_CHALLENGE =
       new RateRule("auth.staffChallenge", 5, Duration.ofMinutes(1));
+
+  /**
+   * Per-IP bucket for first-time staff MFA enrollment (email code verify with staff intent). The
+   * real brute-force bound is the per-code attempt budget in OtpService; this only slows sprays.
+   */
+  static final RateRule STAFF_ENROLL = new RateRule("auth.staffEnroll", 10, Duration.ofMinutes(10));
+
   static final RateRule STEP_UP = new RateRule("auth.stepUp", 5, Duration.ofMinutes(5));
 
   private AuthRateLimits() {}

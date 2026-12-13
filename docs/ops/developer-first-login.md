@@ -37,7 +37,7 @@ Open the console sign-in page on the console origin. Each step that shows the Tu
 
 ### 1. Email code with setup code (enrollment session)
 
-1. On the email step, choose "Sign in with email code" (ko: 이메일 코드로 로그인).
+1. On the email step, choose "First sign-in: set up your authenticator" (ko: 처음 로그인: 인증 앱 설정).
 2. Enter `EricWijesinghe@hotmail.com`, solve Turnstile, request the code.
 3. Open "Developer setup code" (ko: 개발자 설정 코드) and paste the value from the escrow file.
 4. Enter the 6-digit email code and submit.
@@ -66,6 +66,16 @@ The grant happens once. Later attempts do nothing because a DEVELOPER exists.
 ### 5. Close the bootstrap
 
 Remove or rotate the Secrets Manager secret `kovil/prod/bootstrap-developer-token` so no setup code stays valid. Record the date in the owner's ops log. Do not write the value anywhere.
+
+## Staff granted later (STAFF, FINANCE, ADMIN, DEVELOPER)
+
+An account given a console role after the bootstrap has no authenticator yet. On first sign-in:
+
+1. On the console sign-in page choose "First sign-in: set up your authenticator", enter the email, solve Turnstile and request the code. Leave "Developer setup code" empty.
+2. Enter the 6-digit email code. If the account is ACTIVE, holds a console role and has no TOTP and no passkey, the console receives the same 10-minute enrollment-only session (audited as `auth.staff_enrollment_session`).
+3. Scan the QR code, confirm a 6-digit code, save the recovery codes, then sign in normally with email and the authenticator code.
+
+Any other account (no console role, locked, already enrolled, unknown) gets one generic message, and no account is created. Granting a role means the grantee's inbox is enough to enrol, so grant only to verified addresses and ask the grantee to enrol promptly; the audit log shows each enrollment session.
 
 ## If something fails
 

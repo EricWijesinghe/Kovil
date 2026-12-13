@@ -61,10 +61,24 @@ public final class AuthDtos {
   public record PhoneOtpRequest(
       @NotBlank @Pattern(regexp = E164) String phone, @Size(max = 2048) String turnstileToken) {}
 
+  /**
+   * {@code staffEnrollment} is the console's first-time MFA intent: when true the verify answers
+   * only with an enrollment-only session (or a generic 401), never a customer session.
+   */
   public record OtpVerify(
       @Email @Size(max = 255) String email,
       @Pattern(regexp = E164) String phone,
-      @NotNull @Pattern(regexp = OTP_CODE) String code) {}
+      @NotNull @Pattern(regexp = OTP_CODE) String code,
+      Boolean staffEnrollment) {
+
+    public OtpVerify(String email, String phone, String code) {
+      this(email, phone, code, null);
+    }
+
+    public boolean wantsStaffEnrollment() {
+      return Boolean.TRUE.equals(staffEnrollment);
+    }
+  }
 
   public record RefreshRequest(@NotBlank @Size(max = 512) String refreshToken) {}
 

@@ -52,7 +52,12 @@ class OtpLoginServiceBootstrapTest {
             mock(AuditWriter.class));
     service =
         new OtpLoginService(
-            mock(OtpService.class), accounts, sessions, (token, ip) -> {}, bootstrap);
+            mock(OtpService.class),
+            accounts,
+            sessions,
+            (token, ip) -> {},
+            bootstrap,
+            new StaffEnrollment(identities, passkeys, mock(AuditWriter.class), (key, rule) -> {}));
   }
 
   @Test
@@ -62,6 +67,24 @@ class OtpLoginServiceBootstrapTest {
     assertThat(session).isSameAs(enrollment);
     assertThat(session.refreshToken()).isNull();
     verify(sessions, never()).start(any(), any(), any());
+  }
+
+  @Test
+  void consoleStaffIntentKeepsTheBootstrapEnrollmentForTheOwner() {
+    AuthDtos.OtpVerify staffIntent = new AuthDtos.OtpVerify(EMAIL, null, "123456", true);
+
+    assertThat(service.verify(staffIntent, TestFixtures.INFO, TOKEN)).isSameAs(enrollment);
+    verify(sessions, never()).start(any(), any(), any());
+  }
+
+  @Test
+  void consoleStaffIntentWithAWrongTokenNeverFallsBackToACustomerSession() {
+    AuthDtos.OtpVerify staffIntent = new AuthDtos.OtpVerify(EMAIL, null, "123456", true);
+
+    assertThatThrownBy(() -> service.verify(staffIntent, TestFixtures.INFO, "guess"))
+        .isInstanceOf(ApiException.class);
+    verify(sessions, never()).start(any(), any(), any());
+    verify(sessions, never()).startEnrollment(any(), any());
   }
 
   @Test

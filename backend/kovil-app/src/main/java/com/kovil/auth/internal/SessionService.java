@@ -25,6 +25,9 @@ public class SessionService {
   private static final Set<LoginEvents.Method> STAFF_METHODS =
       EnumSet.of(LoginEvents.Method.TOTP, LoginEvents.Method.PASSKEY);
 
+  private static final Set<Role> CONSOLE_ROLES =
+      EnumSet.of(Role.STAFF, Role.FINANCE, Role.ADMIN, Role.DEVELOPER);
+
   private final TokenService tokens;
   private final RefreshTokenService refreshTokens;
   private final LoginEvents events;
@@ -107,8 +110,15 @@ public class SessionService {
   }
 
   static Audience audienceOf(UserAccount user) {
-    boolean staff = user.roles().stream().anyMatch(SessionService::isStaffRole);
-    return staff ? Audience.STAFF : Audience.CUSTOMER;
+    return isConsoleStaff(user) ? Audience.STAFF : Audience.CUSTOMER;
+  }
+
+  /**
+   * Console roles (STAFF, FINANCE, ADMIN, DEVELOPER): any of them makes the account staff, so it
+   * signs in only with TOTP or a passkey.
+   */
+  static boolean isConsoleStaff(UserAccount user) {
+    return user.roles().stream().anyMatch(CONSOLE_ROLES::contains);
   }
 
   private AuthDtos.Session build(
@@ -120,10 +130,6 @@ public class SessionService {
 
   private static List<Role> roles(UserAccount user) {
     return user.roles().stream().sorted().toList();
-  }
-
-  private static boolean isStaffRole(Role role) {
-    return role == Role.STAFF || role == Role.ADMIN || role == Role.DEVELOPER;
   }
 
   private static ApiException invalid() {

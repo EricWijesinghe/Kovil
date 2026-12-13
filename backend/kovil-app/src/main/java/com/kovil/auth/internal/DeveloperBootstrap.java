@@ -79,6 +79,16 @@ class DeveloperBootstrap {
     return true;
   }
 
+  /**
+   * True when the bootstrap is armed, the token matches, and {@code normalizedEmail} is the
+   * configured owner address: only then may a console staff-intent verify create the account.
+   */
+  boolean presentsOwnerToken(String normalizedEmail, String presentedToken) {
+    return isArmed()
+        && tokenMatches(presentedToken)
+        && UserAccounts.normalizeEmail(props.email()).equals(normalizedEmail);
+  }
+
   private boolean gatesHold(UserAccount user, LoginEvents.Method method, String presentedToken) {
     if (!isArmed() || method != LoginEvents.Method.EMAIL_OTP) {
       return false;

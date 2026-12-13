@@ -5,7 +5,6 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import com.kovil.shared.crypto.FieldCipher;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.ratelimit.RateLimiter;
-import com.kovil.shared.security.Role;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import com.kovil.user.api.UserAccount;
@@ -148,8 +147,7 @@ public class StaffLoginService {
   }
 
   static boolean isStaff(UserAccount user) {
-    return user.roles().stream()
-        .anyMatch(r -> r == Role.STAFF || r == Role.ADMIN || r == Role.DEVELOPER);
+    return SessionService.isConsoleStaff(user);
   }
 
   private static ApiException invalid() {
