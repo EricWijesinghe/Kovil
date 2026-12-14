@@ -23,7 +23,7 @@
     "@kovil/api": "workspace:*",
     "@kovil/i18n": "workspace:*",
     "@kovil/ui": "workspace:*",
-    "expo": "58.1.1",
+    "expo": "58.1.2",
     "expo-apple-authentication": "~58.0.3",
     "expo-auth-session": "~58.0.20",
     "expo-crypto": "~58.0.9",
