@@ -19,7 +19,6 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
-import org.springframework.context.ApplicationEventPublisher;
 
 class SellerReturnServiceApproveTest {
 
@@ -27,17 +26,17 @@ class SellerReturnServiceApproveTest {
   private static final UUID ID = UUID.randomUUID();
 
   private final ReturnRepository repo = mock(ReturnRepository.class);
+  private static final Instant NOW = Instant.parse("2027-03-01T01:00:00Z");
+
   private final SellerApi sellers = mock(SellerApi.class);
+  private final ReturnRefunder refunder = mock(ReturnRefunder.class);
   private final SellerReturnService service =
       new SellerReturnService(
           repo,
           sellers,
-          mock(ApplicationEventPublisher.class),
-          mock(com.kovil.timedeal.api.TimeDealApi.class),
-          mock(ReturnQuoteService.class),
+          refunder,
           mock(com.kovil.address.api.CourierAddressPort.class),
-          mock(com.kovil.shared.crypto.FieldCipher.class),
-          java.time.Clock.systemUTC());
+          java.time.Clock.fixed(NOW, java.time.ZoneOffset.UTC));
 
   @Test
   void approveSnapshotsSellerReturnAddressAndFee() {
@@ -72,6 +71,29 @@ class SellerReturnServiceApproveTest {
   }
 
   @Test
+  void receiveStampsTheArrivalThatStartsTheAutoRefundClock() {
+    when(repo.lockForSeller(ID, SELLER))
+        .thenReturn(Optional.of(row(ReturnStatus.PICKUP_SCHEDULED)))
+        .thenReturn(Optional.of(row(ReturnStatus.RECEIVED)));
+
+    service.receive(SELLER, ID);
+
+    verify(repo).markReceived(ID, NOW);
+  }
+
+  @Test
+  void passedReturnInspectionRunsTheSharedRefundPath() {
+    ReturnRow received = row(ReturnStatus.RECEIVED);
+    when(repo.lockForSeller(ID, SELLER))
+        .thenReturn(Optional.of(received))
+        .thenReturn(Optional.of(row(ReturnStatus.COMPLETED)));
+
+    service.inspect(SELLER, ID, new com.kovil.returns.api.ReturnDtos.InspectionRequest(true, "ok"));
+
+    verify(refunder).refund(received, "ok");
+  }
+
+  @Test
   void approvedUpdateKeepsOtherFieldsNull() {
     ReturnUpdate u = ReturnUpdate.approved("addr", 0L);
 
@@ -103,6 +125,7 @@ class SellerReturnServiceApproveTest {
         null,
         null,
         Instant.EPOCH,
+        null,
         null,
         null,
         null,

@@ -27,5 +27,7 @@ public enum TemplateKey {
   FEE_RATE_NOTICE,
   PURCHASE_AUTO_CONFIRMED,
   RESTOCK_ALERT,
-  RETURN_OPINION_REQUESTED
+  RETURN_OPINION_REQUESTED,
+  /** BR-30: the seller did not inspect within 3 business days of arrival; sent to both sides. */
+  RETURN_AUTO_REFUNDED
 }

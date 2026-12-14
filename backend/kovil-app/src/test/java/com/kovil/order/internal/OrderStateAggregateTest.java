@@ -54,4 +54,15 @@ class OrderStateAggregateTest {
   void orderFollowsEarliestGroup() {
     assertThat(OrderState.aggregate(List.of(SHIPPED, PAID))).isEqualTo(PAID);
   }
+
+  @Test
+  void fullyReturnedOrderIsRefunded() {
+    assertThat(OrderState.aggregate(List.of(REFUNDED))).isEqualTo(REFUNDED);
+    assertThat(OrderState.aggregate(List.of(REFUNDED, REFUNDED))).isEqualTo(REFUNDED);
+  }
+
+  @Test
+  void partlyReturnedOrderFollowsItsLiveGroups() {
+    assertThat(OrderState.aggregate(List.of(REFUNDED, DELIVERED))).isEqualTo(DELIVERED);
+  }
 }

@@ -73,6 +73,11 @@ final class TemplateCatalog {
     map.put(TemplateKey.RESTOCK_ALERT, new Template("재입고 알림", "{body} 상품이 다시 입고되었습니다"));
     map.put(TemplateKey.REFUND_COMPLETED, new Template("환불이 완료되었습니다", "환불 금액 {amount}원이 처리되었습니다"));
     map.put(
+        TemplateKey.RETURN_AUTO_REFUNDED,
+        new Template(
+            "반품 환불이 자동 처리되었습니다",
+            "주문 {orderNo}의 반품 상품 도착 후 3영업일 내 검수가 완료되지 않아 {amount}원이 자동 환불 처리되었습니다"));
+    map.put(
         TemplateKey.SHIPPING_DELAYED,
         new Template("배송이 지연되고 있습니다", "주문 {orderNo}의 발송이 지연되고 있습니다. 채팅으로 판매자에게 문의할 수 있습니다"));
     map.put(
@@ -151,6 +156,12 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.REFUND_COMPLETED,
         new Template("Your refund is complete", "{amount} KRW has been refunded"));
+    map.put(
+        TemplateKey.RETURN_AUTO_REFUNDED,
+        new Template(
+            "Return refunded automatically",
+            "Order {orderNo}: the returned item was not inspected within 3 business days of"
+                + " arrival, so {amount} KRW was refunded automatically"));
     map.put(
         TemplateKey.SHIPPING_DELAYED,
         new Template(

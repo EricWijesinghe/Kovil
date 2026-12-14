@@ -56,7 +56,8 @@ public enum EmailTemplateKey {
           SELLER_NEW_ORDER,
           FEE_RATE_NOTICE,
           PURCHASE_AUTO_CONFIRMED,
-          RETURN_OPINION_REQUESTED ->
+          RETURN_OPINION_REQUESTED,
+          RETURN_AUTO_REFUNDED ->
           Optional.empty();
     };
   }

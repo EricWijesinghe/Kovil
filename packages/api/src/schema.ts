@@ -6005,9 +6005,11 @@ export interface components {
             qty: number;
             unitPriceKrw: components["schemas"]["Money"];
             lineTotalKrw: components["schemas"]["Money"];
-            /** @description Item fulfilment state. Its own once shipped on its own waybill, else the seller group's. */
+            /** @description Item fulfilment state. Its own once shipped on its own waybill, else the seller group's. REFUNDED once completed returns cover the whole qty. */
             status: string;
             shipment: components["schemas"]["Shipment"] | null;
+            /** @description Qty refunded through completed returns. A partial return keeps the group status; the line shows it here. */
+            returnedQty?: number;
         };
         Shipment: {
             carrierCode: string;

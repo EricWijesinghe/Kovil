@@ -30,8 +30,9 @@ public enum OrderState {
     NEXT.put(PAID, EnumSet.of(PREPARING, CANCELLED));
     NEXT.put(PREPARING, EnumSet.of(SHIPPED, CANCELLED));
     NEXT.put(SHIPPED, EnumSet.of(DELIVERED));
-    NEXT.put(DELIVERED, EnumSet.of(PURCHASE_CONFIRMED));
-    NEXT.put(PURCHASE_CONFIRMED, EnumSet.noneOf(OrderState.class));
+    // REFUNDED after delivery: every line of the group came back through a completed return.
+    NEXT.put(DELIVERED, EnumSet.of(PURCHASE_CONFIRMED, REFUNDED));
+    NEXT.put(PURCHASE_CONFIRMED, EnumSet.of(REFUNDED));
     NEXT.put(CANCELLED, EnumSet.of(REFUNDED));
     NEXT.put(REFUNDED, EnumSet.noneOf(OrderState.class));
   }
@@ -51,12 +52,18 @@ public enum OrderState {
     return next;
   }
 
-  /** Earliest fulfilment state across seller groups; cancelled and refunded groups are skipped. */
+  /**
+   * Earliest fulfilment state across seller groups; cancelled and refunded groups are skipped. With
+   * no live group left: REFUNDED when every group was refunded (full return), else CANCELLED.
+   */
   public static OrderState aggregate(Collection<OrderState> groups) {
     return groups.stream()
         .filter(s -> s != CANCELLED && s != REFUNDED)
         .min(java.util.Comparator.naturalOrder())
-        .orElse(CANCELLED);
+        .orElse(
+            !groups.isEmpty() && groups.stream().allMatch(s -> s == REFUNDED)
+                ? REFUNDED
+                : CANCELLED);
   }
 
   /** Still cancellable by the buyer: nothing has left a warehouse. */

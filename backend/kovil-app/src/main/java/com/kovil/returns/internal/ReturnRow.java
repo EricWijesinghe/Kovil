@@ -30,4 +30,6 @@ record ReturnRow(
     Instant helpRequestedAt,
     String returnAddress,
     Long returnFeeKrw,
-    String reasonNote) {}
+    String reasonNote,
+    /** When the item arrived back at the seller (RECEIVED); starts the BR-30 auto refund clock. */
+    Instant receivedAt) {}

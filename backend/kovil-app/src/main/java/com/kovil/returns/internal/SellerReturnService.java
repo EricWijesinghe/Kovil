@@ -10,21 +10,17 @@ import static com.kovil.returns.api.ReturnStatus.REJECTED;
 import com.kovil.address.api.CourierAddressPort;
 import com.kovil.address.api.CourierAddressPort.CourierAddress;
 import com.kovil.integration.carrier.api.CarrierCode;
-import com.kovil.payment.api.RefundAccountCodec;
 import com.kovil.returns.api.ReturnDtos.InspectionRequest;
 import com.kovil.returns.api.ReturnDtos.PickupInfoView;
 import com.kovil.returns.api.ReturnDtos.ReturnView;
 import com.kovil.returns.api.ReturnKind;
-import com.kovil.returns.api.ReturnRefundRequested;
 import com.kovil.returns.api.ReturnStatus;
 import com.kovil.returns.internal.ReturnRepository.PickupSource;
 import com.kovil.seller.api.SellerApi;
 import com.kovil.seller.api.SellerReturnTerms;
-import com.kovil.shared.crypto.FieldCipher;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,28 +32,19 @@ public class SellerReturnService {
 
   private final ReturnRepository repo;
   private final SellerApi sellers;
-  private final ApplicationEventPublisher events;
-  private final com.kovil.timedeal.api.TimeDealApi timeDeals;
-  private final ReturnQuoteService quotes;
+  private final ReturnRefunder refunder;
   private final CourierAddressPort courierAddress;
-  private final FieldCipher cipher;
   private final Clock clock;
 
   SellerReturnService(
       ReturnRepository repo,
       SellerApi sellers,
-      ApplicationEventPublisher events,
-      com.kovil.timedeal.api.TimeDealApi timeDeals,
-      ReturnQuoteService quotes,
+      ReturnRefunder refunder,
       CourierAddressPort courierAddress,
-      FieldCipher cipher,
       Clock clock) {
-    this.cipher = cipher;
     this.repo = repo;
     this.sellers = sellers;
-    this.events = events;
-    this.timeDeals = timeDeals;
-    this.quotes = quotes;
+    this.refunder = refunder;
     this.courierAddress = courierAddress;
     this.clock = clock;
   }
@@ -110,10 +97,11 @@ public class SellerReturnService {
     return view(sellerId, id);
   }
 
+  /** 반품 도착 확인: stamps the arrival that starts the 3-business-day auto refund (BR-30). */
   @Transactional
   public ReturnView receive(long sellerId, UUID id) {
     locked(sellerId, id, RECEIVED);
-    repo.update(id, ReturnUpdate.to(RECEIVED));
+    repo.markReceived(id, clock.instant());
     return view(sellerId, id);
   }
 
@@ -122,44 +110,21 @@ public class SellerReturnService {
   public ReturnView inspect(long sellerId, UUID id, InspectionRequest req) {
     ReturnStatus next = req.passed() ? COMPLETED : INSPECTION_FAILED;
     ReturnRow row = locked(sellerId, id, next);
-    ReturnUpdate update =
-        req.passed()
-            ? completion(row, req.note())
-            : new ReturnUpdate(INSPECTION_FAILED, null, null, null, req.note(), null, null);
-    repo.update(id, update);
+    if (!req.passed()) {
+      repo.update(
+          id, new ReturnUpdate(INSPECTION_FAILED, null, null, null, req.note(), null, null));
+    } else if (row.kind() == ReturnKind.EXCHANGE) {
+      repo.update(id, exchangeCompletion(row, req.note()));
+    } else {
+      refunder.refund(row, req.note());
+    }
     return view(sellerId, id);
   }
 
-  private ReturnUpdate completion(ReturnRow row, String note) {
-    if (row.kind() == ReturnKind.EXCHANGE) {
-      UUID replacement =
-          repo.insertReplacementLine(row.orderLineId(), row.exchangeSkuId(), row.qty());
-      return new ReturnUpdate(COMPLETED, null, null, null, note, null, replacement);
-    }
-    ReturnQuoteService.Settled settled =
-        quotes.settle(row.orderId(), row.id(), row.orderLineId(), row.qty(), row.sellerId());
-    RefundCalculator.Step step = settled.step();
-    long refund = RefundCalculator.refundAfterShipping(step.refundKrw(), row.reason());
-    long skuId = repo.lineFact(row.orderLineId()).skuId();
-    if (settled.lineFullyReturned()) {
-      timeDeals.releaseLine(row.orderId(), skuId);
-    } else {
-      timeDeals.releaseQty(row.orderId(), skuId, row.qty());
-    }
-    events.publishEvent(
-        new ReturnRefundRequested(
-            row.id(),
-            row.orderId(),
-            row.sellerOrderId(),
-            row.buyerId(),
-            step.grossKrw(),
-            refund,
-            step.recoveryKrw(),
-            step.sellerRecoveryKrw(),
-            row.reason(),
-            clock.instant(),
-            RefundAccountCodec.open(cipher, row.refundAccountEnc())));
-    return new ReturnUpdate(COMPLETED, null, null, null, note, refund, null);
+  private ReturnUpdate exchangeCompletion(ReturnRow row, String note) {
+    UUID replacement =
+        repo.insertReplacementLine(row.orderLineId(), row.exchangeSkuId(), row.qty());
+    return new ReturnUpdate(COMPLETED, null, null, null, note, null, replacement);
   }
 
   /** Row-locks the return for this seller and checks the requested transition. */
