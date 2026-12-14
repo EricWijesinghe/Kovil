@@ -1,17 +1,24 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { sendChatMessage } from "../../chatApi";
+import { chipLabel, insertReply, listQuickReplies } from "../../quickReplies";
 import { useT } from "../../i18n";
 import type { SellerSession } from "../../session";
 import { Button } from "../../ui/Button";
+import { QuickReplyManager } from "./QuickReplyManager";
 
 const MAX_BODY = 2000;
 
-/** Prototype composer: Korean in, the server translates to the buyer's language (C-32). */
+/** Prototype composer: quick-reply chips (S-26), Korean in, the server translates to the buyer's language (C-32). */
 export function Composer({ session, threadId }: { readonly session: SellerSession; readonly threadId: string }) {
   const { t } = useT();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState("");
+  const [managing, setManaging] = useState(false);
+  const replies = useQuery({
+    queryKey: ["seller", "quick-replies", session.me.id],
+    queryFn: () => listQuickReplies(session),
+  });
   const send = useMutation({
     mutationFn: (body: string) => sendChatMessage(session, threadId, body),
     onSuccess: () => {
@@ -30,6 +37,23 @@ export function Composer({ session, threadId }: { readonly session: SellerSessio
         if (canSend) send.mutate(text);
       }}
     >
+      <div className="flex flex-wrap items-center gap-1.5">
+        {(replies.data ?? []).map((reply) => (
+          <button
+            key={reply.id}
+            type="button"
+            title={reply.body}
+            onClick={() => setDraft((prev) => insertReply(prev, reply.body).slice(0, MAX_BODY))}
+            className="h-7 rounded-full border border-[#dddddd] bg-white px-2.5 text-xs"
+          >
+            {chipLabel(reply.body)}
+          </button>
+        ))}
+        <button type="button" onClick={() => setManaging((v) => !v)} className="text-xs text-[#555555] underline">
+          {t("chat.quick.manage")}
+        </button>
+      </div>
+      {managing && <QuickReplyManager session={session} replies={replies.data ?? []} onClose={() => setManaging(false)} />}
       <textarea
         aria-label={t("chat.composerLabel")}
         value={draft}

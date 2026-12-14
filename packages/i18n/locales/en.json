@@ -3376,6 +3376,22 @@
       "composerHint": "Write in Korean; it is translated into the buyer's language.",
       "sendError": "Could not send. Please try again.",
       "send": "Send",
+      "quick": {
+        "manage": "+ Manage quick replies",
+        "title": "Quick replies",
+        "empty": "No saved replies yet. Add one below.",
+        "addLabel": "New reply",
+        "addHint": "e.g. Measurements are in the size table at the bottom of the product page.",
+        "add": "Add",
+        "delete": "Delete",
+        "close": "Close",
+        "saveError": "Could not save. Please try again.",
+        "err": {
+          "empty": "Enter the reply text.",
+          "tooLong": "Replies can be up to 500 characters.",
+          "full": "You can save up to 20 replies."
+        }
+      },
       "side": {
         "title": "Inquiry details",
         "order": "Order no.",
