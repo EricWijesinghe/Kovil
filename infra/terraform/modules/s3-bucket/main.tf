@@ -18,15 +18,21 @@ data "aws_iam_policy_document" "tls_only" {
   }
 }
 
+locals {
+  kms_key_arn = var.kms_key_arn != null ? var.kms_key_arn : one(aws_kms_key.this[*].arn)
+}
+
 resource "aws_kms_key" "this" {
+  count                   = var.kms_key_arn == null ? 1 : 0
   description             = "kovil-${var.env}-${var.name}"
   enable_key_rotation     = true
   deletion_window_in_days = 30
 }
 
 resource "aws_kms_alias" "this" {
+  count         = var.kms_key_arn == null ? 1 : 0
   name          = "alias/kovil-${var.env}-${var.name}"
-  target_key_id = aws_kms_key.this.key_id
+  target_key_id = aws_kms_key.this[0].key_id
 }
 
 resource "aws_s3_bucket" "this" {
@@ -60,7 +66,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
   rule {
     apply_server_side_encryption_by_default {
       sse_algorithm     = "aws:kms"
-      kms_master_key_id = aws_kms_key.this.arn
+      kms_master_key_id = local.kms_key_arn
     }
     bucket_key_enabled = true
   }
@@ -83,4 +89,15 @@ resource "aws_s3_bucket_policy" "this" {
   bucket     = aws_s3_bucket.this.id
   policy     = data.aws_iam_policy_document.tls_only.json
   depends_on = [aws_s3_bucket_public_access_block.this]
+}
+
+# Keeps state of stacks created before the key became optional.
+moved {
+  from = aws_kms_key.this
+  to   = aws_kms_key.this[0]
+}
+
+moved {
+  from = aws_kms_alias.this
+  to   = aws_kms_alias.this[0]
 }

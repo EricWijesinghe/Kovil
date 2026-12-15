@@ -1,5 +1,7 @@
-# Filtered to the KOVIL cost-allocation tag, so other workloads in the shared account do not count.
-# Prereq (owner, once): Billing console > Cost allocation tags > activate `Project` (takes up to 24 h to appear).
+# Default: filtered to the KOVIL cost-allocation tag, so other workloads in a shared account do not count.
+# Prereq for the tag filter (owner, once): Billing console > Cost allocation tags > activate `Project` (up to 24 h).
+# A dedicated account (envs/kovil-prod) sets filter_by_project_tag = false: untagged lines (public IPv4, data transfer)
+# then count too, and the limit can equal the real estimate.
 resource "aws_budgets_budget" "monthly" {
   name         = "kovil-${var.env}-monthly"
   budget_type  = "COST"
@@ -7,18 +9,36 @@ resource "aws_budgets_budget" "monthly" {
   limit_unit   = "USD"
   time_unit    = "MONTHLY"
 
-  cost_filter {
-    name   = "TagKeyValue"
-    values = ["user:Project$KOVIL"]
+  dynamic "cost_filter" {
+    for_each = var.filter_by_project_tag ? [1] : []
+    content {
+      name   = "TagKeyValue"
+      values = ["user:Project$KOVIL"]
+    }
+  }
+
+  cost_types {
+    include_tax = var.include_tax
   }
 
   dynamic "notification" {
-    for_each = [50, 80, 100]
+    for_each = var.actual_thresholds
     content {
       comparison_operator        = "GREATER_THAN"
       threshold                  = notification.value
       threshold_type             = "PERCENTAGE"
       notification_type          = "ACTUAL"
+      subscriber_email_addresses = var.alert_emails
+    }
+  }
+
+  dynamic "notification" {
+    for_each = var.forecast_thresholds
+    content {
+      comparison_operator        = "GREATER_THAN"
+      threshold                  = notification.value
+      threshold_type             = "PERCENTAGE"
+      notification_type          = "FORECASTED"
       subscriber_email_addresses = var.alert_emails
     }
   }

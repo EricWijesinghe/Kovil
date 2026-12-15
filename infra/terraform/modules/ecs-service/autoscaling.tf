@@ -1,6 +1,6 @@
 # Target tracking on service CPU. desired_count is ignored after create so autoscaling owns the count.
 resource "aws_appautoscaling_target" "this" {
-  count              = var.load_balanced || var.queue_name != null ? 1 : 0
+  count              = var.load_balanced || var.autoscale_on_cpu || var.queue_name != null ? 1 : 0
   service_namespace  = "ecs"
   resource_id        = "service/${local.cluster_name}/${aws_ecs_service.this.name}"
   scalable_dimension = "ecs:service:DesiredCount"
@@ -9,7 +9,7 @@ resource "aws_appautoscaling_target" "this" {
 }
 
 resource "aws_appautoscaling_policy" "cpu" {
-  count              = var.load_balanced ? 1 : 0
+  count              = var.load_balanced || var.autoscale_on_cpu ? 1 : 0
   name               = "${local.name}-cpu"
   policy_type        = "TargetTrackingScaling"
   service_namespace  = aws_appautoscaling_target.this[0].service_namespace

@@ -190,3 +190,58 @@ variable "queue_scale_out_threshold" {
   default     = 100
   description = "Visible messages above which the worker scales out."
 }
+
+variable "kms_key_arn" {
+  type        = string
+  default     = null
+  description = "Existing CMK for the log group (its policy must allow logs.<region>.amazonaws.com). Null = create one per service."
+}
+
+variable "autoscale_on_cpu" {
+  type        = bool
+  default     = false
+  description = "CPU target tracking for a service without an ALB (load_balanced = false). Load-balanced services always get it."
+}
+
+# Cloudflare Tunnel ingress (no ALB, no inbound port). Adds an init container (edge-tools: copies a static busybox
+# into a task volume) and a cloudflared connector that waits for app readiness before joining the tunnel.
+variable "cloudflare_tunnel" {
+  type        = bool
+  default     = false
+  description = "Run the Cloudflare Tunnel sidecars. A known bool (not derived from the secret ARN, which is unknown on first plan)."
+}
+
+variable "tunnel_token_secret_arn" {
+  type        = string
+  default     = null
+  description = "Secrets Manager ARN holding the Cloudflare Tunnel token. Required when cloudflare_tunnel = true."
+}
+
+variable "cloudflared_image" {
+  type        = string
+  default     = "docker.io/cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254"
+  description = "cloudflared image, pinned by multi-arch index digest (arm64 included). Distroless, user 65532."
+}
+
+variable "tools_image" {
+  type        = string
+  default     = "public.ecr.aws/docker/library/busybox:1.37-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478"
+  description = "Init image whose /bin/busybox is static (musl variant), so it runs inside the distroless cloudflared image."
+}
+
+variable "sidecar_memory" {
+  type        = map(number)
+  default     = { cloudflared = 96, tools = 16 }
+  description = "Hard memory limits (MiB) for the tunnel containers; the app container gets the rest of the task memory."
+}
+
+# IAM permissions boundary for every role this module creates (KOVIL account: kovil-cost-guardrail, managed outside
+# terraform). null = no boundary (legacy envs only).
+variable "permissions_boundary_arn" {
+  type    = string
+  default = null
+  validation {
+    condition     = var.permissions_boundary_arn == null || can(regex("^arn:aws:iam::[0-9]{12}:policy/.+$", var.permissions_boundary_arn))
+    error_message = "permissions_boundary_arn must be an IAM policy ARN."
+  }
+}

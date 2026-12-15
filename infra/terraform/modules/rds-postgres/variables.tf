@@ -51,3 +51,9 @@ variable "read_replica_instance_class" {
   default     = null
   description = "Defaults to instance_class."
 }
+
+variable "kms_key_arn" {
+  type        = string
+  default     = null
+  description = "Existing CMK to encrypt with (one shared key per stack saves $1-3/month per key). Null = create a dedicated key."
+}

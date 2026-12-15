@@ -9,8 +9,9 @@ data "aws_iam_policy_document" "backup_assume" {
 }
 
 resource "aws_iam_role" "backup" {
-  name               = "kovil-${var.env}-backup"
-  assume_role_policy = data.aws_iam_policy_document.backup_assume.json
+  name                 = "kovil-${var.env}-backup"
+  assume_role_policy   = data.aws_iam_policy_document.backup_assume.json
+  permissions_boundary = var.permissions_boundary_arn
 }
 
 resource "aws_iam_role_policy_attachment" "backup" {

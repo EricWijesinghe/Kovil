@@ -34,6 +34,7 @@ GoogleService-Info.plist
 !infra/terraform/envs/stg/stg.tfvars
 !infra/terraform/envs/uat/uat.tfvars
 !infra/terraform/envs/prod/prod.tfvars
+!infra/terraform/envs/kovil-prod/kovil-prod.tfvars
 
 # IDE and local agent state
 .idea/

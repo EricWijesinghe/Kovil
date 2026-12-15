@@ -1,8 +1,21 @@
 data "aws_caller_identity" "current" {}
 
-# The GitHub OIDC provider is account-wide and already exists (shared account, not KOVIL-owned). Read it, never change it.
+# Fresh accounts (KOVIL company account) create the GitHub OIDC provider here. Shared accounts keep it
+# (create_github_oidc_provider = false: read it, never change it).
 data "aws_iam_openid_connect_provider" "github" {
-  url = "https://token.actions.githubusercontent.com"
+  count = var.create_github_oidc_provider ? 0 : 1
+  url   = "https://token.actions.githubusercontent.com"
+}
+
+resource "aws_iam_openid_connect_provider" "github" {
+  count           = var.create_github_oidc_provider ? 1 : 0
+  url             = "https://token.actions.githubusercontent.com"
+  client_id_list  = ["sts.amazonaws.com"]
+  thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1", "1c58a3a8518e8759bf075b76b750d4f2df264fcd"]
+}
+
+locals {
+  github_oidc_provider_arn = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : data.aws_iam_openid_connect_provider.github[0].arn
 }
 
 locals {
@@ -10,9 +23,11 @@ locals {
   repo       = var.github_sub_prefix != "" ? var.github_sub_prefix : "repo:${var.github_repo}"
   # Each role trusts exactly the GitHub subject(s) that need it. Nothing trusts the bare repo.
   trust = {
-    plan   = ["${local.repo}:pull_request", "${local.repo}:environment:${var.apply_environment}"]
-    apply  = ["${local.repo}:environment:${var.apply_environment}", "${local.repo}:ref:refs/heads/main"]  # main: continuous infra apply (ADR-064)
-    deploy = ["${local.repo}:environment:${var.deploy_environment}", "${local.repo}:ref:refs/heads/main"] # main: continuous prod deploy (ADR-064)
+    plan = ["${local.repo}:pull_request", "${local.repo}:environment:${var.apply_environment}"]
+    # Apply and deploy only from a job in the approved GitHub environment (owner is the required reviewer).
+    # The ADR-064 "any job on main" subject is gone: no push to main can apply infra or deploy (owner, 2026-12-13).
+    apply  = ["${local.repo}:environment:${var.apply_environment}"]
+    deploy = ["${local.repo}:environment:${var.deploy_environment}"]
     build  = ["${local.repo}:ref:refs/heads/main"]
   }
 }
@@ -23,7 +38,7 @@ data "aws_iam_policy_document" "assume" {
     actions = ["sts:AssumeRoleWithWebIdentity"]
     principals {
       type        = "Federated"
-      identifiers = [data.aws_iam_openid_connect_provider.github.arn]
+      identifiers = [local.github_oidc_provider_arn]
     }
     condition {
       test     = "StringEquals"
@@ -54,6 +69,7 @@ resource "aws_iam_role" "plan" {
   name                 = "kovil-github-infra-plan"
   assume_role_policy   = data.aws_iam_policy_document.assume["plan"].json
   max_session_duration = 3600
+  permissions_boundary = var.permissions_boundary_arn
 }
 
 resource "aws_iam_role_policy_attachment" "plan_readonly" {
@@ -84,6 +100,13 @@ resource "aws_iam_role" "apply" {
   name                 = "kovil-github-infra-apply"
   assume_role_policy   = data.aws_iam_policy_document.assume["apply"].json
   max_session_duration = 3600
+  permissions_boundary = var.permissions_boundary_arn
+}
+
+resource "aws_iam_role_policy_attachment" "apply_freeze" {
+  count      = var.freeze_policy_arn == null ? 0 : 1
+  role       = aws_iam_role.apply.name
+  policy_arn = var.freeze_policy_arn
 }
 
 resource "aws_iam_role_policy" "apply" {
@@ -101,6 +124,7 @@ resource "aws_iam_role" "deploy" {
   name                 = "kovil-github-deploy-prod"
   assume_role_policy   = data.aws_iam_policy_document.assume["deploy"].json
   max_session_duration = 3600
+  permissions_boundary = var.permissions_boundary_arn
 }
 
 resource "aws_iam_role_policy" "deploy" {
@@ -113,6 +137,7 @@ resource "aws_iam_role" "build" {
   name                 = "kovil-github-build"
   assume_role_policy   = data.aws_iam_policy_document.assume["build"].json
   max_session_duration = 3600
+  permissions_boundary = var.permissions_boundary_arn
 }
 
 resource "aws_iam_role_policy" "build" {
