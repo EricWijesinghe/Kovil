@@ -19,7 +19,7 @@
     "@expo/vector-icons": "15.1.1",
     "@kovil/ui": "workspace:*",
     "@tanstack/react-query": "5.108.7",
-    "expo": "58.1.2",
+    "expo": "58.1.3",
     "expo-font": "~58.0.12",
     "expo-image": "~58.0.19",
     "expo-notifications": "~58.1.11",
