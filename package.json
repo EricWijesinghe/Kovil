@@ -23,7 +23,7 @@
     "@kovil/config": "workspace:*",
     "eslint": "^9.39.0",
     "lefthook": "^1.13.0",
-    "prettier": "^3.6.0",
+    "prettier": "^3.10.3",
     "turbo": "^2.5.0",
     "typescript": "^5.9.0"
   },
