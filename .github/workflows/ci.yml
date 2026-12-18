@@ -239,7 +239,7 @@ jobs:
         env: { BASE_REF: "${{ github.base_ref }}" }
       - name: Breaking-change check against main
         if: github.event_name == 'pull_request' && steps.base.outputs.present == 'true'
-        uses: oasdiff/oasdiff-action/breaking@e121779cea29e45c91eb4c399bc45a53efddf584 # v0.2.6
+        uses: oasdiff/oasdiff-action/breaking@df67b70d103a126bd04891f9cbe153c9b960fdc6 # v0.2.7
         with:
           # First parent of the PR merge commit = main as the merge ref was built, so endpoints that other PRs add
           # to main while this run waits in the queue are not reported as removed by this PR.
