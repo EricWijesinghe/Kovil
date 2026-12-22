@@ -18,7 +18,7 @@
   "dependencies": {
     "@expo/vector-icons": "15.1.1",
     "@kovil/ui": "workspace:*",
-    "@tanstack/react-query": "5.108.8",
+    "@tanstack/react-query": "5.108.9",
     "expo": "58.1.4",
     "expo-font": "~58.0.12",
     "expo-image": "~58.0.19",
