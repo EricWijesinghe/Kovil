@@ -32,6 +32,6 @@
     "jsdom": "^26.1.0",
     "typescript": "^5.9.0",
     "vitest": "^4.1.12",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.176.2"
   }
 }
